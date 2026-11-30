@@ -16,6 +16,7 @@ namespace MS2026.Fortress
     /// ・戦い（BossCombat）: ボスを動かす（動き・攻撃・ダメージは Host だけ）
     /// ・最後の握り（BossFinale）／コアに届いた（BossReached）: ボスに知らせる
     /// ・通信: Host がボスの位置と部位の HP・壊れたか・壊した人を1秒10回配り、Client が写す（2026-11-27。それまでは配っておらず、Client の HP のバーが減らなかった）
+    ///   大技の段階・段階の秒数・綱引きのゲージ・目玉の巡回の角度・口を開けたか・いちばん握った人も一緒に配る（2026-11-27 大技）
     /// 試合が新しくなったら全部片付ける。
     /// </summary>
     [AddComponentMenu("")]
@@ -65,6 +66,12 @@ namespace MS2026.Fortress
         private int _remoteAlive;
         private readonly float[] _remoteHealth = new float[MaxParts];
         private readonly sbyte[] _remoteBreaker = new sbyte[MaxParts];
+        private BossMovePhase _remotePhase;
+        private float _remotePhaseTime;
+        private float _remoteTug;
+        private byte _remoteFlags;
+        private float _remoteOrbit;
+        private sbyte _remoteTugBest;
 
         private void OnEnable()
         {
@@ -215,7 +222,7 @@ namespace MS2026.Fortress
             var aspect = rig != null ? rig.Aspect : 16f / 9f;
             var area = BossFormationMath.IntersectOr(CameraViewArea.VisibleRect(view, aspect), NavigationArea());
             var range = turrets.Count > 0 && turrets[0].tuning != null ? turrets[0].tuning.range : 20f;
-            var layout = BossFormationMath.Compute(area, def.formation, def.bodyRadius01, def.bobAmount01, range);
+            var layout = BossFormationMath.Compute(area, def.formation, def.bodyRadius01, def.bobAmount01, range, def.FrontExtent, def.BackExtent);
             var markers = BossFormationMarkers.Find();
             if (markers != null)
             {
@@ -289,11 +296,12 @@ namespace MS2026.Fortress
         {
             _fitPoints.Clear();
             var r = layout.bossRadius;
+            var back = _def != null ? _def.BackExtent : 1f;
             _fitPoints.Add(layout.core + new Vector2(-2f, 0f));
             _fitPoints.Add(layout.turrets[0] + new Vector2(0f, 2.2f));
             _fitPoints.Add(layout.turrets[3] + new Vector2(0f, -2.2f));
-            _fitPoints.Add(layout.bossStop + new Vector2(r * 1.35f, layout.bobAmplitude + r * 1.2f));
-            _fitPoints.Add(layout.bossStop + new Vector2(r * 1.35f, -layout.bobAmplitude - r * 1.2f));
+            _fitPoints.Add(layout.bossStop + new Vector2(r * (back + 0.35f), layout.bobAmplitude + r * 1.2f));
+            _fitPoints.Add(layout.bossStop + new Vector2(r * (back + 0.35f), -layout.bobAmplitude - r * 1.2f));
             return CameraViewMath.FitToPoints(view, aspect, _fitPoints, ViewSafeArea, ViewPadding);
         }
 
@@ -583,7 +591,8 @@ namespace MS2026.Fortress
             _registered = null;
         }
 
-        // 送る中身: float x, float y, byte 部位の数, int 残っている部位（bit i）, 部位ごとに float HP + sbyte 壊した人。
+        // 送る中身: float x, float y, byte 部位の数, int 残っている部位（bit i）, 部位ごとに float HP + sbyte 壊した人、
+        // そのあと大技: byte 段階, float 段階の秒数, float 綱引きのゲージ, byte 印（bit0 守っている・bit1 1回目・bit2 口を開けた）, float 目玉の角度, sbyte いちばん握った人。
         // 毎回ぜんぶの様子を送るので、1つ落ちても次で追いつく（届く順は保つ）。
         private void SendStateIfNeeded()
         {
@@ -611,7 +620,7 @@ namespace MS2026.Fortress
                 }
             }
 
-            var size = sizeof(float) * 2 + 1 + sizeof(int) + (sizeof(float) + 1) * count;
+            var size = sizeof(float) * 2 + 1 + sizeof(int) + (sizeof(float) + 1) * count + 1 + sizeof(float) * 3 + 1 + 1;
             using var writer = new FastBufferWriter(size, Allocator.Temp);
             var position = _actor.Position;
             writer.WriteValueSafe(position.x);
@@ -624,6 +633,15 @@ namespace MS2026.Fortress
                 writer.WriteValueSafe(part != null ? part.Health : 0f);
                 writer.WriteValueSafe((sbyte)Mathf.Clamp(part != null ? part.BrokenBy : -1, -1, 127));
             }
+
+            var moves = _actor.Moves;
+            var flags = (byte)((moves.Guard ? 1 : 0) | (moves.IsFirstTime ? 2 : 0) | (_actor.MouthOpen ? 4 : 0));
+            writer.WriteValueSafe((byte)moves.Phase);
+            writer.WriteValueSafe(moves.PhaseTime);
+            writer.WriteValueSafe(moves.TugGauge);
+            writer.WriteValueSafe(flags);
+            writer.WriteValueSafe(_actor.OrbitDegrees);
+            writer.WriteValueSafe((sbyte)Mathf.Clamp(_actor.TugBest, -1, 3));
 
             manager.CustomMessagingManager.SendNamedMessageToAll(StateMessage, writer, NetworkDelivery.UnreliableSequenced);
         }
@@ -651,6 +669,19 @@ namespace MS2026.Fortress
                 }
             }
 
+            reader.ReadValueSafe(out byte phase);
+            reader.ReadValueSafe(out float phaseTime);
+            reader.ReadValueSafe(out float tug);
+            reader.ReadValueSafe(out byte flags);
+            reader.ReadValueSafe(out float orbit);
+            reader.ReadValueSafe(out sbyte tugBest);
+            _remotePhase = (BossMovePhase)phase;
+            _remotePhaseTime = phaseTime;
+            _remoteTug = tug;
+            _remoteFlags = flags;
+            _remoteOrbit = orbit;
+            _remoteTugBest = tugBest;
+
             _remotePosition = new Vector2(x, y);
             _remoteCount = n;
             _remoteAlive = alive;
@@ -671,6 +702,9 @@ namespace MS2026.Fortress
             {
                 _actor.ApplyRemotePart(i, _remoteHealth[i], (_remoteAlive & (1 << i)) != 0, _remoteBreaker[i]);
             }
+
+            _actor.ApplyRemoteMoves(_remotePhase, _remotePhaseTime, _remoteTug, (_remoteFlags & 1) != 0, (_remoteFlags & 2) != 0,
+                _remoteOrbit, (_remoteFlags & 4) != 0, _remoteTugBest);
         }
 
         // ───────── そのほか ─────────

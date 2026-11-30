@@ -14,7 +14,10 @@ namespace MS2026.Fortress
         Cannon = 0,
 
         /// <summary>菌を出す口: 雑魚の菌をまとめて呼ぶ（いつもの群衆と同じくコアへ向かう）。</summary>
-        Vent = 1
+        Vent = 1,
+
+        /// <summary>目玉: 顔の前の円をくるくる巡回し、コアへ弾を撃つ（2026-11-27 ユーザー決定: 部位＝目玉3つ）。場所は <see cref="BossArtSettings"/> の円で決まる。</summary>
+        Eye = 2
     }
 
     /// <summary>ボスの部位1つ（<see cref="BossDefinition.parts"/>）。場所・大きさはボスの体の半径を 1 とした値。</summary>
@@ -24,11 +27,14 @@ namespace MS2026.Fortress
         [Tooltip("名前（調整画面とテストの表示用）。")]
         public string label = "砲口";
 
-        [Tooltip("種類。砲口は弾を撃ち、菌を出す口は雑魚を呼ぶ。")]
+        [Tooltip("種類。砲口と目玉は弾を撃ち、菌を出す口は雑魚を呼ぶ。目玉は顔の前を巡回する。")]
         public BossPartKind kind = BossPartKind.Cannon;
 
-        [Tooltip("体の中心からの場所（体の半径を 1 とした値。−X がコア側＝左、+Y が画面の上）。")]
+        [Tooltip("体の中心からの場所（体の半径を 1 とした値。−X がコア側＝左、+Y が画面の上）。目玉は使わない（巡回する円で決まる）。")]
         public Vector2 offset = new Vector2(-0.57f, 0.73f);
+
+        [Tooltip("目玉だけ: 巡回する円の上の最初の角度（度。0 が右、90 が上）。3つなら 120 度ずつずらす。")]
+        public float orbitStartDegrees;
 
         [Tooltip("当たり判定の半径（体の半径を 1 とした値）。")]
         [Min(0.02f)]
@@ -50,7 +56,7 @@ namespace MS2026.Fortress
         [Min(0.1f)]
         public float intervalMax = 3.0f;
 
-        [Header("砲口")]
+        [Header("砲口・目玉")]
         [Tooltip("撃った弾がコアに届くまでの秒数（距離に関係なくこの秒数で届く速さになる）。")]
         [Min(0.5f)]
         public float bulletTravelSeconds = 6f;
@@ -115,9 +121,12 @@ namespace MS2026.Fortress
         [Range(0.05f, 0.4f)]
         public float bodyRadius01 = 0.17f;
 
-        [Tooltip("体の絵の大きさ（当たり判定の半径に対する倍率。トゲの分だけ大きく描く）。")]
+        [Tooltip("体の絵の大きさ（当たり判定の半径に対する倍率。トゲの分だけ大きく描く）。下の「デザイナーの絵」が入っていれば使わない。")]
         [Min(0.5f)]
         public float bodySpriteScale = 1.25f;
+
+        [Tooltip("デザイナーの絵でボスを組み立てる決まり（体・足・まわりのエフェクト・目玉・舌。2026-11-27）。体の絵が空なら今までの仮の絵。")]
+        public BossArtSettings art = BossArtSettings.CreateDefault();
 
         [Header("部位")]
         [Tooltip("部位の並び。HP は部位を壊したときだけ減る（全部壊したら最後の「全員で握れ！」）。")]
@@ -130,6 +139,12 @@ namespace MS2026.Fortress
         [Tooltip("スキル（4色）が部位に与えるダメージの倍率（2026-11-15 ユーザー決定: 部位にも効く。強すぎたらここで弱める）。本体には効かない。")]
         [Min(0f)]
         public float skillDamageMultiplier = 1f;
+
+        [Header("口（休みの間に雑魚と色つき菌を吐く）")]
+        public BossMouthSettings mouth = new BossMouthSettings();
+
+        [Header("大技（鏡のすきま・舌で綱引き）")]
+        public BossMoveSettings moves = new BossMoveSettings();
 
         [Header("動き")]
         [Tooltip("止まる場所からコアに届くまでの秒数（押し戻さなかったとき）。大きいほどゆっくり近づく。")]
@@ -298,6 +313,24 @@ namespace MS2026.Fortress
         [Tooltip("ボスを倒したとき（大爆発）。")]
         public FortressEffect onDefeat = new FortressEffect { tintWithPlayerColor = false };
 
+        [Tooltip("口が雑魚を吐いたとき（口の場所）。")]
+        public FortressEffect onMouthSpit = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("鏡が飛び出したとき。")]
+        public FortressEffect onMirrorAppear = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("鏡がレーザーをはね返し始めたとき（当てた人の色。鏡の場所）。")]
+        public FortressEffect onMirrorReflect = new FortressEffect();
+
+        [Tooltip("舌がコアをつかんだとき。")]
+        public FortressEffect onTongueGrab = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("綱引きに勝って舌がちぎれたとき（いちばん握った人の色）。")]
+        public FortressEffect onTugWin = new FortressEffect();
+
+        [Tooltip("綱引きに負けたとき（コアの場所）。")]
+        public FortressEffect onTugLose = new FortressEffect { tintWithPlayerColor = false };
+
         [Tooltip("「全員で握れ！」が出たとき。")]
         public FortressEffect onFinaleStart = new FortressEffect { tintWithPlayerColor = false };
 
@@ -325,17 +358,31 @@ namespace MS2026.Fortress
 
         public int PartCount => parts?.Count ?? 0;
 
+        /// <summary>デザイナーの絵で組み立てるか。</summary>
+        public bool UsesArt => art != null && art.HasBody;
+
+        /// <summary>体の中心から、いちばん前（左）までの距離（体の半径を 1 とした値。配置とカメラの計算に使う）。</summary>
+        public float FrontExtent => UsesArt ? Mathf.Max(0.5f, art.frontExtent) : 1f;
+
+        /// <summary>体の中心から、いちばん後ろ（右）までの距離。</summary>
+        public float BackExtent => UsesArt ? Mathf.Max(0.5f, art.backExtent) : 1f;
+
+        /// <summary>既定の部位: 目玉3つ（2026-11-27 ユーザー決定）。巡回する円の上に 120 度ずつ。</summary>
         public static List<BossPartDefinition> DefaultParts() => new List<BossPartDefinition>
         {
-            new BossPartDefinition { label = "砲口（上）", kind = BossPartKind.Cannon, offset = new Vector2(-0.57f, 0.73f), radius = 0.2f, maxHealth = 80f, firstDelaySeconds = 1.2f },
-            new BossPartDefinition { label = "菌の口（上）", kind = BossPartKind.Vent, offset = new Vector2(-0.95f, 0.27f), radius = 0.18f, maxHealth = 70f, firstDelaySeconds = 2.4f, intervalMin = 3f, intervalMax = 3.8f },
-            new BossPartDefinition { label = "菌の口（下）", kind = BossPartKind.Vent, offset = new Vector2(-0.95f, -0.27f), radius = 0.18f, maxHealth = 70f, firstDelaySeconds = 4f, intervalMin = 3f, intervalMax = 3.8f },
-            new BossPartDefinition { label = "砲口（下）", kind = BossPartKind.Cannon, offset = new Vector2(-0.57f, -0.73f), radius = 0.2f, maxHealth = 80f, firstDelaySeconds = 2.8f },
+            new BossPartDefinition { label = "目玉（上）", kind = BossPartKind.Eye, orbitStartDegrees = 94f, radius = 0.23f, maxHealth = 80f, firstDelaySeconds = 1.2f, intervalMin = 2.6f, intervalMax = 3.6f },
+            new BossPartDefinition { label = "目玉（右）", kind = BossPartKind.Eye, orbitStartDegrees = -26f, radius = 0.23f, maxHealth = 80f, firstDelaySeconds = 2.4f, intervalMin = 2.6f, intervalMax = 3.6f },
+            new BossPartDefinition { label = "目玉（左下）", kind = BossPartKind.Eye, orbitStartDegrees = -146f, radius = 0.23f, maxHealth = 80f, firstDelaySeconds = 3.6f, intervalMin = 2.6f, intervalMax = 3.6f },
         };
 
         private void OnValidate()
         {
             parts ??= DefaultParts();
+            art ??= BossArtSettings.CreateDefault();
+            mouth ??= new BossMouthSettings();
+            moves ??= new BossMoveSettings();
+            moves.mirror ??= new BossMirrorSettings();
+            moves.tug ??= new BossTugSettings();
         }
     }
 }

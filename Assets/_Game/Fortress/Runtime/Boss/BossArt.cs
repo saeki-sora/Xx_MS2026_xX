@@ -62,6 +62,58 @@ namespace MS2026.Fortress
             return new Color(1f, 1f, 1f, Mathf.Max(ring, fill) * Mathf.Clamp01((1f - r) / 0.08f));
         }
 
+        /// <summary>細い白い輪（守っている目玉・色つき菌の足元。半径 1）。</summary>
+        public static Sprite Ring => _ring != null ? _ring : _ring = Make(128, RingPixel, "BossRing");
+
+        private static Sprite _ring;
+
+        private static Color RingPixel(float x, float y)
+        {
+            var r = Mathf.Sqrt(x * x + y * y);
+            var a = Mathf.Clamp01(1f - Mathf.Abs(r - 0.86f) / 0.1f);
+            return new Color(1f, 1f, 1f, a * a * (3f - 2f * a));
+        }
+
+        /// <summary>鏡の仮の絵（縦長の銀の板。幅 0.5・高さ 2 単位）。</summary>
+        public static Sprite Mirror => _mirror != null ? _mirror : _mirror = MakeMirror();
+
+        private static Sprite _mirror;
+
+        private static Sprite MakeMirror()
+        {
+            const int w = 32, h = 128;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "BossMirror", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var pixels = new Color32[w * h];
+            for (var j = 0; j < h; j++)
+            {
+                for (var i = 0; i < w; i++)
+                {
+                    var x = (i + 0.5f) / w * 2f - 1f;
+                    var y = (j + 0.5f) / h * 2f - 1f;
+                    // 角の丸い板: ふちは濃い紺、中は上から下へ銀のグラデーションに、斜めの光の筋。
+                    var edge = Mathf.Max(Mathf.Abs(x) - 0.55f, 0f) / 0.45f + Mathf.Max(Mathf.Abs(y) - 0.9f, 0f) / 0.1f;
+                    var inside = Mathf.Abs(x) < 0.98f && Mathf.Abs(y) < 0.99f;
+                    var t = 0.5f + 0.5f * y;
+                    var silver = Color.Lerp(new Color(0.53f, 0.59f, 0.67f), new Color(0.96f, 0.98f, 1f), t);
+                    var streak = Mathf.Clamp01(1f - Mathf.Abs(y - x * 0.6f - 0.15f) / 0.12f) * 0.55f;
+                    var c = Color.Lerp(silver, Color.white, streak);
+                    if (edge > 0.6f)
+                    {
+                        c = new Color(0.24f, 0.3f, 0.38f);
+                    }
+
+                    pixels[j * w + i] = inside ? (Color32)c : new Color32(0, 0, 0, 0);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), h * 0.5f);
+            sprite.name = "BossMirror";
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
         /// <summary>真っ白の四角（HP のバーなどに使う。1×1 単位）。</summary>
         public static Sprite White => _white != null ? _white : _white = MakeWhite();
 

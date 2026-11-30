@@ -286,6 +286,7 @@ namespace MS2026.Fortress
             go.AddComponent<FortressSeatOverlay>();
             go.AddComponent<BossWaveRunner>();
             go.AddComponent<BossOverlay>();
+            go.AddComponent<BossMoveOverlay>();
         }
     }
 }

@@ -91,9 +91,14 @@ namespace MS2026.Fortress
     {
         /// <summary>
         /// 遊べる範囲から配置を作る。laserRange はレーザーの届く距離（ボスが遠すぎて部位に届かない、を防ぐ）。
+        /// frontExtent・backExtent は体の中心からいちばん前（左）・後ろ（右）までの距離（体の半径を 1 とした値。
+        /// 丸い仮の体は 1。デザイナーの絵は目玉が顔の前を回るので前が長い。2026-11-27）。
         /// </summary>
-        public static BossFormationLayout Compute(Rect area, BossFormationShape shape, float bodyRadius01, float bobAmount01, float laserRange)
+        public static BossFormationLayout Compute(Rect area, BossFormationShape shape, float bodyRadius01, float bobAmount01, float laserRange,
+            float frontExtent = 1f, float backExtent = 1f)
         {
+            frontExtent = Mathf.Max(0.5f, frontExtent);
+            backExtent = Mathf.Max(0.5f, backExtent);
             shape ??= new BossFormationShape();
             var w = Mathf.Max(0.01f, area.width);
             var h = Mathf.Max(0.01f, area.height);
@@ -121,13 +126,13 @@ namespace MS2026.Fortress
             var stopX = area.xMin + w * shape.bossStopX01;
             if (laserRange > 0f)
             {
-                stopX = Mathf.Min(stopX, turretX + laserRange * shape.bossStopRangeFraction + radius * 0.9f);
+                stopX = Mathf.Min(stopX, turretX + laserRange * shape.bossStopRangeFraction + radius * 0.9f * frontExtent);
             }
 
-            stopX = Mathf.Max(stopX, turretX + radius * 2.2f);
+            stopX = Mathf.Max(stopX, turretX + radius * (frontExtent + 1.2f));
             layout.bossStop = new Vector2(stopX, midY);
-            layout.bossEntry = new Vector2(Mathf.Max(area.xMax, stopX) + radius * 2.4f, midY);
-            layout.reachCenterX = turretX + radius * (1f + shape.reachLineOffset);
+            layout.bossEntry = new Vector2(Mathf.Max(area.xMax, stopX) + radius * (backExtent + 1.4f), midY);
+            layout.reachCenterX = turretX + radius * (frontExtent + shape.reachLineOffset);
             layout.bobAmplitude = Mathf.Max(0f, (h * 0.5f - radius * 1.05f) * Mathf.Clamp01(bobAmount01));
             return layout;
         }

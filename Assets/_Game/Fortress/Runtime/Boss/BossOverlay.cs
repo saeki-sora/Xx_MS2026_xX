@@ -45,7 +45,7 @@ namespace MS2026.Fortress
         private Image _flash;
         private Image _dim;
 
-        private static Font DefaultFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        internal static Font DefaultFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         private void LateUpdate()
         {
@@ -347,14 +347,14 @@ namespace MS2026.Fortress
             _markHoles.Add(hole);
         }
 
-        private static RectTransform NewRect(string name, Transform parent)
+        internal static RectTransform NewRect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             return (RectTransform)go.transform;
         }
 
-        private static Image NewImage(string name, Transform parent, Sprite sprite, Color color)
+        internal static Image NewImage(string name, Transform parent, Sprite sprite, Color color)
         {
             var rt = NewRect(name, parent);
             var image = rt.gameObject.AddComponent<Image>();
@@ -364,7 +364,7 @@ namespace MS2026.Fortress
             return image;
         }
 
-        private static Text NewText(string name, Transform parent, string value, int size, Color color, Vector2 position)
+        internal static Text NewText(string name, Transform parent, string value, int size, Color color, Vector2 position)
         {
             var rt = NewRect(name, parent);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -386,7 +386,7 @@ namespace MS2026.Fortress
             return text;
         }
 
-        private static void Stretch(RectTransform rt)
+        internal static void Stretch(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;

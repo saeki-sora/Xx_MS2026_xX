@@ -252,6 +252,20 @@ namespace MS2026.Fortress
         /// このプレイヤーの今の握り（<see cref="InputLocked"/> に関係なく、入力元そのままの値）。
         /// ボスの「全員で握れ！」のように、撃たずに握りだけを使うときに読む（Host では Client から届いた値）。
         /// </summary>
+        /// <summary>
+        /// 熱をこの割合（オーバーヒートする熱に対して 0〜1）まで下げる。ボス戦の綱引きの前触れで使う（2026-11-30）。
+        /// Host・オフラインだけ（Client は届く熱を写す）。オーバーヒートで止まっている間は触らない（止まっている間に熱は 0 へ戻る）。
+        /// </summary>
+        public void CoolTo01(float heat01)
+        {
+            if (IsReplica || tuning == null || State == TurretState.Overheated)
+            {
+                return;
+            }
+
+            Heat = Mathf.Min(Heat, tuning.overheatThreshold * Mathf.Clamp01(heat01));
+        }
+
         public void ReadGrip(out bool isGripping, out float grip)
         {
             if (GripSourceOverride != null)
@@ -349,7 +363,9 @@ namespace MS2026.Fortress
 
             if (_sweep.enabled)
             {
-                CurrentRotationSpeed *= Mathf.Max(0f, _sweep.speedMultiplier);
+                CurrentRotationSpeed = _sweep.fixedDegreesPerSecond > 0f
+                    ? _sweep.fixedDegreesPerSecond
+                    : CurrentRotationSpeed * Mathf.Max(0f, _sweep.speedMultiplier);
                 RotateInSweep(dt);
                 return;
             }

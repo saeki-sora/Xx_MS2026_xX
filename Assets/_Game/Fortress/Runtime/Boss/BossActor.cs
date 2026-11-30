@@ -8,9 +8,13 @@ namespace MS2026.Fortress
     /// <summary>
     /// ボス本体（<see cref="BossWaveRunner"/> がボスウェーブで作る。2026-11-15）。
     /// 右から入ってきて止まり、少しずつ左（コア）へ近づく。上下にゆれる。部位（<see cref="BossPart"/>）を壊すと少し押し戻される。
-    /// 本体は無敵（レーザーは体で止まる）。砲口はコアへ弾を撃ち、菌を出す口は雑魚を呼ぶ。
-    /// 動き・攻撃・ダメージを決めるのは Host（オフラインでは自分）。Host は位置と部位の HP・壊れたかを <see cref="BossWaveRunner"/> から配り、
-    /// Client はそれを写す（<see cref="ApplyRemotePosition"/>・<see cref="ApplyRemotePart"/>。2026-11-27）。
+    /// 本体は無敵（レーザーは体で止まる）。
+    /// 2026-11-26/27 ユーザー決定の大技:
+    /// ・絵はデザイナーの素材（<see cref="BossArtSettings"/>・<see cref="BossBodyView"/>）。部位は目玉3つで、顔の前の円をくるくる巡回する
+    /// ・休み: 目玉がコアへ弾を撃ち、口が雑魚を吐く（5匹に1匹は色つき菌 = その色の人しか倒せない。<see cref="BossColorGermMarkers"/>）
+    /// ・目玉を壊すたびに大技が増える（鏡のすきま <see cref="BossMirror"/> → 舌で綱引き <see cref="BossTongue"/>）。順番は <see cref="BossMoveScheduler"/>
+    /// 動き・攻撃・ダメージ・大技の順番を決めるのは Host（オフラインでは自分）。Host は位置・部位・大技の段階を <see cref="BossWaveRunner"/> から配り、
+    /// Client はそれを写す（<see cref="ApplyRemotePosition"/>・<see cref="ApplyRemotePart"/>・<see cref="ApplyRemoteMoves"/>）。
     /// </summary>
     [AddComponentMenu("")]
     internal sealed class BossActor : MonoBehaviour
@@ -36,7 +40,11 @@ namespace MS2026.Fortress
         private BossFormationLayout _layout;
         private Transform _visual;
         private SpriteRenderer _body;
-        private CircleCollider2D _bodyCollider;
+        private BossBodyView _bodyView;
+        private BossMirror _mirror;
+        private BossTongue _tongue;
+        private BossColorGermMarkers _markers;
+        private BossMoveScheduler _moves;
         private CoreCrystalController _core;
         private float _coreRadius;
         private float _z;
@@ -51,11 +59,20 @@ namespace MS2026.Fortress
         private float _speed;
         private float _scale = 1f;
         private float _alpha = 1f;
+        private float _orbitDegrees;
+        private float _mouthCooldown;
+        private float _mouthOpen;
+        private int _spitCount;
+        private int _colorNext;
+        private float _stun;
+        private int _tugBest = -1;
         private bool _authority;
         private bool _reachDamageDone;
         private EnemyTypeDefinition _minionType;
         private bool _hasRemotePosition;
         private Vector2 _remotePosition;
+        private bool _hasRemoteOrbit;
+        private float _remoteOrbit;
 
         public float LaserDamageMultiplier => _def != null ? _def.laserDamageMultiplier : 1f;
 
@@ -64,7 +81,32 @@ namespace MS2026.Fortress
         /// <summary>部位の HP のバーを出すか（戦っている間だけ）。</summary>
         public bool ShowsHealthBars => _mode == Mode.Fighting || _mode == Mode.Ready;
 
+        /// <summary>残りの目玉を守っているか（新しい大技が出るまでの白い輪）。</summary>
+        public bool PartsGuarded => _mode == Mode.Fighting && _moves != null && _moves.Guard;
+
+        /// <summary>
+        /// 目玉をレーザーが通り抜けるか（綱引きの前触れ・最中。どうせ削れない間で、舌の手前を回る目玉が引っぱり返すレーザーをさえぎらないように。
+        /// 2026-11-30 Unity で確かめた）。
+        /// </summary>
+        public bool PartsIntangible => _mode == Mode.Fighting && _moves != null &&
+                                       (_moves.Phase == BossMovePhase.TugWarn || _moves.Phase == BossMovePhase.TugShoot || _moves.Phase == BossMovePhase.Tug);
+
+        /// <summary>ボスの絵の透明度（消えていく途中は 1 より小さい）。</summary>
+        public float Alpha => _alpha;
+
         public IReadOnlyList<BossPart> Parts => _parts;
+
+        /// <summary>大技の順番の係（段階・綱引きのゲージ。通信で配る）。</summary>
+        public BossMoveScheduler Moves => _moves;
+
+        /// <summary>口を開けた絵を見せているか（Client へ配る）。</summary>
+        public bool MouthOpen => _mouthOpen > 0f || (_moves != null && IsTugOpen(_moves.Phase));
+
+        /// <summary>目玉の巡回の角度（度。Client へ配る）。</summary>
+        public float OrbitDegrees => _orbitDegrees;
+
+        /// <summary>今の綱引きでいちばん握った人（勝ったときの名前。Client へ配る）。</summary>
+        public int TugBest => _tugBest;
 
         /// <summary>まだ画面の外で待っている（WARNING の間）。</summary>
         public bool IsHidden => _mode == Mode.Hidden;
@@ -100,20 +142,35 @@ namespace MS2026.Fortress
             _speed = BossFormationMath.ApproachSpeed(layout, def.approachSeconds);
             _core = FindFirstObjectByType<CoreCrystalController>();
             _coreRadius = EstimateCoreRadius(_core);
+            _moves = new BossMoveScheduler(def.moves);
+            _mouthCooldown = def.mouth != null ? def.mouth.firstDelaySeconds : 2f;
 
             var radius = layout.bossRadius;
-            _bodyCollider = gameObject.AddComponent<CircleCollider2D>();
-            _bodyCollider.radius = radius * 0.93f;
             var rb = gameObject.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
-
-            _visual = new GameObject("Body").transform;
-            _visual.SetParent(transform, false);
-            _visual.localPosition = new Vector3(0f, 0f, 0.02f);
-            _body = _visual.gameObject.AddComponent<SpriteRenderer>();
-            _body.sprite = def.bodySprite != null ? def.bodySprite : BossArt.Body;
-            _body.sortingOrder = 1;
-            _visual.localScale = Vector3.one * radius * def.bodySpriteScale;
+            var art = def.art;
+            if (def.UsesArt)
+            {
+                // デザイナーの絵: 横長の体（カプセルの当たり判定）＋足＋まわりのエフェクト。
+                var capsule = gameObject.AddComponent<CapsuleCollider2D>();
+                capsule.direction = CapsuleDirection2D.Horizontal;
+                capsule.offset = art.hitCenter * radius;
+                capsule.size = art.hitSize * radius;
+                _bodyView = BossBodyView.Create(transform, art, radius);
+                _visual = _bodyView.transform;
+            }
+            else
+            {
+                var circle = gameObject.AddComponent<CircleCollider2D>();
+                circle.radius = radius * 0.93f;
+                _visual = new GameObject("Body").transform;
+                _visual.SetParent(transform, false);
+                _visual.localPosition = new Vector3(0f, 0f, 0.02f);
+                _body = _visual.gameObject.AddComponent<SpriteRenderer>();
+                _body.sprite = def.bodySprite != null ? def.bodySprite : BossArt.Body;
+                _body.sortingOrder = 1;
+                _visual.localScale = Vector3.one * radius * def.bodySpriteScale;
+            }
 
             var parts = def.parts ?? new List<BossPartDefinition>();
             for (var i = 0; i < parts.Count; i++)
@@ -127,11 +184,17 @@ namespace MS2026.Fortress
                 var go = new GameObject($"Part{i} {partDef.label}");
                 go.transform.SetParent(transform, false);
                 var part = go.AddComponent<BossPart>();
-                var sprite = partDef.kind == BossPartKind.Cannon
-                    ? (def.cannonSprite != null ? def.cannonSprite : BossArt.Cannon)
-                    : (def.ventSprite != null ? def.ventSprite : BossArt.Vent);
-                part.Setup(this, _parts.Count, partDef, radius, sprite, layer);
+                part.Setup(this, _parts.Count, partDef, radius, PartSprite(partDef), layer, art);
                 _parts.Add(part);
+            }
+
+            PlaceEyes();
+            var baseSweep = TurretSweep.Create(layout.turretAngle, def.sweepHalfAngle, def.sweepSpeedMultiplier);
+            _mirror = BossMirror.Create(transform, def, radius, layer, _core);
+            _tongue = BossTongue.Create(transform, def, radius, _coreRadius, layer, baseSweep);
+            if (def.mouth != null && def.mouth.colorGermEvery > 0)
+            {
+                _markers = BossColorGermMarkers.Create(transform, def.mouth, z - 0.1f);
             }
 
             FortressBoss.PartCount = _parts.Count;
@@ -139,6 +202,29 @@ namespace MS2026.Fortress
             FortressBoss.AliveMask = _parts.Count >= 31 ? ~0 : (1 << _parts.Count) - 1;
             SetMode(Mode.Hidden);
             ApplyTransform();
+        }
+
+        private Sprite PartSprite(BossPartDefinition partDef)
+        {
+            switch (partDef.kind)
+            {
+                case BossPartKind.Cannon:
+                    return _def.cannonSprite != null ? _def.cannonSprite : BossArt.Cannon;
+                case BossPartKind.Eye:
+                    return _def.art != null && _def.art.eye != null ? _def.art.eye : BossArt.Vent;
+                default:
+                    return _def.ventSprite != null ? _def.ventSprite : BossArt.Vent;
+            }
+        }
+
+        private Sprite BrokenSprite(BossPart part)
+        {
+            if (part.IsEye && _def.art != null && _def.art.eyeClosed != null)
+            {
+                return _def.art.eyeClosed;
+            }
+
+            return _def.brokenPartSprite != null ? _def.brokenPartSprite : BossArt.Broken;
         }
 
         private static float EstimateCoreRadius(CoreCrystalController core)
@@ -158,6 +244,15 @@ namespace MS2026.Fortress
             return 1.5f;
         }
 
+        private void OnDestroy()
+        {
+            var swarm = SwarmSystem.Current;
+            if (swarm != null && _authority)
+            {
+                swarm.ClearTypeLanes();
+            }
+        }
+
         // ───────── 段階（ボスの係から呼ぶ） ─────────
 
         public void BeginEnter() => SetMode(Mode.Entering);
@@ -171,6 +266,8 @@ namespace MS2026.Fortress
                 _y = _layout.bossStop.y;
             }
 
+            _moves.Begin(_parts.Count, CountBroken());
+            SetupColorGermLanes();
             SetMode(Mode.Fighting);
         }
 
@@ -178,6 +275,7 @@ namespace MS2026.Fortress
         {
             _authority = authority;
             BossBullet.PopAll();
+            EndMoves();
             SetMode(Mode.Finale);
         }
 
@@ -186,6 +284,7 @@ namespace MS2026.Fortress
             _authority = authority;
             _reachDamageDone = false;
             BossBullet.PopAll();
+            EndMoves();
             SetMode(Mode.Reached);
         }
 
@@ -196,12 +295,47 @@ namespace MS2026.Fortress
             FortressBoss.IsVisible = mode != Mode.Hidden && mode != Mode.Gone;
         }
 
+        // 大技を片付ける（とどめ・コアに届いた）。鏡・舌を隠し、砲台を扇の往復に戻す。
+        private void EndMoves()
+        {
+            _mirror?.Hide();
+            _tongue?.Hide();
+            _mouthOpen = 0f;
+            FortressBoss.MovePhase = BossMovePhase.Rest;
+            FortressBoss.TugGauge = 0f;
+        }
+
+        // 色つき菌は持ち主の砲台の高さを通ってからコアへ（動かすのは Host・オフラインの群衆の計算）。
+        private void SetupColorGermLanes()
+        {
+            var swarm = SwarmSystem.Current;
+            var mouth = _def.mouth;
+            if (!_authority || swarm == null || mouth == null || mouth.laneUntil01 <= 0f || _layout.turrets == null)
+            {
+                return;
+            }
+
+            var turretX = _layout.turrets[0].x;
+            var untilX = Mathf.Lerp(turretX, _layout.bossStop.x, mouth.laneUntil01);
+            for (var p = 0; p < 4 && p < _layout.turrets.Length; p++)
+            {
+                swarm.SetTypeLane(mouth.ColorGermType(p), _layout.turrets[p].y, untilX);
+            }
+        }
+
         // ───────── 毎フレーム ─────────
 
         private void Update()
         {
             var dt = Time.deltaTime;
             _modeTime += dt;
+            _stun = Mathf.Max(0f, _stun - dt);
+            _mouthOpen = Mathf.Max(0f, _mouthOpen - dt);
+            if (_mode != Mode.Hidden && _mode != Mode.Gone)
+            {
+                TickOrbit(dt);
+            }
+
             switch (_mode)
             {
                 case Mode.Entering:
@@ -223,6 +357,49 @@ namespace MS2026.Fortress
 
             FortressBoss.Approach01 = BossFormationMath.Approach01(_layout, _x);
             ApplyTransform();
+            if (_mode == Mode.Fighting)
+            {
+                TickMoveVisuals();
+            }
+        }
+
+        // 目玉を顔の前の円の上で巡回させる（全員のPC。Client は Host の角度へなめらかに寄せる）。
+        private void TickOrbit(float dt)
+        {
+            var art = _def.art;
+            if (art == null)
+            {
+                return;
+            }
+
+            var speed = _mode == Mode.Finale || _mode == Mode.Dying ? art.eyeOrbitDegreesPerSecond * 3f : art.eyeOrbitDegreesPerSecond;
+            _orbitDegrees += speed * dt;
+            if (!_authority && _hasRemoteOrbit)
+            {
+                var gap = Mathf.DeltaAngle(_orbitDegrees, _remoteOrbit);
+                _orbitDegrees += gap * (1f - Mathf.Exp(-RemoteFollowRate * dt));
+                _remoteOrbit += speed * dt;
+            }
+
+            _orbitDegrees = Mathf.Repeat(_orbitDegrees, 360f);
+            PlaceEyes();
+        }
+
+        private void PlaceEyes()
+        {
+            var art = _def.art;
+            if (art == null)
+            {
+                return;
+            }
+
+            foreach (var part in _parts)
+            {
+                if (part != null && part.IsEye)
+                {
+                    part.SetLocalOffset(art.EyeOffset(part.Definition.orbitStartDegrees, _orbitDegrees));
+                }
+            }
         }
 
         private void TickEnter()
@@ -245,6 +422,7 @@ namespace MS2026.Fortress
             if (!_authority)
             {
                 // Client: 動きは Host が配る位置へなめらかに寄せる（1秒10回届く）。まだ届いていなければ、ゆれだけ見せる。
+                _moves.AdvanceLocal(dt);
                 if (_hasRemotePosition)
                 {
                     var k = 1f - Mathf.Exp(-RemoteFollowRate * dt);
@@ -258,7 +436,26 @@ namespace MS2026.Fortress
                 return;
             }
 
-            _x -= _speed * dt;
+            var before = _moves.Phase;
+            if (_moves.Tick(dt))
+            {
+                OnMovePhaseChanged(before, _moves.Phase);
+            }
+
+            if (_moves.Phase == BossMovePhase.Tug && _tongue != null)
+            {
+                _moves.AddTug(_tongue.ConsumeGripSeconds(), dt);
+            }
+            else
+            {
+                _tongue?.ConsumeGripSeconds();
+            }
+
+            if (_moves.Approaches && _stun <= 0f)
+            {
+                _x -= _speed * dt;
+            }
+
             if (_push > 0f)
             {
                 var step = Mathf.Min(_push, Radius * 3f * dt);
@@ -267,14 +464,142 @@ namespace MS2026.Fortress
             }
 
             _x = Mathf.Min(_x, _layout.bossStop.x + Radius * 0.5f);
-            _bobTime += dt;
-            _y = _layout.bossStop.y + Mathf.Sin(_bobTime * Mathf.PI * 2f / Mathf.Max(1f, _def.bobPeriodSeconds)) * _layout.bobAmplitude;
+            if (_moves.CurrentMove != BossMove.Tug)
+            {
+                var bob = _moves.CurrentMove == BossMove.Mirror && _def.moves != null ? _def.moves.mirror.bossBobScale : 1f;
+                _bobTime += dt * Mathf.Lerp(1f, bob, 0.5f);
+                var target = _layout.bossStop.y + Mathf.Sin(_bobTime * Mathf.PI * 2f / Mathf.Max(1f, _def.bobPeriodSeconds)) * _layout.bobAmplitude * bob;
+                _y = Mathf.Lerp(_y, target, 1f - Mathf.Exp(-4f * dt));
+            }
+            else
+            {
+                // 綱引きの間は、まっすぐの高さに落ち着いて動かない。
+                _y = Mathf.Lerp(_y, _layout.bossStop.y, 1f - Mathf.Exp(-4f * dt));
+            }
+
             ApplyTransform();
-            TickParts(dt);
+            if (_moves.IsResting)
+            {
+                TickParts(dt);
+                TickMouth(dt);
+            }
 
             if (_x <= _layout.reachCenterX && !FortressBoss.ReachedCore)
             {
                 FortressBoss.ReachedCore = true;
+            }
+        }
+
+        // 鏡・舌・口の見た目と HUD の値（全員のPC）。
+        private void TickMoveVisuals()
+        {
+            var phase = _moves.Phase;
+            var time = _moves.PhaseTime;
+            _mirror?.Tick(phase, time, Position, _z - 0.05f);
+            var mouth = MouthWorld();
+            var core = _core != null ? (Vector2)_core.transform.position : _layout.core;
+            _tongue?.Tick(phase, time, mouth, core, _moves.TugGauge, _z - 0.04f, _alpha);
+            FortressBoss.MovePhase = phase;
+            FortressBoss.MovePhaseTime = time;
+            FortressBoss.TugGauge = _moves.TugGauge;
+            FortressBoss.TugSecondsLeft = _moves.TugSecondsLeft;
+            FortressBoss.PartsGuarded = PartsGuarded;
+        }
+
+        private Vector2 MouthWorld()
+        {
+            var mouth = _def.art != null ? _def.art.mouth : new Vector2(-0.9f, -0.3f);
+            return new Vector2(_x + mouth.x * Radius * _scale, _y + mouth.y * Radius * _scale);
+        }
+
+        private static bool IsTugOpen(BossMovePhase phase) =>
+            phase == BossMovePhase.TugWarn || phase == BossMovePhase.TugShoot || phase == BossMovePhase.Tug;
+
+        // 大技の段階が変わった（Host は自分で、Client は届いた段階で呼ぶ）。見た目は全員、結果（ダメージ・押し戻し）は Host だけ。
+        private void OnMovePhaseChanged(BossMovePhase previous, BossMovePhase next)
+        {
+            var move = BossMoveScheduler.MoveOf(next);
+            switch (next)
+            {
+                case BossMovePhase.MirrorWarn:
+                    BossBullet.PopAll();
+                    Play(_def.onMirrorAppear, transform.position);
+                    FortressBoss.RaiseMoveStarted(BossMove.Mirror, _moves.IsFirstTime);
+                    break;
+                case BossMovePhase.TugWarn:
+                    BossBullet.PopAll();
+                    _tugBest = -1;
+                    _tongue?.ResetContribution();
+                    if (_authority && _def.moves != null && _def.moves.tug.heatAtStart01 < 1f)
+                    {
+                        _tongue?.CoolTurrets(_def.moves.tug.heatAtStart01);
+                    }
+
+                    FortressBoss.RaiseMoveStarted(BossMove.Tug, _moves.IsFirstTime);
+                    break;
+                case BossMovePhase.Tug:
+                    Shake(_def.partBreakShake, 0.8f);
+                    Play(_def.onTongueGrab, _core != null ? _core.transform.position : transform.position);
+                    break;
+                case BossMovePhase.TugWin:
+                    if (_authority && _tongue != null)
+                    {
+                        _tugBest = _tongue.BestPlayer;
+                    }
+
+                    var color = _tugBest >= 0 ? FortressColors.PlayerColor(_tugBest) : Color.white;
+                    _tongue?.Snap(color);
+                    Shake(_def.partBreakShake, 1.3f);
+                    if (_def.onTugWin != null && !_def.onTugWin.IsEmpty)
+                    {
+                        FortressEffectPlayer.PlayOnce(_def.onTugWin, MouthWorld(), Quaternion.identity, Mathf.Max(0, _tugBest));
+                    }
+
+                    var tug = _def.moves.tug;
+                    _stun = tug.winStunSeconds;
+                    if (_authority)
+                    {
+                        _push += _speed * tug.winPushBackSeconds;
+                        RewardParts(tug.winPartDamage01);
+                    }
+
+                    FortressBoss.RaiseTugEnded(BossTugResult.Win, _tugBest);
+                    break;
+                case BossMovePhase.TugLose:
+                    Shake(_def.reachShake, 0.6f);
+                    Play(_def.onTugLose, _core != null ? _core.transform.position : transform.position);
+                    if (_authority && _core != null)
+                    {
+                        _core.TakeDamage(_core.maxHealth * _def.moves.tug.loseCoreDamage01 / Mathf.Max(0.01f, _core.damageMultiplier));
+                    }
+
+                    FortressBoss.RaiseTugEnded(BossTugResult.Lose, -1);
+                    break;
+                case BossMovePhase.TugTimeout:
+                    FortressBoss.RaiseTugEnded(BossTugResult.Timeout, -1);
+                    break;
+            }
+
+            if (move == BossMove.None && previous != BossMovePhase.Rest)
+            {
+                _tongue?.Hide();
+            }
+        }
+
+        // 大技のごほうび: 残っている目玉を削る（とどめは刺さない。Host だけ。Client へは HP として届く）。
+        private void RewardParts(float damage01)
+        {
+            var floor = _def.moves != null ? _def.moves.rewardFloor01 : 0.2f;
+            foreach (var part in _parts)
+            {
+                if (part == null || !part.Alive || part.Definition == null)
+                {
+                    continue;
+                }
+
+                var max = part.Definition.maxHealth;
+                part.Health = Mathf.Max(max * floor, part.Health - max * damage01);
+                part.FlashHit();
             }
         }
 
@@ -296,15 +621,64 @@ namespace MS2026.Fortress
                 }
 
                 part.Cooldown = part.Definition.RandomInterval();
-                if (part.Definition.kind == BossPartKind.Cannon)
-                {
-                    FireBullet(part, target);
-                }
-                else
+                if (part.Definition.kind == BossPartKind.Vent)
                 {
                     SpawnMinions(part);
                 }
+                else
+                {
+                    FireBullet(part, target);
+                }
             }
+        }
+
+        // 口から雑魚を吐く。何匹かに1匹は色つき菌（P1→P2→P3→P4 の順）。
+        private void TickMouth(float dt)
+        {
+            var mouth = _def.mouth;
+            if (mouth == null || !mouth.enabled)
+            {
+                return;
+            }
+
+            _mouthCooldown -= dt;
+            if (_mouthCooldown > 0f)
+            {
+                return;
+            }
+
+            _mouthCooldown = mouth.RandomInterval();
+            _mouthOpen = mouth.openSeconds;
+            var swarm = SwarmSystem.Current;
+            if (swarm == null)
+            {
+                return;
+            }
+
+            var origin = MouthWorld() + Vector2.left * Radius * 0.25f;
+            for (var i = 0; i < mouth.spawnCount; i++)
+            {
+                _spitCount++;
+                var type = _minionType;
+                if (mouth.colorGermEvery > 0 && _spitCount % mouth.colorGermEvery == 0)
+                {
+                    var color = mouth.ColorGermType(_colorNext);
+                    _colorNext = (_colorNext + 1) % 4;
+                    if (color != null)
+                    {
+                        type = color;
+                    }
+                }
+
+                if (type != null)
+                {
+                    swarm.Spawn(type, origin + Random.insideUnitCircle * mouth.spawnSpread);
+                }
+            }
+
+            var at = new Vector3(origin.x, origin.y, _z);
+            Play(_def.onMouthSpit, at);
+            BossPuff.Spawn(at, Radius * 0.12f, Radius * 0.45f, 0.3f, new Color(0.92f, 0.45f, 0.7f, 0.7f));
         }
 
         private void FireBullet(BossPart part, Vector2 target)
@@ -344,7 +718,10 @@ namespace MS2026.Fortress
         // 「全員で握れ！」の間: 目を回して、ふるえて待つ（爆発はとどめの係が呼ぶ）。
         private void TickFinale()
         {
-            _visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_modeTime * 40f) * 3f * Mathf.Clamp01(_modeTime / 0.4f));
+            if (_bodyView == null)
+            {
+                _visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_modeTime * 40f) * 3f * Mathf.Clamp01(_modeTime / 0.4f));
+            }
         }
 
         /// <summary>
@@ -436,7 +813,7 @@ namespace MS2026.Fortress
 
         internal void DamagePart(BossPart part, float amount, int player)
         {
-            if (!FortressNet.HasSimulationAuthority || part == null || !part.Alive || _mode != Mode.Fighting || amount <= 0f)
+            if (!FortressNet.HasSimulationAuthority || part == null || !part.Alive || _mode != Mode.Fighting || amount <= 0f || !_moves.PartsDamageable)
             {
                 return;
             }
@@ -447,6 +824,20 @@ namespace MS2026.Fortress
             {
                 BreakPart(part, player);
             }
+        }
+
+        private int CountBroken()
+        {
+            var broken = 0;
+            foreach (var part in _parts)
+            {
+                if (part != null && !part.Alive)
+                {
+                    broken++;
+                }
+            }
+
+            return broken;
         }
 
         // ───────── Client: Host が配った様子を写す ─────────
@@ -497,13 +888,47 @@ namespace MS2026.Fortress
             part.Health = health;
         }
 
+        /// <summary>Host の大技の段階・秒数・綱引きのゲージ・目玉の角度・口・いちばん握った人。段階が変わればこちらでも同じ演出を出す。</summary>
+        internal void ApplyRemoteMoves(BossMovePhase phase, float phaseTime, float tugGauge, bool guard, bool firstTime, float orbitDegrees, bool mouthOpen, int tugBest)
+        {
+            if (FortressNet.HasSimulationAuthority || _mode != Mode.Fighting)
+            {
+                return;
+            }
+
+            _tugBest = tugBest;
+            var before = _moves.Phase;
+            if (_moves.ApplyRemote(phase, phaseTime, tugGauge, guard, firstTime))
+            {
+                OnMovePhaseChanged(before, phase);
+            }
+
+            if (mouthOpen && _mouthOpen <= 0f)
+            {
+                _mouthOpen = 0.15f;
+            }
+
+            _remoteOrbit = orbitDegrees;
+            if (!_hasRemoteOrbit)
+            {
+                _orbitDegrees = orbitDegrees;
+            }
+
+            _hasRemoteOrbit = true;
+        }
+
         private void BreakPart(BossPart part, int player)
         {
             part.BrokenBy = player;
-            part.Break(_def.brokenPartSprite != null ? _def.brokenPartSprite : BossArt.Broken);
+            part.Break(BrokenSprite(part));
             FortressBoss.AliveMask &= ~(1 << part.Index);
             FortressBoss.PartsLeft = Mathf.Max(0, FortressBoss.PartsLeft - 1);
             _push += _speed * _def.pushBackSeconds;
+            if (_authority || FortressNet.HasSimulationAuthority)
+            {
+                _moves.NotifyPartBroken(CountBroken());
+            }
+
             Shake(_def.partBreakShake, 1f);
             if (_def.onPartBreak != null && !_def.onPartBreak.IsEmpty)
             {
@@ -525,6 +950,22 @@ namespace MS2026.Fortress
         {
             transform.position = new Vector3(_x, _y, _z);
             transform.localScale = Vector3.one * Mathf.Max(0.001f, _scale);
+            if (_bodyView != null)
+            {
+                var wobble = 0f;
+                if (_stun > 0f)
+                {
+                    wobble = Mathf.Sin(Time.time * 9f * Mathf.PI * 2f / 6f) * 2f;
+                }
+                else if (_mode == Mode.Finale)
+                {
+                    wobble = Mathf.Sin(_modeTime * 40f) * 2f * Mathf.Clamp01(_modeTime / 0.4f);
+                }
+
+                _bodyView.Tick(MouthOpen, _alpha, wobble);
+                return;
+            }
+
             if (_body != null)
             {
                 // ぷるぷる（ゆっくり息をするように少しふくらむ）。

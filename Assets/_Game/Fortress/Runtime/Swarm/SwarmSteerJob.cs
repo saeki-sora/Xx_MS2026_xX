@@ -141,6 +141,13 @@ namespace MS2026.Fortress
                 var heading = math.normalizesafe(math.lerp(direct, flow, follow), flow);
                 flow = math.lengthsq(direct) < 1e-6f ? flow : heading;
 
+                // 決まった高さを通る種類（ボス戦の色つき菌）: 区間の右にいる間は、その高さへ寄りながら左へ進む。壁の近くでは経路を優先する。
+                if (tp.laneOn != 0 && p.x > tp.laneUntilX)
+                {
+                    var lane = math.normalizesafe(new float2(-1f, math.clamp((tp.laneY - p.y) * 0.6f, -1.5f, 1.5f)), flow);
+                    flow = math.normalizesafe(math.lerp(lane, flow, contact), flow);
+                }
+
                 var terrain = speedMul[SwarmMath.NearestIndex(p, navOrigin, navCell, navW, navH)];
                 var crowd = math.saturate(CountNeighbors(i, p) / densityReference);
                 var slow = math.max(minSpeedFactor, 1f - densitySlowdown * crowd);

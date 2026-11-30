@@ -3,6 +3,14 @@ using UnityEngine;
 
 namespace MS2026.Fortress
 {
+    /// <summary>綱引きの結果。</summary>
+    public enum BossTugResult
+    {
+        Win,
+        Lose,
+        Timeout
+    }
+
     /// <summary>
     /// ボス戦の今の様子（2026-11-15）。HUD・ウェーブの係・テストはここを読む。
     /// 決めるのは Host（オフラインでは自分）。部位の残り・コアに届いたか・最後の握りが終わったかを、ウェーブの係が流れ（<see cref="WaveFlow"/>）に渡す。
@@ -54,6 +62,27 @@ namespace MS2026.Fortress
         /// <summary>今の画面のまわりの暗さ（0〜1）。</summary>
         public static float FinaleDim { get; internal set; }
 
+        /// <summary>今の大技の段階（休み・鏡・綱引き。2026-11-26 ユーザー決定）。</summary>
+        public static BossMovePhase MovePhase { get; internal set; }
+
+        /// <summary>今の大技の段階に入ってからの秒数。</summary>
+        public static float MovePhaseTime { get; internal set; }
+
+        /// <summary>綱引きのゲージ（−1 負け 〜 +1 勝ち）。</summary>
+        public static float TugGauge { get; internal set; }
+
+        /// <summary>綱引きの残り秒数（綱引きの最中だけ）。</summary>
+        public static float TugSecondsLeft { get; internal set; }
+
+        /// <summary>残りの目玉を守っているか（新しい大技が出るまで）。</summary>
+        public static bool PartsGuarded { get; internal set; }
+
+        /// <summary>大技が始まった（大技, その大技の1回目か）。全員のPCで。HUD が帯を出す。</summary>
+        public static event Action<BossMove, bool> MoveStarted;
+
+        /// <summary>綱引きが終わった（結果, 勝ったときいちばん握った人。分からなければ −1）。全員のPCで。</summary>
+        public static event Action<BossTugResult, int> TugEnded;
+
         /// <summary>部位が壊れた（部位の番号, 壊した人。分からなければ −1）。全員のPCで。</summary>
         public static event Action<int, int> PartBroken;
 
@@ -68,6 +97,10 @@ namespace MS2026.Fortress
         internal static void RaisePartBroken(int index, int player) => PartBroken?.Invoke(index, player);
 
         internal static void RaiseReached() => Reached?.Invoke();
+
+        internal static void RaiseMoveStarted(BossMove move, bool firstTime) => MoveStarted?.Invoke(move, firstTime);
+
+        internal static void RaiseTugEnded(BossTugResult result, int bestPlayer) => TugEnded?.Invoke(result, bestPlayer);
 
         internal static void RaiseDefeated() => Defeated?.Invoke();
 
@@ -87,6 +120,11 @@ namespace MS2026.Fortress
             FinaleStage = BossFinaleStage.None;
             FinaleFlash = 0f;
             FinaleDim = 0f;
+            MovePhase = BossMovePhase.Rest;
+            MovePhaseTime = 0f;
+            TugGauge = 0f;
+            TugSecondsLeft = 0f;
+            PartsGuarded = false;
             Array.Clear(Gauges, 0, Gauges.Length);
         }
 
@@ -97,6 +135,8 @@ namespace MS2026.Fortress
             PartBroken = null;
             Reached = null;
             Defeated = null;
+            MoveStarted = null;
+            TugEnded = null;
         }
     }
 }

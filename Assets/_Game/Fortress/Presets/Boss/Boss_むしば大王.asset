@@ -20,59 +20,106 @@ MonoBehaviour:
   bulletSprite: {fileID: 0}
   bodyRadius01: 0.17
   bodySpriteScale: 1.25
+  art:
+    bodyMouthClosed: {fileID: 21300000, guid: b823bc2ae9db422eaf8c55ea046b4037, type: 3}
+    bodyMouthOpen: {fileID: 21300000, guid: c1983a9038524360a2f229b82fbec560, type: 3}
+    bodyWidth: 3.46
+    bodyOffset: {x: 0, y: 0}
+    legs:
+    - sprite: {fileID: 21300000, guid: 1d05a2d6859d44358c11d289f5788086, type: 3}
+      offset: {x: 0.06, y: -0.84}
+      width: 0.49
+      wiggleDegrees: 4
+      wigglePerSecond: 0.64
+    - sprite: {fileID: 21300000, guid: 6375672f6e04457da6334ec9063ce8bc, type: 3}
+      offset: {x: 0.53, y: -0.73}
+      width: 0.5
+      wiggleDegrees: 4
+      wigglePerSecond: 0.7
+    - sprite: {fileID: 21300000, guid: c55876e576a54a78a0984fd966270812, type: 3}
+      offset: {x: 0.99, y: -0.64}
+      width: 0.4
+      wiggleDegrees: 4
+      wigglePerSecond: 0.6
+    aura:
+      sprite: {fileID: 21300000, guid: 1c69e30a00204b989fa221c98bd073f6, type: 3}
+      offset: {x: 0.11, y: 0.03}
+      width: 3.28
+      wiggleDegrees: 0
+      wigglePerSecond: 0.65
+    auraPulse: 0.025
+    hitCenter: {x: 0.06, y: -0.06}
+    hitSize: {x: 3.27, y: 1.85}
+    eye: {fileID: 21300000, guid: f974c9f97f1c4ea79750148da6ea68a4, type: 3}
+    eyeClosed: {fileID: 21300000, guid: 682e84973cb44d7e97d54c51827cf2c4, type: 3}
+    eyeSpriteScale: 2.1
+    eyeGlowColor: {r: 1, g: 0.32, b: 0.86, a: 0.75}
+    eyeGlowSize: 1.9
+    eyeOrbitCenter: {x: -1.71, y: 0.08}
+    eyeOrbitRadius: 0.84
+    eyeOrbitDegreesPerSecond: -52
+    mouth: {x: -0.93, y: -0.49}
+    tongue: {fileID: 21300000, guid: 632adfc3eeee4305a82390cbb5549448, type: 3}
+    tongueThickness: 0.35
+    frontExtent: 2.78
+    backExtent: 1.8
+  mouth:
+    enabled: 1
+    firstDelaySeconds: 2.2
+    intervalMin: 2.8
+    intervalMax: 3.4
+    spawnCount: 5
+    spawnSpread: 0.8
+    openSeconds: 0.55
+    colorGermEvery: 5
+    colorGermTypes:
+    - {fileID: 11400000, guid: 41aa335fee504ecdb952fc5554fad604, type: 2}
+    - {fileID: 11400000, guid: 7b43c0db514149b0953146adec457429, type: 2}
+    - {fileID: 11400000, guid: 0abd30168f9e481f8beb0028bc2a5234, type: 2}
+    - {fileID: 11400000, guid: d688a573af30409cba37901a39e9d5cd, type: 2}
+    laneUntil01: 0.25
   parts:
-  - label: "\u7832\u53E3\uFF08\u4E0A\uFF09"
-    kind: 0
-    offset: {x: -0.57, y: 0.73}
-    radius: 0.2
+  - label: "目玉（上）"
+    kind: 2
+    offset: {x: 0, y: 0}
+    orbitStartDegrees: 94
+    radius: 0.23
     maxHealth: 80
     firstDelaySeconds: 1.2
-    intervalMin: 2.2
-    intervalMax: 3
+    intervalMin: 2.6
+    intervalMax: 3.6
     bulletTravelSeconds: 6
-    bulletDamage: 3
+    bulletDamage01: 0.02
     bulletHealth: 0.6
     bulletRadius: 0.45
     spawnCount: 5
     spawnSpread: 0.8
-  - label: "\u83CC\u306E\u53E3\uFF08\u4E0A\uFF09"
-    kind: 1
-    offset: {x: -0.95, y: 0.27}
-    radius: 0.18
-    maxHealth: 70
-    firstDelaySeconds: 2.4
-    intervalMin: 3
-    intervalMax: 3.8
-    bulletTravelSeconds: 6
-    bulletDamage: 3
-    bulletHealth: 0.6
-    bulletRadius: 0.45
-    spawnCount: 5
-    spawnSpread: 0.8
-  - label: "\u83CC\u306E\u53E3\uFF08\u4E0B\uFF09"
-    kind: 1
-    offset: {x: -0.95, y: -0.27}
-    radius: 0.18
-    maxHealth: 70
-    firstDelaySeconds: 4
-    intervalMin: 3
-    intervalMax: 3.8
-    bulletTravelSeconds: 6
-    bulletDamage: 3
-    bulletHealth: 0.6
-    bulletRadius: 0.45
-    spawnCount: 5
-    spawnSpread: 0.8
-  - label: "\u7832\u53E3\uFF08\u4E0B\uFF09"
-    kind: 0
-    offset: {x: -0.57, y: -0.73}
-    radius: 0.2
+  - label: "目玉（右）"
+    kind: 2
+    offset: {x: 0, y: 0}
+    orbitStartDegrees: -26
+    radius: 0.23
     maxHealth: 80
-    firstDelaySeconds: 2.8
-    intervalMin: 2.2
-    intervalMax: 3
+    firstDelaySeconds: 2.4
+    intervalMin: 2.6
+    intervalMax: 3.6
     bulletTravelSeconds: 6
-    bulletDamage: 3
+    bulletDamage01: 0.02
+    bulletHealth: 0.6
+    bulletRadius: 0.45
+    spawnCount: 5
+    spawnSpread: 0.8
+  - label: "目玉（左下）"
+    kind: 2
+    offset: {x: 0, y: 0}
+    orbitStartDegrees: -146
+    radius: 0.23
+    maxHealth: 80
+    firstDelaySeconds: 3.6
+    intervalMin: 2.6
+    intervalMax: 3.6
+    bulletTravelSeconds: 6
+    bulletDamage01: 0.02
     bulletHealth: 0.6
     bulletRadius: 0.45
     spawnCount: 5

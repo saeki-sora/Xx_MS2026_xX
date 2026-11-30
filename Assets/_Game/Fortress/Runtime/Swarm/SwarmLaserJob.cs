@@ -79,7 +79,7 @@ namespace MS2026.Fortress
                         var j = cellItems[k];
                         var tp = types[typeIdx[j]];
                         var reach = blast.radius + math.max(tp.radius, tp.hitRadius);
-                        if (math.distancesq(pos[j], blast.center) > reach * reach || hp[j] <= 0f)
+                        if (math.distancesq(pos[j], blast.center) > reach * reach || hp[j] <= 0f || !CanHit(tp, blast.owner))
                         {
                             continue;
                         }
@@ -122,9 +122,9 @@ namespace MS2026.Fortress
                         var t = lengthSq > 1e-8f ? math.clamp(math.dot(p - a, ab) / lengthSq, 0f, 1f) : 0f;
                         var tp = types[typeIdx[j]];
                         var reach = beam.halfWidth + math.max(tp.radius, tp.hitRadius);
-                        if (math.distancesq(p, a + ab * t) > reach * reach)
+                        if (math.distancesq(p, a + ab * t) > reach * reach || !CanHit(tp, beam.owner))
                         {
-                            continue;
+                            continue; // 色つき菌は持ち主以外の攻撃をすり抜ける（貫通の数にも数えない）
                         }
 
                         if (!limited)
@@ -166,6 +166,9 @@ namespace MS2026.Fortress
                 Hit(hitIdx[n], beam.owner, damage);
             }
         }
+
+        /// <summary>この敵に、この人の攻撃が効くか（色つき菌は持ち主の攻撃だけ）。</summary>
+        private static bool CanHit(in SwarmTypeParams tp, int owner) => tp.onlyOwnerPlusOne == 0 || tp.onlyOwnerPlusOne == owner + 1;
 
         private void Hit(int j, int owner, float damage)
         {

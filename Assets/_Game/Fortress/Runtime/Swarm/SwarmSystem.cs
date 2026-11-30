@@ -391,6 +391,7 @@ namespace MS2026.Fortress
             _stats.navigationMs = Mathf.Lerp(_stats.navigationMs, _lastNavMs, 0.2f);
 
             UpdateShields(Mathf.Min(Time.deltaTime, _settings.maxFrameDelta));
+            UpdateTrackedAgents();
 
             // ジョブが止まっていて配列を読める最後の瞬間。ネット同期(位置の配信・途中参加者への全体送信)はここで読む。
             StorageReadable?.Invoke();
@@ -950,8 +951,10 @@ namespace MS2026.Fortress
                     blinkSwell = explodes ? bomb.blinkSwell : 0f,
                     spiralRadius = spirals ? spiral.radius : 0f,
                     spiralAngularSpeed = spirals ? spiral.turnsPerSecond * Mathf.PI * 2f : 0f,
-                    spiralMixDirections = spirals && spiral.mixDirections ? 1 : 0
+                    spiralMixDirections = spirals && spiral.mixDirections ? 1 : 0,
+                    onlyOwnerPlusOne = definition.onlyPlayer >= 0 && definition.onlyPlayer <= 3 ? definition.onlyPlayer + 1 : 0
                 };
+                ApplyLane(t, definition);
             }
 
             RefreshShieldTypes();
