@@ -43,9 +43,6 @@ namespace MS2026.Fortress.EditorTools
         private float _previewLoop = 10f;
         private GUIStyle _footer;
 
-        /// <summary>選んでいる群れの出始める時刻（無ければ null）。</summary>
-        public float? SelectedTime { get; private set; }
-
         public void Draw(WavePlan plan, SerializedObject serialized, int index, EnemySpawnDirector director, HashSet<string> knownIds, List<WavePlanIssue> issues, Action repaint)
         {
             var wave = plan.Get(index);
@@ -92,7 +89,6 @@ namespace MS2026.Fortress.EditorTools
             if (wave.IsBossWave)
             {
                 DrawBossPage(plan, serialized, element, wave, index, final);
-                SelectedTime = null;
                 return;
             }
 
@@ -103,7 +99,9 @@ namespace MS2026.Fortress.EditorTools
             _metrics.Draw(target, wave, element.FindPropertyRelative("targetKills"), ctx, issues.Where(i => i.Wave == index).ToList(), _state);
             if (Application.isPlaying)
             {
-                EditorGUILayout.LabelField("Play 中: 直すと次の周から出ます。湧き位置を動かした変更は、Play を止めると戻ります。", EditorStyles.wordWrappedMiniLabel);
+                // くり返さないウェーブには「次の周」が無い。直した行は、このウェーブが次に始まるとき（次の Play）から出る。
+                var when = wave.repeatUntilCleared ? "直すと次の周から出ます" : "くり返さないウェーブなので、直した行は次にこのウェーブが始まるとき（次の Play）から出ます";
+                EditorGUILayout.LabelField($"Play 中: {when}。湧き位置を動かした変更は、Play を止めると戻ります。", EditorStyles.wordWrappedMiniLabel);
             }
 
             DrawBody(target, ctx, wave, director, index);
@@ -115,9 +113,6 @@ namespace MS2026.Fortress.EditorTools
 
             WaveMapDrag.DrawGhost(_state, target);
             FinishEvent(e);
-
-            var selected = _state.SelectedIndex;
-            SelectedTime = selected >= 0 && selected < target.List.Count ? target.List[selected]?.triggerTime : null;
         }
 
         /// <summary>試しに流すのをやめる（ページを離れたとき・Play に入ったとき）。</summary>
