@@ -122,6 +122,10 @@ namespace MS2026.Stage
         [Tooltip("各カメラから見て、コアと反対側の画面の端（敵が出てくる所）だけを暗い靄にして、その中を夜の見え方にする。")]
         public MS2026.Fortress.EdgeMistSettings edgeMist = new MS2026.Fortress.EdgeMistSettings();
 
+        // ── シール（スキルで光る・焦げる） ──（見出しは StageLookProfileEditor が日本語で出す）
+        [Tooltip("障害物に貼るシールの光り方・焦げ方・見え方。")]
+        public StickerLookSettings stickers = new StickerLookSettings();
+
         private static StageLookProfile _fallback;
 
         /// <summary>今のステージの設定。StageRoot が無いシーンでは既定値のコピー。</summary>
@@ -182,6 +186,8 @@ namespace MS2026.Stage
             {
                 MS2026.Fortress.EdgeMistLook.Settings = edgeMist;
             }
+
+            (stickers ??= new StickerLookSettings()).ApplyGlobals();
         }
     }
 }

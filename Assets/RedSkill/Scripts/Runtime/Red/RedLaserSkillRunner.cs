@@ -255,6 +255,11 @@ namespace MS2026.Skills.Red
             }
 
             UpdateImpactFeedback(direction, dt);
+            if (_phase == Phase.Firing)
+            {
+                ReportSurfaceHits();
+            }
+
             var glowScale = GlowLaneScale;
             if (glowScale > 0f)
             {
@@ -620,6 +625,21 @@ namespace MS2026.Skills.Red
                 else
                 {
                     hit.Target.ApplyLaserDamage(amount, tuning);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 壁に当たって止まっている筋の当たった点を、障害物のシールへ知らせる（各PCが自分で。通信しない）。
+        /// 見た目用の太い筋（_glowLanes）は使わない。
+        /// </summary>
+        private void ReportSurfaceHits()
+        {
+            for (var lane = 0; lane < _lanes.Count; lane++)
+            {
+                if (_lanes.Blocked[lane])
+                {
+                    SkillSurfaceHits.Report(_lanes.HitPoint[lane], SkillSurfaceHitKind.Sustained, Turret.playerIndex);
                 }
             }
         }

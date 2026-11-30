@@ -514,6 +514,8 @@ namespace MS2026.Fortress
                 // 反射点も軌跡に加え、角を斜めに横切る線を防ぐ。
                 _trail.AddPosition(new Vector3(position.x, position.y, transform.position.z));
                 PlayFlash(new Vector3(position.x, position.y, transform.position.z));
+                // はね返った点を障害物のシールへ知らせる（一回だけの当たり。各PCが自分で。通信しない）。
+                SkillSurfaceHits.Report(nearest.point, SkillSurfaceHitKind.Pulse, _attacker != null ? _attacker.playerIndex : -1);
                 PlayShake(_bounceShake);
                 distance = Mathf.Max(0f, distance - nearest.distance - Skin);
                 _direction = Vector2.Reflect(_direction, nearest.normal).normalized;

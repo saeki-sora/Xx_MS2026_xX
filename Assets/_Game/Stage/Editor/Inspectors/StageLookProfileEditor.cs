@@ -153,6 +153,36 @@ namespace MS2026.Stage.EditorTools
                 ("edgeMist.beamReveal", "光だまりで元の色を見せる量"),
                 ("edgeMist.enemyRimColor", "靄の中の敵の縁の光の色"),
                 ("edgeMist.enemyRimWidth", "縁の光の太さ")
+            }),
+            ("シール（スキルで光る・焦げる）", new[]
+            {
+                ("stickers.glowPerSecond", "光る速さ"),
+                ("stickers.coolPerSecond", "冷める速さ"),
+                ("stickers.burnStartGlow", "焦げ始める光り"),
+                ("stickers.burnPerSecond", "焦げる速さ"),
+                ("stickers.pulseGlow", "一回の当たりで光る量（黄色の矢）"),
+                ("stickers.pulseBurn", "一回の当たりで焦げる量（黄色の矢）"),
+                ("stickers.sustainedRadius", "当たり続けるスキルが届く半径（m）"),
+                ("stickers.pulseRadius", "一回の当たりが届く半径（m）")
+            }),
+            ("シールの見え方", new[]
+            {
+                ("stickers.borderWidthPx", "白いふちの太さ（px）"),
+                ("stickers.borderColor", "白いふちの色"),
+                ("stickers.paperShineEverySeconds", "紙: 光の帯の間隔（秒）"),
+                ("stickers.paperShineSeconds", "紙: 光の帯が横切る長さ（秒）"),
+                ("stickers.holoCyclesPerSecond", "ホログラム: 虹色が流れる速さ"),
+                ("stickers.holoTwinklePerSecond", "ホログラム: 星がまたたく速さ"),
+                ("stickers.puffyBevelPx", "ぷっくり: ふちの盛り上がりの幅（px）"),
+                ("stickers.puffyShadowOffset", "ぷっくり: 影のずれ"),
+                ("stickers.puffyGlintEverySeconds", "ぷっくり: つやが光る間隔（秒）"),
+                ("stickers.paperGlowColor", "紙が光る色"),
+                ("stickers.holoGlowColor", "ホログラムが光る色"),
+                ("stickers.puffyGlowColor", "ぷっくりが光る色"),
+                ("stickers.scorchColor", "焦げの色"),
+                ("stickers.paperTanColor", "紙のふちが黄ばむ色"),
+                ("stickers.emberColor", "ぷっくりの熱いひびの色"),
+                ("stickers.holoWarnShare", "ホログラムの割合の目安（超えたら知らせる）")
             })
         };
 
