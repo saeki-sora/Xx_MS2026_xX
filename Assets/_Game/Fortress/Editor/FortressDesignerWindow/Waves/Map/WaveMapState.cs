@@ -48,6 +48,9 @@ namespace MS2026.Fortress.EditorTools
 
         public double NoticeUntil;
 
+        /// <summary>ドラッグ中にマウスを独り占めする番号（ページが毎回の描画のはじめに入れる）。</summary>
+        public int ControlId;
+
         public WaveMapDragKind DragKind;
         public EnemyTypeDefinition DragType;
         public int DragIndex = -1;
@@ -74,8 +77,24 @@ namespace MS2026.Fortress.EditorTools
 
         public string CurrentNotice => Notice != null && EditorApplication.timeSinceStartup < NoticeUntil ? Notice : null;
 
+        /// <summary>運び始める（マウスを独り占めにする）。</summary>
+        public void StartDrag(WaveMapDragKind kind, int index, float startValue)
+        {
+            DragKind = kind;
+            DragIndex = index;
+            DragStartMouse = Event.current.mousePosition;
+            DragStartValue = startValue;
+            DragMoved = false;
+            GUIUtility.hotControl = ControlId;
+        }
+
         public void EndDrag()
         {
+            if (GUIUtility.hotControl == ControlId)
+            {
+                GUIUtility.hotControl = 0;
+            }
+
             DragKind = WaveMapDragKind.None;
             DragType = null;
             DragIndex = -1;

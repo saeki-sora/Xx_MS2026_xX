@@ -53,6 +53,15 @@ namespace MS2026.Fortress.EditorTools
         /// <summary>「→ 右（Spawn_2）」。</summary>
         public string LongLabel(string spawnId) => $"{Label(spawnId)}（{(string.IsNullOrEmpty(spawnId) ? "湧き位置なし" : spawnId)}）";
 
+        /// <summary>群れ1つの説明（「5.0〜11.0秒｜→ 右（Spawn_2）｜バイキン ×35（6秒かけて＝0.18秒おき）」）。</summary>
+        public string Describe(EnemySpawnEntry entry)
+        {
+            var start = EnemyWaveStats.StartTime(entry);
+            var end = EnemyWaveStats.EndTime(entry);
+            var time = end - start < 0.05f ? $"{start:0.0}秒" : $"{start:0.0}〜{end:0.0}秒";
+            return $"{time}｜{LongLabel(entry.spawnPointId)}｜{WaveTimelinePanel.TypeName(entry.enemyType)} ×{entry.count}{WaveEntryToolbar.Pace(entry)}";
+        }
+
         public bool Has(string spawnId) => spawnId != null && Spawns.ContainsKey(spawnId);
 
         public static WaveMapContext FromScene(EnemySpawnDirector director)
