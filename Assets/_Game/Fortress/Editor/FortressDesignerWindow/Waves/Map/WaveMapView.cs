@@ -346,15 +346,33 @@ namespace MS2026.Fortress.EditorTools
             }
         }
 
-        /// <summary>ホイールで数を ±1（Shift で ±5）。地図と時間の帯で使う。</summary>
+        // 続けて回したホイールを Ctrl+Z 1回にまとめるための覚え（同じ群れを、間を空けずに回している間）。
+        private static UnityEngine.Object _wheelOwner;
+        private static EnemySpawnEntry _wheelEntry;
+        private static int _wheelGroup = -1;
+        private static double _wheelAt;
+
+        /// <summary>これより間を空けずに同じ群れを回したら、前の回しと同じ Ctrl+Z にまとめる（秒）。</summary>
+        private const double WheelMergeSeconds = 0.6;
+
+        /// <summary>ホイールで数を ±1（Shift で ±5）。地図と時間の帯で使う。続けて回した分は Ctrl+Z 1回で戻る。</summary>
         public static void ChangeCount(WaveEntriesTarget target, int index, Event e)
         {
             var step = (e.delta.y < 0f ? 1 : -1) * (e.shift ? 5 : 1);
-            target.Modify("数を変える", () =>
+            var entry = target.List[index];
+            var now = EditorApplication.timeSinceStartup;
+            var continuing = _wheelGroup >= 0 && _wheelOwner == target.Owner && ReferenceEquals(_wheelEntry, entry) && now - _wheelAt < WheelMergeSeconds;
+            if (!continuing)
             {
-                var entry = target.List[index];
-                entry.count = Mathf.Clamp(entry.count + step, 1, 999);
-            });
+                Undo.IncrementCurrentGroup();
+                _wheelGroup = Undo.GetCurrentGroup();
+                _wheelOwner = target.Owner;
+                _wheelEntry = entry;
+            }
+
+            target.Modify("数を変える", () => entry.count = Mathf.Clamp(entry.count + step, 1, 999));
+            Undo.CollapseUndoOperations(_wheelGroup);
+            _wheelAt = now;
         }
 
         private int PillAt(Vector2 mouse)
