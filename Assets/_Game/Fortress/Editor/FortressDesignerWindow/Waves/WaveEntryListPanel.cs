@@ -171,7 +171,7 @@ namespace MS2026.Fortress.EditorTools
             element.FindPropertyRelative("timing").enumValueIndex = (int)mode;
         }
 
-        private static string IntervalNote(EnemySpawnEntry entry)
+        internal static string IntervalNote(EnemySpawnEntry entry)
         {
             if (entry.count <= 1)
             {
