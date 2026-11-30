@@ -50,5 +50,17 @@ namespace MS2026.Fortress.Tests.EditMode
             Assert.AreEqual(20f, EnemyWaveStats.TickStep(150f, 10), 1e-4f);
             Assert.AreEqual(0.5f, EnemyWaveStats.TickStep(4f, 10), 1e-4f);
         }
+
+        private static EnemySpawnEntry D(float time, int count, float seconds) =>
+            new EnemySpawnEntry { triggerTime = time, spawnPointId = "A", count = count, timing = EnemySpawnTiming.Duration, durationSeconds = seconds };
+
+        [Test]
+        public void PeakSpawns_CountsTheBusiestWindow()
+        {
+            // 0〜6秒に35体ずつ2行（同時）＋ 9秒に爆弾4体（2秒）: 2秒の窓に 1行あたり12体 × 2行 = 24
+            var rows = new List<EnemySpawnEntry> { D(0f, 35, 6f), D(0f, 35, 6f), D(9f, 4, 2f) };
+            Assert.AreEqual(24, EnemyWaveStats.PeakSpawns(rows, 2f));
+            Assert.AreEqual(0, EnemyWaveStats.PeakSpawns(new List<EnemySpawnEntry>(), 2f));
+        }
     }
 }
