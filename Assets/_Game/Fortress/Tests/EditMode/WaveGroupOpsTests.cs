@@ -73,6 +73,27 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
+        public void NearestByAngle_SameAnswerWhateverTheOrder()
+        {
+            // A は角度ぴったり・距離ずれ大、B は 0.9° ずれ・距離ずれ中、C は 1.8° ずれ・距離ぴったり。
+            // 一番近い角度（A）から 1° 以内は A と B だけ → 距離が近い B。並び順で答えが変わってはいけない。
+            Vector2 At(float deg, float r) => new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) * r;
+            var a = ("A", At(0f, 15f));
+            var b = ("B", At(0.9f, 13f));
+            var c = ("C", At(1.8f, 10f));
+            foreach (var order in new[] { new[] { a, b, c }, new[] { c, b, a }, new[] { b, a, c }, new[] { c, a, b } })
+            {
+                var spawns = new Dictionary<string, Vector2>();
+                foreach (var (id, p) in order)
+                {
+                    spawns[id] = p;
+                }
+
+                Assert.AreEqual("B", WaveGroupOps.NearestByAngle(spawns, Vector2.zero, 0f, 10f), string.Join(",", order.Select(o => o.Item1)));
+            }
+        }
+
+        [Test]
         public void Opposite_NoOtherPoint_AddsNothing()
         {
             var spawns = new Dictionary<string, Vector2> { ["Only"] = new Vector2(0f, 30f) };

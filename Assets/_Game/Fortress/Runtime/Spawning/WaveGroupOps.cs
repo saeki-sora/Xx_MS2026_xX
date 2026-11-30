@@ -31,13 +31,14 @@ namespace MS2026.Fortress
         /// </summary>
         public static string NearestByAngle(IReadOnlyDictionary<string, Vector2> spawns, Vector2 core, float targetAngleDeg, float targetDistance, string excludeId = null)
         {
-            string best = null;
-            float bestOff = float.MaxValue, bestDistanceError = float.MaxValue;
             if (spawns == null)
             {
                 return null;
             }
 
+            // 1回目で一番小さい角度のずれを求め、2回目でそこから 1° 以内の物を距離で比べる（並び順で答えが変わらない）。
+            var candidates = new List<(string id, float off, float distanceError)>();
+            var minOff = float.MaxValue;
             foreach (var pair in spawns)
             {
                 if (pair.Key == excludeId)
@@ -52,17 +53,36 @@ namespace MS2026.Fortress
                 }
 
                 var off = Mathf.Abs(Mathf.DeltaAngle(WaveMapLayout.AngleDeg(fromCore), targetAngleDeg));
-                var distanceError = Mathf.Abs(fromCore.magnitude - targetDistance);
-                var better = off < bestOff - 1f || (off <= bestOff + 1f && distanceError < bestDistanceError);
-                if (best == null || better)
+                candidates.Add((pair.Key, off, Mathf.Abs(fromCore.magnitude - targetDistance)));
+                minOff = Mathf.Min(minOff, off);
+            }
+
+            if (candidates.Count == 0 || minOff > MaxAngleError)
+            {
+                return null;
+            }
+
+            string best = null;
+            float bestOff = 0f, bestDistanceError = float.MaxValue;
+            foreach (var (id, off, distanceError) in candidates)
+            {
+                if (off > minOff + 1f || off > MaxAngleError)
                 {
-                    best = pair.Key;
+                    continue;
+                }
+
+                // 距離も同じなら、角度が近い方 → ID の若い方（どの順でも同じ答え）。
+                var better = best == null || distanceError < bestDistanceError ||
+                             (distanceError == bestDistanceError && (off < bestOff || (off == bestOff && string.CompareOrdinal(id, best) < 0)));
+                if (better)
+                {
+                    best = id;
                     bestOff = off;
                     bestDistanceError = distanceError;
                 }
             }
 
-            return best != null && bestOff <= MaxAngleError ? best : null;
+            return best;
         }
 
         public static GroupOpResult Opposite(EnemySpawnEntry source, IReadOnlyList<EnemySpawnEntry> entries, IReadOnlyDictionary<string, Vector2> spawns, Vector2 core) =>
