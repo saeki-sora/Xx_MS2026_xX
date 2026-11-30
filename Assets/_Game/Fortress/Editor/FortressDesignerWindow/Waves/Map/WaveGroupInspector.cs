@@ -48,15 +48,16 @@ namespace MS2026.Fortress.EditorTools
             EditorGUIUtility.labelWidth = 74f;
             try
             {
+                // スライダーの右端（200・30秒・60秒）は、ホイールや時間の帯でそれより大きくした値まで広げる（触っただけで縮めない）。
                 EditorGUI.BeginChangeCheck();
-                var count = EditorGUI.IntSlider(Next(Line), new GUIContent("数", "この群れで出す数。"), entry.count, 1, 200);
+                var count = EditorGUI.IntSlider(Next(Line), new GUIContent("数", "この群れで出す数。"), entry.count, 1, Mathf.Max(200, entry.count));
                 if (EditorGUI.EndChangeCheck())
                 {
                     target.Modify("数を変える", () => entry.count = count, keepFocus: true);
                 }
 
                 EditorGUI.BeginChangeCheck();
-                var seconds = EditorGUI.Slider(Next(Line), new GUIContent("かける秒数", "1体目から最後の1体までの秒数。0 なら全部同時。"), EnemyWaveStats.Duration(entry), 0f, 30f);
+                var seconds = EditorGUI.Slider(Next(Line), new GUIContent("かける秒数", "1体目から最後の1体までの秒数。0 なら全部同時。"), EnemyWaveStats.Duration(entry), 0f, Mathf.Max(30f, Mathf.Ceil(EnemyWaveStats.Duration(entry))));
                 if (EditorGUI.EndChangeCheck())
                 {
                     var snapped = WaveMapState.Snap(seconds);
@@ -64,7 +65,7 @@ namespace MS2026.Fortress.EditorTools
                 }
 
                 EditorGUI.BeginChangeCheck();
-                var start = EditorGUI.Slider(Next(Line), new GUIContent("出始める時刻", "ウェーブが始まってから何秒後に、1体目を出すか。"), entry.triggerTime, 0f, 60f);
+                var start = EditorGUI.Slider(Next(Line), new GUIContent("出始める時刻", "ウェーブが始まってから何秒後に、1体目を出すか。"), entry.triggerTime, 0f, Mathf.Max(60f, Mathf.Ceil(entry.triggerTime)));
                 if (EditorGUI.EndChangeCheck())
                 {
                     var snapped = WaveMapState.Snap(start);
