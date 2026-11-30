@@ -8,7 +8,7 @@ namespace MS2026.Fortress
     /// 「この時刻までに何体出ているはずか」で数えるので、間隔がフレームより短くても1フレームに何体でも出せる
     /// （以前は1体ごとに WaitForSeconds で待っていたため、60fps だと1秒に60体までしか出ず、書いた秒数より遅れた）。
     /// くり返すときは「最後の1体が出た時刻 + くり返すまでの秒数」から次の周を始める（以前は最後の行が湧き始めた時刻からで、周が重なっていた）。
-    /// 行の中身は <see cref="Begin"/> のときに写す（Play 中に表を変えても、今の周は書き換わらない。次に始めたときから反映）。
+    /// 行の中身は <see cref="Begin"/> のときと、くり返しで次の周に入るときに写す（Play 中に表を変えても、今の周は書き換わらない。次の周から反映）。
     /// </summary>
     public sealed class WaveSpawnClock
     {
@@ -20,6 +20,7 @@ namespace MS2026.Fortress
 
         private readonly List<EnemySpawnEntry> _entries = new List<EnemySpawnEntry>();
         private readonly List<int> _spawned = new List<int>();
+        private IReadOnlyList<EnemySpawnEntry> _source;
         private float _cycleLength;
         private bool _loop;
         private float _loopGap;
@@ -44,27 +45,16 @@ namespace MS2026.Fortress
         /// </summary>
         public void Begin(IReadOnlyList<EnemySpawnEntry> entries, bool loop, float loopGap, float startTime = 0f)
         {
-            _entries.Clear();
-            _spawned.Clear();
-            if (entries != null)
-            {
-                foreach (var entry in entries)
-                {
-                    if (entry != null && entry.count > 0)
-                    {
-                        _entries.Add(entry.Clone());
-                    }
-                }
-            }
-
-            _cycleLength = EnemyWaveStats.LastSpawnTime(_entries);
+            _source = entries;
+            CopyFromSource();
             _loop = loop;
             _loopGap = Mathf.Max(0f, loopGap);
             startTime = Mathf.Max(0f, startTime);
-            foreach (var entry in _entries)
+            for (var i = 0; i < _entries.Count; i++)
             {
+                var entry = _entries[i];
                 // 途中から始めるときは、それより前に湧き始める行を「出し終えた」扱いにする（その周だけ）。
-                _spawned.Add(entry.triggerTime < startTime - 1e-4f ? entry.count : 0);
+                _spawned[i] = entry.triggerTime < startTime - 1e-4f ? entry.count : 0;
             }
 
             CycleTime = startTime;
@@ -113,10 +103,8 @@ namespace MS2026.Fortress
                 // 次の周へ（余った時間は持ち越す。重いフレームで一気に進んでも数がずれない）。
                 CycleTime -= period;
                 Cycle++;
-                for (var i = 0; i < _spawned.Count; i++)
-                {
-                    _spawned[i] = 0;
-                }
+                // 行は周ごとに写し直す（Play 中に要塞デザイナーで直した行が、次の周から出る）。
+                CopyFromSource();
             }
 
             TotalSpawned += added;
@@ -139,6 +127,26 @@ namespace MS2026.Fortress
             }
 
             return added;
+        }
+
+        // 元の並びから、数のある行を写す（出した数は 0 から）。周の長さも計算し直す。
+        private void CopyFromSource()
+        {
+            _entries.Clear();
+            _spawned.Clear();
+            if (_source != null)
+            {
+                foreach (var entry in _source)
+                {
+                    if (entry != null && entry.count > 0)
+                    {
+                        _entries.Add(entry.Clone());
+                        _spawned.Add(0);
+                    }
+                }
+            }
+
+            _cycleLength = EnemyWaveStats.LastSpawnTime(_entries);
         }
 
         private bool AllSpawned()

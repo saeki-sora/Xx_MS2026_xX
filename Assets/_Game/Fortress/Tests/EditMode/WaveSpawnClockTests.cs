@@ -80,5 +80,38 @@ namespace MS2026.Fortress.Tests.EditMode
             clock.Advance(1f, output);
             Assert.LessOrEqual(output.Count, 1 + (int)(1f / WaveSpawnClock.MinLoopPeriod));
         }
+
+        [Test]
+        public void EditedDuringPlay_TakesEffectFromTheNextCycle()
+        {
+            var rows = new List<EnemySpawnEntry> { ByDuration(0f, 2, 1f) };
+            var clock = new WaveSpawnClock();
+            clock.Begin(rows, true, 1f);
+            var output = new List<EnemySpawnEntry>();
+            clock.Advance(0.5f, output);
+            rows.Add(ByDuration(0f, 3, 0f)); // 周の途中で足す
+            clock.Advance(1.0f, output); // 1周目の終わり（1.5秒）まで
+            Assert.AreEqual(2, output.Count, "今の周は書き換わらない");
+            output.Clear();
+            clock.Advance(0.6f, output); // 2.1秒 = 2周目の 0.1秒
+            Assert.AreEqual(1 + 3, output.Count, "次の周から足した行も出る");
+        }
+
+        [Test]
+        public void EmptiedDuringPlay_WaitsAndResumesWhenRowsReturn()
+        {
+            var rows = new List<EnemySpawnEntry> { ByDuration(0f, 1, 0f) };
+            var clock = new WaveSpawnClock();
+            clock.Begin(rows, true, 0.5f);
+            var output = new List<EnemySpawnEntry>();
+            clock.Advance(0.1f, output);
+            rows.Clear();
+            clock.Advance(2f, output);
+            Assert.IsTrue(clock.IsRunning, "行が無くなっても止まらずに待つ");
+            rows.Add(ByDuration(0f, 4, 0f));
+            output.Clear();
+            clock.Advance(0.5f, output); // 周の長さ 0.5秒 → 次の周に入る
+            Assert.AreEqual(4, output.Count, "行が戻れば次の周から出る");
+        }
     }
 }
