@@ -17,6 +17,7 @@ namespace MS2026.Fortress.EditorTools
         private const float NodeRadius = 13f;
         private const float DropRadius = 18f;
         private const float PillHeight = 14f;
+        private const float PillWidth = 48f;
         private const int MaxPillsPerPoint = 3;
         private const int MaxDots = 800;
 
@@ -85,7 +86,7 @@ namespace MS2026.Fortress.EditorTools
                 var angle = WaveMapLayout.AngleDeg(ctx.Seats[i].Position - ctx.Core);
                 var from = GuiDirection(angle + half);
                 var tint = SeatTint;
-                tint.a = 0.04f + 0.2f * loads[i] / max;
+                tint.a = 0.02f + 0.1f * loads[i] / max;
                 Handles.color = tint;
                 Handles.DrawSolidArc(center, Vector3.forward, from, half * 2f, radius);
             }
@@ -199,12 +200,13 @@ namespace MS2026.Fortress.EditorTools
                 var node = toMap(ctx.Spawns[pair.Key]);
                 var inward = (toMap(ctx.Core) - node).normalized;
                 var down = inward.y >= -0.2f ? 1f : -1f;
-                var start = node + inward * (NodeRadius + 14f);
+                // 札の近い側のふちが丸のすぐ内側に来るように置く（真ん中に寄りすぎて、向かいの札と重ならないように）。
+                var start = node + new Vector2(inward.x * (NodeRadius + 4f + PillWidth * 0.5f), inward.y * (NodeRadius + 4f + PillHeight * 0.5f));
                 var sorted = pair.Value.OrderBy(i => entries[i].triggerTime).ToList();
                 for (var k = 0; k < Mathf.Min(sorted.Count, MaxPillsPerPoint); k++)
                 {
                     var c = start + new Vector2(0f, down * k * (PillHeight + 2f));
-                    _pills.Add((new Rect(c.x - 30f, c.y - PillHeight * 0.5f, 60f, PillHeight), sorted[k]));
+                    _pills.Add((new Rect(c.x - PillWidth * 0.5f, c.y - PillHeight * 0.5f, PillWidth, PillHeight), sorted[k]));
                 }
 
                 if (sorted.Count > MaxPillsPerPoint)
@@ -237,7 +239,7 @@ namespace MS2026.Fortress.EditorTools
                     DrawOutline(rect, Color.white);
                 }
 
-                GUI.Label(rect, $"{start:0.0}s ×{entry.count}", _pill);
+                GUI.Label(rect, $"{start:0.#}s ×{entry.count}", _pill);
             }
         }
 

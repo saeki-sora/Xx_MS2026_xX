@@ -17,7 +17,7 @@ namespace MS2026.Fortress.EditorTools
         public const float Height = 70f;
         private const float RulerHeight = 13f;
         private const float LaneHeight = 17f;
-        private const int MaxLanes = 3;
+        private const float MinLaneHeight = 5f;
         private const float HandleWidth = 8f;
         private const float MinBarWidth = 14f;
 
@@ -66,7 +66,10 @@ namespace MS2026.Fortress.EditorTools
                     }
 
                     var arrow = ctx.Has(entry.spawnPointId) ? WaveMapLayout.DirectionArrow(ctx.Spawns[entry.spawnPointId] - ctx.Core) : "?";
-                    GUI.Label(new Rect(rect.x + 2f, rect.y, rect.width - 4f, rect.height), $"{arrow}{entry.count}", _barLabel);
+                    if (rect.height >= 11f)
+                    {
+                        GUI.Label(new Rect(rect.x + 2f, rect.y, rect.width - 4f, rect.height), $"{arrow}{entry.count}", _barLabel);
+                    }
                 }
 
                 var head = X(playhead ?? state.ViewTime);
@@ -77,29 +80,34 @@ namespace MS2026.Fortress.EditorTools
         }
 
         // 棒の並び（出始める順に、重ならない段へ。あふれたら一番下の段に重ねる）。
+        // 棒の並び（出始める順に、重ならない段へ）。段が多いときは棒を細くして、全部の棒が見えるようにする。
         private void Layout(IReadOnlyList<EnemySpawnEntry> entries, WaveMapContext ctx, Rect area, Func<float, float> x)
         {
             _bars.Clear();
-            var laneEnds = new float[MaxLanes];
-            for (var i = 0; i < MaxLanes; i++)
-            {
-                laneEnds[i] = float.MinValue;
-            }
-
+            var laneEnds = new List<float>();
+            var placed = new List<(float x0, float x1, int lane, int index)>();
             var order = Enumerable.Range(0, entries.Count).Where(i => entries[i] != null).OrderBy(i => entries[i].triggerTime).ToList();
             foreach (var index in order)
             {
                 var entry = entries[index];
                 var x0 = x(EnemyWaveStats.StartTime(entry));
                 var x1 = Mathf.Max(x0 + MinBarWidth, x(EnemyWaveStats.EndTime(entry)));
-                var lane = 0;
-                while (lane < MaxLanes - 1 && laneEnds[lane] > x0 + 0.5f)
+                var lane = laneEnds.FindIndex(end => end <= x0 + 0.5f);
+                if (lane < 0)
                 {
-                    lane++;
+                    lane = laneEnds.Count;
+                    laneEnds.Add(float.MinValue);
                 }
 
-                laneEnds[lane] = Mathf.Max(laneEnds[lane], x1 + 2f);
-                _bars.Add((new Rect(x0, area.y + RulerHeight + 2f + lane * LaneHeight, x1 - x0, LaneHeight - 3f), index));
+                laneEnds[lane] = x1 + 2f;
+                placed.Add((x0, x1, lane, index));
+            }
+
+            var available = area.height - RulerHeight - 4f;
+            var laneHeight = Mathf.Max(MinLaneHeight, Mathf.Min(LaneHeight, available / Mathf.Max(1, laneEnds.Count)));
+            foreach (var (x0, x1, lane, index) in placed)
+            {
+                _bars.Add((new Rect(x0, area.y + RulerHeight + 2f + lane * laneHeight, x1 - x0, Mathf.Max(3f, laneHeight - 2f)), index));
             }
         }
 

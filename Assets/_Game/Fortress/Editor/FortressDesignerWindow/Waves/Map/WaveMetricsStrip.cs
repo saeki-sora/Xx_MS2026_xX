@@ -131,7 +131,7 @@ namespace MS2026.Fortress.EditorTools
                         GUI.contentColor = WarnColor;
                     }
 
-                    GUILayout.Label(summary.Text, EditorStyles.wordWrappedMiniLabel, GUILayout.MaxWidth(150));
+                    GUILayout.Label(summary.Text, EditorStyles.wordWrappedMiniLabel, GUILayout.MinWidth(120), GUILayout.MaxWidth(170));
                     GUI.contentColor = old;
                 }
             }
