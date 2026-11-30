@@ -23,6 +23,9 @@ namespace MS2026.Fortress.EditorTools
         private const float MinMapSize = 200f;
         private const float MinSideMapWidth = 340f;
 
+        /// <summary>▶ の最中に、これだけ描かれなければ止める（秒）。</summary>
+        private const double PreviewOrphanSeconds = 2.0;
+
         private readonly WaveMapState _state = new WaveMapState();
         private readonly WaveMetricsStrip _metrics = new WaveMetricsStrip();
         private readonly WaveEnemyPalette _palette = new WaveEnemyPalette();
@@ -36,6 +39,7 @@ namespace MS2026.Fortress.EditorTools
         private int _lastIndex = -1;
         private Action _repaint;
         private double _lastTick;
+        private double _lastDraw;
         private float _previewLoop = 10f;
         private GUIStyle _footer;
 
@@ -51,6 +55,7 @@ namespace MS2026.Fortress.EditorTools
             }
 
             _repaint = repaint;
+            _lastDraw = EditorApplication.timeSinceStartup;
             if (plan != _lastPlan || index != _lastIndex)
             {
                 _lastPlan = plan;
@@ -196,6 +201,13 @@ namespace MS2026.Fortress.EditorTools
         private void TickPreview()
         {
             var now = EditorApplication.timeSinceStartup;
+            if (now - _lastDraw > PreviewOrphanSeconds)
+            {
+                // しばらく描かれていない＝ウィンドウを閉じた・別のタブにした。裏で回し続けない。
+                StopPreview();
+                return;
+            }
+
             var dt = (float)Math.Min(0.1, now - _lastTick);
             _lastTick = now;
             _state.ViewTime += dt;

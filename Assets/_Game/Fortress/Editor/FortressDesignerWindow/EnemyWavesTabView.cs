@@ -43,6 +43,9 @@ namespace MS2026.Fortress.EditorTools
             AddToClassList("fd-tab-content");
             _imgui = new IMGUIContainer(OnIMGUI);
             Add(_imgui);
+
+            // ウィンドウを閉じた・タブを外した → ▶ 試しに流すのを止める（裏で回し続けない）。
+            RegisterCallback<DetachFromPanelEvent>(_ => _wavePanel.StopPreview());
         }
 
         public void Refresh()
