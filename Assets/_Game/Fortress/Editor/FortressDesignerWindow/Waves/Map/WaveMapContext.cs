@@ -117,22 +117,32 @@ namespace MS2026.Fortress.EditorTools
         }
 
         private static List<(int playerIndex, Transform transform)> _markerCache;
+        private static bool _markerDirty = true;
+        private static double _markerScannedAt;
+
+        /// <summary>Play 中は敵が出るたびにヒエラルキーが変わるので、探し直しはこの秒数に1回まで。</summary>
+        private const double PlayRescanSeconds = 1.0;
 
         // 開いているシーンの「Turret_P1」〜「Turret_P4」（番号 − 1 が playerIndex）。シーン全体を見るので、ヒエラルキーが変わるまで覚えておく（位置は毎回読む）。
         private static List<(int playerIndex, Transform transform)> FindSeatMarkers()
         {
-            if (_markerCache != null && _markerCache.All(m => m.transform != null))
+            var now = EditorApplication.timeSinceStartup;
+            var alive = _markerCache != null && _markerCache.All(m => m.transform != null);
+            var waitInPlay = Application.isPlaying && now - _markerScannedAt < PlayRescanSeconds;
+            if (alive && (!_markerDirty || waitInPlay))
             {
                 return _markerCache;
             }
 
-            EditorApplication.hierarchyChanged -= ClearMarkerCache;
-            EditorApplication.hierarchyChanged += ClearMarkerCache;
+            EditorApplication.hierarchyChanged -= MarkMarkersDirty;
+            EditorApplication.hierarchyChanged += MarkMarkersDirty;
             _markerCache = ScanSeatMarkers();
+            _markerDirty = false;
+            _markerScannedAt = now;
             return _markerCache;
         }
 
-        private static void ClearMarkerCache() => _markerCache = null;
+        private static void MarkMarkersDirty() => _markerDirty = true;
 
         private static List<(int playerIndex, Transform transform)> ScanSeatMarkers()
         {
