@@ -27,6 +27,9 @@ namespace MS2026.Fortress.EditorTools
             {
                 if (_allTypes == null || _allTypes.Any(t => t == null))
                 {
+                    // 新しい敵の種類のアセットを作ったら、札に出るよう作り直す。
+                    EditorApplication.projectChanged -= ClearTypeCache;
+                    EditorApplication.projectChanged += ClearTypeCache;
                     _allTypes = AssetDatabase.FindAssets("t:EnemyTypeDefinition")
                         .Select(guid => AssetDatabase.LoadAssetAtPath<EnemyTypeDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
                         .Where(t => t != null)
@@ -37,6 +40,8 @@ namespace MS2026.Fortress.EditorTools
                 return _allTypes;
             }
         }
+
+        private static void ClearTypeCache() => _allTypes = null;
 
         /// <summary>湧き位置の短い名前（「→ 右」）。シーンに無ければ「（シーンに無い）」。</summary>
         public string Label(string spawnId)

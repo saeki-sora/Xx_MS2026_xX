@@ -57,6 +57,9 @@ namespace MS2026.Fortress.EditorTools
         public Vector2 DragStartMouse;
         public float DragStartValue;
 
+        /// <summary>帯の棒をつかんだときの目盛り（秒/px）。ドラッグ中は変えない。</summary>
+        public float DragSecondsPerPixel;
+
         /// <summary>運んでいる間、つかんだ所から動いたか（少ししか動いていなければ「押した」扱い）。</summary>
         public bool DragMoved;
 

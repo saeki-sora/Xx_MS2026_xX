@@ -52,7 +52,7 @@ namespace MS2026.Fortress.EditorTools
                 var count = EditorGUI.IntSlider(Next(Line), new GUIContent("数", "この群れで出す数。"), entry.count, 1, 200);
                 if (EditorGUI.EndChangeCheck())
                 {
-                    target.Modify("数を変える", () => entry.count = count);
+                    target.Modify("数を変える", () => entry.count = count, keepFocus: true);
                 }
 
                 EditorGUI.BeginChangeCheck();
@@ -60,7 +60,7 @@ namespace MS2026.Fortress.EditorTools
                 if (EditorGUI.EndChangeCheck())
                 {
                     var snapped = WaveMapState.Snap(seconds);
-                    target.Modify("かける秒数を変える", () => WaveGroupOps.SetDuration(entry, snapped));
+                    target.Modify("かける秒数を変える", () => WaveGroupOps.SetDuration(entry, snapped), keepFocus: true);
                 }
 
                 EditorGUI.BeginChangeCheck();
@@ -68,7 +68,7 @@ namespace MS2026.Fortress.EditorTools
                 if (EditorGUI.EndChangeCheck())
                 {
                     var snapped = WaveMapState.Snap(start);
-                    target.Modify("群れの時刻を変える", () => WaveGroupOps.SetStart(entry, snapped));
+                    target.Modify("群れの時刻を変える", () => WaveGroupOps.SetStart(entry, snapped), keepFocus: true);
                     state.ViewTime = snapped;
                 }
             }

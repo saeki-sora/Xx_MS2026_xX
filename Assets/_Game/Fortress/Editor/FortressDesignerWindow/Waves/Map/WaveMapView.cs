@@ -279,6 +279,10 @@ namespace MS2026.Fortress.EditorTools
                     break;
 
                 case EventType.MouseDown when pill >= 0 && e.button == 1:
+                    // 右クリックは押したときに選ぶだけ。メニューは ContextClick で1回だけ開く。
+                    state.SelectedIndex = pill;
+                    break;
+
                 case EventType.ContextClick when pill >= 0:
                     state.SelectedIndex = pill;
                     onContextMenu?.Invoke(pill, e.mousePosition);

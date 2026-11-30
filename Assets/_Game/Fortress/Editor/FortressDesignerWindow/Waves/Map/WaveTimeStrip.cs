@@ -147,11 +147,13 @@ namespace MS2026.Fortress.EditorTools
                     if (onHandle)
                     {
                         state.StartDrag(WaveMapDragKind.StripResize, bar, EnemyWaveStats.Duration(entry));
+                        state.DragSecondsPerPixel = secondsPerPixel;
                         WaveMapEdit.Begin(target, "かける秒数を変える");
                     }
                     else
                     {
                         state.StartDrag(WaveMapDragKind.StripMove, bar, entry.triggerTime);
+                        state.DragSecondsPerPixel = secondsPerPixel;
                         WaveMapEdit.Begin(target, "群れの時刻を変える");
                     }
 
@@ -166,6 +168,10 @@ namespace MS2026.Fortress.EditorTools
                     break;
 
                 case EventType.MouseDown when bar >= 0 && e.button == 1:
+                    // 右クリックは押したときに選ぶだけ。メニューは ContextClick で1回だけ開く（両方で開くと2回出る）。
+                    state.SelectedIndex = bar;
+                    break;
+
                 case EventType.ContextClick when bar >= 0:
                     state.SelectedIndex = bar;
                     onContextMenu?.Invoke(bar, e.mousePosition);
@@ -185,8 +191,16 @@ namespace MS2026.Fortress.EditorTools
                         break;
                     }
 
-                    var value = WaveMapState.Snap(state.DragStartValue + (e.mousePosition.x - state.DragStartMouse.x) * secondsPerPixel);
+                    // 目盛りはつかんだときのまま（ドラッグ中に帯が伸びても、棒がマウスから逃げない）。押しただけのぶれでは変えない。
+                    var dx = e.mousePosition.x - state.DragStartMouse.x;
                     var entry = entries[index];
+                    if (!state.DragMoved && !WaveTimeDrag.Moved(dx))
+                    {
+                        e.Use();
+                        break;
+                    }
+
+                    var value = WaveTimeDrag.Value(state.DragStartValue, dx, state.DragSecondsPerPixel);
                     if (state.DragKind == WaveMapDragKind.StripMove)
                     {
                         if (!Mathf.Approximately(entry.triggerTime, value))
@@ -196,7 +210,7 @@ namespace MS2026.Fortress.EditorTools
 
                         state.ViewTime = value;
                     }
-                    else if (!Mathf.Approximately(EnemyWaveStats.Duration(entry), value) || entry.timing != EnemySpawnTiming.Duration)
+                    else if (!Mathf.Approximately(EnemyWaveStats.Duration(entry), value))
                     {
                         WaveMapEdit.Change(target, () => WaveGroupOps.SetDuration(entry, value));
                     }

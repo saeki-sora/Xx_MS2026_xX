@@ -68,6 +68,12 @@ namespace MS2026.Fortress.EditorTools
 
             var e = Event.current;
             _state.ControlId = GUIUtility.GetControlID(FocusType.Passive);
+            if (_state.DragKind != WaveMapDragKind.None && e.rawType == EventType.MouseDown)
+            {
+                // 前のドラッグの「離した」が届かなかった（Alt+Tab・ダイアログなど）。新しく押したので、古いドラッグは終わりにする。
+                WaveMapEdit.End();
+                _state.EndDrag();
+            }
             if (e.type == EventType.Repaint)
             {
                 _state.Hover = null;
@@ -152,9 +158,16 @@ namespace MS2026.Fortress.EditorTools
                 inspectorRect = new Rect(centerX, playRect.yMax + 6f, stackWidth, inspectorHeight);
             }
 
+            // Play 中にこのウェーブを再生しているときは、見ている時刻＝実際の時刻（地図の点・札の濃さ・札を落とす時刻も同じ線に合わせる）。
+            var playhead = Playhead(director, index);
+            if (playhead.HasValue)
+            {
+                _state.ViewTime = playhead.Value;
+            }
+
             _palette.Draw(paletteRect, wave, ctx, _state);
             _map.Draw(mapRect, target, ctx, _state, (i, _) => WaveGroupMenu.Show(i, target, ctx, _state));
-            _strip.Draw(stripRect, target, ctx, _state, Playhead(director, index), (i, _) => WaveGroupMenu.Show(i, target, ctx, _state));
+            _strip.Draw(stripRect, target, ctx, _state, playhead, (i, _) => WaveGroupMenu.Show(i, target, ctx, _state));
 
             _previewLoop = Mathf.Max(1f, EnemyWaveStats.LastSpawnTime(target.List) + (wave.repeatUntilCleared ? wave.repeatGapSeconds : 1f));
             using (new EditorGUI.DisabledScope(Application.isPlaying))
