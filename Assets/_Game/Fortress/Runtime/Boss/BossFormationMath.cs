@@ -166,6 +166,25 @@ namespace MS2026.Fortress
             return new Vector2(area.xMin + area.width * x01, area.yMin + area.height * y01);
         }
 
+        /// <summary>
+        /// 自動の置き場 index 番目を world へ動かしたときの割合を shape に入れる（<see cref="KeepPosition"/> の逆。敵ウェーブ タブの地図でドラッグしたとき）。
+        /// 横の場所は全部の置き場で共通（3・4番目はそこから右へずれる）、高さは上の物（偶数番）か下の物（奇数番）。
+        /// </summary>
+        public static void MoveKeepPosition(BossFormationShape shape, int index, Vector2 world, Rect area)
+        {
+            var x01 = (world.x - area.xMin) / Mathf.Max(0.01f, area.width) - (index / 2) * 0.12f;
+            var y01 = Mathf.Clamp01((world.y - area.yMin) / Mathf.Max(0.01f, area.height));
+            shape.keepX01 = Mathf.Clamp(x01, 0.2f, 0.8f);
+            if (index % 2 == 0)
+            {
+                shape.keepY01.x = y01;
+            }
+            else
+            {
+                shape.keepY01.y = y01;
+            }
+        }
+
         /// <summary>2つの矩形の重なり（重ならなければ a）。</summary>
         public static Rect IntersectOr(Rect a, Rect b)
         {

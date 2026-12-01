@@ -76,11 +76,18 @@ namespace MS2026.Fortress
         private void OnEnable()
         {
             FortressWaves.PhaseChanged += OnPhaseChanged;
+            FortressBoss.ObstacleReplanRequested += ReplanObstacles;
+            FortressBoss.OriginalPositionOf = OriginalOf;
         }
 
         private void OnDisable()
         {
             FortressWaves.PhaseChanged -= OnPhaseChanged;
+            FortressBoss.ObstacleReplanRequested -= ReplanObstacles;
+            if (FortressBoss.OriginalPositionOf == (Func<Transform, Vector3?>)OriginalOf)
+            {
+                FortressBoss.OriginalPositionOf = null;
+            }
             Unregister();
             Cleanup(restoreLayout: false);
         }
@@ -217,17 +224,8 @@ namespace MS2026.Fortress
             _layer = ResolveLayer();
 
             var rig = FortressCameraRig.Active;
-            var view = rig != null ? rig.PresetView(ViewerIndex.Overview) : CameraViewSettings.Default;
-            view.rollDegrees = 0f; // ボスは画面の右から来る（ワールドの +X が画面の右）
-            var aspect = rig != null ? rig.Aspect : 16f / 9f;
-            var area = BossFormationMath.IntersectOr(CameraViewArea.VisibleRect(view, aspect), NavigationArea());
             var range = turrets.Count > 0 && turrets[0].tuning != null ? turrets[0].tuning.range : 20f;
-            var layout = BossFormationMath.Compute(area, def.formation, def.bodyRadius01, def.bobAmount01, range, def.FrontExtent, def.BackExtent);
-            var markers = BossFormationMarkers.Find();
-            if (markers != null)
-            {
-                layout = markers.Apply(layout);
-            }
+            var layout = BossFormationScene.ComputeLayout(def, range, out var view, out var aspect);
 
             FortressBoss.Layout = layout;
             FortressBoss.HasLayout = true;
@@ -250,7 +248,7 @@ namespace MS2026.Fortress
                 AddSlide(core.transform, layout.core, 0f, def.coreSlideSeconds);
             }
 
-            PlanObstacles(layout, def);
+            PlanObstacles(layout, def, 0.15f, def.obstacleSlideSeconds);
 
             // 4人: 席替えと同じ跳び方で縦一列へ（各PCが自分で跳ばす）。向きはボスの方。
             var targets = new Vector3[FortressSeats.SeatCount];
@@ -305,134 +303,57 @@ namespace MS2026.Fortress
             return CameraViewMath.FitToPoints(view, aspect, _fitPoints, ViewSafeArea, ViewPadding);
         }
 
-        private static Rect NavigationArea()
+
+        // 障害物: 残す物は行き先へ、残さない物は画面の上下の端へ。ステージのどれにも指定が無ければ自動で数個残す（計算は BossObstaclePlan）。
+        // 選ぶのも行き先も元の場所で計算し、今の場所から動かす（Play 中に並べ直すときは、動かした後の場所から新しい行き先へ）。
+        private void PlanObstacles(BossFormationLayout layout, BossDefinition def, float delay, float seconds)
         {
-            if (EnemyNavigation.Current is NavigationField field && field != null)
+            var obstacles = BossFormationScene.CollectObstacles(layout.area, OriginalOf);
+            var outcomes = BossObstaclePlan.Plan(BossFormationScene.Inputs(obstacles), layout.area, def.formation);
+            for (var i = 0; i < obstacles.Count; i++)
             {
-                var size = field.areaSize - new Vector2(2f, 2f);
-                return new Rect(field.areaCenter - size * 0.5f, size);
-            }
-
-            return new Rect(-1000f, -1000f, 2000f, 2000f);
-        }
-
-        // 障害物: 残す物は行き先へ、残さない物は画面の上下の端へ。ステージのどれにも指定が無ければ自動で数個残す。
-        private void PlanObstacles(BossFormationLayout layout, BossDefinition def)
-        {
-            var roots = new List<Transform>();
-            foreach (var obstacle in NavigationObstacle.FindAll())
-            {
-                if (obstacle == null || !obstacle.isActiveAndEnabled || obstacle.mode != NavigationObstacleMode.Block)
+                var root = obstacles[i].root;
+                var to = outcomes[i].to;
+                if (((Vector2)root.position - to).sqrMagnitude > 1e-6f)
                 {
-                    continue;
+                    AddSlide(root, to, delay, seconds);
                 }
-
-                var destructible = obstacle.GetComponentInParent<DestructibleObstacle>();
-                var root = destructible != null ? destructible.transform : obstacle.transform;
-                if (roots.Contains(root))
-                {
-                    continue;
-                }
-
-                // 遊べる範囲の外（ステージのふちの壁など）は動かさない。
-                var p = (Vector2)root.position;
-                var grown = new Rect(layout.area.xMin - 2f, layout.area.yMin - 2f, layout.area.width + 4f, layout.area.height + 4f);
-                if (!grown.Contains(p) || ObjectRadius(root) > layout.area.height * 0.3f)
-                {
-                    continue;
-                }
-
-                roots.Add(root);
-            }
-
-            var anyRule = false;
-            foreach (var root in roots)
-            {
-                if (FindRule(root) != null)
-                {
-                    anyRule = true;
-                    break;
-                }
-            }
-
-            var kept = new HashSet<Transform>();
-            if (!anyRule)
-            {
-                // 自動: 残す場所に近い物から順に残す。
-                var shape = def.formation ?? new BossFormationShape();
-                for (var i = 0; i < Mathf.Min(shape.autoKeepCount, roots.Count); i++)
-                {
-                    var slot = BossFormationMath.KeepPosition(i, layout.area, shape);
-                    Transform best = null;
-                    var bestDistance = float.MaxValue;
-                    foreach (var root in roots)
-                    {
-                        if (kept.Contains(root))
-                        {
-                            continue;
-                        }
-
-                        var d = Vector2.Distance(root.position, slot);
-                        if (d < bestDistance)
-                        {
-                            bestDistance = d;
-                            best = root;
-                        }
-                    }
-
-                    if (best != null)
-                    {
-                        kept.Add(best);
-                        AddSlide(best, slot, 0.15f, def.obstacleSlideSeconds);
-                    }
-                }
-            }
-
-            var margin = def.formation != null ? def.formation.escapeMargin : 1.5f;
-            foreach (var root in roots)
-            {
-                if (kept.Contains(root))
-                {
-                    continue;
-                }
-
-                var rule = FindRule(root);
-                if (rule != null && rule.mode == BossObstacleMode.Ignore)
-                {
-                    continue;
-                }
-
-                if (rule != null && rule.mode == BossObstacleMode.Keep)
-                {
-                    if (rule.keepTarget != null)
-                    {
-                        AddSlide(root, rule.keepTarget.position, 0.15f, def.obstacleSlideSeconds);
-                    }
-
-                    continue;
-                }
-
-                var to = BossFormationMath.EscapePosition(root.position, layout.area, ObjectRadius(root), margin);
-                AddSlide(root, to, 0.15f, def.obstacleSlideSeconds);
             }
         }
 
-        private static BossObstacleRule FindRule(Transform root)
+        // ボス戦で動かす前の場所（動かしていなければ null）。
+        private Vector3? OriginalOf(Transform target)
         {
-            var rule = root.GetComponentInChildren<BossObstacleRule>(true);
-            return rule != null ? rule : root.GetComponentInParent<BossObstacleRule>();
-        }
-
-        private static float ObjectRadius(Transform root)
-        {
-            var radius = 0.5f;
-            foreach (var collider in root.GetComponentsInChildren<Collider2D>())
+            foreach (var (t, position) in _originals)
             {
-                var e = collider.bounds.extents;
-                radius = Mathf.Max(radius, Mathf.Max(e.x, e.y));
+                if (t == target)
+                {
+                    return position;
+                }
             }
 
-            return radius;
+            return null;
+        }
+
+        // Play 中に置き場・指定が変わった（敵ウェーブ タブのボスのページ）。並び替えの後なら、障害物をすぐ新しい行き先へ動かす。
+        private void ReplanObstacles()
+        {
+            if (!_formed || _def == null || !FortressBoss.HasLayout)
+            {
+                return;
+            }
+
+            if (_sliding)
+            {
+                // 動いている途中の物は、いったん行き先へ（並べ直しは今の場所から）。
+                TickSlides(1000f);
+            }
+
+            _slides.Clear();
+            PlanObstacles(FortressBoss.Layout, _def, 0f, Mathf.Min(_def.obstacleSlideSeconds, 0.4f));
+            _slideTime = 0f;
+            _sliding = true;
+            _navDirty = true;
         }
 
         private void AddSlide(Transform target, Vector2 to, float delay, float seconds)
@@ -443,7 +364,10 @@ namespace MS2026.Fortress
             }
 
             var from = target.position;
-            _originals.Add((target, from));
+            if (OriginalOf(target) == null)
+            {
+                _originals.Add((target, from));
+            }
             _slides.Add(new Slide
             {
                 Target = target,

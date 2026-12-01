@@ -92,6 +92,25 @@ namespace MS2026.Fortress
         /// <summary>ボスを倒した（大爆発）。</summary>
         public static event Action Defeated;
 
+        /// <summary>
+        /// 障害物の置き場・指定が変わったので、並び替えの後なら障害物を新しい行き先へ動かし直してほしい（敵ウェーブ タブのボスのページが Play 中に呼ぶ。2026-12-01）。
+        /// 並び替えの前・ボス戦でないときは何もしない（次の並び替えで新しい値が使われる）。このPCだけ（開発用）。
+        /// </summary>
+        public static void RequestObstacleReplan() => ObstacleReplanRequested?.Invoke();
+
+        /// <summary>ボス戦で動かした物の、動かす前の場所（動かしていなければ false）。地図に元の場所を描くのに使う。</summary>
+        public static bool TryGetOriginalPosition(Transform target, out Vector3 position)
+        {
+            var p = target != null ? OriginalPositionOf?.Invoke(target) : null;
+            position = p ?? Vector3.zero;
+            return p.HasValue;
+        }
+
+        internal static event Action ObstacleReplanRequested;
+
+        /// <summary>ボスの係が入れる（<see cref="TryGetOriginalPosition"/> の中身）。</summary>
+        internal static Func<Transform, Vector3?> OriginalPositionOf;
+
         public static bool IsPartAlive(int index) => index >= 0 && index < 31 && (AliveMask & (1 << index)) != 0;
 
         internal static void RaisePartBroken(int index, int player) => PartBroken?.Invoke(index, player);
@@ -137,6 +156,8 @@ namespace MS2026.Fortress
             Defeated = null;
             MoveStarted = null;
             TugEnded = null;
+            ObstacleReplanRequested = null;
+            OriginalPositionOf = null;
         }
     }
 }
