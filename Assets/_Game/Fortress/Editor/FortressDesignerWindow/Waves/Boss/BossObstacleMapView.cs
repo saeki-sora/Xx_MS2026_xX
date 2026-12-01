@@ -9,7 +9,7 @@ namespace MS2026.Fortress.EditorTools
     /// <summary>
     /// ボスのページの地図（2026-12-01 見比べで A に決定「ボス戦の画面だけ ＋ 逃げる物は札」）。
     /// 地図はボス戦で見える画面（遊べる範囲）だけ。残る物は当たり判定の形と名前で置き、逃げる物は画面の上下のふちに札で並べる。矢印は描かない。
-    /// 緑の物（残す物・自動の置き場）はドラッグで動かす。障害物や札を押すと選ぶ、右クリックで扱いのメニュー、ダブルクリックでヒエラルキーで選ぶ。
+    /// 緑の物（残す物）はドラッグでその物だけ動かす（自動のステージなら、まず障害物ごとの指定に切り替えて今の場所で止める）。障害物や札を押すと選ぶ、右クリックで扱いのメニュー、ダブルクリックでヒエラルキーで選ぶ。
     /// </summary>
     public sealed class BossObstacleMapView
     {
@@ -36,7 +36,6 @@ namespace MS2026.Fortress.EditorTools
         private enum DragKind
         {
             None,
-            Slot,
             Target
         }
 
@@ -50,6 +49,9 @@ namespace MS2026.Fortress.EditorTools
         private GUIStyle _shadow;
         private GUIStyle _small;
         private GUIStyle _chip;
+
+        /// <summary>お知らせを出す（画面下の帯。パネルが入れる）。</summary>
+        public Action<string> Notify { get; set; }
 
         /// <summary>選んでいる障害物（地図で押した物）。</summary>
         public Transform Selected { get; set; }
@@ -358,11 +360,7 @@ namespace MS2026.Fortress.EditorTools
                 case EventType.MouseDrag when _drag != DragKind.None:
                     var world = ToWorld(mouse);
                     world = new Vector2(Mathf.Clamp(world.x, _area.xMin, _area.xMax), Mathf.Clamp(world.y, _area.yMin, _area.yMax));
-                    if (_drag == DragKind.Slot)
-                    {
-                        BossObstacleEdits.MoveSlot(ctx, _dragIndex, world);
-                    }
-                    else if (_dragIndex < ctx.Obstacles.Count)
+                    if (_dragIndex < ctx.Obstacles.Count)
                     {
                         BossObstacleEdits.MoveTarget(ctx, _dragIndex, world);
                     }
@@ -413,28 +411,21 @@ namespace MS2026.Fortress.EditorTools
                 }
 
                 Selected = ctx.Obstacles[i].root;
+                Begin(DragKind.Target, i, "ボス戦の障害物の行き先を動かす");
                 if (outcome.fate == BossObstacleFate.KeepAuto)
                 {
-                    Begin(DragKind.Slot, outcome.autoSlot, "ボス戦の障害物の置き場を動かす");
-                }
-                else
-                {
-                    Begin(DragKind.Target, i, "ボス戦の障害物の行き先を動かす");
+                    // 自動の置き場を動かすと、ほかの置き場や残る物まで変わってしまう。この物だけ動くよう、今の場所で止めてから動かす。
+                    var notice = BossObstacleEdits.PinForDrag(ctx);
+                    if (notice != null)
+                    {
+                        Notify?.Invoke(notice);
+                    }
                 }
 
                 return true;
             }
 
-            // 空いている自動の置き場。
-            for (var s = 0; s < ctx.AutoSlots.Length; s++)
-            {
-                if (ctx.ObstacleInSlot(s) < 0 && Vector2.Distance(ToMap(ctx.AutoSlots[s]), mouse) <= SlotRadius + 4f)
-                {
-                    Begin(DragKind.Slot, s, "ボス戦の障害物の置き場を動かす");
-                    return true;
-                }
-            }
-
+            // 空いている自動の置き場は動かさない（動かすと近くの別の障害物を拾い、勝手に入れ替わるため）。
             return false;
         }
 
@@ -457,8 +448,8 @@ namespace MS2026.Fortress.EditorTools
             {
                 var outcome = ctx.Outcomes[hit];
                 var how = outcome.fate == BossObstacleFate.KeepAuto
-                    ? "・ドラッグで置き場を動かす（全ステージ共通）"
-                    : outcome.Kept ? "・ドラッグで行き先を動かす（このステージ）" : "";
+                    ? "・ドラッグでこの物だけ動かす（このステージを障害物ごとの指定に切り替えます）"
+                    : outcome.Kept ? "・ドラッグで動かす（このステージ）" : "";
                 Hover = $"{ctx.Obstacles[hit].root.name}: {ctx.FateLabel(hit)}{how}・押すと右で扱いを変える・右クリックでメニュー";
                 if (outcome.Kept && ChipAt(mouse) < 0)
                 {
@@ -472,7 +463,7 @@ namespace MS2026.Fortress.EditorTools
             {
                 if (ctx.ObstacleInSlot(s) < 0 && Vector2.Distance(ToMap(ctx.AutoSlots[s]), mouse) <= SlotRadius + 4f)
                 {
-                    Hover = $"自動の置き場{s + 1}（近くに合う障害物が無く、空いています）・ドラッグで動かす";
+                    Hover = $"自動の置き場{s + 1}（近くに合う障害物が無く、空いています）";
                     return;
                 }
             }

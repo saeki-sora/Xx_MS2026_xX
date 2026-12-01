@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 namespace MS2026.Fortress.EditorTools
 {
     /// <summary>
-    /// ボスのページの地図からの書き換え（どれも Ctrl+Z で戻る）。ボスの設定ファイルの自動の置き場と、
+    /// ボスのページの地図からの書き換え（どれも Ctrl+Z で戻る）。
     /// ステージの障害物に付ける「ボス戦での障害物の扱い」（<see cref="BossObstacleRule"/>）と、その行き先の目印を直す。
     /// Play 中は直した後にゲームへ並べ直しを頼む（<see cref="FortressBoss.RequestObstacleReplan"/>）。
     /// </summary>
@@ -35,21 +35,11 @@ namespace MS2026.Fortress.EditorTools
             _group = -1;
         }
 
-        /// <summary>自動の置き場 slot 番目を world へ（ボスの設定ファイル。全ステージ共通）。</summary>
-        public static void MoveSlot(BossObstacleMapContext ctx, int slot, Vector2 world)
-        {
-            Undo.RecordObject(ctx.Boss, "ボス戦の障害物の置き場を動かす");
-            ctx.Boss.formation ??= new BossFormationShape();
-            BossFormationMath.MoveKeepPosition(ctx.Boss.formation, slot, world, ctx.Layout.area);
-            EditorUtility.SetDirty(ctx.Boss);
-            Replan();
-        }
-
         /// <summary>残す物の行き先を world へ（目印が無ければ作る。ステージごと）。</summary>
         public static void MoveTarget(BossObstacleMapContext ctx, int index, Vector2 world)
         {
             var obstacle = ctx.Obstacles[index];
-            var rule = obstacle.rule;
+            var rule = obstacle.rule != null ? obstacle.rule : BossFormationScene.FindRule(obstacle.root);
             if (rule == null)
             {
                 return;
@@ -84,18 +74,7 @@ namespace MS2026.Fortress.EditorTools
             string notice = null;
             if (!ctx.AnyRule)
             {
-                var converted = 0;
-                for (var i = 0; i < ctx.Obstacles.Count; i++)
-                {
-                    if (i != index && ctx.Outcomes[i].fate == BossObstacleFate.KeepAuto)
-                    {
-                        var r = EnsureRule(ctx.Obstacles[i].root, ctx.Obstacles[i].rule);
-                        r.mode = BossObstacleMode.Keep;
-                        r.keepTarget = CreateTarget(ctx.Obstacles[i].root, ctx.Outcomes[i].to);
-                        converted++;
-                    }
-                }
-
+                var converted = PinAutoKept(ctx, index);
                 notice = converted > 0
                     ? $"このステージを「障害物ごとの指定」に切り替えました（自動で残していた {converted} 個にも「残す」を付けました。指定の無い物は端へ逃げます）。"
                     : "このステージを「障害物ごとの指定」に切り替えました（指定の無い物は端へ逃げます）。";
@@ -123,6 +102,43 @@ namespace MS2026.Fortress.EditorTools
             Undo.CollapseUndoOperations(group);
             Replan();
             return notice;
+        }
+
+        /// <summary>
+        /// 地図で残す物をつかんだ（自動のステージのとき）。自動の置き場は横の場所を共有し、近い物を選び直すので、
+        /// 置き場を動かすとほかの物まで動いたり入れ替わったりする。そこで、自動で残していた物を全部「今の場所に残す」指定にしてから、
+        /// つかんだ物だけを動かす（2026-12-01「1つ動かしたら他のも勝手に動く」）。<see cref="BeginDrag"/> の後に呼ぶ（Ctrl+Z 1回で戻る）。
+        /// 答えはお知らせの文（自動でなければ null）。
+        /// </summary>
+        public static string PinForDrag(BossObstacleMapContext ctx)
+        {
+            if (ctx.AnyRule)
+            {
+                return null;
+            }
+
+            var count = PinAutoKept(ctx, -1);
+            Replan();
+            return $"このステージを「障害物ごとの指定」に切り替えました（自動で残していた {count} 個を今の場所に止めたので、1つずつ動かせます。指定の無い物は端へ逃げます。Ctrl+Z で戻せます）。";
+        }
+
+        // 自動で残している物（except 以外）に「残す」と、今の置き場の場所の行き先を付ける。付けた数を返す。
+        private static int PinAutoKept(BossObstacleMapContext ctx, int except)
+        {
+            var count = 0;
+            for (var i = 0; i < ctx.Obstacles.Count; i++)
+            {
+                if (i != except && ctx.Outcomes[i].fate == BossObstacleFate.KeepAuto)
+                {
+                    var r = EnsureRule(ctx.Obstacles[i].root, ctx.Obstacles[i].rule);
+                    r.mode = BossObstacleMode.Keep;
+                    r.keepTarget = CreateTarget(ctx.Obstacles[i].root, ctx.Outcomes[i].to);
+                    EditorUtility.SetDirty(r);
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         /// <summary>障害物 index の指定を外す（行き先の目印も消す）。</summary>

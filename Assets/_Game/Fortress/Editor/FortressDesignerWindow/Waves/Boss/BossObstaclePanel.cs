@@ -45,6 +45,7 @@ namespace MS2026.Fortress.EditorTools
             }
 
             _serialized.Update();
+            _map.Notify = text => _notice = text;
             var ctx = BossObstacleMapContext.Build(boss);
 
             EditorGUILayout.Space(4);
