@@ -21,6 +21,9 @@ namespace MS2026.Fortress
             public BossObstacleRule rule;
 
             public BossObstacleInput input;
+
+            /// <summary>当たり判定の箱の大きさ（幅・高さ。地図に形を描くのに使う）。</summary>
+            public Vector2 size;
         }
 
         /// <summary>
@@ -92,6 +95,7 @@ namespace MS2026.Fortress
                 {
                     root = root,
                     rule = rule,
+                    size = ObjectSize(root),
                     input = new BossObstacleInput
                     {
                         position = p,
@@ -123,6 +127,27 @@ namespace MS2026.Fortress
         {
             var rule = root.GetComponentInChildren<BossObstacleRule>(true);
             return rule != null ? rule : root.GetComponentInParent<BossObstacleRule>();
+        }
+
+        /// <summary>当たり判定の箱の大きさ（幅・高さ。無ければ 1 m 四方）。</summary>
+        public static Vector2 ObjectSize(Transform root)
+        {
+            var any = false;
+            var bounds = new Bounds(root.position, Vector3.one);
+            foreach (var collider in root.GetComponentsInChildren<Collider2D>())
+            {
+                if (!any)
+                {
+                    bounds = collider.bounds;
+                    any = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(collider.bounds);
+                }
+            }
+
+            return new Vector2(Mathf.Max(0.5f, bounds.size.x), Mathf.Max(0.5f, bounds.size.y));
         }
 
         public static float ObjectRadius(Transform root)

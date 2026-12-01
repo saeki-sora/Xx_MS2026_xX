@@ -14,7 +14,7 @@ namespace MS2026.Fortress.EditorTools
         private const float SideWidth = 230f;
         private const float MaxMapWidth = 560f;
         private const float MinMapWidth = 220f;
-        private const float MaxMapHeight = 420f;
+        private const float MaxMapHeight = 470f;
         private const double PlayRepaintSeconds = 0.2;
 
         private static readonly string[] ModeLabels = { "残す", "端へ逃がす", "動かさない" };
@@ -58,19 +58,30 @@ namespace MS2026.Fortress.EditorTools
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                var aspect = BossObstacleMapView.Aspect(ctx);
-                var width = Mathf.Clamp(EditorGUIUtility.currentViewWidth - SideWidth - 40f, MinMapWidth, MaxMapWidth);
-                width = Mathf.Max(MinMapWidth, Mathf.Min(width, MaxMapHeight / aspect));
-                var rect = GUILayoutUtility.GetRect(width, width * aspect, GUILayout.Width(width));
-                _map.Draw(rect, ctx, (index, mouse) => ShowMenu(ctx, index), () => _repaint?.Invoke());
+                var width = Mathf.Clamp(EditorGUIUtility.currentViewWidth - SideWidth - 64f, MinMapWidth, MaxMapWidth);
+                while (width > MinMapWidth && BossObstacleMapView.HeightFor(ctx, width) > MaxMapHeight)
+                {
+                    width -= 10f;
+                }
+
+                using (new EditorGUILayout.VerticalScope(GUILayout.Width(width)))
+                {
+                    var rect = GUILayoutUtility.GetRect(width, BossObstacleMapView.HeightFor(ctx, width), GUILayout.Width(width));
+                    _map.Draw(rect, ctx, (index, mouse) => ShowMenu(ctx, index), () => _repaint?.Invoke());
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        _map.ShowOriginals = EditorGUILayout.ToggleLeft(new GUIContent("元の場所を点線で出す", "全部の障害物の、ボス戦の前の場所を点線で重ねます（乗せた物・選んだ物はいつも出ます）。"), _map.ShowOriginals, GUILayout.Width(160f));
+                        GUILayout.FlexibleSpace();
+                        DrawLegend();
+                    }
+                }
+
                 GUILayout.Space(8f);
                 using (new EditorGUILayout.VerticalScope(GUILayout.Width(SideWidth)))
                 {
                     DrawSettings(ctx);
                     EditorGUILayout.Space(6);
                     DrawSelected(ctx);
-                    GUILayout.FlexibleSpace();
-                    DrawLegend();
                 }
             }
 
@@ -157,7 +168,7 @@ namespace MS2026.Fortress.EditorTools
             var index = ctx.IndexOf(_map.Selected);
             if (index < 0)
             {
-                EditorGUILayout.LabelField("障害物を押すと、ここで扱いを変えられます。", EditorStyles.wordWrappedMiniLabel);
+                EditorGUILayout.LabelField("障害物（地図の形・上下の札）を押すと、ここで扱いを変えられます。", EditorStyles.wordWrappedMiniLabel);
                 return;
             }
 
@@ -196,14 +207,9 @@ namespace MS2026.Fortress.EditorTools
 
         private static void DrawLegend()
         {
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                Swatch(BossObstacleMapView.KeepColor, "残す");
-                Swatch(BossObstacleMapView.EscapeColor, "端へ");
-                Swatch(BossObstacleMapView.IgnoreColor, "動かさない");
-            }
-
-            EditorGUILayout.LabelField("輪＝元の場所、塗り＝ボス戦での場所", EditorStyles.miniLabel);
+            Swatch(BossObstacleMapView.KeepColor, "残す");
+            Swatch(BossObstacleMapView.EscapeColor, "端へ逃がす（上下の札）");
+            Swatch(BossObstacleMapView.IgnoreColor, "動かさない");
         }
 
         private static void Swatch(Color color, string label)
@@ -274,7 +280,7 @@ namespace MS2026.Fortress.EditorTools
         private void DrawFooter()
         {
             _footer ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
-            var text = _notice ?? _map.Hover ?? "残す物の丸をドラッグで場所を動かす・障害物を右クリックで 残す／端へ逃がす／動かさない・Ctrl+Z で戻す";
+            var text = _notice ?? _map.Hover ?? "緑の物はドラッグで動かす・障害物や上下の札を押すと右で扱いを変える・右クリックでメニュー・Ctrl+Z で戻す";
             using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
             {
                 GUILayout.Label(text, _footer);
