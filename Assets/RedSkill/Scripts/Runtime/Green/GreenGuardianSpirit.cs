@@ -37,6 +37,9 @@ namespace MS2026.Skills.Green
 
         /// <summary>しっぽの先（緑の砲台）。</summary>
         public Vector2 TailTarget;
+
+        /// <summary>連番アニメのとき、出す元のコマ番号（-1 なら連番アニメを使わない・出さない）。このときは大きさ・ポーズ・回転は見ない。</summary>
+        public int FlipbookFrame;
     }
 
     /// <summary>
@@ -68,6 +71,7 @@ namespace MS2026.Skills.Green
         private Vector4[] _uvs = new Vector4[0];
         private int[] _triangles = new int[0];
         private readonly System.Collections.Generic.List<Vector4> _uvList = new System.Collections.Generic.List<Vector4>();
+        private readonly GreenSpiritFlipbookSprites _flipbookSprites = new GreenSpiritFlipbookSprites();
 
         public GreenGuardianSpirit(GreenMintFx fx)
         {
@@ -113,18 +117,25 @@ namespace MS2026.Skills.Green
         public void Dispose()
         {
             GreenMintUtil.DestroySafe(_tailMesh);
+            _flipbookSprites.Dispose();
         }
 
         public void Apply(in GreenSpiritState state, float time)
         {
+            var definition = _fx.Definition;
+            var art = definition.art;
+            if (art.UsesFlipbook)
+            {
+                ApplyFlipbook(state, art);
+                return;
+            }
+
             if (!state.Visible || state.Alpha <= 0.001f || state.Height <= 0.01f)
             {
                 Hide();
                 return;
             }
 
-            var definition = _fx.Definition;
-            var art = definition.art;
             var palette = definition.palette;
             var up = GreenMintUtil.ScreenUp;
             // ふわりと少し揺れる（大きいので、ほんの少しだけ）。
@@ -151,6 +162,52 @@ namespace MS2026.Skills.Green
             }
 
             ApplyTail(state, rotation, up, time, palette);
+        }
+
+        // ───────────── 連番アニメ ─────────────
+
+        /// <summary>
+        /// デザイナーの連番アニメを1コマ出す。絵の真ん中がコア（＋ずれ）に重なり、絵の縦が「絵の縦（m）」になる。
+        /// 大きさ・動き・しっぽは絵のとおり（コードで描くしっぽ・光・揺れは出さない）。
+        /// </summary>
+        private void ApplyFlipbook(in GreenSpiritState state, GreenGuardianArtSlots art)
+        {
+            _haloA.enabled = false;
+            _haloB.enabled = false;
+            _bodyB.enabled = false;
+            _armLeft.enabled = false;
+            _armRight.enabled = false;
+            _tailRenderer.enabled = false;
+
+            var alpha = state.Alpha * Mathf.Clamp01(_fx.Definition.spirit.fillOpacity);
+            var flipbook = art.spiritFlipbook;
+            Sprite sprite = null;
+            var offset = Vector2.zero;
+            var size = Vector2.zero;
+            if (state.Visible && alpha > 0.001f && state.FlipbookFrame >= 0)
+            {
+                sprite = _flipbookSprites.Get(flipbook, state.FlipbookFrame, out offset, out size);
+            }
+
+            if (sprite == null)
+            {
+                _bodyA.enabled = false;
+                return;
+            }
+
+            var metersPerPixel = art.flipbookCanvasMeters / Mathf.Max(1, flipbook.CanvasHeight);
+            var bakedPixels = Mathf.Max(1f, sprite.rect.width);
+            var scale = 100f * metersPerPixel * size.x / bakedPixels;
+            var rotation = GreenMintUtil.FacingUp(GreenMintUtil.ScreenUp);
+            var local = new Vector3(offset.x * metersPerPixel + art.flipbookOffset.x, offset.y * metersPerPixel + art.flipbookOffset.y, 0f);
+            var position = new Vector3(state.Center.x, state.Center.y, GreenMintFx.ZOffset + 0.03f) + rotation * local;
+
+            _bodyMaterial.SetColor(ColorId, Color.white);
+            _bodyA.sprite = sprite;
+            _bodyA.transform.SetPositionAndRotation(position, rotation);
+            _bodyA.transform.localScale = new Vector3(scale, scale, 1f);
+            _bodyA.color = new Color(1f, 1f, 1f, alpha);
+            _bodyA.enabled = true;
         }
 
         // ───────────── 体 ─────────────

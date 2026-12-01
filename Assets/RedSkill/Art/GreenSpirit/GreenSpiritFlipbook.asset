@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2507f6a797a44c94a2637f3ec65549e9, type: 3}
+  m_Name: GreenSpiritFlipbook
+  m_EditorClassIdentifier: 
+  pages:
+  - {fileID: 2800000, guid: 4f95e84f2d3340768e309c34d6837ec3, type: 3}
+  - {fileID: 2800000, guid: 2cd36ff0222e44d284b24bc828e4a23b, type: 3}
+  - {fileID: 2800000, guid: a2da1c042fbc4e34ac84ebcfcfd353ce, type: 3}
+  - {fileID: 2800000, guid: 0aef8f4852234748ab0a6a8336ad4fa0, type: 3}
+  - {fileID: 2800000, guid: f01b193029034101b9bd524790870685, type: 3}
+  layout: {fileID: 4900000, guid: 3d7a405bb7df421ea053874d392c774f, type: 3}
+  fps: 30
+  landFrame: 50
+  shrinkStartFrame: 81
+  idleStartFrame: 105
+  cycleJumpFrame: 119
+  cycleStartFrame: 225
+  cycleEndFrame: 331
+  outroFrame: 431
+  suckFrame: 464
