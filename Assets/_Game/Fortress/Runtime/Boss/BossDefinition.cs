@@ -197,6 +197,9 @@ namespace MS2026.Fortress
         [Min(0.05f)]
         public float sweepSpeedMultiplier = 1f;
 
+        /// <summary>ボス戦で4台が往復する扇（真ん中はボスの方）。</summary>
+        public TurretSweep BaseSweep(BossFormationLayout layout) => TurretSweep.Create(layout.turretAngle, sweepHalfAngle, sweepSpeedMultiplier);
+
         [Header("WARNING・登場")]
         [Tooltip("「WARNING」を見せる秒数（この後ボスが入ってくる）。")]
         [Min(0.5f)]

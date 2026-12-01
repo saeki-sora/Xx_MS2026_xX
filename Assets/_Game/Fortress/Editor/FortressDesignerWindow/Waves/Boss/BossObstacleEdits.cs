@@ -178,6 +178,30 @@ namespace MS2026.Fortress.EditorTools
             Replan();
         }
 
+        /// <summary>砲台の扇の幅（真ん中から端までの度。4台共通・ボスの設定ファイル）を変える。Play 中ならすぐ首振りへ。</summary>
+        public static void SetSweepHalfAngle(BossDefinition boss, float degrees)
+        {
+            degrees = Mathf.Clamp(Mathf.Round(degrees), 5f, 90f);
+            if (boss == null || Mathf.Approximately(boss.sweepHalfAngle, degrees))
+            {
+                return;
+            }
+
+            Undo.RecordObject(boss, "ボス戦の砲台の扇の幅を変える");
+            boss.sweepHalfAngle = degrees;
+            EditorUtility.SetDirty(boss);
+            RefreshSweep();
+        }
+
+        /// <summary>Play 中なら、ゲームに砲台の扇を新しくしてもらう（並び替えの後だけ動く）。</summary>
+        public static void RefreshSweep()
+        {
+            if (Application.isPlaying)
+            {
+                FortressBoss.RequestSweepRefresh();
+            }
+        }
+
         /// <summary>Play 中なら、ゲームに並べ直しを頼む（並び替えの後だけ動く）。</summary>
         public static void Replan()
         {

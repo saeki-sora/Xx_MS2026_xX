@@ -77,6 +77,7 @@ namespace MS2026.Fortress
         {
             FortressWaves.PhaseChanged += OnPhaseChanged;
             FortressBoss.ObstacleReplanRequested += ReplanObstacles;
+            FortressBoss.SweepRefreshRequested += RefreshSweep;
             FortressBoss.OriginalPositionOf = OriginalOf;
         }
 
@@ -84,6 +85,7 @@ namespace MS2026.Fortress
         {
             FortressWaves.PhaseChanged -= OnPhaseChanged;
             FortressBoss.ObstacleReplanRequested -= ReplanObstacles;
+            FortressBoss.SweepRefreshRequested -= RefreshSweep;
             if (FortressBoss.OriginalPositionOf == (Func<Transform, Vector3?>)OriginalOf)
             {
                 FortressBoss.OriginalPositionOf = null;
@@ -275,7 +277,7 @@ namespace MS2026.Fortress
                 }
             }
 
-            var sweep = TurretSweep.Create(layout.turretAngle, def.sweepHalfAngle, def.sweepSpeedMultiplier);
+            var sweep = def.BaseSweep(layout);
             foreach (var turret in turrets)
             {
                 turret.Sweep = sweep;
@@ -354,6 +356,27 @@ namespace MS2026.Fortress
             _slideTime = 0f;
             _sliding = true;
             _navDirty = true;
+        }
+
+        // Play 中に砲台の扇が変わった（敵ウェーブ タブのボスのページ）。並び替えの後なら、扇を往復している砲台をすぐ新しい扇へ。
+        // 舌へ向けている（幅 0 で決まった速さ）・とどめ（扇なし）の砲台はそのまま。舌の後に戻る扇も新しくする。
+        private void RefreshSweep()
+        {
+            if (!_formed || _def == null || !FortressBoss.HasLayout)
+            {
+                return;
+            }
+
+            var sweep = _def.BaseSweep(FortressBoss.Layout);
+            _actor?.SetBaseSweep(sweep);
+            foreach (var turret in FindTurrets())
+            {
+                var current = turret.Sweep;
+                if (current.enabled && current.fixedDegreesPerSecond <= 0f)
+                {
+                    turret.Sweep = sweep;
+                }
+            }
         }
 
         private void AddSlide(Transform target, Vector2 to, float delay, float seconds)

@@ -233,6 +233,9 @@ namespace MS2026.Fortress
             }
         }
 
+        /// <summary>綱引きの後に戻る扇を変える（Play 中に扇を直したとき）。</summary>
+        public void SetBaseSweep(TurretSweep sweep) => _baseSweep = sweep;
+
         /// <summary>砲台を扇の往復に戻す。</summary>
         public void RestoreTurrets()
         {

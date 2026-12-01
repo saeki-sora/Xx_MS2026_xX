@@ -49,7 +49,7 @@ namespace MS2026.Fortress.EditorTools
             var ctx = BossObstacleMapContext.Build(boss);
 
             EditorGUILayout.Space(4);
-            EditorGUILayout.LabelField("障害物の置き場（ボス戦）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("障害物の置き場・砲台の扇（ボス戦）", EditorStyles.boldLabel);
             EditorGUILayout.LabelField(StatusText(ctx), EditorStyles.wordWrappedMiniLabel);
             if (Application.isPlaying)
             {
@@ -81,6 +81,8 @@ namespace MS2026.Fortress.EditorTools
                 using (new EditorGUILayout.VerticalScope(GUILayout.Width(SideWidth)))
                 {
                     DrawSettings(ctx);
+                    EditorGUILayout.Space(6);
+                    DrawSweep();
                     EditorGUILayout.Space(6);
                     DrawSelected(ctx);
                 }
@@ -153,6 +155,26 @@ namespace MS2026.Fortress.EditorTools
             }
         }
 
+        // 砲台の扇（4台共通・ボスの設定ファイル）。地図の扇の端の丸をドラッグしても変わる。
+        private void DrawSweep()
+        {
+            EditorGUILayout.LabelField("砲台の扇（4台共通）", EditorStyles.miniBoldLabel);
+            var labelWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = 80f;
+            EditorGUI.BeginChangeCheck();
+            var half = _serialized.FindProperty("sweepHalfAngle");
+            half.floatValue = Mathf.Round(EditorGUILayout.Slider(new GUIContent("扇の幅 ±°", "ボスの方を真ん中に、上下へ何度まで首を振るか（地図の扇の端の丸をドラッグしても変わります）。"), half.floatValue, 5f, 90f));
+            var speed = _serialized.FindProperty("sweepSpeedMultiplier");
+            speed.floatValue = EditorGUILayout.Slider(new GUIContent("首振りの速さ", "扇を往復する速さ（ふだんの回る速さに掛ける倍率。1 でふだんと同じ。握るほど遅くなるのは同じ）。"), speed.floatValue, 0.05f, 3f);
+            if (EditorGUI.EndChangeCheck())
+            {
+                _serialized.ApplyModifiedProperties();
+                BossObstacleEdits.RefreshSweep();
+            }
+
+            EditorGUIUtility.labelWidth = labelWidth;
+        }
+
         private static bool SameAsDefault(BossFormationShape shape)
         {
             if (shape == null)
@@ -211,6 +233,7 @@ namespace MS2026.Fortress.EditorTools
             Swatch(BossObstacleMapView.KeepColor, "残す");
             Swatch(BossObstacleMapView.EscapeColor, "端へ逃がす（上下の札）");
             Swatch(BossObstacleMapView.IgnoreColor, "動かさない");
+            Swatch(BossObstacleMapView.FanColor, "砲台の扇");
         }
 
         private static void Swatch(Color color, string label)
@@ -281,7 +304,7 @@ namespace MS2026.Fortress.EditorTools
         private void DrawFooter()
         {
             _footer ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
-            var text = _notice ?? _map.Hover ?? "緑の物はドラッグで動かす・障害物や上下の札を押すと右で扱いを変える・右クリックでメニュー・Ctrl+Z で戻す";
+            var text = _notice ?? _map.Hover ?? "緑の物はドラッグで動かす・扇の端の丸をドラッグで扇の幅・障害物や上下の札を押すと右で扱いを変える・右クリックでメニュー・Ctrl+Z で戻す";
             using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
             {
                 GUILayout.Label(text, _footer);

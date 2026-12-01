@@ -106,7 +106,16 @@ namespace MS2026.Fortress
             return p.HasValue;
         }
 
+        /// <summary>
+        /// 砲台の扇（<see cref="BossDefinition.sweepHalfAngle"/>・<see cref="BossDefinition.sweepSpeedMultiplier"/>）が変わったので、
+        /// 並び替えの後なら4台の首振りを新しい扇にしてほしい（敵ウェーブ タブのボスのページが Play 中に呼ぶ。2026-12-01）。
+        /// 綱引きで舌へ向けている間・とどめの間はそのまま（終わった後に新しい扇へ戻る）。このPCだけ（開発用）。
+        /// </summary>
+        public static void RequestSweepRefresh() => SweepRefreshRequested?.Invoke();
+
         internal static event Action ObstacleReplanRequested;
+
+        internal static event Action SweepRefreshRequested;
 
         /// <summary>ボスの係が入れる（<see cref="TryGetOriginalPosition"/> の中身）。</summary>
         internal static Func<Transform, Vector3?> OriginalPositionOf;
@@ -157,6 +166,7 @@ namespace MS2026.Fortress
             MoveStarted = null;
             TugEnded = null;
             ObstacleReplanRequested = null;
+            SweepRefreshRequested = null;
             OriginalPositionOf = null;
         }
     }

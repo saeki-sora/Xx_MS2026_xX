@@ -27,13 +27,32 @@ namespace MS2026.Fortress.EditorTools
         /// <summary>ゲームが決めた配置を写しているか（Play 中・並び替えの後）。</summary>
         public bool Live { get; private set; }
 
+        /// <summary>レーザーの届く長さ（扇の半径）。</summary>
+        public float LaserRange { get; private set; }
+
+        /// <summary>Play 中（並び替えの後）の、4台の今の向き（席の番号, 向きの単位ベクトル）。それ以外は空。</summary>
+        public List<(int seat, Vector2 direction)> LiveAims { get; private set; }
+
         public static BossObstacleMapContext Build(BossDefinition boss)
         {
             var live = Application.isPlaying && FortressBoss.HasLayout;
             var stage = live ? null : Object.FindFirstObjectByType<MS2026.Stages.StageLayout>();
+            var range = BossFormationScene.LaserRange();
             var layout = live
                 ? FortressBoss.Layout
-                : BossFormationScene.ComputeLayout(boss, BossFormationScene.LaserRange(), out _, out _, stage != null ? stage.cameraPreset : null);
+                : BossFormationScene.ComputeLayout(boss, range, out _, out _, stage != null ? stage.cameraPreset : null);
+            var aims = new List<(int, Vector2)>();
+            if (live)
+            {
+                foreach (var turret in Object.FindObjectsByType<LaserTurret>(FindObjectsSortMode.None))
+                {
+                    if (turret != null && turret.playerIndex >= 0 && turret.playerIndex < 4)
+                    {
+                        aims.Add((turret.playerIndex, turret.AimDirection));
+                    }
+                }
+            }
+
             var obstacles = BossFormationScene.CollectObstacles(layout.area, Original);
             var inputs = BossFormationScene.Inputs(obstacles);
             var anyRule = BossObstaclePlan.AnyRule(inputs);
@@ -52,7 +71,9 @@ namespace MS2026.Fortress.EditorTools
                 Outcomes = BossObstaclePlan.Plan(inputs, layout.area, shape),
                 AnyRule = anyRule,
                 AutoSlots = slots,
-                Live = live
+                Live = live,
+                LaserRange = range,
+                LiveAims = aims
             };
         }
 
