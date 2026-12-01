@@ -1,0 +1,315 @@
+using System;
+using MS2026.Fortress;
+using UnityEditor;
+using UnityEngine;
+
+namespace MS2026.Fortress.EditorTools
+{
+    /// <summary>
+    /// 敵ウェーブ タブのボスのページの「障害物の置き場（ボス戦）」（2026-12-01）。左に地図（<see cref="BossObstacleMapView"/>）、右に少しの欄と選んだ障害物。
+    /// 自動の置き場・残す数・逃がす距離・動く秒数はボスの設定ファイル（全ステージ共通）、障害物ごとの指定は開いているステージに入る。
+    /// </summary>
+    public sealed class BossObstaclePanel
+    {
+        private const float SideWidth = 230f;
+        private const float MaxMapWidth = 560f;
+        private const float MinMapWidth = 220f;
+        private const float MaxMapHeight = 420f;
+        private const double PlayRepaintSeconds = 0.2;
+
+        private static readonly string[] ModeLabels = { "残す", "端へ逃がす", "動かさない" };
+        private static readonly BossObstacleMode[] Modes = { BossObstacleMode.Keep, BossObstacleMode.Escape, BossObstacleMode.Ignore };
+
+        private readonly BossObstacleMapView _map = new BossObstacleMapView();
+        private SerializedObject _serialized;
+        private string _notice;
+        private Action _repaint;
+        private double _lastDraw;
+        private double _lastPlayRepaint;
+        private GUIStyle _footer;
+
+        public void Draw(BossDefinition boss, Action repaint)
+        {
+            if (boss == null)
+            {
+                return;
+            }
+
+            _repaint = repaint;
+            _lastDraw = EditorApplication.timeSinceStartup;
+            if (_serialized == null || _serialized.targetObject != boss)
+            {
+                _serialized = new SerializedObject(boss);
+                _map.Selected = null;
+                _notice = null;
+            }
+
+            _serialized.Update();
+            var ctx = BossObstacleMapContext.Build(boss);
+
+            EditorGUILayout.Space(4);
+            EditorGUILayout.LabelField("障害物の置き場（ボス戦）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(StatusText(ctx), EditorStyles.wordWrappedMiniLabel);
+            if (Application.isPlaying)
+            {
+                var when = ctx.Live ? "直すとすぐ並べ直します" : "ボス戦が始まると、直した値で並べます";
+                EditorGUILayout.LabelField($"Play 中: {when}。置き場・数・距離・秒数はボスの設定ファイルに残ります。障害物ごとの指定は Play を止めると戻ります。", EditorStyles.wordWrappedMiniLabel);
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                var aspect = BossObstacleMapView.Aspect(ctx);
+                var width = Mathf.Clamp(EditorGUIUtility.currentViewWidth - SideWidth - 40f, MinMapWidth, MaxMapWidth);
+                width = Mathf.Max(MinMapWidth, Mathf.Min(width, MaxMapHeight / aspect));
+                var rect = GUILayoutUtility.GetRect(width, width * aspect, GUILayout.Width(width));
+                _map.Draw(rect, ctx, (index, mouse) => ShowMenu(ctx, index), () => _repaint?.Invoke());
+                GUILayout.Space(8f);
+                using (new EditorGUILayout.VerticalScope(GUILayout.Width(SideWidth)))
+                {
+                    DrawSettings(ctx);
+                    EditorGUILayout.Space(6);
+                    DrawSelected(ctx);
+                    GUILayout.FlexibleSpace();
+                    DrawLegend();
+                }
+            }
+
+            DrawFooter();
+            KeepRepaintingInPlay();
+        }
+
+        /// <summary>ページを離れた（ドラッグの途中なら終える）。</summary>
+        public void Leave() => _map.EndDrag();
+
+        private static string StatusText(BossObstacleMapContext ctx)
+        {
+            if (ctx.Obstacles.Count == 0)
+            {
+                return "開いているシーンに、ボス戦で動かす障害物がありません（遊べる範囲の中の、道をふさぐ障害物が対象）。";
+            }
+
+            if (ctx.AnyRule)
+            {
+                var count = ctx.Obstacles.FindAll(o => o.rule != null).Count;
+                return $"このステージ: 障害物ごとの指定（{count} 個に付いています。指定の無い物は端へ逃げます）。";
+            }
+
+            return $"このステージ: 自動（置き場に近い物から {Mathf.Min(ctx.AutoSlots.Length, ctx.Obstacles.Count)} 個を残し、残りは端へ。置き場は全ステージ共通）。";
+        }
+
+        // ───────── 右の欄 ─────────
+
+        private void DrawSettings(BossObstacleMapContext ctx)
+        {
+            var formation = _serialized.FindProperty("formation");
+            var labelWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = 80f;
+            EditorGUI.BeginChangeCheck();
+            using (new EditorGUI.DisabledScope(ctx.AnyRule))
+            {
+                EditorGUILayout.PropertyField(formation.FindPropertyRelative("autoKeepCount"), new GUIContent("残す数", "自動で残す障害物の数（このステージに指定が無いとき。全ステージ共通）。"));
+            }
+
+            EditorGUILayout.PropertyField(formation.FindPropertyRelative("escapeMargin"), new GUIContent("逃がす距離", "残さない障害物を、遊べる範囲の上下の端からさらに外へ出す距離（メートル）。"));
+            EditorGUILayout.PropertyField(_serialized.FindProperty("obstacleSlideSeconds"), new GUIContent("動く秒数", "並び替えのとき、障害物が動く秒数。"));
+            if (EditorGUI.EndChangeCheck())
+            {
+                _serialized.ApplyModifiedProperties();
+                BossObstacleEdits.Replan();
+            }
+
+            EditorGUIUtility.labelWidth = labelWidth;
+
+            if (ctx.AnyRule)
+            {
+                if (GUILayout.Button(new GUIContent("自動に戻す", "このステージの障害物の指定を全部外し、自動の置き場で残すやり方に戻します（Ctrl+Z で戻せます）。")))
+                {
+                    BossObstacleEdits.ClearAllRules(ctx);
+                    _notice = "このステージを自動に戻しました。";
+                }
+            }
+            else if (!SameAsDefault(ctx.Boss.formation))
+            {
+                if (GUILayout.Button(new GUIContent("置き場を初期値に戻す", "自動の置き場の場所（横・高さ）を最初の値に戻します（全ステージ共通）。")))
+                {
+                    var defaults = new BossFormationShape();
+                    _serialized.FindProperty("formation.keepX01").floatValue = defaults.keepX01;
+                    _serialized.FindProperty("formation.keepY01").vector2Value = defaults.keepY01;
+                    _serialized.ApplyModifiedProperties();
+                    BossObstacleEdits.Replan();
+                }
+            }
+        }
+
+        private static bool SameAsDefault(BossFormationShape shape)
+        {
+            if (shape == null)
+            {
+                return true;
+            }
+
+            var d = new BossFormationShape();
+            return Mathf.Approximately(shape.keepX01, d.keepX01) && Vector2.Distance(shape.keepY01, d.keepY01) < 1e-4f;
+        }
+
+        private void DrawSelected(BossObstacleMapContext ctx)
+        {
+            var index = ctx.IndexOf(_map.Selected);
+            if (index < 0)
+            {
+                EditorGUILayout.LabelField("障害物を押すと、ここで扱いを変えられます。", EditorStyles.wordWrappedMiniLabel);
+                return;
+            }
+
+            var obstacle = ctx.Obstacles[index];
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField(obstacle.root.name, EditorStyles.boldLabel);
+                    if (GUILayout.Button(new GUIContent("選ぶ", "ヒエラルキーで選びます。"), EditorStyles.miniButton, GUILayout.Width(40f)))
+                    {
+                        Selection.activeTransform = obstacle.root;
+                        EditorGUIUtility.PingObject(obstacle.root);
+                    }
+                }
+
+                EditorGUILayout.LabelField(ctx.FateLabel(index), EditorStyles.miniLabel);
+                var current = obstacle.rule != null ? Array.IndexOf(Modes, obstacle.rule.mode) : -1;
+                var picked = GUILayout.Toolbar(current, ModeLabels, EditorStyles.miniButton);
+                if (picked != current && picked >= 0)
+                {
+                    // 残す: 今の行き先（自動の置き場など）で残す。そこから丸をドラッグで動かせる。
+                    _notice = BossObstacleEdits.SetMode(ctx, index, Modes[picked], keepAtCurrentDestination: true);
+                }
+
+                if (obstacle.rule == null)
+                {
+                    EditorGUILayout.LabelField(ctx.AnyRule ? "指定なし（端へ逃げます）" : "指定なし（自動で決まります）", EditorStyles.wordWrappedMiniLabel);
+                }
+                else if (GUILayout.Button(new GUIContent("指定を外す", ctx.AnyRule ? "この障害物の指定を外します（指定の無い物は端へ逃げます）。" : "この障害物の指定を外します。"), EditorStyles.miniButton))
+                {
+                    BossObstacleEdits.ClearRule(ctx, index);
+                }
+            }
+        }
+
+        private static void DrawLegend()
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                Swatch(BossObstacleMapView.KeepColor, "残す");
+                Swatch(BossObstacleMapView.EscapeColor, "端へ");
+                Swatch(BossObstacleMapView.IgnoreColor, "動かさない");
+            }
+
+            EditorGUILayout.LabelField("輪＝元の場所、塗り＝ボス戦での場所", EditorStyles.miniLabel);
+        }
+
+        private static void Swatch(Color color, string label)
+        {
+            var r = GUILayoutUtility.GetRect(10f, 10f, GUILayout.Width(10f));
+            r.y += 4f;
+            EditorGUI.DrawRect(r, color);
+            GUILayout.Label(label, EditorStyles.miniLabel, GUILayout.ExpandWidth(false));
+        }
+
+        // ───────── 右クリック ─────────
+
+        private void ShowMenu(BossObstacleMapContext ctx, int index)
+        {
+            var menu = new GenericMenu();
+            if (index >= 0)
+            {
+                var rule = ctx.Obstacles[index].rule;
+                var mode = rule != null ? rule.mode : (BossObstacleMode)(-1);
+                var hasTarget = rule != null && rule.keepTarget != null;
+                menu.AddDisabledItem(new GUIContent($"{ctx.Obstacles[index].root.name}（{ctx.FateLabel(index)}）"));
+                menu.AddSeparator("");
+                menu.AddItem(new GUIContent("残す（今の行き先で。丸をドラッグで動かせる）"), mode == BossObstacleMode.Keep && hasTarget,
+                    () => _notice = BossObstacleEdits.SetMode(ctx, index, BossObstacleMode.Keep, keepAtCurrentDestination: true));
+                menu.AddItem(new GUIContent("残す（元の場所のまま）"), mode == BossObstacleMode.Keep && !hasTarget,
+                    () => _notice = BossObstacleEdits.SetMode(ctx, index, BossObstacleMode.Keep, keepAtCurrentDestination: false));
+                menu.AddItem(new GUIContent("画面の端へ逃がす"), mode == BossObstacleMode.Escape,
+                    () => _notice = BossObstacleEdits.SetMode(ctx, index, BossObstacleMode.Escape, false));
+                menu.AddItem(new GUIContent("動かさない"), mode == BossObstacleMode.Ignore,
+                    () => _notice = BossObstacleEdits.SetMode(ctx, index, BossObstacleMode.Ignore, false));
+                if (rule != null)
+                {
+                    menu.AddSeparator("");
+                    menu.AddItem(new GUIContent("指定を外す"), false, () => BossObstacleEdits.ClearRule(ctx, index));
+                }
+
+                menu.AddSeparator("");
+                var root = ctx.Obstacles[index].root;
+                menu.AddItem(new GUIContent("ヒエラルキーで選ぶ"), false, () =>
+                {
+                    Selection.activeTransform = root;
+                    EditorGUIUtility.PingObject(root);
+                });
+            }
+
+            if (ctx.AnyRule)
+            {
+                if (index >= 0)
+                {
+                    menu.AddSeparator("");
+                }
+
+                menu.AddItem(new GUIContent("自動に戻す（このステージの指定を全部外す）"), false, () =>
+                {
+                    BossObstacleEdits.ClearAllRules(ctx);
+                    _notice = "このステージを自動に戻しました。";
+                });
+            }
+
+            if (menu.GetItemCount() > 0)
+            {
+                menu.ShowAsContext();
+            }
+        }
+
+        // ───────── 下の帯・Play 中の描き直し ─────────
+
+        private void DrawFooter()
+        {
+            _footer ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
+            var text = _notice ?? _map.Hover ?? "残す物の丸をドラッグで場所を動かす・障害物を右クリックで 残す／端へ逃がす／動かさない・Ctrl+Z で戻す";
+            using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
+            {
+                GUILayout.Label(text, _footer);
+            }
+
+            if (_notice != null && Event.current.type == EventType.MouseDown)
+            {
+                _notice = null;
+            }
+        }
+
+        // Play 中は障害物が動くので、ページが見えている間は時々描き直す。
+        private void KeepRepaintingInPlay()
+        {
+            EditorApplication.update -= PlayTick;
+            if (Application.isPlaying)
+            {
+                EditorApplication.update += PlayTick;
+            }
+        }
+
+        private void PlayTick()
+        {
+            var now = EditorApplication.timeSinceStartup;
+            if (!Application.isPlaying || now - _lastDraw > 1.0)
+            {
+                EditorApplication.update -= PlayTick;
+                return;
+            }
+
+            if (now - _lastPlayRepaint >= PlayRepaintSeconds)
+            {
+                _lastPlayRepaint = now;
+                _repaint?.Invoke();
+            }
+        }
+    }
+}

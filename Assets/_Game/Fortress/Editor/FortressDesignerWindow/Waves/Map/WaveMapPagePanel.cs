@@ -10,7 +10,7 @@ namespace MS2026.Fortress.EditorTools
     /// <summary>
     /// 「敵ウェーブ」タブの WAVE n のページ（地図に置く形・2026-11-30）。上から: 題名 → 見積もりの帯 →
     /// 左 敵の札／真ん中 地図＋時間の帯／右 ▶ 試しに流す＋選んだ群れのつまみ → 折りたたみ（このウェーブのきまり・行の表）→ 下の説明の帯。
-    /// ボスのウェーブでは、地図を出さずにボスの欄ときまりだけ。中身を描くのは各部品で、ここは並べるだけ。
+    /// ボスのウェーブでは、群れの地図の代わりにボスの欄・障害物の置き場（<see cref="BossObstaclePanel"/>）・きまり。中身を描くのは各部品で、ここは並べるだけ。
     /// </summary>
     public sealed class WaveMapPagePanel
     {
@@ -34,6 +34,7 @@ namespace MS2026.Fortress.EditorTools
         private readonly WaveGroupInspector _inspector = new WaveGroupInspector();
         private readonly WaveEntryListPanel _entryList = new WaveEntryListPanel();
         private readonly WaveEntryToolbar _toolbar = new WaveEntryToolbar();
+        private readonly BossObstaclePanel _bossObstacles = new BossObstaclePanel();
 
         private WavePlan _lastPlan;
         private int _lastIndex = -1;
@@ -60,6 +61,7 @@ namespace MS2026.Fortress.EditorTools
                 _state.SelectedIndex = -1;
                 _state.ViewTime = 0f;
                 _state.EndDrag();
+                _bossObstacles.Leave();
                 StopPreview();
             }
 
@@ -282,6 +284,8 @@ namespace MS2026.Fortress.EditorTools
                 EditorGUILayout.PropertyField(element.FindPropertyRelative("boss"), new GUIContent("ボス", "このウェーブのボス。空にすると、ふつうのウェーブ（地図で組む）に戻ります。"));
             }
 
+            _bossObstacles.Draw(wave.boss, _repaint);
+            EditorGUILayout.Space(4);
             DrawRulesFold(plan, serialized, element, wave, index, final);
         }
 

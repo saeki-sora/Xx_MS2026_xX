@@ -1,0 +1,246 @@
+using MS2026.Fortress;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace MS2026.Fortress.EditorTools
+{
+    /// <summary>
+    /// ボスのページの地図からの書き換え（どれも Ctrl+Z で戻る）。ボスの設定ファイルの自動の置き場と、
+    /// ステージの障害物に付ける「ボス戦での障害物の扱い」（<see cref="BossObstacleRule"/>）と、その行き先の目印を直す。
+    /// Play 中は直した後にゲームへ並べ直しを頼む（<see cref="FortressBoss.RequestObstacleReplan"/>）。
+    /// </summary>
+    public static class BossObstacleEdits
+    {
+        /// <summary>行き先の目印をまとめて入れる、ステージのシーンのいちばん上の物の名前。</summary>
+        public const string TargetHolderName = "[Boss] 障害物の行き先";
+
+        private static int _group = -1;
+
+        /// <summary>ドラッグを始めた（離すまでを Ctrl+Z 1回にまとめる）。</summary>
+        public static void BeginDrag(string undoName)
+        {
+            Undo.IncrementCurrentGroup();
+            _group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(undoName);
+        }
+
+        public static void EndDrag()
+        {
+            if (_group >= 0)
+            {
+                Undo.CollapseUndoOperations(_group);
+            }
+
+            _group = -1;
+        }
+
+        /// <summary>自動の置き場 slot 番目を world へ（ボスの設定ファイル。全ステージ共通）。</summary>
+        public static void MoveSlot(BossObstacleMapContext ctx, int slot, Vector2 world)
+        {
+            Undo.RecordObject(ctx.Boss, "ボス戦の障害物の置き場を動かす");
+            ctx.Boss.formation ??= new BossFormationShape();
+            BossFormationMath.MoveKeepPosition(ctx.Boss.formation, slot, world, ctx.Layout.area);
+            EditorUtility.SetDirty(ctx.Boss);
+            Replan();
+        }
+
+        /// <summary>残す物の行き先を world へ（目印が無ければ作る。ステージごと）。</summary>
+        public static void MoveTarget(BossObstacleMapContext ctx, int index, Vector2 world)
+        {
+            var obstacle = ctx.Obstacles[index];
+            var rule = obstacle.rule;
+            if (rule == null)
+            {
+                return;
+            }
+
+            var target = rule.keepTarget;
+            if (target == null)
+            {
+                target = CreateTarget(obstacle.root, world);
+                Undo.RecordObject(rule, "ボス戦の障害物の行き先を決める");
+                rule.keepTarget = target;
+                EditorUtility.SetDirty(rule);
+            }
+            else
+            {
+                Undo.RecordObject(target, "ボス戦の障害物の行き先を動かす");
+                target.position = new Vector3(world.x, world.y, target.position.z);
+            }
+
+            Replan();
+        }
+
+        /// <summary>
+        /// 障害物 index の扱いを決める。自動のステージで初めて指定を付けるときは、今自動で残している物にも「残す」を付けて、
+        /// 見た目が急に変わらないようにする（付けていない物は逃げる、の決まりのため）。答えはお知らせの文（無ければ null）。
+        /// </summary>
+        public static string SetMode(BossObstacleMapContext ctx, int index, BossObstacleMode mode, bool keepAtCurrentDestination)
+        {
+            Undo.IncrementCurrentGroup();
+            var group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("ボス戦の障害物の扱いを変える");
+            string notice = null;
+            if (!ctx.AnyRule)
+            {
+                var converted = 0;
+                for (var i = 0; i < ctx.Obstacles.Count; i++)
+                {
+                    if (i != index && ctx.Outcomes[i].fate == BossObstacleFate.KeepAuto)
+                    {
+                        var r = EnsureRule(ctx.Obstacles[i].root, ctx.Obstacles[i].rule);
+                        r.mode = BossObstacleMode.Keep;
+                        r.keepTarget = CreateTarget(ctx.Obstacles[i].root, ctx.Outcomes[i].to);
+                        converted++;
+                    }
+                }
+
+                notice = converted > 0
+                    ? $"このステージを「障害物ごとの指定」に切り替えました（自動で残していた {converted} 個にも「残す」を付けました。指定の無い物は端へ逃げます）。"
+                    : "このステージを「障害物ごとの指定」に切り替えました（指定の無い物は端へ逃げます）。";
+            }
+
+            var obstacle = ctx.Obstacles[index];
+            var rule = EnsureRule(obstacle.root, obstacle.rule);
+            rule.mode = mode;
+            if (mode == BossObstacleMode.Keep && keepAtCurrentDestination)
+            {
+                var to = ctx.Outcomes[index].fate == BossObstacleFate.KeepAuto || ctx.Outcomes[index].fate == BossObstacleFate.KeepAtTarget
+                    ? ctx.Outcomes[index].to
+                    : obstacle.input.position;
+                if (rule.keepTarget == null)
+                {
+                    rule.keepTarget = CreateTarget(obstacle.root, to);
+                }
+            }
+            else if (mode == BossObstacleMode.Keep && !keepAtCurrentDestination)
+            {
+                RemoveTarget(rule);
+            }
+
+            EditorUtility.SetDirty(rule);
+            Undo.CollapseUndoOperations(group);
+            Replan();
+            return notice;
+        }
+
+        /// <summary>障害物 index の指定を外す（行き先の目印も消す）。</summary>
+        public static void ClearRule(BossObstacleMapContext ctx, int index)
+        {
+            var rule = ctx.Obstacles[index].rule;
+            if (rule == null)
+            {
+                return;
+            }
+
+            Undo.IncrementCurrentGroup();
+            var group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("ボス戦の障害物の指定を外す");
+            RemoveTarget(rule);
+            Undo.DestroyObjectImmediate(rule);
+            Undo.CollapseUndoOperations(group);
+            Replan();
+        }
+
+        /// <summary>このステージの指定を全部外して、自動に戻す。</summary>
+        public static void ClearAllRules(BossObstacleMapContext ctx)
+        {
+            Undo.IncrementCurrentGroup();
+            var group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("ボス戦の障害物を自動に戻す");
+            foreach (var obstacle in ctx.Obstacles)
+            {
+                if (obstacle.rule != null)
+                {
+                    RemoveTarget(obstacle.rule);
+                    Undo.DestroyObjectImmediate(obstacle.rule);
+                }
+            }
+
+            Undo.CollapseUndoOperations(group);
+            Replan();
+        }
+
+        /// <summary>Play 中なら、ゲームに並べ直しを頼む（並び替えの後だけ動く）。</summary>
+        public static void Replan()
+        {
+            if (Application.isPlaying)
+            {
+                FortressBoss.RequestObstacleReplan();
+            }
+        }
+
+        private static BossObstacleRule EnsureRule(Transform root, BossObstacleRule rule)
+        {
+            if (rule != null)
+            {
+                Undo.RecordObject(rule, "ボス戦の障害物の扱いを変える");
+                return rule;
+            }
+
+            return Undo.AddComponent<BossObstacleRule>(root.gameObject);
+        }
+
+        // 行き先の目印を、障害物と同じシーンのいちばん上の「[Boss] 障害物の行き先」の下に作る（障害物の子にすると、障害物と一緒に動いてしまう）。
+        private static Transform CreateTarget(Transform obstacle, Vector2 world)
+        {
+            var scene = obstacle.gameObject.scene;
+            var holder = FindHolder(scene);
+            if (holder == null)
+            {
+                var go = new GameObject(TargetHolderName);
+                SceneManager.MoveGameObjectToScene(go, scene);
+                Undo.RegisterCreatedObjectUndo(go, "ボス戦の障害物の行き先を作る");
+                holder = go.transform;
+            }
+
+            var target = new GameObject($"行き先_{obstacle.name}");
+            Undo.RegisterCreatedObjectUndo(target, "ボス戦の障害物の行き先を作る");
+            Undo.SetTransformParent(target.transform, holder, "ボス戦の障害物の行き先を作る");
+            target.transform.position = new Vector3(world.x, world.y, obstacle.position.z);
+            return target.transform;
+        }
+
+        // 目印を外す。この地図で作った目印（「[Boss] 障害物の行き先」の下）だけ消す。ほかの物を行き先にしていたら、つながりだけ外す。
+        private static void RemoveTarget(BossObstacleRule rule)
+        {
+            var target = rule.keepTarget;
+            if (target == null)
+            {
+                return;
+            }
+
+            Undo.RecordObject(rule, "ボス戦の障害物の行き先を外す");
+            rule.keepTarget = null;
+            EditorUtility.SetDirty(rule);
+            var holder = target.parent;
+            if (holder != null && holder.name == TargetHolderName && holder.parent == null)
+            {
+                Undo.DestroyObjectImmediate(target.gameObject);
+                if (holder.childCount == 0)
+                {
+                    Undo.DestroyObjectImmediate(holder.gameObject);
+                }
+            }
+        }
+
+        private static Transform FindHolder(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                return null;
+            }
+
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name == TargetHolderName)
+                {
+                    return root.transform;
+                }
+            }
+
+            return null;
+        }
+    }
+}
