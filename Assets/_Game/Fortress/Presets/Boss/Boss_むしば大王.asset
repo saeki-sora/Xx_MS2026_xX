@@ -179,12 +179,23 @@ MonoBehaviour:
     turretBottom01: 0.16
     bossStopX01: 0.74
     bossStopRangeFraction: 0.88
+    bossStopManual: 0
+    bossStopY01: 0.5
     reachLineOffset: 0.25
     escapeMargin: 1.5
     autoKeepCount: 2
     keepX01: 0.475
     keepY01: {x: 1, y: 0.086772405}
   sweepHalfAngle: 30
+  turretFans:
+  - upDegrees: 19
+    downDegrees: 45
+  - upDegrees: 35
+    downDegrees: 35
+  - upDegrees: 35
+    downDegrees: 35
+  - upDegrees: 41
+    downDegrees: 21
   sweepSpeedMultiplier: 1
   warningSeconds: 2.4
   enterSeconds: 2
