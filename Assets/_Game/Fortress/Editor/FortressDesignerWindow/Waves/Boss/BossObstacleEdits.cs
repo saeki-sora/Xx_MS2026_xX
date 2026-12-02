@@ -178,6 +178,55 @@ namespace MS2026.Fortress.EditorTools
             Replan();
         }
 
+        /// <summary>
+        /// ボスの止まる場所（上下にゆれる真ん中）を world へ。ステージにボスの止まる場所の目印（<see cref="BossFormationMarkers.bossStop"/>）があればそれを動かし、
+        /// 無ければボスの設定ファイルの割合（全ステージ共通。手で置いた扱いになり、レーザーの届く距離で寄せない）を変える。次のボス戦から（2026-12-02）。
+        /// </summary>
+        public static void MoveBossStop(BossObstacleMapContext ctx, Vector2 world)
+        {
+            var marker = BossStopMarker();
+            if (marker != null)
+            {
+                Undo.RecordObject(marker, "ボスの止まる場所を動かす");
+                marker.position = new Vector3(world.x, world.y, marker.position.z);
+                return;
+            }
+
+            var boss = ctx.Boss;
+            if (boss == null)
+            {
+                return;
+            }
+
+            Undo.RecordObject(boss, "ボスの止まる場所を動かす");
+            boss.formation ??= new BossFormationShape();
+            BossFormationMath.MoveBossStop(boss.formation, world, ctx.Layout.area);
+            EditorUtility.SetDirty(boss);
+        }
+
+        /// <summary>ボスの止まる場所を自動（右端寄り・レーザーの届く距離まで・高さは真ん中）に戻す（全ステージ共通）。</summary>
+        public static void ResetBossStop(BossDefinition boss)
+        {
+            if (boss == null || boss.formation == null)
+            {
+                return;
+            }
+
+            var defaults = new BossFormationShape();
+            Undo.RecordObject(boss, "ボスの止まる場所を自動に戻す");
+            boss.formation.bossStopManual = false;
+            boss.formation.bossStopX01 = defaults.bossStopX01;
+            boss.formation.bossStopY01 = defaults.bossStopY01;
+            EditorUtility.SetDirty(boss);
+        }
+
+        /// <summary>開いているステージの、ボスの止まる場所の目印（無ければ null）。</summary>
+        public static Transform BossStopMarker()
+        {
+            var markers = Object.FindFirstObjectByType<BossFormationMarkers>();
+            return markers != null ? markers.bossStop : null;
+        }
+
         /// <summary>砲台の扇の幅（真ん中から端までの度。4台共通・ボスの設定ファイル）を変える。Play 中ならすぐ首振りへ。</summary>
         public static void SetSweepHalfAngle(BossDefinition boss, float degrees)
         {

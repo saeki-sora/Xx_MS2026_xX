@@ -34,6 +34,13 @@ namespace MS2026.Fortress
         [Range(0.3f, 1f)]
         public float bossStopRangeFraction = 0.88f;
 
+        [Tooltip("ON なら、ボスが止まる場所を横 bossStopX01・高さ bossStopY01 にそのまま置く（レーザーの届く距離で寄せない）。敵ウェーブ タブの地図でボスをドラッグすると ON になる（2026-12-02）。")]
+        public bool bossStopManual;
+
+        [Tooltip("ボスが止まる高さ（下端 0 〜 上端 1。bossStopManual のときだけ。体がはみ出さない所まで）。上下にゆれる真ん中。")]
+        [Range(0f, 1f)]
+        public float bossStopY01 = 0.5f;
+
         [Tooltip("ボスが「コアに届いた」とする線（4人の列から、体の半径のこの倍だけ右）。")]
         [Min(0f)]
         public float reachLineOffset = 0.25f;
@@ -123,17 +130,26 @@ namespace MS2026.Fortress
             }
 
             // 止まる場所: 右端寄り。ただし体の前の端がレーザーの届く距離より遠くならない所まで寄せる。
+            // 手で置いた（bossStopManual）なら、横も高さもその割合のまま（届く距離で寄せない）。
             var stopX = area.xMin + w * shape.bossStopX01;
-            if (laserRange > 0f)
+            var stopY = midY;
+            if (shape.bossStopManual)
+            {
+                var edge = Mathf.Min(radius * 1.05f, h * 0.5f);
+                stopY = Mathf.Clamp(area.yMin + h * Mathf.Clamp01(shape.bossStopY01), area.yMin + edge, area.yMax - edge);
+            }
+            else if (laserRange > 0f)
             {
                 stopX = Mathf.Min(stopX, turretX + laserRange * shape.bossStopRangeFraction + radius * 0.9f * frontExtent);
             }
 
             stopX = Mathf.Max(stopX, turretX + radius * (frontExtent + 1.2f));
-            layout.bossStop = new Vector2(stopX, midY);
-            layout.bossEntry = new Vector2(Mathf.Max(area.xMax, stopX) + radius * (backExtent + 1.4f), midY);
+            layout.bossStop = new Vector2(stopX, stopY);
+            layout.bossEntry = new Vector2(Mathf.Max(area.xMax, stopX) + radius * (backExtent + 1.4f), stopY);
             layout.reachCenterX = turretX + radius * (frontExtent + shape.reachLineOffset);
-            layout.bobAmplitude = Mathf.Max(0f, (h * 0.5f - radius * 1.05f) * Mathf.Clamp01(bobAmount01));
+            // ゆれは近いほうの上下の端まで（真ん中に止まるときは今までと同じ）。
+            var room = Mathf.Min(stopY - area.yMin, area.yMax - stopY);
+            layout.bobAmplitude = Mathf.Max(0f, (room - radius * 1.05f) * Mathf.Clamp01(bobAmount01));
             return layout;
         }
 
@@ -183,6 +199,17 @@ namespace MS2026.Fortress
             {
                 shape.keepY01.y = y01;
             }
+        }
+
+        /// <summary>
+        /// ボスの止まる場所を world へ動かしたときの割合を shape に入れる（手で置いた扱いにする。敵ウェーブ タブの地図でボスをドラッグしたとき）。
+        /// 横は 0.3〜1（<see cref="BossFormationShape.bossStopX01"/> の範囲）、高さは 0〜1。
+        /// </summary>
+        public static void MoveBossStop(BossFormationShape shape, Vector2 world, Rect area)
+        {
+            shape.bossStopManual = true;
+            shape.bossStopX01 = Mathf.Clamp((world.x - area.xMin) / Mathf.Max(0.01f, area.width), 0.3f, 1f);
+            shape.bossStopY01 = Mathf.Clamp01((world.y - area.yMin) / Mathf.Max(0.01f, area.height));
         }
 
         /// <summary>2つの矩形の重なり（重ならなければ a）。</summary>

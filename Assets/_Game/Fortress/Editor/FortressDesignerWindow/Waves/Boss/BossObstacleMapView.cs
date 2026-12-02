@@ -11,6 +11,7 @@ namespace MS2026.Fortress.EditorTools
     /// 地図はボス戦で見える画面（遊べる範囲）だけ。残る物は当たり判定の形と名前で置き、逃げる物は画面の上下のふちに札で並べる。矢印は描かない。
     /// 緑の物（残す物）はドラッグでその物だけ動かす（自動のステージなら、まず障害物ごとの指定に切り替えて今の場所で止める）。障害物や札を押すと選ぶ、右クリックで扱いのメニュー、ダブルクリックでヒエラルキーで選ぶ。
     /// 4台の砲台が首を振る扇（レーザーの届く長さまで）も薄く描き、扇の端の丸をドラッグすると扇の幅（4台共通）が変わる（2026-12-01）。
+    /// ボスの丸をドラッグすると、止まる場所（上下にゆれる真ん中。横と高さ）が変わる（2026-12-02。Play 中は動かせない）。
     /// </summary>
     public sealed class BossObstacleMapView
     {
@@ -41,13 +42,15 @@ namespace MS2026.Fortress.EditorTools
         {
             None,
             Target,
-            Sweep
+            Sweep,
+            Boss
         }
 
         private readonly List<(Rect rect, int index)> _chips = new List<(Rect, int)>();
         private readonly List<(Vector2 map, int seat)> _knobs = new List<(Vector2, int)>();
         private int _hoverKnob = -1;
         private int _hoverFan = -1;
+        private bool _hoverBoss;
         private DragKind _drag;
         private int _dragIndex = -1;
         private Rect _rect;
@@ -121,11 +124,27 @@ namespace MS2026.Fortress.EditorTools
             {
                 var stop = ToMap(layout.bossStop);
                 var r = layout.bossRadius * Scale;
-                Handles.color = new Color(BossColor.r, BossColor.g, BossColor.b, 0.12f);
+                var hot = _drag == DragKind.Boss || _hoverBoss;
+
+                // 上下にゆれる幅（点線）。
+                if (layout.bobAmplitude > 0.01f)
+                {
+                    var bob = layout.bobAmplitude * Scale;
+                    var faint = new Color(BossColor.r, BossColor.g, BossColor.b, hot ? 0.7f : 0.4f);
+                    DrawDashed(new Vector2(stop.x, stop.y - bob), new Vector2(stop.x, stop.y + bob), faint);
+                    EditorGUI.DrawRect(new Rect(stop.x - 4f, stop.y - bob, 8f, 1f), faint);
+                    EditorGUI.DrawRect(new Rect(stop.x - 4f, stop.y + bob, 8f, 1f), faint);
+                }
+
+                Handles.color = new Color(BossColor.r, BossColor.g, BossColor.b, hot ? 0.22f : 0.12f);
                 Handles.DrawSolidDisc(stop, Vector3.forward, r);
-                Handles.color = new Color(BossColor.r, BossColor.g, BossColor.b, 0.75f);
+                Handles.color = hot ? Color.white : new Color(BossColor.r, BossColor.g, BossColor.b, 0.75f);
                 Handles.DrawWireDisc(stop, Vector3.forward, r);
                 GUI.Label(new Rect(stop.x - 30f, stop.y - 8f, 60f, 16f), "ボス", new GUIStyle(_name) { normal = { textColor = BossColor } });
+                if (!BossInRange(ctx))
+                {
+                    GUI.Label(new Rect(stop.x - 70f, stop.y + 8f, 140f, 14f), "レーザーが届かない", new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter, normal = { textColor = BossColor } });
+                }
             }
 
             // コアと4人。
@@ -254,8 +273,14 @@ namespace MS2026.Fortress.EditorTools
         // 扇の端の丸（ドラッグで幅を変える）。乗せた・動かしているときは今の幅も出す。
         private void DrawKnobs(BossObstacleMapContext ctx)
         {
+            var seat = VisibleKnobSeat;
             for (var k = 0; k < _knobs.Count; k++)
             {
+                if (_knobs[k].seat != seat)
+                {
+                    continue;
+                }
+
                 var hot = k == _hoverKnob || (_drag == DragKind.Sweep && _knobs[k].seat == _dragIndex);
                 Handles.color = new Color(0.08f, 0.1f, 0.13f, 0.9f);
                 Handles.DrawSolidDisc(_knobs[k].map, Vector3.forward, KnobRadius + 1.5f);
@@ -290,16 +315,10 @@ namespace MS2026.Fortress.EditorTools
                 return;
             }
 
-            // 丸は乗せている扇（動かしている間はその扇）の2つだけ出す（8つ並ぶと障害物と重なって見づらい）。
-            var seat = _drag == DragKind.Sweep ? _dragIndex : _hoverFan;
-            if (seat < 0 || seat >= layout.turrets.Length)
-            {
-                return;
-            }
-
+            // 場所は4台分とも作る（つかむ判定に使う）。描くのは乗せている扇の2つだけ（<see cref="VisibleKnobSeat"/>。8つ並ぶと障害物と重なって見づらい）。
             var inner = new Rect(_floor.x + 8f, _floor.y + 8f, _floor.width - 16f, _floor.height - 16f);
             var distance = Mathf.Min(ctx.LaserRange, _area.width * 0.3f) * Scale;
-            for (var i = seat; i == seat; i++)
+            for (var i = 0; i < layout.turrets.Length; i++)
             {
                 var origin = ToMap(layout.turrets[i]);
                 foreach (var sign in new[] { 1f, -1f })
@@ -316,14 +335,36 @@ namespace MS2026.Fortress.EditorTools
             }
         }
 
+        // 丸を描いている扇（動かしている間はその扇、ふだんは乗せている扇。無ければ −1）。
+        private int VisibleKnobSeat => _drag == DragKind.Sweep ? _dragIndex : _hoverFan;
+
+        // つかめる丸: 見えている丸 → 障害物・札 → 隠れている丸（ほかの扇の丸）。
+        // 2026-12-02「丸に近づくと、ほかの扇に判定を吸われて永遠につかめない」: 扇の重なりで乗せている扇が隣へ移っても、丸の上ならその丸をつかむ。
+        private int PickKnob(BossObstacleMapContext ctx, Vector2 mouse)
+        {
+            if (!_rect.Contains(mouse))
+            {
+                return -1;
+            }
+
+            var visible = KnobAt(mouse, VisibleKnobSeat);
+            if (visible >= 0)
+            {
+                return visible;
+            }
+
+            return HitAt(ctx, mouse) >= 0 ? -1 : KnobAt(mouse, -1);
+        }
+
         // マウスの下の物（扇の丸 → 障害物・札 → 扇）を覚え直す。変わったら true。
         private bool TrackHover(BossObstacleMapContext ctx, Vector2 mouse)
         {
             var inside = _rect.Contains(mouse);
-            var knob = inside ? KnobAt(mouse) : -1;
+            var knob = PickKnob(ctx, mouse);
             var index = inside && knob < 0 ? HitAt(ctx, mouse) : -1;
-            var fan = knob >= 0 ? _knobs[knob].seat : inside && index < 0 ? FanAt(ctx, mouse) : -1;
-            if (knob == _hoverKnob && index == _hoverIndex && fan == _hoverFan)
+            var boss = inside && knob < 0 && index < 0 && BossAt(ctx, mouse);
+            var fan = knob >= 0 ? _knobs[knob].seat : inside && index < 0 && !boss ? StickyFanAt(ctx, mouse) : -1;
+            if (knob == _hoverKnob && index == _hoverIndex && fan == _hoverFan && boss == _hoverBoss)
             {
                 return false;
             }
@@ -331,7 +372,32 @@ namespace MS2026.Fortress.EditorTools
             _hoverKnob = knob;
             _hoverIndex = index;
             _hoverFan = fan;
+            _hoverBoss = boss;
             return true;
+        }
+
+        // 今乗せている扇の中にまだいるなら、その扇のまま（重なっている所で隣の扇へ移らない）。出たら入っている扇を探し直す。
+        private int StickyFanAt(BossObstacleMapContext ctx, Vector2 mouse)
+        {
+            if (_hoverFan >= 0 && InFan(ctx, _hoverFan, mouse, 8f))
+            {
+                return _hoverFan;
+            }
+
+            return FanAt(ctx, mouse);
+        }
+
+        private bool InFan(BossObstacleMapContext ctx, int seat, Vector2 mouse, float marginDegrees)
+        {
+            var layout = ctx.Layout;
+            if (layout.turrets == null || ctx.Boss == null || seat < 0 || seat >= layout.turrets.Length || !_floor.Contains(mouse))
+            {
+                return false;
+            }
+
+            var v = ToWorld(mouse) - layout.turrets[seat];
+            var aim = Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg - 90f;
+            return v.magnitude <= ctx.LaserRange + 0.5f && Mathf.Abs(Mathf.DeltaAngle(layout.turretAngle, aim)) <= ctx.Boss.sweepHalfAngle + marginDegrees;
         }
 
         // マウスが入っている扇（重なっていれば近い砲台。端の丸に届くよう少し広めに見る）。
@@ -362,17 +428,54 @@ namespace MS2026.Fortress.EditorTools
             return best;
         }
 
-        private int KnobAt(Vector2 mouse)
+        // 丸の上か（seat が 0 以上ならその扇の丸だけ見る）。いちばん近い丸を返す。
+        private int KnobAt(Vector2 mouse, int seat)
         {
-            for (var k = _knobs.Count - 1; k >= 0; k--)
+            var best = -1;
+            var bestDistance = KnobRadius + 4f;
+            for (var k = 0; k < _knobs.Count; k++)
             {
-                if (Vector2.Distance(_knobs[k].map, mouse) <= KnobRadius + 4f)
+                if (seat >= 0 && _knobs[k].seat != seat)
                 {
-                    return k;
+                    continue;
+                }
+
+                var d = Vector2.Distance(_knobs[k].map, mouse);
+                if (d <= bestDistance)
+                {
+                    best = k;
+                    bestDistance = d;
                 }
             }
 
-            return -1;
+            return best;
+        }
+
+        // ボスの丸の上か（小さくても押せるよう 14 ピクセルまでは広げる）。
+        private bool BossAt(BossObstacleMapContext ctx, Vector2 mouse)
+        {
+            var layout = ctx.Layout;
+            return layout.bossRadius > 0f && _floor.Contains(mouse) &&
+                   Vector2.Distance(ToMap(layout.bossStop), mouse) <= Mathf.Max(14f, layout.bossRadius * Scale);
+        }
+
+        // 止まった所で、体の前の端にいちばん近い砲台のレーザーが届くか（ゲームの「届く距離まで寄せる」と同じ見方）。
+        private static bool BossInRange(BossObstacleMapContext ctx)
+        {
+            var layout = ctx.Layout;
+            if (layout.turrets == null || ctx.Boss == null || ctx.LaserRange <= 0f)
+            {
+                return true;
+            }
+
+            var front = layout.bossStop - new Vector2(layout.bossRadius * 0.9f * ctx.Boss.FrontExtent, 0f);
+            var nearest = float.MaxValue;
+            foreach (var turret in layout.turrets)
+            {
+                nearest = Mathf.Min(nearest, Vector2.Distance(turret, front));
+            }
+
+            return nearest <= ctx.LaserRange + 1e-3f;
         }
 
         private void DrawName(Vector2 center, string text)
@@ -527,12 +630,12 @@ namespace MS2026.Fortress.EditorTools
                         break;
                     }
 
-                    var knob = KnobAt(mouse);
+                    var knob = PickKnob(ctx, mouse);
                     if (knob >= 0)
                     {
                         Begin(DragKind.Sweep, _knobs[knob].seat, "ボス戦の砲台の扇の幅を変える");
                     }
-                    else if (!TryStartDrag(ctx, mouse))
+                    else if (!TryStartDrag(ctx, mouse) && !TryStartBossDrag(ctx, mouse))
                     {
                         var picked = HitAt(ctx, mouse);
                         Selected = picked >= 0 ? ctx.Obstacles[picked].root : null;
@@ -550,6 +653,13 @@ namespace MS2026.Fortress.EditorTools
                         BossObstacleEdits.SetSweepHalfAngle(ctx.Boss, Mathf.Abs(Mathf.DeltaAngle(ctx.Layout.turretAngle, aim)));
                     }
 
+                    changed?.Invoke();
+                    e.Use();
+                    break;
+
+                case EventType.MouseDrag when _drag == DragKind.Boss:
+                    var spot = ToWorld(mouse);
+                    BossObstacleEdits.MoveBossStop(ctx, new Vector2(Mathf.Clamp(spot.x, _area.xMin, _area.xMax), Mathf.Clamp(spot.y, _area.yMin, _area.yMax)));
                     changed?.Invoke();
                     e.Use();
                     break;
@@ -626,6 +736,19 @@ namespace MS2026.Fortress.EditorTools
             return false;
         }
 
+        // ボスの丸をつかむ（Play 中は、ゲームが決めた配置を写しているので動かさない）。
+        private bool TryStartBossDrag(BossObstacleMapContext ctx, Vector2 mouse)
+        {
+            if (ctx.Live || !BossAt(ctx, mouse))
+            {
+                return false;
+            }
+
+            Selected = null;
+            Begin(DragKind.Boss, -1, "ボスの止まる場所を動かす");
+            return true;
+        }
+
         private void Begin(DragKind kind, int index, string undoName)
         {
             _drag = kind;
@@ -640,7 +763,7 @@ namespace MS2026.Fortress.EditorTools
                 return;
             }
 
-            var knob = KnobAt(mouse);
+            var knob = PickKnob(ctx, mouse);
             if (knob >= 0 && ctx.Boss != null)
             {
                 Hover = $"P{_knobs[knob].seat + 1} の扇の端: ドラッグで扇の幅を変える（4台共通・今 ±{ctx.Boss.sweepHalfAngle:0}°・ボスの方を真ん中に往復します）";
@@ -673,7 +796,23 @@ namespace MS2026.Fortress.EditorTools
                 }
             }
 
-            var fan = FanAt(ctx, mouse);
+            if (BossAt(ctx, mouse))
+            {
+                if (ctx.Live)
+                {
+                    Hover = "ボスの止まる場所: Play 中は動かせません（止めてから地図でドラッグしてください。次のボス戦から使われます）";
+                    return;
+                }
+
+                var where = BossObstacleEdits.BossStopMarker() != null
+                    ? "このステージの目印を動かします"
+                    : "全ステージ共通の割合。手で置くと、レーザーの届く距離で寄せません";
+                Hover = $"ボスの止まる場所（点線は上下にゆれる幅）: ドラッグで横・高さを動かす（{where}）";
+                EditorGUIUtility.AddCursorRect(_rect, MouseCursor.MoveArrow);
+                return;
+            }
+
+            var fan = StickyFanAt(ctx, mouse);
             if (fan >= 0 && ctx.Boss != null)
             {
                 Hover = $"P{fan + 1} の扇（ボス戦で首を振る範囲。レーザーの届く長さまで）: 端の丸をドラッグで扇の幅を変える（4台共通・今 ±{ctx.Boss.sweepHalfAngle:0}°）";

@@ -194,6 +194,34 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
+        public void ManualBossStopIgnoresLaserRangeAndKeepsTheBobInside()
+        {
+            // 地図でボスを右上へ置いた（2026-12-02）: 届く距離で寄せず、置いた場所で止まる。ゆれても範囲からはみ出さない。
+            var area = new Rect(-30f, -10f, 60f, 20f);
+            var shape = new BossFormationShape();
+            BossFormationMath.MoveBossStop(shape, new Vector2(15f, 4f), area);
+            Assert.IsTrue(shape.bossStopManual);
+            var layout = BossFormationMath.Compute(area, shape, 0.17f, 0.45f, 12f);
+            Assert.AreEqual(15f, layout.bossStop.x, 1e-3f);
+            Assert.AreEqual(4f, layout.bossStop.y, 1e-3f);
+            Assert.AreEqual(4f, layout.bossEntry.y, 1e-3f, "入ってくる高さも同じ");
+            Assert.LessOrEqual(layout.bossStop.y + layout.bobAmplitude + layout.bossRadius, area.yMax + 1e-3f);
+            Assert.GreaterOrEqual(layout.bossStop.y - layout.bobAmplitude - layout.bossRadius, area.yMin - 1e-3f);
+        }
+
+        [Test]
+        public void ManualBossStopTooHighIsPulledInsideTheArea()
+        {
+            var area = new Rect(-20f, -10f, 40f, 20f);
+            var shape = new BossFormationShape();
+            BossFormationMath.MoveBossStop(shape, new Vector2(10f, 100f), area);
+            Assert.AreEqual(1f, shape.bossStopY01, 1e-4f);
+            var layout = BossFormationMath.Compute(area, shape, 0.17f, 0.45f, 100f);
+            Assert.LessOrEqual(layout.bossStop.y + layout.bossRadius, area.yMax + 1e-3f, "体がはみ出さない所まで下げる");
+            Assert.AreEqual(0f, layout.bobAmplitude, 1e-4f, "端に止まるならゆれない");
+        }
+
+        [Test]
         public void ApproachSpeedTakesApproachSecondsFromStopToReach()
         {
             var layout = BossFormationMath.Compute(new Rect(-20f, -10f, 40f, 20f), new BossFormationShape(), 0.17f, 0.45f, 100f);

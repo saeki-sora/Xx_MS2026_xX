@@ -49,7 +49,7 @@ namespace MS2026.Fortress.EditorTools
             var ctx = BossObstacleMapContext.Build(boss);
 
             EditorGUILayout.Space(4);
-            EditorGUILayout.LabelField("障害物の置き場・砲台の扇（ボス戦）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("ボス戦の配置（障害物・砲台の扇・ボスの場所）", EditorStyles.boldLabel);
             EditorGUILayout.LabelField(StatusText(ctx), EditorStyles.wordWrappedMiniLabel);
             if (Application.isPlaying)
             {
@@ -83,6 +83,7 @@ namespace MS2026.Fortress.EditorTools
                     DrawSettings(ctx);
                     EditorGUILayout.Space(6);
                     DrawSweep();
+                    DrawBossStop(ctx);
                     EditorGUILayout.Space(6);
                     DrawSelected(ctx);
                 }
@@ -173,6 +174,31 @@ namespace MS2026.Fortress.EditorTools
             }
 
             EditorGUIUtility.labelWidth = labelWidth;
+        }
+
+        // ボスの止まる場所。地図でボスを動かした（手で置いた）ときだけ、今の割合と「自動に戻す」を出す。
+        private void DrawBossStop(BossObstacleMapContext ctx)
+        {
+            var shape = ctx.Boss.formation;
+            if (BossObstacleEdits.BossStopMarker() != null)
+            {
+                EditorGUILayout.Space(6);
+                EditorGUILayout.LabelField("ボスの止まる場所: このステージの目印（地図でボスをドラッグすると目印が動きます）", EditorStyles.wordWrappedMiniLabel);
+                return;
+            }
+
+            if (shape == null || !shape.bossStopManual)
+            {
+                return;
+            }
+
+            EditorGUILayout.Space(6);
+            EditorGUILayout.LabelField($"ボスの止まる場所: 手で置いた（横 {shape.bossStopX01:0.00}・高さ {shape.bossStopY01:0.00}。全ステージ共通の割合）", EditorStyles.wordWrappedMiniLabel);
+            if (GUILayout.Button(new GUIContent("ボスの場所を自動に戻す", "右端寄り・高さは真ん中・レーザーが届く所まで寄せる、最初のやり方に戻します（全ステージ共通。Ctrl+Z で戻せます）。")))
+            {
+                BossObstacleEdits.ResetBossStop(ctx.Boss);
+                _notice = "ボスの止まる場所を自動に戻しました。";
+            }
         }
 
         private static bool SameAsDefault(BossFormationShape shape)
@@ -304,7 +330,7 @@ namespace MS2026.Fortress.EditorTools
         private void DrawFooter()
         {
             _footer ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
-            var text = _notice ?? _map.Hover ?? "緑の物はドラッグで動かす・扇の端の丸をドラッグで扇の幅・障害物や上下の札を押すと右で扱いを変える・右クリックでメニュー・Ctrl+Z で戻す";
+            var text = _notice ?? _map.Hover ?? "緑の物・ボスはドラッグで動かす・扇の端の丸をドラッグで扇の幅・障害物や上下の札を押すと右で扱いを変える・右クリックでメニュー・Ctrl+Z で戻す";
             using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
             {
                 GUILayout.Label(text, _footer);
