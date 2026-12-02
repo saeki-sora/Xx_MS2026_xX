@@ -284,9 +284,37 @@ namespace MS2026.Fortress.EditorTools
                 EditorGUILayout.PropertyField(element.FindPropertyRelative("boss"), new GUIContent("ボス", "このウェーブのボス。空にすると、ふつうのウェーブ（地図で組む）に戻ります。"));
             }
 
+            if (Application.isPlaying)
+            {
+                DrawBossJump(index);
+            }
+
             _bossObstacles.Draw(wave.boss, _repaint);
             EditorGUILayout.Space(4);
             DrawRulesFold(plan, serialized, element, wave, index, final);
+        }
+
+        // Play 中のテスト用: 今いる菌を消して、このボスウェーブの並び替え（FINAL WAVE の帯）から始める（2026-12-02）。Host／オフラインだけ。
+        private static void DrawBossJump(int index)
+        {
+            var active = FortressWaves.IsActive;
+            var authority = Net.FortressNet.HasSimulationAuthority;
+            using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
+            {
+                using (new EditorGUI.DisabledScope(!active || !authority))
+                {
+                    if (GUILayout.Button(new GUIContent("▶ ボス戦へ飛ぶ（並び替えから）", "今いる菌を消して、このボスウェーブの並び替え（FINAL WAVE の帯）→ WARNING → 登場から始めます。ボス戦の途中で押すと、並び替えからやり直します。残り時間は戻りません。"), GUILayout.Height(24f), GUILayout.Width(240f)))
+                    {
+                        SwarmSystem.Current?.ClearAll();
+                        FortressWaves.DebugJumpTo(index);
+                    }
+                }
+
+                var note = !active ? "試合が始まってウェーブが動いてから押せます。"
+                    : !authority ? "ネット対戦の Client では押せません（Host で押してください）。"
+                    : $"今: {WavePlayControls.PhaseName(FortressWaves.Phase)}";
+                GUILayout.Label(note, EditorStyles.wordWrappedMiniLabel);
+            }
         }
 
         // ───────── 下の帯・後始末 ─────────
