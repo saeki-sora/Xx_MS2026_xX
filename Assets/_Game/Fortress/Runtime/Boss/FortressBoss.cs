@@ -107,7 +107,7 @@ namespace MS2026.Fortress
         }
 
         /// <summary>
-        /// 砲台の扇（<see cref="BossDefinition.sweepHalfAngle"/>・<see cref="BossDefinition.sweepSpeedMultiplier"/>）が変わったので、
+        /// 砲台の扇（<see cref="BossDefinition.turretFans"/>・<see cref="BossDefinition.sweepSpeedMultiplier"/> など）が変わったので、
         /// 並び替えの後なら4台の首振りを新しい扇にしてほしい（敵ウェーブ タブのボスのページが Play 中に呼ぶ。2026-12-01）。
         /// 綱引きで舌へ向けている間・とどめの間はそのまま（終わった後に新しい扇へ戻る）。このPCだけ（開発用）。
         /// </summary>

@@ -227,19 +227,95 @@ namespace MS2026.Fortress.EditorTools
             return markers != null ? markers.bossStop : null;
         }
 
-        /// <summary>砲台の扇の幅（真ん中から端までの度。4台共通・ボスの設定ファイル）を変える。Play 中ならすぐ首振りへ。</summary>
-        public static void SetSweepHalfAngle(BossDefinition boss, float degrees)
+        /// <summary>
+        /// 席 seat の砲台の扇の、上の端（upper）か下の端を、真右から degrees 度にする（その端だけ。ボスの設定ファイル）。Play 中ならすぐ首振りへ。
+        /// 扇の幅（上＋下）は 5 度より狭くしない。砲台ごとの扇がまだ無ければ、今の ±（4台共通）から4台分を作る（2026-12-02）。
+        /// </summary>
+        public static void SetFanEdge(BossDefinition boss, int seat, bool upper, float degrees)
         {
-            degrees = Mathf.Clamp(Mathf.Round(degrees), 5f, 90f);
-            if (boss == null || Mathf.Approximately(boss.sweepHalfAngle, degrees))
+            if (boss == null || seat < 0 || seat >= 4)
             {
                 return;
             }
 
-            Undo.RecordObject(boss, "ボス戦の砲台の扇の幅を変える");
-            boss.sweepHalfAngle = degrees;
+            boss.GetTurretFan(seat, out var up, out var down);
+            degrees = Mathf.Round(Mathf.Clamp(degrees, -90f, 90f));
+            degrees = Mathf.Max(degrees, MinFanWidth - (upper ? down : up));
+            if (Mathf.Approximately(upper ? up : down, degrees))
+            {
+                return;
+            }
+
+            Undo.RecordObject(boss, "ボス戦の砲台の扇の端を動かす");
+            EnsureTurretFans(boss);
+            if (upper)
+            {
+                boss.turretFans[seat].upDegrees = degrees;
+            }
+            else
+            {
+                boss.turretFans[seat].downDegrees = degrees;
+            }
+
             EditorUtility.SetDirty(boss);
             RefreshSweep();
+        }
+
+        /// <summary>4台の扇を全部 ±degrees にそろえる（1台ずつ動かした分は消える）。</summary>
+        public static void SetAllFans(BossDefinition boss, float degrees)
+        {
+            if (boss == null)
+            {
+                return;
+            }
+
+            degrees = Mathf.Round(Mathf.Clamp(degrees, 5f, 90f));
+            Undo.RecordObject(boss, "ボス戦の砲台の扇を4台そろえる");
+            boss.sweepHalfAngle = degrees;
+            boss.turretFans = new BossTurretFan[4];
+            for (var i = 0; i < 4; i++)
+            {
+                boss.turretFans[i] = new BossTurretFan { upDegrees = degrees, downDegrees = degrees };
+            }
+
+            EditorUtility.SetDirty(boss);
+            RefreshSweep();
+        }
+
+        /// <summary>4台の扇が全部同じ ±（上と下が同じ）か。同じならその角度。</summary>
+        public static bool FansUniform(BossDefinition boss, out float degrees)
+        {
+            boss.GetTurretFan(0, out var up0, out degrees);
+            for (var i = 0; i < 4; i++)
+            {
+                boss.GetTurretFan(i, out var up, out var down);
+                if (!Mathf.Approximately(up, up0) || !Mathf.Approximately(down, degrees) || !Mathf.Approximately(up, down))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private const float MinFanWidth = 5f;
+
+        // 砲台ごとの扇が4台分そろっていなければ、今の値（足りない分は ±sweepHalfAngle）で4台分を作る。
+        private static void EnsureTurretFans(BossDefinition boss)
+        {
+            if (boss.HasTurretFans)
+            {
+                return;
+            }
+
+            var fans = new BossTurretFan[4];
+            for (var i = 0; i < 4; i++)
+            {
+                boss.GetTurretFan(i, out var up, out var down);
+                fans[i] = new BossTurretFan { upDegrees = up, downDegrees = down };
+            }
+
+            boss.turretFans = fans;
         }
 
         /// <summary>Play 中なら、ゲームに砲台の扇を新しくしてもらう（並び替えの後だけ動く）。</summary>

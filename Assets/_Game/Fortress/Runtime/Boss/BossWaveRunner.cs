@@ -277,10 +277,9 @@ namespace MS2026.Fortress
                 }
             }
 
-            var sweep = def.BaseSweep(layout);
             foreach (var turret in turrets)
             {
-                turret.Sweep = sweep;
+                turret.Sweep = def.SweepFor(turret.playerIndex, layout);
             }
 
             _slideTime = 0f;
@@ -359,7 +358,7 @@ namespace MS2026.Fortress
         }
 
         // Play 中に砲台の扇が変わった（敵ウェーブ タブのボスのページ）。並び替えの後なら、扇を往復している砲台をすぐ新しい扇へ。
-        // 舌へ向けている（幅 0 で決まった速さ）・とどめ（扇なし）の砲台はそのまま。舌の後に戻る扇も新しくする。
+        // 舌へ向けている（幅 0 で決まった速さ）・とどめ（扇なし）の砲台はそのまま（舌の後は、その時のボスの設定の扇へ戻る）。
         private void RefreshSweep()
         {
             if (!_formed || _def == null || !FortressBoss.HasLayout)
@@ -367,14 +366,12 @@ namespace MS2026.Fortress
                 return;
             }
 
-            var sweep = _def.BaseSweep(FortressBoss.Layout);
-            _actor?.SetBaseSweep(sweep);
             foreach (var turret in FindTurrets())
             {
                 var current = turret.Sweep;
                 if (current.enabled && current.fixedDegreesPerSecond <= 0f)
                 {
-                    turret.Sweep = sweep;
+                    turret.Sweep = _def.SweepFor(turret.playerIndex, FortressBoss.Layout);
                 }
             }
         }

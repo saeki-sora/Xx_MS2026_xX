@@ -82,7 +82,7 @@ namespace MS2026.Fortress.EditorTools
                 {
                     DrawSettings(ctx);
                     EditorGUILayout.Space(6);
-                    DrawSweep();
+                    DrawSweep(ctx.Boss);
                     DrawBossStop(ctx);
                     EditorGUILayout.Space(6);
                     DrawSelected(ctx);
@@ -156,15 +156,22 @@ namespace MS2026.Fortress.EditorTools
             }
         }
 
-        // 砲台の扇（4台共通・ボスの設定ファイル）。地図の扇の端の丸をドラッグしても変わる。
-        private void DrawSweep()
+        // 砲台の扇（ボスの設定ファイル）。1台ずつは地図の扇の端の丸で動かす。ここは4台まとめてそろえるのと、往復の速さ（4台共通）。
+        private void DrawSweep(BossDefinition boss)
         {
-            EditorGUILayout.LabelField("砲台の扇（4台共通）", EditorStyles.miniBoldLabel);
+            var uniform = BossObstacleEdits.FansUniform(boss, out var same);
+            EditorGUILayout.LabelField(uniform ? "砲台の扇（地図の端の丸で1台ずつ）" : "砲台の扇（今は1台ずつ違います）", EditorStyles.miniBoldLabel);
             var labelWidth = EditorGUIUtility.labelWidth;
             EditorGUIUtility.labelWidth = 80f;
             EditorGUI.BeginChangeCheck();
-            var half = _serialized.FindProperty("sweepHalfAngle");
-            half.floatValue = Mathf.Round(EditorGUILayout.Slider(new GUIContent("扇の幅 ±°", "ボスの方を真ん中に、上下へ何度まで首を振るか（地図の扇の端の丸をドラッグしても変わります）。"), half.floatValue, 5f, 90f));
+            var all = Mathf.Round(EditorGUILayout.Slider(new GUIContent("4台まとめて ±°", "4台の扇を全部、ボスの方を真ん中に上下この角度にそろえます（1台ずつ動かした分は消えます。Ctrl+Z で戻せます）。1台ずつは地図の扇の端の丸をドラッグします。"), uniform ? same : boss.sweepHalfAngle, 5f, 90f));
+            if (EditorGUI.EndChangeCheck())
+            {
+                BossObstacleEdits.SetAllFans(boss, all);
+                _serialized.Update();
+            }
+
+            EditorGUI.BeginChangeCheck();
             var speed = _serialized.FindProperty("sweepSpeedMultiplier");
             speed.floatValue = EditorGUILayout.Slider(new GUIContent("首振りの速さ", "扇を往復する速さ（ふだんの回る速さに掛ける倍率。1 でふだんと同じ。握るほど遅くなるのは同じ）。"), speed.floatValue, 0.05f, 3f);
             if (EditorGUI.EndChangeCheck())
@@ -330,7 +337,7 @@ namespace MS2026.Fortress.EditorTools
         private void DrawFooter()
         {
             _footer ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
-            var text = _notice ?? _map.Hover ?? "緑の物・ボスはドラッグで動かす・扇の端の丸をドラッグで扇の幅・障害物や上下の札を押すと右で扱いを変える・右クリックでメニュー・Ctrl+Z で戻す";
+            var text = _notice ?? _map.Hover ?? "緑の物・ボスはドラッグで動かす・扇の端の丸をドラッグでその砲台の扇のその端だけ・障害物や上下の札を押すと右で扱いを変える・右クリックでメニュー・Ctrl+Z で戻す";
             using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
             {
                 GUILayout.Label(text, _footer);

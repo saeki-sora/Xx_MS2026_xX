@@ -194,6 +194,56 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
+        public void TurretFansAreSharedUntilAllFourAreSet()
+        {
+            var def = ScriptableObject.CreateInstance<BossDefinition>();
+            try
+            {
+                var layout = new BossFormationLayout { turretAngle = -90f };
+                def.sweepHalfAngle = 25f;
+                var shared = def.SweepFor(2, layout);
+                Assert.AreEqual(-90f, shared.centerDegrees, 1e-4f, "そろっていなければ真右が真ん中");
+                Assert.AreEqual(25f, shared.halfAngleDegrees, 1e-4f);
+
+                def.turretFans = new BossTurretFan[3];
+                Assert.IsFalse(def.HasTurretFans, "4台分なければ使わない");
+            }
+            finally
+            {
+                Object.DestroyImmediate(def);
+            }
+        }
+
+        [Test]
+        public void TurretFanUsesItsOwnUpperAndLowerEdges()
+        {
+            // 2026-12-02「扇は1台ずつ・端はその端だけ」: P1 を上 10°・下 50° にすると、真ん中は真右から 20° 下、幅は ±30°。
+            var def = ScriptableObject.CreateInstance<BossDefinition>();
+            try
+            {
+                def.turretFans = new[]
+                {
+                    new BossTurretFan { upDegrees = 10f, downDegrees = 50f },
+                    new BossTurretFan(), new BossTurretFan(), new BossTurretFan()
+                };
+                var layout = new BossFormationLayout { turretAngle = -90f };
+                var p1 = def.SweepFor(0, layout);
+                Assert.AreEqual(-110f, p1.centerDegrees, 1e-4f, "砲台の角度は反時計回りが + なので、下へ寄ると小さくなる");
+                Assert.AreEqual(30f, p1.halfAngleDegrees, 1e-4f);
+                Assert.AreEqual(-90f + 10f, p1.centerDegrees + p1.halfAngleDegrees, 1e-4f, "上の端");
+                Assert.AreEqual(-90f - 50f, p1.centerDegrees - p1.halfAngleDegrees, 1e-4f, "下の端");
+
+                var p2 = def.SweepFor(1, layout);
+                Assert.AreEqual(-90f, p2.centerDegrees, 1e-4f, "ほかの砲台は変わらない");
+                Assert.AreEqual(30f, p2.halfAngleDegrees, 1e-4f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(def);
+            }
+        }
+
+        [Test]
         public void ManualBossStopIgnoresLaserRangeAndKeepsTheBobInside()
         {
             // 地図でボスを右上へ置いた（2026-12-02）: 届く距離で寄せず、置いた場所で止まる。ゆれても範囲からはみ出さない。

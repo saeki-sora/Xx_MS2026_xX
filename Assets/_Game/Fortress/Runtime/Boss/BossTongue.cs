@@ -28,24 +28,24 @@ namespace MS2026.Fortress
         private Vector2 _mouth;
         private Vector2 _tip;
         private bool _aiming;
-        private TurretSweep _baseSweep;
+        private BossFormationLayout _layout;
 
-        public static BossTongue Create(Transform parent, BossDefinition def, float radius, float coreRadius, int layer, TurretSweep baseSweep)
+        public static BossTongue Create(Transform parent, BossDefinition def, float radius, float coreRadius, int layer, BossFormationLayout layout)
         {
             var go = new GameObject("Tongue") { layer = layer };
             go.transform.SetParent(parent, false);
             var tongue = go.AddComponent<BossTongue>();
-            tongue.Build(def, radius, coreRadius, baseSweep);
+            tongue.Build(def, radius, coreRadius, layout);
             return tongue;
         }
 
-        private void Build(BossDefinition def, float radius, float coreRadius, TurretSweep baseSweep)
+        private void Build(BossDefinition def, float radius, float coreRadius, BossFormationLayout layout)
         {
             _def = def;
             _settings = def.moves != null && def.moves.tug != null ? def.moves.tug : new BossTugSettings();
             _radius = radius;
             _coreRadius = coreRadius;
-            _baseSweep = baseSweep;
+            _layout = layout;
 
             _collider = gameObject.AddComponent<BoxCollider2D>();
             _collider.enabled = false;
@@ -233,10 +233,7 @@ namespace MS2026.Fortress
             }
         }
 
-        /// <summary>綱引きの後に戻る扇を変える（Play 中に扇を直したとき）。</summary>
-        public void SetBaseSweep(TurretSweep sweep) => _baseSweep = sweep;
-
-        /// <summary>砲台を扇の往復に戻す。</summary>
+        /// <summary>砲台を扇の往復に戻す（砲台ごとの扇。戻すときのボスの設定を使うので、Play 中に直した扇にも戻る）。</summary>
         public void RestoreTurrets()
         {
             _aiming = false;
@@ -244,7 +241,7 @@ namespace MS2026.Fortress
             {
                 if (turret != null)
                 {
-                    turret.Sweep = _baseSweep;
+                    turret.Sweep = _def.SweepFor(turret.playerIndex, _layout);
                 }
             }
         }

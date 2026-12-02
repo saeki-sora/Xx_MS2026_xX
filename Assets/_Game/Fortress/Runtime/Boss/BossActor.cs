@@ -105,9 +105,6 @@ namespace MS2026.Fortress
         /// <summary>目玉の巡回の角度（度。Client へ配る）。</summary>
         public float OrbitDegrees => _orbitDegrees;
 
-        /// <summary>綱引きの後に戻る扇を変える（Play 中に扇を直したとき）。</summary>
-        public void SetBaseSweep(TurretSweep sweep) => _tongue?.SetBaseSweep(sweep);
-
         /// <summary>今の綱引きでいちばん握った人（勝ったときの名前。Client へ配る）。</summary>
         public int TugBest => _tugBest;
 
@@ -192,9 +189,8 @@ namespace MS2026.Fortress
             }
 
             PlaceEyes();
-            var baseSweep = def.BaseSweep(layout);
             _mirror = BossMirror.Create(transform, def, radius, layer, _core);
-            _tongue = BossTongue.Create(transform, def, radius, _coreRadius, layer, baseSweep);
+            _tongue = BossTongue.Create(transform, def, radius, _coreRadius, layer, layout);
             if (def.mouth != null && def.mouth.colorGermEvery > 0)
             {
                 _markers = BossColorGermMarkers.Create(transform, def.mouth, z - 0.1f);

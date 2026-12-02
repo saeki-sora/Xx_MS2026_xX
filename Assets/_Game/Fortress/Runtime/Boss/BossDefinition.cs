@@ -95,6 +95,22 @@ namespace MS2026.Fortress
     /// ・コアに届いたらコアの体力が減り（既定で最大の 45%）、コアが残ればクリア
     /// ・ボス戦の間は試合の制限時間が止まる
     /// </summary>
+    /// <summary>
+    /// ボス戦の1台の砲台の扇（2026-12-02 ユーザー決定「扇は1台ずつ・端の丸はその端だけ動く」）。
+    /// ボスの方（真右）から、上の端・下の端までの角度。マイナスなら真右を越えて反対側（上の端が真右より下など）。上と下を足すと扇の幅。
+    /// </summary>
+    [Serializable]
+    public sealed class BossTurretFan
+    {
+        [Tooltip("真右から上の端までの角度（度）。")]
+        [Range(-90f, 90f)]
+        public float upDegrees = 30f;
+
+        [Tooltip("真右から下の端までの角度（度）。")]
+        [Range(-90f, 90f)]
+        public float downDegrees = 30f;
+    }
+
     [CreateAssetMenu(menuName = "Fortress/Boss", fileName = "New Boss")]
     public sealed class BossDefinition : ScriptableObject
     {
@@ -189,16 +205,59 @@ namespace MS2026.Fortress
         [Tooltip("配置の割合（ステージの広さから自動で作るときの決まり。ステージに目印があればそちらが優先）。")]
         public BossFormationShape formation = new BossFormationShape();
 
-        [Tooltip("扇形の真ん中から端までの角度（度）。")]
+        [Tooltip("扇形の真ん中から端までの角度（度）。砲台ごとの扇（turretFans）が4台分そろっていないときに使う。")]
         [Range(5f, 90f)]
         public float sweepHalfAngle = 30f;
+
+        [Tooltip("砲台ごとの扇（P1〜P4。ボスの方 = 真右から、上の端・下の端までの角度）。4台分そろっていなければ、全員 ±sweepHalfAngle。敵ウェーブ タブの地図で端の丸をドラッグすると入る（2026-12-02）。")]
+        public BossTurretFan[] turretFans = new BossTurretFan[0];
 
         [Tooltip("扇形を往復する速さ（普段の回る速さに対する倍率）。")]
         [Min(0.05f)]
         public float sweepSpeedMultiplier = 1f;
 
-        /// <summary>ボス戦で4台が往復する扇（真ん中はボスの方）。</summary>
-        public TurretSweep BaseSweep(BossFormationLayout layout) => TurretSweep.Create(layout.turretAngle, sweepHalfAngle, sweepSpeedMultiplier);
+        /// <summary>砲台ごとの扇が4台分そろっているか。</summary>
+        public bool HasTurretFans
+        {
+            get
+            {
+                if (turretFans == null || turretFans.Length != 4)
+                {
+                    return false;
+                }
+
+                foreach (var fan in turretFans)
+                {
+                    if (fan == null)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        /// <summary>席 seat（0〜3）の扇の、真右から上の端・下の端までの角度（度）。上と下を足すと扇の幅。</summary>
+        public void GetTurretFan(int seat, out float upDegrees, out float downDegrees)
+        {
+            if (HasTurretFans && seat >= 0 && seat < 4)
+            {
+                upDegrees = turretFans[seat].upDegrees;
+                downDegrees = turretFans[seat].downDegrees;
+                return;
+            }
+
+            upDegrees = sweepHalfAngle;
+            downDegrees = sweepHalfAngle;
+        }
+
+        /// <summary>ボス戦で席 seat の砲台が往復する扇（真右から上 up・下 down まで）。</summary>
+        public TurretSweep SweepFor(int seat, BossFormationLayout layout)
+        {
+            GetTurretFan(seat, out var up, out var down);
+            return TurretSweep.Create(layout.turretAngle + (up - down) * 0.5f, Mathf.Max(0f, (up + down) * 0.5f), sweepSpeedMultiplier);
+        }
 
         [Header("WARNING・登場")]
         [Tooltip("「WARNING」を見せる秒数（この後ボスが入ってくる）。")]
