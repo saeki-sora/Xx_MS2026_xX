@@ -256,6 +256,12 @@ namespace MS2026.Stage.EditorTools
             var root = prop.visualRoot != null ? prop.visualRoot : prop.transform;
             foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
             {
+                // シール（子「Stickers」）は専用のシールのシェーダーのまま。障害物用に切り替えない。
+                if (renderer.GetComponent<StageStickerLayer>() != null)
+                {
+                    continue;
+                }
+
                 if (renderer is MeshRenderer || renderer is SkinnedMeshRenderer)
                 {
                     yield return renderer;
