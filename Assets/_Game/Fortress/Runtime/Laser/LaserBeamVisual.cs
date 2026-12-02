@@ -292,7 +292,7 @@ namespace MS2026.Fortress
 
             var origin = _turret.MuzzlePosition;
             Vector2 direction = _turret.AimDirection;
-            var range = _turret.tuning.range;
+            var range = LaserReach.Length(_turret.tuning, origin, direction);
             Vector3 endPoint = origin + (Vector3)(direction * range);
 
             // トリガー（通行コスト地帯など）は貫通させ、最も近い実体にだけ当てる。

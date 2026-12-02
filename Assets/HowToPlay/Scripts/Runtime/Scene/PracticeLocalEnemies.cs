@@ -203,7 +203,7 @@ namespace MS2026.HowToPlay
             var tuning = turret.tuning;
             Vector2 origin = turret.MuzzlePosition;
             var dir = turret.AimDirection.normalized;
-            var length = tuning.range;
+            var length = LaserReach.Length(tuning, origin, dir);
             if (_beam != null && _beam.HasImpact)
             {
                 // 泡などに当たっている所で止まる（見た目のビームと同じ長さ）。

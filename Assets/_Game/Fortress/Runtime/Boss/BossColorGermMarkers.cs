@@ -194,7 +194,7 @@ namespace MS2026.Fortress
                 }
 
                 Vector2 from = turret.MuzzlePosition;
-                Vector2 to = beam.HasImpact ? (Vector2)beam.ImpactPoint : from + (Vector2)turret.AimDirection * turret.tuning.range;
+                Vector2 to = beam.HasImpact ? (Vector2)beam.ImpactPoint : from + (Vector2)turret.AimDirection.normalized * LaserReach.Length(turret);
                 var reach = turret.CurrentThicknessMeters * 0.5f + radius;
                 if (DistanceToSegment(agent.Position, from, to) > reach)
                 {
