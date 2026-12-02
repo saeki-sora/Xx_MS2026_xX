@@ -100,6 +100,28 @@ namespace MS2026.Fortress
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
+        /// <summary>
+        /// テスト用（敵ウェーブ タブの「コアを 1% に」など。2026-12-02）: HP を最大の health01 倍にする（壊さない。0 より大きく残す）。
+        /// 結果を決めるPC（Host／オフライン）で呼ぶ。Client には試合の同期で届く。
+        /// </summary>
+        public void DebugSetHealth01(float health01)
+        {
+            if (CurrentHealth <= 0f)
+            {
+                return;
+            }
+
+            var target = Mathf.Clamp(maxHealth * Mathf.Clamp01(health01), 0.01f, maxHealth);
+            if (target > CurrentHealth)
+            {
+                // 増やすときは回復の演出を出さない（テストの操作なので）。
+                _ignoreHealUntil = Time.time + 0.2f;
+            }
+
+            CurrentHealth = target;
+            OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
         private float _nextDamageEffectTime;
         private ThresholdTrigger _pinch;
         private float _lastHealth = -1f;

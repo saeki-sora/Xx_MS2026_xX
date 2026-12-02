@@ -54,6 +54,25 @@ namespace MS2026.Fortress.EditorTools
                     }
                 }
 
+                // コアの体力のテスト（2026-12-02）。ピンチの演出・負けの流れ・ボスが届いたときなどをすぐ試す。
+                var core = Object.FindFirstObjectByType<CoreCrystalController>();
+                using (new EditorGUI.DisabledScope(!canControl || core == null || core.CurrentHealth <= 0f))
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button(new GUIContent("♥ コアの体力を 1% に", "コアの体力を最大の 1% にします（壊れはしません。次にダメージを受けると壊れやすい状態）。コーティングはそのまま。")))
+                    {
+                        core.DebugSetHealth01(0.01f);
+                    }
+
+                    if (GUILayout.Button(new GUIContent("満タンに戻す", "コアの体力を最大に戻します（回復の演出は出しません）。")))
+                    {
+                        core.DebugSetHealth01(1f);
+                    }
+
+                    var hp = core != null ? $"コア {core.CurrentHealth:0.#}/{core.maxHealth:0}" : "コアがありません";
+                    GUILayout.Label(hp, EditorStyles.miniLabel, GUILayout.ExpandWidth(false));
+                }
+
                 // 席替えのテスト（2026-10-31）。ウェーブを進めなくても、跳ぶ動き・カメラ・YOU の矢印を何度でも試せる。
                 using (new EditorGUI.DisabledScope(!canControl))
                 using (new EditorGUILayout.HorizontalScope())
