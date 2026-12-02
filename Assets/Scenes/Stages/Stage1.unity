@@ -177,8 +177,52 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5674065909767186482, guid: a48402b497d10f24794cf107d5552469, type: 3}
       insertIndex: -1
       addedObject: {fileID: 202210039}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1016295277984595729, guid: a48402b497d10f24794cf107d5552469, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 18908940}
+    - targetCorrespondingSourceObject: {fileID: 3035348463410295464, guid: a48402b497d10f24794cf107d5552469, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 18908939}
   m_SourcePrefab: {fileID: 100100000, guid: a48402b497d10f24794cf107d5552469, type: 3}
+--- !u!1 &18908937 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3035348463410295464, guid: a48402b497d10f24794cf107d5552469, type: 3}
+  m_PrefabInstance: {fileID: 18908936}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &18908938 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1016295277984595729, guid: a48402b497d10f24794cf107d5552469, type: 3}
+  m_PrefabInstance: {fileID: 18908936}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &18908939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 18908937}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25a709318618bcc449e868cc578e2825, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.BossObstacleRule
+  mode: 1
+  keepTarget: {fileID: 666135478}
+--- !u!114 &18908940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 18908938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25a709318618bcc449e868cc578e2825, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.BossObstacleRule
+  mode: 1
+  keepTarget: {fileID: 584773751}
 --- !u!1 &124015608
 GameObject:
   m_ObjectHideFlags: 0
@@ -561,6 +605,68 @@ Transform:
   - {fileID: 1377676877}
   m_Father: {fileID: 711098910}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &584773750
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 584773751}
+  m_Layer: 0
+  m_Name: "\u884C\u304D\u5148_hairbrush"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &584773751
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 584773750}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -5.8666673, y: 14.000001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1470293838}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &666135477
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 666135478}
+  m_Layer: 0
+  m_Name: "\u884C\u304D\u5148_kamisori"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &666135478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666135477}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.29629722, y: -13.111113, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1470293838}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &693257548
 GameObject:
   m_ObjectHideFlags: 0
@@ -648,6 +754,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onGameOver:
     vfx:
       value: 0
@@ -657,6 +766,63 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onResultShown:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onCountUp:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMaxCombo:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onReturnToTitle:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  clearBgm:
+    value: 0
+    type: 0
+  gameOverBgm:
+    value: 0
+    type: 0
 --- !u!4 &694250292
 Transform:
   m_ObjectHideFlags: 0
@@ -1342,6 +1508,9 @@ MonoBehaviour:
           type: 1
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       hitInterval: 0.15
       onStageChanged:
         vfx:
@@ -1352,6 +1521,9 @@ MonoBehaviour:
           type: 1
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       onDestroyed:
         vfx:
           value: 0
@@ -1361,6 +1533,9 @@ MonoBehaviour:
           type: 0
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       onRegenerated:
         vfx:
           value: 12177394001233572784
@@ -1370,6 +1545,9 @@ MonoBehaviour:
           type: 1
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       placeholderDebris: 1
       debrisCount: 10
       debrisColor: {r: 0.72, g: 0.52, b: 0.34, a: 1}
@@ -1647,6 +1825,9 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     recordHistory: 1
     regenGraceInvulnerableSeconds: 1
     exclusiveRotation: 0
@@ -1968,6 +2149,39 @@ MonoBehaviour:
   detailedProfiling: 0
   spikeThresholdMs: 18
   captureCellCounts: 0
+--- !u!1 &1470293837
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1470293838}
+  m_Layer: 0
+  m_Name: "[Boss] \u969C\u5BB3\u7269\u306E\u884C\u304D\u5148"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1470293838
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1470293837}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 666135478}
+  - {fileID: 584773751}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1594407942
 GameObject:
   m_ObjectHideFlags: 0
@@ -2187,3 +2401,4 @@ SceneRoots:
   - {fileID: 694250292}
   - {fileID: 1430147136}
   - {fileID: 905550102}
+  - {fileID: 1470293838}

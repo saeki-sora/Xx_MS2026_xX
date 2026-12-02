@@ -67,6 +67,18 @@ namespace MS2026.Fortress
         /// <summary>1 なら回る向きを1体ずつばらばらにする。</summary>
         public int spiralMixDirections;
 
+        /// <summary>
+        /// 0 ならだれの攻撃でも倒せる（既定）。1〜4 なら P1〜P4（その人の番号 + 1）の攻撃でしか倒せない（<see cref="EnemyTypeDefinition.onlyPlayer"/>）。
+        /// 既定の 0 が「だれでも」になるよう、番号に 1 を足して持つ。
+        /// </summary>
+        public int onlyOwnerPlusOne;
+
+        // 決まった高さを通って進む（ボス戦の色つき菌。<see cref="SwarmSystem.SetTypeLane"/>）。laneOn=0 ならふつうに進む。
+        /// <summary>1 なら x が laneUntilX より右にいる間、laneY の高さへ寄りながら進む。</summary>
+        public int laneOn;
+        public float laneY;
+        public float laneUntilX;
+
         /// <summary>この種類が出しうる速さ（近づく速さ＋回る速さ）。速度の上限・Clientの先読みの上限の基準。</summary>
         public float TopSpeed => maxSpeed + spiralRadius * spiralAngularSpeed;
     }

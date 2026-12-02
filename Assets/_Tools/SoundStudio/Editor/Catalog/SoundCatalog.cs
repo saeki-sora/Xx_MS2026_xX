@@ -90,6 +90,8 @@ namespace MS2026.SoundStudio
             P(Fort + "LaserEffectSettings", "onOverheat", SoundPageId.Match, "レーザー", "オーバーヒートした"),
             P(Fort + "LaserEffectSettings", "onRecovered", SoundPageId.Match, "レーザー", "オーバーヒートから戻った"),
             P(Fort + "LaserEffectSettings", "onHeatWarning", SoundPageId.Match, "レーザー", "熱が危ない（もうすぐオーバーヒート）"),
+            P(Fort + "LaserEffectSettings", "onDryFire", SoundPageId.Match, "レーザー", "オーバーヒート中に握った（空撃ち）"),
+            P(Fort + "LaserEffectSettings", "heatLoop", SoundPageId.Match, "レーザー", "撃っている間の熱の音（熱いほど高く・ループの音を選ぶ）"),
 
             // 試合 › 敵・コア
             E(Fort + "WavePlan", "onEnemiesAppear", SoundPageId.Match, "敵・コア", "敵が画面に出てくる"),
@@ -168,6 +170,12 @@ namespace MS2026.SoundStudio
             E(Fort + "BossDefinition", "onVentSpawn", Boss, "ボスの攻撃", "ボスが敵を出した"),
             E(Fort + "BossDefinition", "onBulletBreak", Boss, "ボスの攻撃", "ボスの弾をこわした"),
             E(Fort + "BossDefinition", "onBulletHitCore", Boss, "ボスの攻撃", "ボスの弾がコアに当たった"),
+            E(Fort + "BossDefinition", "onMouthSpit", Boss, "ボスの攻撃", "ボスが口から雑魚を吐いた"),
+            E(Fort + "BossDefinition", "onMirrorAppear", Boss, "大技", "鏡が飛び出した"),
+            P(Fort + "BossDefinition", "onMirrorReflect", Boss, "大技", "鏡がレーザーをはね返した"),
+            E(Fort + "BossDefinition", "onTongueGrab", Boss, "大技", "舌がコアをつかんだ"),
+            P(Fort + "BossDefinition", "onTugWin", Boss, "大技", "綱引きに勝った（舌がちぎれた）"),
+            E(Fort + "BossDefinition", "onTugLose", Boss, "大技", "綱引きに負けた"),
             P(Fort + "BossDefinition", "onPartBreak", Boss, "やっつける", "ボスの部位をこわした"),
             E(Fort + "BossDefinition", "onReachCore", Boss, "やっつける", "ボスがコアに届いた"),
             E(Fort + "BossDefinition", "onDefeat", Boss, "やっつける", "ボスをやっつけた"),

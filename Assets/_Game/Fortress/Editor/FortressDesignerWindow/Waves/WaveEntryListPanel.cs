@@ -17,12 +17,16 @@ namespace MS2026.Fortress.EditorTools
         private WaveEntriesTarget _target;
         private ReorderableList _list;
 
+        // 表をまだ作っていないうちに選ばれた行（地図で選んでから表を初めて開いたとき、その行を選んだまま開く）。
+        private int _requested = -1;
+
         /// <summary>選んでいる行（無ければ −1）。</summary>
         public int SelectedIndex
         {
-            get => _list != null ? _list.index : -1;
+            get => _list != null ? _list.index : _requested;
             set
             {
+                _requested = value;
                 if (_list != null)
                 {
                     _list.index = value;
@@ -36,7 +40,8 @@ namespace MS2026.Fortress.EditorTools
         {
             if (_list == null || !target.SameAs(_target))
             {
-                var keep = _target != null && _target.Owner == target.Owner && _target.PropertyPath == target.PropertyPath ? SelectedIndex : -1;
+                var keep = _list == null ? _requested
+                    : _target != null && _target.Owner == target.Owner && _target.PropertyPath == target.PropertyPath ? SelectedIndex : -1;
                 _target = target;
                 Build(target);
                 SelectedIndex = keep;
@@ -171,7 +176,7 @@ namespace MS2026.Fortress.EditorTools
             element.FindPropertyRelative("timing").enumValueIndex = (int)mode;
         }
 
-        private static string IntervalNote(EnemySpawnEntry entry)
+        internal static string IntervalNote(EnemySpawnEntry entry)
         {
             if (entry.count <= 1)
             {

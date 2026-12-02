@@ -79,7 +79,7 @@ namespace MS2026.Fortress
                         var j = cellItems[k];
                         var tp = types[typeIdx[j]];
                         var reach = blast.radius + math.max(tp.radius, tp.hitRadius);
-                        if (math.distancesq(pos[j], blast.center) > reach * reach || hp[j] <= 0f)
+                        if (math.distancesq(pos[j], blast.center) > reach * reach || hp[j] <= 0f || !CanHit(tp, blast.owner))
                         {
                             continue;
                         }
@@ -109,9 +109,33 @@ namespace MS2026.Fortress
             var buffered = 0;
             var damage = beam.damagePerSecond * dt;
 
+            // 斜めの長いビーム（射程無限）で、囲む四角のマスを全部調べると重い。
+            // 行ごとに「その行の高さ（±margin）を通るビームの部分」の左右の幅だけ調べる（調べるマスがビームの長さに比例するだけになる）。
+            var cell = 1f / hashInvCell;
+            var minX = math.min(a.x, beam.end.x);
+            var maxX = math.max(a.x, beam.end.x);
+            var sloped = math.abs(ab.y) > 1e-6f;
             for (var y = minCell.y; y <= maxCell.y; y++)
             {
-                for (var x = minCell.x; x <= maxCell.x; x++)
+                var rowMinX = minCell.x;
+                var rowMaxX = maxCell.x;
+
+                // 上下の端の行（グリッドの外にはみ出た敵が寄せられている）は、念のため四角の幅のまま調べる。
+                if (sloped && y > 0 && y < hashH - 1)
+                {
+                    var y0 = hashOrigin.y + y * cell - margin;
+                    var y1 = hashOrigin.y + (y + 1) * cell + margin;
+                    var t0 = math.clamp((y0 - a.y) / ab.y, 0f, 1f);
+                    var t1 = math.clamp((y1 - a.y) / ab.y, 0f, 1f);
+                    var xa = a.x + ab.x * t0;
+                    var xb = a.x + ab.x * t1;
+                    var lo = math.max(math.min(xa, xb), minX) - margin;
+                    var hi = math.min(math.max(xa, xb), maxX) + margin;
+                    rowMinX = math.max(minCell.x, SwarmMath.HashCell(new float2(lo, hashOrigin.y), hashOrigin, hashInvCell, hashW, hashH).x);
+                    rowMaxX = math.min(maxCell.x, SwarmMath.HashCell(new float2(hi, hashOrigin.y), hashOrigin, hashInvCell, hashW, hashH).x);
+                }
+
+                for (var x = rowMinX; x <= rowMaxX; x++)
                 {
                     var c = y * hashW + x;
                     var end = cellStart[c + 1];
@@ -122,9 +146,9 @@ namespace MS2026.Fortress
                         var t = lengthSq > 1e-8f ? math.clamp(math.dot(p - a, ab) / lengthSq, 0f, 1f) : 0f;
                         var tp = types[typeIdx[j]];
                         var reach = beam.halfWidth + math.max(tp.radius, tp.hitRadius);
-                        if (math.distancesq(p, a + ab * t) > reach * reach)
+                        if (math.distancesq(p, a + ab * t) > reach * reach || !CanHit(tp, beam.owner))
                         {
-                            continue;
+                            continue; // 色つき菌は持ち主以外の攻撃をすり抜ける（貫通の数にも数えない）
                         }
 
                         if (!limited)
@@ -166,6 +190,9 @@ namespace MS2026.Fortress
                 Hit(hitIdx[n], beam.owner, damage);
             }
         }
+
+        /// <summary>この敵に、この人の攻撃が効くか（色つき菌は持ち主の攻撃だけ）。</summary>
+        private static bool CanHit(in SwarmTypeParams tp, int owner) => tp.onlyOwnerPlusOne == 0 || tp.onlyOwnerPlusOne == owner + 1;
 
         private void Hit(int j, int owner, float damage)
         {

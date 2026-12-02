@@ -20,65 +20,148 @@ MonoBehaviour:
   bulletSprite: {fileID: 0}
   bodyRadius01: 0.17
   bodySpriteScale: 1.25
+  art:
+    bodyMouthClosed: {fileID: 21300000, guid: b823bc2ae9db422eaf8c55ea046b4037, type: 3}
+    bodyMouthOpen: {fileID: 21300000, guid: c1983a9038524360a2f229b82fbec560, type: 3}
+    bodyWidth: 3.46
+    bodyOffset: {x: 0, y: 0}
+    legs:
+    - sprite: {fileID: 21300000, guid: 1d05a2d6859d44358c11d289f5788086, type: 3}
+      offset: {x: 0.06, y: -0.84}
+      width: 0.49
+      wiggleDegrees: 4
+      wigglePerSecond: 0.64
+    - sprite: {fileID: 21300000, guid: 6375672f6e04457da6334ec9063ce8bc, type: 3}
+      offset: {x: 0.53, y: -0.73}
+      width: 0.5
+      wiggleDegrees: 4
+      wigglePerSecond: 0.7
+    - sprite: {fileID: 21300000, guid: c55876e576a54a78a0984fd966270812, type: 3}
+      offset: {x: 0.99, y: -0.64}
+      width: 0.4
+      wiggleDegrees: 4
+      wigglePerSecond: 0.6
+    aura:
+      sprite: {fileID: 21300000, guid: 1c69e30a00204b989fa221c98bd073f6, type: 3}
+      offset: {x: 0.11, y: 0.03}
+      width: 3.28
+      wiggleDegrees: 0
+      wigglePerSecond: 0.65
+    auraPulse: 0.025
+    hitCenter: {x: 0.06, y: -0.06}
+    hitSize: {x: 3.27, y: 1.85}
+    eye: {fileID: 21300000, guid: f974c9f97f1c4ea79750148da6ea68a4, type: 3}
+    eyeClosed: {fileID: 21300000, guid: 682e84973cb44d7e97d54c51827cf2c4, type: 3}
+    eyeSpriteScale: 2.1
+    eyeGlowColor: {r: 1, g: 0.32, b: 0.86, a: 0.75}
+    eyeGlowSize: 1.9
+    eyeOrbitCenter: {x: -1.71, y: 0.08}
+    eyeOrbitRadius: 0.84
+    eyeOrbitDegreesPerSecond: -52
+    mouth: {x: -0.93, y: -0.49}
+    tongue: {fileID: 21300000, guid: 632adfc3eeee4305a82390cbb5549448, type: 3}
+    tongueThickness: 0.35
+    frontExtent: 2.78
+    backExtent: 1.8
   parts:
-  - label: "\u7832\u53E3\uFF08\u4E0A\uFF09"
-    kind: 0
-    offset: {x: -0.57, y: 0.73}
-    radius: 0.2
+  - label: "\u76EE\u7389\uFF08\u4E0A\uFF09"
+    kind: 2
+    offset: {x: 0, y: 0}
+    orbitStartDegrees: 94
+    radius: 0.23
     maxHealth: 80
     firstDelaySeconds: 1.2
-    intervalMin: 2.2
-    intervalMax: 3
+    intervalMin: 2.6
+    intervalMax: 3.6
     bulletTravelSeconds: 6
-    bulletDamage: 3
+    bulletDamage01: 0.02
     bulletHealth: 0.6
     bulletRadius: 0.45
     spawnCount: 5
     spawnSpread: 0.8
-  - label: "\u83CC\u306E\u53E3\uFF08\u4E0A\uFF09"
-    kind: 1
-    offset: {x: -0.95, y: 0.27}
-    radius: 0.18
-    maxHealth: 70
-    firstDelaySeconds: 2.4
-    intervalMin: 3
-    intervalMax: 3.8
-    bulletTravelSeconds: 6
-    bulletDamage: 3
-    bulletHealth: 0.6
-    bulletRadius: 0.45
-    spawnCount: 5
-    spawnSpread: 0.8
-  - label: "\u83CC\u306E\u53E3\uFF08\u4E0B\uFF09"
-    kind: 1
-    offset: {x: -0.95, y: -0.27}
-    radius: 0.18
-    maxHealth: 70
-    firstDelaySeconds: 4
-    intervalMin: 3
-    intervalMax: 3.8
-    bulletTravelSeconds: 6
-    bulletDamage: 3
-    bulletHealth: 0.6
-    bulletRadius: 0.45
-    spawnCount: 5
-    spawnSpread: 0.8
-  - label: "\u7832\u53E3\uFF08\u4E0B\uFF09"
-    kind: 0
-    offset: {x: -0.57, y: -0.73}
-    radius: 0.2
+  - label: "\u76EE\u7389\uFF08\u53F3\uFF09"
+    kind: 2
+    offset: {x: 0, y: 0}
+    orbitStartDegrees: -26
+    radius: 0.23
     maxHealth: 80
-    firstDelaySeconds: 2.8
-    intervalMin: 2.2
-    intervalMax: 3
+    firstDelaySeconds: 2.4
+    intervalMin: 2.6
+    intervalMax: 3.6
     bulletTravelSeconds: 6
-    bulletDamage: 3
+    bulletDamage01: 0.02
+    bulletHealth: 0.6
+    bulletRadius: 0.45
+    spawnCount: 5
+    spawnSpread: 0.8
+  - label: "\u76EE\u7389\uFF08\u5DE6\u4E0B\uFF09"
+    kind: 2
+    offset: {x: 0, y: 0}
+    orbitStartDegrees: -146
+    radius: 0.23
+    maxHealth: 80
+    firstDelaySeconds: 3.6
+    intervalMin: 2.6
+    intervalMax: 3.6
+    bulletTravelSeconds: 6
+    bulletDamage01: 0.02
     bulletHealth: 0.6
     bulletRadius: 0.45
     spawnCount: 5
     spawnSpread: 0.8
   laserDamageMultiplier: 1
   skillDamageMultiplier: 1
+  mouth:
+    enabled: 1
+    firstDelaySeconds: 2.2
+    intervalMin: 2.8
+    intervalMax: 3.4
+    spawnCount: 5
+    spawnSpread: 0.8
+    openSeconds: 0.55
+    colorGermEvery: 5
+    colorGermTypes:
+    - {fileID: 11400000, guid: 41aa335fee504ecdb952fc5554fad604, type: 2}
+    - {fileID: 11400000, guid: 7b43c0db514149b0953146adec457429, type: 2}
+    - {fileID: 11400000, guid: 0abd30168f9e481f8beb0028bc2a5234, type: 2}
+    - {fileID: 11400000, guid: d688a573af30409cba37901a39e9d5cd, type: 2}
+    laneUntil01: 0.25
+  moves:
+    restSeconds: 6
+    newMoveDelaySeconds: 2.4
+    rewardFloor01: 0.2
+    mirror:
+      title: "\u93E1\u306E\u3059\u304D\u307E"
+      subText: "\u3059\u304D\u307E\u3092 \u306D\u3089\u3048\uFF01"
+      warnSeconds: 1.2
+      activeSeconds: 6
+      endSeconds: 0.8
+      panelCount: 3
+      panelLength01: 0.25
+      panelThickness: 0.14
+      panelGap: 1.23
+      panelAhead: 0.68
+      panelBob: 0.26
+      panelBobPeriodSeconds: 4.6
+      panelTiltDegrees: 7
+      reflectCoreDamage01PerSecond: 0.008
+      bossBobScale: 0.35
+    tug:
+      title: "\u820C\u3067\u7DB1\u5F15\u304D"
+      subText: "\u63E1\u308A\u3064\u3065\u3051\u3066 \u5F15\u3063\u3071\u308A\u8FD4\u305B\uFF01"
+      warnSeconds: 1
+      shootSeconds: 0.35
+      maxSeconds: 8
+      pullPerSecond: 0.38
+      pushPerSecond: 0.2
+      endSeconds: 1.3
+      winPushBackSeconds: 11
+      winPartDamage01: 0.25
+      winStunSeconds: 1.4
+      loseCoreDamage01: 0.1
+      heatAtStart01: 0
+      aimDegreesPerSecond: 240
+      corePullVisual: 0.45
   approachSeconds: 75
   pushBackSeconds: 9
   bobAmount01: 0.45
@@ -99,14 +182,25 @@ MonoBehaviour:
     reachLineOffset: 0.25
     escapeMargin: 1.5
     autoKeepCount: 2
-    keepX01: 0.45
-    keepY01: {x: 0.75, y: 0.25}
+    keepX01: 0.475
+    keepY01: {x: 1, y: 0.086772405}
   sweepHalfAngle: 30
   sweepSpeedMultiplier: 1
   warningSeconds: 2.4
   enterSeconds: 2
+  gaugeMaxSeconds: 8
+  gaugeFullGripSeconds: 2.5
+  mergePoint01: 0.3
+  finaleZoom: 1.5
+  finaleHitStopSeconds: 0.35
+  finaleSlowSeconds: 0.9
+  finaleSlowScale: 0.25
+  finaleReturnSeconds: 0.7
+  finalePlayersZoom: 1.3
+  finaleHoldSeconds: 1.4
+  finaleFlashStrength: 0.75
+  finaleShakeStrength: 1
   finaleMaxSeconds: 30
-  finalePlaceholderSeconds: 2.4
   reachCoreDamage01: 0.45
   reachedSeconds: 3
   minionType: {fileID: 0}
@@ -140,6 +234,12 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  bossBgm:
+    value: 0
+    type: 0
   onEnter:
     vfx:
       value: 0
@@ -149,6 +249,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onCannonFire:
     vfx:
       value: 0
@@ -158,6 +261,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onBulletBreak:
     vfx:
       value: 0
@@ -167,6 +273,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onBulletHitCore:
     vfx:
       value: 0
@@ -176,6 +285,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onVentSpawn:
     vfx:
       value: 0
@@ -185,6 +297,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onPartBreak:
     vfx:
       value: 0
@@ -194,6 +309,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onReachCore:
     vfx:
       value: 0
@@ -203,6 +321,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onDefeat:
     vfx:
       value: 0
@@ -212,3 +333,126 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMouthSpit:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMirrorAppear:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMirrorReflect:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 1
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onTongueGrab:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onTugWin:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 1
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onTugLose:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onFinaleStart:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onGaugeFull:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 1
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMerge:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onFinaleHit:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0

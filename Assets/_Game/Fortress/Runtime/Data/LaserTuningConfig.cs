@@ -90,7 +90,10 @@ namespace MS2026.Fortress
         public float aimIndicatorAlpha = 0.35f;
 
         [Header("射程・ダメージ")]
-        [Tooltip("レーザーが届く最大距離(ワールド単位)。")]
+        [Tooltip("ONなら射程は無限（実際は、敵が動ける範囲＝ステージの端の少し外まで。それより先には何も無いので見た目は無限と同じで、処理も軽い）。下の「射程」より短くはならない。")]
+        public bool infiniteRange = true;
+
+        [Tooltip("レーザーが届く最大距離(ワールド単位)。「射程を無限にする」がONなら、これは最低の長さ（ボス戦の並び方の計算にも使う）。")]
         [Min(0.1f)]
         public float range = 20f;
 
@@ -118,6 +121,10 @@ namespace MS2026.Fortress
         [Tooltip("ビームの見た目だけの設定。当たり判定・ダメージ・熱の計算には影響しない。" +
                  "ビームの色・つや・こぶ・泡は、ビームのマテリアル（MS2026/Fortress/ToothpasteBeam）の方で調整する。")]
         public LaserLookSettings look = new LaserLookSettings();
+
+        [Header("熱の見せ方（芯の色・砲台の輪・点滅）")]
+        [Tooltip("熱をビームの芯の色と砲台のまわりの輪で見せる（2026-11-27 案A）。見た目だけで、熱の計算は変えない。")]
+        public LaserHeatLookSettings heatLook = new LaserHeatLookSettings();
 
         [Header("ビームの光（床・背景の物・群衆の敵をプレイヤー色で照らす）")]
         [Tooltip("ビームがまわりを照らす光の見た目だけの設定。当たり判定・ダメージには影響しない。")]

@@ -110,9 +110,38 @@ namespace MS2026.Fortress
             }
         }
 
-        /// <summary>このステージで出る全部の敵の種類（重なりなし、null なし）。</summary>
+        /// <summary>
+        /// このステージで出る全部の敵の種類（重なりなし、null なし）。ボスが呼ぶ雑魚と色つき菌も入れる
+        /// （湧きの行に書かれないので、入れないと通信対戦の Client で出せない。2026-11-27）。
+        /// </summary>
         public IEnumerable<EnemyTypeDefinition> AllEnemyTypes() =>
-            AllEntries().Select(e => e.enemyType).Where(t => t != null).Distinct();
+            AllEntries().Select(e => e.enemyType).Concat(BossEnemyTypes()).Where(t => t != null).Distinct();
+
+        private IEnumerable<EnemyTypeDefinition> BossEnemyTypes()
+        {
+            if (wavePlan == null || wavePlan.waves == null)
+            {
+                yield break;
+            }
+
+            foreach (var wave in wavePlan.waves)
+            {
+                var boss = wave != null ? wave.boss : null;
+                if (boss == null)
+                {
+                    continue;
+                }
+
+                yield return boss.minionType;
+                if (boss.mouth != null && boss.mouth.colorGermTypes != null)
+                {
+                    foreach (var type in boss.mouth.colorGermTypes)
+                    {
+                        yield return type;
+                    }
+                }
+            }
+        }
 
         /// <summary>ウェーブの再生を最初から開始する。</summary>
         public void StartWave()

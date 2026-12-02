@@ -258,7 +258,10 @@ namespace MS2026.Fortress.EditorTools
                 new GUIContent("オーバーヒートしきい値", "この熱量に達すると沈黙する。"), tuning.overheatThreshold);
             var silenceDuration = EditorGUILayout.FloatField(
                 new GUIContent("沈黙時間(秒)", "オーバーヒート後、再び発射できるまでの時間。"), tuning.overheatSilenceDuration);
-            var range = EditorGUILayout.FloatField(new GUIContent("射程"), tuning.range);
+            var infiniteRange = EditorGUILayout.Toggle(
+                new GUIContent("射程を無限にする", "ONなら敵が動ける範囲（ステージ）の端まで届く。下の射程はそのときの最低の長さ。"), tuning.infiniteRange);
+            var range = EditorGUILayout.FloatField(
+                new GUIContent(infiniteRange ? "射程（最低）" : "射程", infiniteRange ? "無限のときも、これより短くはならない。ボス戦の並び方の計算にも使う。" : "レーザーが届く最大距離。"), tuning.range);
             var maxDamage = EditorGUILayout.FloatField(
                 new GUIContent("最大秒間ダメージ", "太さ最大時の秒間ダメージ。太さに比例してスケールする。"), tuning.maxDamagePerSecond);
             var pierce = EditorGUILayout.Toggle(
@@ -280,6 +283,7 @@ namespace MS2026.Fortress.EditorTools
                 tuning.heatCoolingPerSecond = Mathf.Max(0f, heatCooling);
                 tuning.overheatThreshold = Mathf.Max(0.01f, overheatThreshold);
                 tuning.overheatSilenceDuration = Mathf.Max(0f, silenceDuration);
+                tuning.infiniteRange = infiniteRange;
                 tuning.range = Mathf.Max(0.1f, range);
                 tuning.maxDamagePerSecond = Mathf.Max(0f, maxDamage);
                 tuning.obstacleDamageMultiplier = Mathf.Max(0f, obstacleMultiplier);
@@ -291,6 +295,7 @@ namespace MS2026.Fortress.EditorTools
             DrawRotationAndAim(tuning);
             LaserEffectsPanel.Draw(tuning);
             LaserLookPanel.Draw(tuning, turrets);
+            LaserHeatLookPanel.Draw(tuning);
             LaserLightPanel.Draw(tuning);
 
             EditorGUILayout.Space(4);

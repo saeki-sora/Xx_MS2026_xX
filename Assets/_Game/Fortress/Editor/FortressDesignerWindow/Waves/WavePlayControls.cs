@@ -94,6 +94,11 @@ namespace MS2026.Fortress.EditorTools
                 case WavePhase.Break: return "合間";
                 case WavePhase.SeatChange: return "席替え";
                 case WavePhase.Finished: return "終わり";
+                case WavePhase.BossFormation: return "ボス戦の並び替え（FINAL WAVE）";
+                case WavePhase.BossWarning: return "WARNING・ボスの登場";
+                case WavePhase.BossCombat: return "ボス戦";
+                case WavePhase.BossFinale: return "とどめ（全員で握れ！）";
+                case WavePhase.BossReached: return "ボスがコアに届いた";
                 default: return "—";
             }
         }

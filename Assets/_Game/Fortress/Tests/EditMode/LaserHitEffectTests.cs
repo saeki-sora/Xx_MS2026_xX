@@ -176,6 +176,28 @@ namespace MS2026.Fortress.Tests.EditMode
             Assert.AreEqual(2, _lastHit[0], "ダメージ0（参加側の見た目だけのビーム）では書き換えない");
         }
 
+        // ボス戦の色つき菌（2026-11-26 ユーザー決定）: 持ち主の攻撃だけが効き、ほかの人の攻撃はすり抜ける。
+        [Test]
+        public void ColorGermTakesOnlyItsOwnersBeamAndLetsOthersPassThrough()
+        {
+            PlaceEnemies(2f, 5f);
+            _types[0] = new SwarmTypeParams { radius = 0.2f, onlyOwnerPlusOne = 3 }; // P3 だけが倒せる
+            _beams[0] = Beam(1, maxHits: 1);
+            Run(1, 16);
+            Assert.AreEqual(10f, _hp[0], 1e-4f, "ほかの人（P2）のレーザーは効かない");
+            Assert.AreEqual(10f, _hp[1], 1e-4f, "すり抜けるので貫通の数にも数えない（奥の菌も同じ）");
+            Assert.AreEqual(0, _newHitCount[0], "当たった瞬間の演出も出さない");
+
+            _beams[0] = Beam(2, maxHits: 1);
+            Run(1, 16);
+            Assert.AreEqual(9f, _hp[0], 1e-4f, "持ち主（P3）のレーザーは効く");
+            Assert.AreEqual(2, _lastHit[0]);
+
+            _blasts[0] = new SwarmBlast { center = new float2(5f, 0f), radius = 1f, damage = 4f, owner = 0 };
+            Run(0, 16, blastCount: 1);
+            Assert.AreEqual(10f, _hp[1], 1e-4f, "ほかの人の爆発も効かない");
+        }
+
         [Test]
         public void BlastDamagesEnemiesInsideTheCircleOnce()
         {

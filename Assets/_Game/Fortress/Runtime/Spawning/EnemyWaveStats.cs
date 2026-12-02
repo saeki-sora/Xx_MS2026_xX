@@ -106,6 +106,42 @@ namespace MS2026.Fortress
             return total;
         }
 
+        /// <summary>1周の中で、windowSeconds の幅に出る数の最大（「一番混む2秒」）。</summary>
+        public static int PeakSpawns(IReadOnlyList<EnemySpawnEntry> entries, float windowSeconds = 2f)
+        {
+            var times = new List<float>();
+            if (entries != null)
+            {
+                foreach (var entry in entries)
+                {
+                    if (entry == null)
+                    {
+                        continue;
+                    }
+
+                    var interval = Interval(entry);
+                    for (var i = 0; i < entry.count; i++)
+                    {
+                        times.Add(StartTime(entry) + interval * i);
+                    }
+                }
+            }
+
+            times.Sort();
+            var peak = 0;
+            for (int i = 0, j = 0; i < times.Count; i++)
+            {
+                while (times[i] - times[j] > windowSeconds + 1e-4f)
+                {
+                    j++;
+                }
+
+                peak = Mathf.Max(peak, i - j + 1);
+            }
+
+            return peak;
+        }
+
         /// <summary>行で使っている湧き位置の名前（重なりなし。Spawn_2 が Spawn_10 より前の自然な順）。空の名前は "" として入る。</summary>
         public static List<string> Lanes(IReadOnlyList<EnemySpawnEntry> entries)
         {

@@ -288,7 +288,7 @@ namespace MS2026.Skills.SubGuns
             BeamDirection = Turret.AimDirection.sqrMagnitude > 1e-6f ? Turret.AimDirection.normalized : Vector2.up;
             BeamHalfWidth = Turret.CurrentThicknessMeters * 0.5f;
             Grip01 = Turret.CurrentThickness01;
-            var length = tuning != null ? tuning.range : 0f;
+            var length = tuning != null ? LaserReach.Length(tuning, BeamOrigin, BeamDirection) : 0f;
             if (MainBeamOn && _beam.HasImpact)
             {
                 length = Mathf.Min(length, Vector2.Distance(BeamOrigin, _beam.ImpactPoint));

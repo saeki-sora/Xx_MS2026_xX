@@ -40,15 +40,19 @@ namespace MS2026.Fortress.EditorTools
 
         /// <summary>
         /// 直接書き換える（Ctrl+Z で戻せる）。表の欄で変えた分を先に書き込んでから書き換え、表を読み直す。
+        /// keepFocus: 数字の欄に打っている最中の書き換え（1文字ごとに呼ばれる）なら true。false だと打っている欄から外れる。
         /// </summary>
-        public void Modify(string undoName, Action change)
+        public void Modify(string undoName, Action change, bool keepFocus = false)
         {
             Serialized.ApplyModifiedProperties();
             Undo.RecordObject(Owner, undoName);
             change();
             EditorUtility.SetDirty(Owner);
             Serialized.Update();
-            GUI.FocusControl(null);
+            if (!keepFocus)
+            {
+                GUI.FocusControl(null);
+            }
         }
 
         /// <summary>同じ持ち主・同じ場所か（表を作り直すかどうかの判定）。</summary>

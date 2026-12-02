@@ -11,7 +11,7 @@ namespace MS2026.Fortress.EditorTools
     /// <summary>
     /// 「敵ウェーブ」タブ。ステージのウェーブの計画（<see cref="WavePlan"/>）を「全体」「WAVE 1〜n」「湧き位置」のページで編集する。
     /// 計画の無いステージは、今までどおり時間割1本（<see cref="EnemyWaveConfig"/>）を編集する。
-    /// 中身はページごとの部品（<see cref="WavePlanOverviewPanel"/>、<see cref="WaveDefinitionPanel"/>、<see cref="SpawnPointsPanel"/>）が描く。
+    /// 中身はページごとの部品（<see cref="WavePlanOverviewPanel"/>、<see cref="WaveMapPagePanel"/>（WAVE n を地図に置く形）、<see cref="SpawnPointsPanel"/>）が描く。
     /// </summary>
     public sealed class EnemyWavesTabView : VisualElement
     {
@@ -28,7 +28,7 @@ namespace MS2026.Fortress.EditorTools
         private readonly SpawnPointsPanel _spawnPointsPanel = new SpawnPointsPanel();
         private readonly WaveTimelinePanel _timeline = new WaveTimelinePanel();
         private readonly WavePlanOverviewPanel _overview = new WavePlanOverviewPanel();
-        private readonly WaveDefinitionPanel _wavePanel = new WaveDefinitionPanel();
+        private readonly WaveMapPagePanel _wavePanel = new WaveMapPagePanel();
 
         private EnemyWaveConfig _cachedWave;
         private SerializedObject _serializedWave;
@@ -43,6 +43,9 @@ namespace MS2026.Fortress.EditorTools
             AddToClassList("fd-tab-content");
             _imgui = new IMGUIContainer(OnIMGUI);
             Add(_imgui);
+
+            // ウィンドウを閉じた・タブを外した → ▶ 試しに流すのを止める（裏で回し続けない）。
+            RegisterCallback<DetachFromPanelEvent>(_ => _wavePanel.StopPreview());
         }
 
         public void Refresh()
@@ -146,7 +149,12 @@ namespace MS2026.Fortress.EditorTools
             }
             else if (page >= 0 && page < plan.Count)
             {
-                _wavePanel.Draw(plan, _serializedPlan, page, director, knownIds, issues);
+                _wavePanel.Draw(plan, _serializedPlan, page, director, knownIds, issues, () => _imgui.MarkDirtyRepaint());
+            }
+
+            if (page < 0 || page >= plan.Count)
+            {
+                _wavePanel.StopPreview();
             }
 
             _serializedPlan.ApplyModifiedProperties();

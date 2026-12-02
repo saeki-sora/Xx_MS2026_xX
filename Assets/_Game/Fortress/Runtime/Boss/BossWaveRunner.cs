@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using MS2026.Fortress.Cameras;
 using MS2026.Fortress.Net;
+using Unity.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace MS2026.Fortress
@@ -12,6 +15,8 @@ namespace MS2026.Fortress
     /// ・WARNING（BossWarning）: ボスを画面の外に作り、WARNING の後に右から入れる
     /// ・戦い（BossCombat）: ボスを動かす（動き・攻撃・ダメージは Host だけ）
     /// ・最後の握り（BossFinale）／コアに届いた（BossReached）: ボスに知らせる
+    /// ・通信: Host がボスの位置と部位の HP・壊れたか・壊した人を1秒10回配り、Client が写す（2026-11-27。それまでは配っておらず、Client の HP のバーが減らなかった）
+    ///   大技の段階・段階の秒数・綱引きのゲージ・目玉の巡回の角度・口を開けたか・いちばん握った人も一緒に配る（2026-11-27 大技）
     /// 試合が新しくなったら全部片付ける。
     /// </summary>
     [AddComponentMenu("")]
@@ -20,6 +25,14 @@ namespace MS2026.Fortress
     {
         private const float ViewSafeArea = 0.94f;
         private const float ViewPadding = 0.6f;
+
+        /// <summary>ボスの様子の名前つきメッセージ。</summary>
+        internal const string StateMessage = "MS2026.Fortress.Boss";
+
+        /// <summary>Host が様子を配る間隔（秒）。</summary>
+        private const float SendInterval = 0.1f;
+
+        private const int MaxParts = 31;
 
         private struct Slide
         {
@@ -37,6 +50,7 @@ namespace MS2026.Fortress
         private SwarmSystem _swarm;
         private BossDefinition _def;
         private BossActor _actor;
+        private BossFinaleController _finale;
         private bool _formed;
         private float _slideTime;
         private bool _sliding;
@@ -44,14 +58,39 @@ namespace MS2026.Fortress
         private float _turretZ;
         private int _layer;
 
+        private NetworkManager _registered;
+        private float _nextSend;
+        private bool _remoteDirty;
+        private Vector2 _remotePosition;
+        private int _remoteCount;
+        private int _remoteAlive;
+        private readonly float[] _remoteHealth = new float[MaxParts];
+        private readonly sbyte[] _remoteBreaker = new sbyte[MaxParts];
+        private BossMovePhase _remotePhase;
+        private float _remotePhaseTime;
+        private float _remoteTug;
+        private byte _remoteFlags;
+        private float _remoteOrbit;
+        private sbyte _remoteTugBest;
+
         private void OnEnable()
         {
             FortressWaves.PhaseChanged += OnPhaseChanged;
+            FortressBoss.ObstacleReplanRequested += ReplanObstacles;
+            FortressBoss.SweepRefreshRequested += RefreshSweep;
+            FortressBoss.OriginalPositionOf = OriginalOf;
         }
 
         private void OnDisable()
         {
             FortressWaves.PhaseChanged -= OnPhaseChanged;
+            FortressBoss.ObstacleReplanRequested -= ReplanObstacles;
+            FortressBoss.SweepRefreshRequested -= RefreshSweep;
+            if (FortressBoss.OriginalPositionOf == (Func<Transform, Vector3?>)OriginalOf)
+            {
+                FortressBoss.OriginalPositionOf = null;
+            }
+            Unregister();
             Cleanup(restoreLayout: false);
         }
 
@@ -67,6 +106,16 @@ namespace MS2026.Fortress
                 FortressWaves.PhaseElapsed >= _def.warningSeconds)
             {
                 _actor.BeginEnter();
+            }
+
+            EnsureMessaging();
+            if (FortressNet.HasSimulationAuthority)
+            {
+                SendStateIfNeeded();
+            }
+            else
+            {
+                ApplyRemoteState();
             }
         }
 
@@ -109,6 +158,11 @@ namespace MS2026.Fortress
                     EnsureFormed();
                     EnsureActor();
                     _actor?.BeginFinale(FortressNet.HasSimulationAuthority);
+                    if (_finale == null && _def != null)
+                    {
+                        _finale = BossFinaleController.Create(_def, _actor, FortressBoss.Layout, FortressNet.HasSimulationAuthority);
+                    }
+
                     break;
                 case WavePhase.BossReached:
                     EnsureFormed();
@@ -172,17 +226,8 @@ namespace MS2026.Fortress
             _layer = ResolveLayer();
 
             var rig = FortressCameraRig.Active;
-            var view = rig != null ? rig.PresetView(ViewerIndex.Overview) : CameraViewSettings.Default;
-            view.rollDegrees = 0f; // ボスは画面の右から来る（ワールドの +X が画面の右）
-            var aspect = rig != null ? rig.Aspect : 16f / 9f;
-            var area = BossFormationMath.IntersectOr(CameraViewArea.VisibleRect(view, aspect), NavigationArea());
             var range = turrets.Count > 0 && turrets[0].tuning != null ? turrets[0].tuning.range : 20f;
-            var layout = BossFormationMath.Compute(area, def.formation, def.bodyRadius01, def.bobAmount01, range);
-            var markers = BossFormationMarkers.Find();
-            if (markers != null)
-            {
-                layout = markers.Apply(layout);
-            }
+            var layout = BossFormationScene.ComputeLayout(def, range, out var view, out var aspect);
 
             FortressBoss.Layout = layout;
             FortressBoss.HasLayout = true;
@@ -192,7 +237,9 @@ namespace MS2026.Fortress
             // カメラ: 全員同じ、コア・4人・ボスが収まる引きの画面。
             if (rig != null)
             {
-                rig.SetViewOverride(FitView(view, aspect, layout), animate ? def.cameraBlendSeconds : 0f);
+                var bossView = FitView(view, aspect, layout);
+                FortressBoss.View = bossView;
+                rig.SetViewOverride(bossView, animate ? def.cameraBlendSeconds : 0f);
             }
 
             _slides.Clear();
@@ -203,7 +250,7 @@ namespace MS2026.Fortress
                 AddSlide(core.transform, layout.core, 0f, def.coreSlideSeconds);
             }
 
-            PlanObstacles(layout, def);
+            PlanObstacles(layout, def, 0.15f, def.obstacleSlideSeconds);
 
             // 4人: 席替えと同じ跳び方で縦一列へ（各PCが自分で跳ばす）。向きはボスの方。
             var targets = new Vector3[FortressSeats.SeatCount];
@@ -230,10 +277,9 @@ namespace MS2026.Fortress
                 }
             }
 
-            var sweep = TurretSweep.Create(layout.turretAngle, def.sweepHalfAngle, def.sweepSpeedMultiplier);
             foreach (var turret in turrets)
             {
-                turret.Sweep = sweep;
+                turret.Sweep = def.SweepFor(turret.playerIndex, layout);
             }
 
             _slideTime = 0f;
@@ -249,142 +295,85 @@ namespace MS2026.Fortress
         {
             _fitPoints.Clear();
             var r = layout.bossRadius;
+            var back = _def != null ? _def.BackExtent : 1f;
             _fitPoints.Add(layout.core + new Vector2(-2f, 0f));
             _fitPoints.Add(layout.turrets[0] + new Vector2(0f, 2.2f));
             _fitPoints.Add(layout.turrets[3] + new Vector2(0f, -2.2f));
-            _fitPoints.Add(layout.bossStop + new Vector2(r * 1.35f, layout.bobAmplitude + r * 1.2f));
-            _fitPoints.Add(layout.bossStop + new Vector2(r * 1.35f, -layout.bobAmplitude - r * 1.2f));
+            _fitPoints.Add(layout.bossStop + new Vector2(r * (back + 0.35f), layout.bobAmplitude + r * 1.2f));
+            _fitPoints.Add(layout.bossStop + new Vector2(r * (back + 0.35f), -layout.bobAmplitude - r * 1.2f));
             return CameraViewMath.FitToPoints(view, aspect, _fitPoints, ViewSafeArea, ViewPadding);
         }
 
-        private static Rect NavigationArea()
+
+        // 障害物: 残す物は行き先へ、残さない物は画面の上下の端へ。ステージのどれにも指定が無ければ自動で数個残す（計算は BossObstaclePlan）。
+        // 選ぶのも行き先も元の場所で計算し、今の場所から動かす（Play 中に並べ直すときは、動かした後の場所から新しい行き先へ）。
+        private void PlanObstacles(BossFormationLayout layout, BossDefinition def, float delay, float seconds)
         {
-            if (EnemyNavigation.Current is NavigationField field && field != null)
+            var obstacles = BossFormationScene.CollectObstacles(layout.area, OriginalOf);
+            var outcomes = BossObstaclePlan.Plan(BossFormationScene.Inputs(obstacles), layout.area, def.formation);
+            for (var i = 0; i < obstacles.Count; i++)
             {
-                var size = field.areaSize - new Vector2(2f, 2f);
-                return new Rect(field.areaCenter - size * 0.5f, size);
-            }
-
-            return new Rect(-1000f, -1000f, 2000f, 2000f);
-        }
-
-        // 障害物: 残す物は行き先へ、残さない物は画面の上下の端へ。ステージのどれにも指定が無ければ自動で数個残す。
-        private void PlanObstacles(BossFormationLayout layout, BossDefinition def)
-        {
-            var roots = new List<Transform>();
-            foreach (var obstacle in NavigationObstacle.FindAll())
-            {
-                if (obstacle == null || !obstacle.isActiveAndEnabled || obstacle.mode != NavigationObstacleMode.Block)
+                var root = obstacles[i].root;
+                var to = outcomes[i].to;
+                if (((Vector2)root.position - to).sqrMagnitude > 1e-6f)
                 {
-                    continue;
+                    AddSlide(root, to, delay, seconds);
                 }
-
-                var destructible = obstacle.GetComponentInParent<DestructibleObstacle>();
-                var root = destructible != null ? destructible.transform : obstacle.transform;
-                if (roots.Contains(root))
-                {
-                    continue;
-                }
-
-                // 遊べる範囲の外（ステージのふちの壁など）は動かさない。
-                var p = (Vector2)root.position;
-                var grown = new Rect(layout.area.xMin - 2f, layout.area.yMin - 2f, layout.area.width + 4f, layout.area.height + 4f);
-                if (!grown.Contains(p) || ObjectRadius(root) > layout.area.height * 0.3f)
-                {
-                    continue;
-                }
-
-                roots.Add(root);
-            }
-
-            var anyRule = false;
-            foreach (var root in roots)
-            {
-                if (FindRule(root) != null)
-                {
-                    anyRule = true;
-                    break;
-                }
-            }
-
-            var kept = new HashSet<Transform>();
-            if (!anyRule)
-            {
-                // 自動: 残す場所に近い物から順に残す。
-                var shape = def.formation ?? new BossFormationShape();
-                for (var i = 0; i < Mathf.Min(shape.autoKeepCount, roots.Count); i++)
-                {
-                    var slot = BossFormationMath.KeepPosition(i, layout.area, shape);
-                    Transform best = null;
-                    var bestDistance = float.MaxValue;
-                    foreach (var root in roots)
-                    {
-                        if (kept.Contains(root))
-                        {
-                            continue;
-                        }
-
-                        var d = Vector2.Distance(root.position, slot);
-                        if (d < bestDistance)
-                        {
-                            bestDistance = d;
-                            best = root;
-                        }
-                    }
-
-                    if (best != null)
-                    {
-                        kept.Add(best);
-                        AddSlide(best, slot, 0.15f, def.obstacleSlideSeconds);
-                    }
-                }
-            }
-
-            var margin = def.formation != null ? def.formation.escapeMargin : 1.5f;
-            foreach (var root in roots)
-            {
-                if (kept.Contains(root))
-                {
-                    continue;
-                }
-
-                var rule = FindRule(root);
-                if (rule != null && rule.mode == BossObstacleMode.Ignore)
-                {
-                    continue;
-                }
-
-                if (rule != null && rule.mode == BossObstacleMode.Keep)
-                {
-                    if (rule.keepTarget != null)
-                    {
-                        AddSlide(root, rule.keepTarget.position, 0.15f, def.obstacleSlideSeconds);
-                    }
-
-                    continue;
-                }
-
-                var to = BossFormationMath.EscapePosition(root.position, layout.area, ObjectRadius(root), margin);
-                AddSlide(root, to, 0.15f, def.obstacleSlideSeconds);
             }
         }
 
-        private static BossObstacleRule FindRule(Transform root)
+        // ボス戦で動かす前の場所（動かしていなければ null）。
+        private Vector3? OriginalOf(Transform target)
         {
-            var rule = root.GetComponentInChildren<BossObstacleRule>(true);
-            return rule != null ? rule : root.GetComponentInParent<BossObstacleRule>();
-        }
-
-        private static float ObjectRadius(Transform root)
-        {
-            var radius = 0.5f;
-            foreach (var collider in root.GetComponentsInChildren<Collider2D>())
+            foreach (var (t, position) in _originals)
             {
-                var e = collider.bounds.extents;
-                radius = Mathf.Max(radius, Mathf.Max(e.x, e.y));
+                if (t == target)
+                {
+                    return position;
+                }
             }
 
-            return radius;
+            return null;
+        }
+
+        // Play 中に置き場・指定が変わった（敵ウェーブ タブのボスのページ）。並び替えの後なら、障害物をすぐ新しい行き先へ動かす。
+        private void ReplanObstacles()
+        {
+            if (!_formed || _def == null || !FortressBoss.HasLayout)
+            {
+                return;
+            }
+
+            if (_sliding)
+            {
+                // 動いている途中の物は、いったん行き先へ（並べ直しは今の場所から）。
+                TickSlides(1000f);
+            }
+
+            _slides.Clear();
+            PlanObstacles(FortressBoss.Layout, _def, 0f, Mathf.Min(_def.obstacleSlideSeconds, 0.4f));
+            _slideTime = 0f;
+            _sliding = true;
+            _navDirty = true;
+        }
+
+        // Play 中に砲台の扇が変わった（敵ウェーブ タブのボスのページ）。並び替えの後なら、扇を往復している砲台をすぐ新しい扇へ。
+        // 舌へ向けている（幅 0 で決まった速さ）・とどめ（扇なし）の砲台はそのまま（舌の後は、その時のボスの設定の扇へ戻る）。
+        private void RefreshSweep()
+        {
+            if (!_formed || _def == null || !FortressBoss.HasLayout)
+            {
+                return;
+            }
+
+            foreach (var turret in FindTurrets())
+            {
+                var current = turret.Sweep;
+                if (current.enabled && current.fixedDegreesPerSecond <= 0f)
+                {
+                    turret.Sweep = _def.SweepFor(turret.playerIndex, FortressBoss.Layout);
+                }
+            }
         }
 
         private void AddSlide(Transform target, Vector2 to, float delay, float seconds)
@@ -395,7 +384,10 @@ namespace MS2026.Fortress
             }
 
             var from = target.position;
-            _originals.Add((target, from));
+            if (OriginalOf(target) == null)
+            {
+                _originals.Add((target, from));
+            }
             _slides.Add(new Slide
             {
                 Target = target,
@@ -443,6 +435,13 @@ namespace MS2026.Fortress
 
         private void Cleanup(bool restoreLayout)
         {
+            if (_finale != null)
+            {
+                Destroy(_finale.gameObject);
+                _finale = null;
+                Time.timeScale = 1f;
+            }
+
             if (_actor != null)
             {
                 Destroy(_actor.gameObject);
@@ -490,7 +489,166 @@ namespace MS2026.Fortress
             _sliding = false;
             _formed = false;
             _def = null;
+            _remoteDirty = false;
             FortressBoss.ResetState();
+        }
+
+        // ───────── 通信 ─────────
+
+        private void EnsureMessaging()
+        {
+            var manager = NetworkManager.Singleton;
+            var listening = manager != null && manager.IsListening && manager.CustomMessagingManager != null;
+            if (!listening)
+            {
+                Unregister();
+                return;
+            }
+
+            if (ReferenceEquals(_registered, manager))
+            {
+                return;
+            }
+
+            Unregister();
+            manager.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, OnStateReceived);
+            _registered = manager;
+            _remoteDirty = false;
+        }
+
+        private void Unregister()
+        {
+            if (_registered == null)
+            {
+                return;
+            }
+
+            try
+            {
+                _registered.CustomMessagingManager?.UnregisterNamedMessageHandler(StateMessage);
+            }
+            catch (Exception)
+            {
+                // 通信を止めた後で、もう登録が消えている。
+            }
+
+            _registered = null;
+        }
+
+        // 送る中身: float x, float y, byte 部位の数, int 残っている部位（bit i）, 部位ごとに float HP + sbyte 壊した人、
+        // そのあと大技: byte 段階, float 段階の秒数, float 綱引きのゲージ, byte 印（bit0 守っている・bit1 1回目・bit2 口を開けた）, float 目玉の角度, sbyte いちばん握った人。
+        // 毎回ぜんぶの様子を送るので、1つ落ちても次で追いつく（届く順は保つ）。
+        private void SendStateIfNeeded()
+        {
+            var manager = _registered;
+            if (manager == null || !manager.IsServer || manager.ConnectedClientsIds.Count <= 1 || _actor == null || !_actor.SendsState)
+            {
+                return;
+            }
+
+            var now = Time.unscaledTime;
+            if (now < _nextSend)
+            {
+                return;
+            }
+
+            _nextSend = now + SendInterval;
+            var parts = _actor.Parts;
+            var count = Mathf.Min(parts.Count, MaxParts);
+            var alive = 0;
+            for (var i = 0; i < count; i++)
+            {
+                if (parts[i] != null && parts[i].Alive)
+                {
+                    alive |= 1 << i;
+                }
+            }
+
+            var size = sizeof(float) * 2 + 1 + sizeof(int) + (sizeof(float) + 1) * count + 1 + sizeof(float) * 3 + 1 + 1;
+            using var writer = new FastBufferWriter(size, Allocator.Temp);
+            var position = _actor.Position;
+            writer.WriteValueSafe(position.x);
+            writer.WriteValueSafe(position.y);
+            writer.WriteValueSafe((byte)count);
+            writer.WriteValueSafe(alive);
+            for (var i = 0; i < count; i++)
+            {
+                var part = parts[i];
+                writer.WriteValueSafe(part != null ? part.Health : 0f);
+                writer.WriteValueSafe((sbyte)Mathf.Clamp(part != null ? part.BrokenBy : -1, -1, 127));
+            }
+
+            var moves = _actor.Moves;
+            var flags = (byte)((moves.Guard ? 1 : 0) | (moves.IsFirstTime ? 2 : 0) | (_actor.MouthOpen ? 4 : 0));
+            writer.WriteValueSafe((byte)moves.Phase);
+            writer.WriteValueSafe(moves.PhaseTime);
+            writer.WriteValueSafe(moves.TugGauge);
+            writer.WriteValueSafe(flags);
+            writer.WriteValueSafe(_actor.OrbitDegrees);
+            writer.WriteValueSafe((sbyte)Mathf.Clamp(_actor.TugBest, -1, 3));
+
+            manager.CustomMessagingManager.SendNamedMessageToAll(StateMessage, writer, NetworkDelivery.UnreliableSequenced);
+        }
+
+        private void OnStateReceived(ulong sender, FastBufferReader reader)
+        {
+            if (FortressNet.HasSimulationAuthority)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out float x);
+            reader.ReadValueSafe(out float y);
+            reader.ReadValueSafe(out byte count);
+            reader.ReadValueSafe(out int alive);
+            var n = Mathf.Min(count, MaxParts);
+            for (var i = 0; i < count; i++)
+            {
+                reader.ReadValueSafe(out float health);
+                reader.ReadValueSafe(out sbyte breaker);
+                if (i < n)
+                {
+                    _remoteHealth[i] = health;
+                    _remoteBreaker[i] = breaker;
+                }
+            }
+
+            reader.ReadValueSafe(out byte phase);
+            reader.ReadValueSafe(out float phaseTime);
+            reader.ReadValueSafe(out float tug);
+            reader.ReadValueSafe(out byte flags);
+            reader.ReadValueSafe(out float orbit);
+            reader.ReadValueSafe(out sbyte tugBest);
+            _remotePhase = (BossMovePhase)phase;
+            _remotePhaseTime = phaseTime;
+            _remoteTug = tug;
+            _remoteFlags = flags;
+            _remoteOrbit = orbit;
+            _remoteTugBest = tugBest;
+
+            _remotePosition = new Vector2(x, y);
+            _remoteCount = n;
+            _remoteAlive = alive;
+            _remoteDirty = true;
+        }
+
+        // ボスがまだ作られていない（段階の知らせより先に届いた）ときは、作られるまで取っておく。
+        private void ApplyRemoteState()
+        {
+            if (!_remoteDirty || _actor == null)
+            {
+                return;
+            }
+
+            _remoteDirty = false;
+            _actor.ApplyRemotePosition(_remotePosition);
+            for (var i = 0; i < _remoteCount; i++)
+            {
+                _actor.ApplyRemotePart(i, _remoteHealth[i], (_remoteAlive & (1 << i)) != 0, _remoteBreaker[i]);
+            }
+
+            _actor.ApplyRemoteMoves(_remotePhase, _remotePhaseTime, _remoteTug, (_remoteFlags & 1) != 0, (_remoteFlags & 2) != 0,
+                _remoteOrbit, (_remoteFlags & 4) != 0, _remoteTugBest);
         }
 
         // ───────── そのほか ─────────

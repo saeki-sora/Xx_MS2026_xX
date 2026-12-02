@@ -303,6 +303,29 @@ namespace MS2026.Fortress
         /// そのフレームのレーザーを登録する。LaserBeamVisualが毎フレーム呼ぶ。maxHits=0で貫通数無制限。
         /// owner は撃ったプレイヤーの番号（当たった瞬間の記録 <see cref="BeamHitsReported"/> に載る。分からなければ-1）。
         /// </summary>
+        /// <summary>敵が動ける範囲（ナビの範囲。無ければ設定の代わりの広さ）。レーザーの長さを決めるのに使う（<see cref="LaserReach"/>）。</summary>
+        public bool TryGetArea(out Vector2 min, out Vector2 max)
+        {
+            if (Navigation != null && Navigation.IsCreated && Navigation.BuiltVersion >= 0)
+            {
+                min = new Vector2(Navigation.Origin.x, Navigation.Origin.y);
+                var size = Navigation.Size;
+                max = min + new Vector2(size.x, size.y);
+                return true;
+            }
+
+            if (_settings != null)
+            {
+                var half = _settings.fallbackAreaSize * 0.5f;
+                min = new Vector2(-half, -half);
+                max = new Vector2(half, half);
+                return true;
+            }
+
+            min = max = Vector2.zero;
+            return false;
+        }
+
         public void QueueBeam(Vector2 origin, Vector2 end, float halfWidth, float damagePerSecond, int maxHits, int owner = -1)
         {
             if (_beamCount >= SwarmLimits.MaxBeams)
@@ -391,6 +414,7 @@ namespace MS2026.Fortress
             _stats.navigationMs = Mathf.Lerp(_stats.navigationMs, _lastNavMs, 0.2f);
 
             UpdateShields(Mathf.Min(Time.deltaTime, _settings.maxFrameDelta));
+            UpdateTrackedAgents();
 
             // ジョブが止まっていて配列を読める最後の瞬間。ネット同期(位置の配信・途中参加者への全体送信)はここで読む。
             StorageReadable?.Invoke();
@@ -950,8 +974,10 @@ namespace MS2026.Fortress
                     blinkSwell = explodes ? bomb.blinkSwell : 0f,
                     spiralRadius = spirals ? spiral.radius : 0f,
                     spiralAngularSpeed = spirals ? spiral.turnsPerSecond * Mathf.PI * 2f : 0f,
-                    spiralMixDirections = spirals && spiral.mixDirections ? 1 : 0
+                    spiralMixDirections = spirals && spiral.mixDirections ? 1 : 0,
+                    onlyOwnerPlusOne = definition.onlyPlayer >= 0 && definition.onlyPlayer <= 3 ? definition.onlyPlayer + 1 : 0
                 };
+                ApplyLane(t, definition);
             }
 
             RefreshShieldTypes();

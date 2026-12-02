@@ -14,7 +14,10 @@ namespace MS2026.Fortress
         Cannon = 0,
 
         /// <summary>菌を出す口: 雑魚の菌をまとめて呼ぶ（いつもの群衆と同じくコアへ向かう）。</summary>
-        Vent = 1
+        Vent = 1,
+
+        /// <summary>目玉: 顔の前の円をくるくる巡回し、コアへ弾を撃つ（2026-11-27 ユーザー決定: 部位＝目玉3つ）。場所は <see cref="BossArtSettings"/> の円で決まる。</summary>
+        Eye = 2
     }
 
     /// <summary>ボスの部位1つ（<see cref="BossDefinition.parts"/>）。場所・大きさはボスの体の半径を 1 とした値。</summary>
@@ -24,11 +27,14 @@ namespace MS2026.Fortress
         [Tooltip("名前（調整画面とテストの表示用）。")]
         public string label = "砲口";
 
-        [Tooltip("種類。砲口は弾を撃ち、菌を出す口は雑魚を呼ぶ。")]
+        [Tooltip("種類。砲口と目玉は弾を撃ち、菌を出す口は雑魚を呼ぶ。目玉は顔の前を巡回する。")]
         public BossPartKind kind = BossPartKind.Cannon;
 
-        [Tooltip("体の中心からの場所（体の半径を 1 とした値。−X がコア側＝左、+Y が画面の上）。")]
+        [Tooltip("体の中心からの場所（体の半径を 1 とした値。−X がコア側＝左、+Y が画面の上）。目玉は使わない（巡回する円で決まる）。")]
         public Vector2 offset = new Vector2(-0.57f, 0.73f);
+
+        [Tooltip("目玉だけ: 巡回する円の上の最初の角度（度。0 が右、90 が上）。3つなら 120 度ずつずらす。")]
+        public float orbitStartDegrees;
 
         [Tooltip("当たり判定の半径（体の半径を 1 とした値）。")]
         [Min(0.02f)]
@@ -50,7 +56,7 @@ namespace MS2026.Fortress
         [Min(0.1f)]
         public float intervalMax = 3.0f;
 
-        [Header("砲口")]
+        [Header("砲口・目玉")]
         [Tooltip("撃った弾がコアに届くまでの秒数（距離に関係なくこの秒数で届く速さになる）。")]
         [Min(0.5f)]
         public float bulletTravelSeconds = 6f;
@@ -89,6 +95,22 @@ namespace MS2026.Fortress
     /// ・コアに届いたらコアの体力が減り（既定で最大の 45%）、コアが残ればクリア
     /// ・ボス戦の間は試合の制限時間が止まる
     /// </summary>
+    /// <summary>
+    /// ボス戦の1台の砲台の扇（2026-12-02 ユーザー決定「扇は1台ずつ・端の丸はその端だけ動く」）。
+    /// ボスの方（真右）から、上の端・下の端までの角度。マイナスなら真右を越えて反対側（上の端が真右より下など）。上と下を足すと扇の幅。
+    /// </summary>
+    [Serializable]
+    public sealed class BossTurretFan
+    {
+        [Tooltip("真右から上の端までの角度（度）。")]
+        [Range(-90f, 90f)]
+        public float upDegrees = 30f;
+
+        [Tooltip("真右から下の端までの角度（度）。")]
+        [Range(-90f, 90f)]
+        public float downDegrees = 30f;
+    }
+
     [CreateAssetMenu(menuName = "Fortress/Boss", fileName = "New Boss")]
     public sealed class BossDefinition : ScriptableObject
     {
@@ -115,9 +137,12 @@ namespace MS2026.Fortress
         [Range(0.05f, 0.4f)]
         public float bodyRadius01 = 0.17f;
 
-        [Tooltip("体の絵の大きさ（当たり判定の半径に対する倍率。トゲの分だけ大きく描く）。")]
+        [Tooltip("体の絵の大きさ（当たり判定の半径に対する倍率。トゲの分だけ大きく描く）。下の「デザイナーの絵」が入っていれば使わない。")]
         [Min(0.5f)]
         public float bodySpriteScale = 1.25f;
+
+        [Tooltip("デザイナーの絵でボスを組み立てる決まり（体・足・まわりのエフェクト・目玉・舌。2026-11-27）。体の絵が空なら今までの仮の絵。")]
+        public BossArtSettings art = BossArtSettings.CreateDefault();
 
         [Header("部位")]
         [Tooltip("部位の並び。HP は部位を壊したときだけ減る（全部壊したら最後の「全員で握れ！」）。")]
@@ -130,6 +155,12 @@ namespace MS2026.Fortress
         [Tooltip("スキル（4色）が部位に与えるダメージの倍率（2026-11-15 ユーザー決定: 部位にも効く。強すぎたらここで弱める）。本体には効かない。")]
         [Min(0f)]
         public float skillDamageMultiplier = 1f;
+
+        [Header("口（休みの間に雑魚と色つき菌を吐く）")]
+        public BossMouthSettings mouth = new BossMouthSettings();
+
+        [Header("大技（鏡のすきま・舌で綱引き）")]
+        public BossMoveSettings moves = new BossMoveSettings();
 
         [Header("動き")]
         [Tooltip("止まる場所からコアに届くまでの秒数（押し戻さなかったとき）。大きいほどゆっくり近づく。")]
@@ -174,13 +205,59 @@ namespace MS2026.Fortress
         [Tooltip("配置の割合（ステージの広さから自動で作るときの決まり。ステージに目印があればそちらが優先）。")]
         public BossFormationShape formation = new BossFormationShape();
 
-        [Tooltip("扇形の真ん中から端までの角度（度）。")]
+        [Tooltip("扇形の真ん中から端までの角度（度）。砲台ごとの扇（turretFans）が4台分そろっていないときに使う。")]
         [Range(5f, 90f)]
         public float sweepHalfAngle = 30f;
+
+        [Tooltip("砲台ごとの扇（P1〜P4。ボスの方 = 真右から、上の端・下の端までの角度）。4台分そろっていなければ、全員 ±sweepHalfAngle。敵ウェーブ タブの地図で端の丸をドラッグすると入る（2026-12-02）。")]
+        public BossTurretFan[] turretFans = new BossTurretFan[0];
 
         [Tooltip("扇形を往復する速さ（普段の回る速さに対する倍率）。")]
         [Min(0.05f)]
         public float sweepSpeedMultiplier = 1f;
+
+        /// <summary>砲台ごとの扇が4台分そろっているか。</summary>
+        public bool HasTurretFans
+        {
+            get
+            {
+                if (turretFans == null || turretFans.Length != 4)
+                {
+                    return false;
+                }
+
+                foreach (var fan in turretFans)
+                {
+                    if (fan == null)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        /// <summary>席 seat（0〜3）の扇の、真右から上の端・下の端までの角度（度）。上と下を足すと扇の幅。</summary>
+        public void GetTurretFan(int seat, out float upDegrees, out float downDegrees)
+        {
+            if (HasTurretFans && seat >= 0 && seat < 4)
+            {
+                upDegrees = turretFans[seat].upDegrees;
+                downDegrees = turretFans[seat].downDegrees;
+                return;
+            }
+
+            upDegrees = sweepHalfAngle;
+            downDegrees = sweepHalfAngle;
+        }
+
+        /// <summary>ボス戦で席 seat の砲台が往復する扇（真右から上 up・下 down まで）。</summary>
+        public TurretSweep SweepFor(int seat, BossFormationLayout layout)
+        {
+            GetTurretFan(seat, out var up, out var down);
+            return TurretSweep.Create(layout.turretAngle + (up - down) * 0.5f, Mathf.Max(0f, (up + down) * 0.5f), sweepSpeedMultiplier);
+        }
 
         [Header("WARNING・登場")]
         [Tooltip("「WARNING」を見せる秒数（この後ボスが入ってくる）。")]
@@ -191,14 +268,60 @@ namespace MS2026.Fortress
         [Min(0.2f)]
         public float enterSeconds = 2f;
 
-        [Header("終わり")]
-        [Tooltip("最後の「全員で握れ！」の最長の秒数（失敗しない。握らなくても、この秒数で必ず終わる）。")]
+        [Header("とどめ（全員で握れ！）")]
+        [Tooltip("握らなくても、この秒数で4人のゲージが満タンになる（失敗しない。2026-11-25: 遅さは罪なので短め）。")]
+        [Min(1f)]
+        public float gaugeMaxSeconds = 8f;
+
+        [Tooltip("いちばん強く握り続けたときに、ゲージが満タンになる秒数。")]
+        [Min(0.3f)]
+        public float gaugeFullGripSeconds = 2.5f;
+
+        [Tooltip("4本のレーザーが集まる場所（4人の列 0 〜 ボス 1 の間の割合）。")]
+        [Range(0.1f, 0.8f)]
+        public float mergePoint01 = 0.3f;
+
+        [Tooltip("カメラがボスへ寄る大きさ（2 なら半分の広さを映す）。ビームが伸びている間から、ゆっくり寄る（見本 E）。")]
+        [Range(1f, 3f)]
+        public float finaleZoom = 1.5f;
+
+        [Tooltip("当たった瞬間に止まる秒数（ヒットストップ）。")]
+        [Range(0f, 1f)]
+        public float finaleHitStopSeconds = 0.35f;
+
+        [Tooltip("止めの後のスローの秒数。")]
+        [Range(0f, 3f)]
+        public float finaleSlowSeconds = 0.9f;
+
+        [Tooltip("スローの間のゲームの速さ（0.25 なら 4 分の 1）。")]
+        [Range(0.05f, 1f)]
+        public float finaleSlowScale = 0.25f;
+
+        [Tooltip("爆発の後、4人とコアを映す絵へカメラが戻る秒数。")]
+        [Range(0.1f, 3f)]
+        public float finaleReturnSeconds = 0.7f;
+
+        [Tooltip("4人とコアを映す絵の寄り具合（1 なら引きの画面のまま）。")]
+        [Range(1f, 2f)]
+        public float finalePlayersZoom = 1.3f;
+
+        [Tooltip("4人とコアを映したまま止まって見せる秒数（この後、試合が終わって結果へ）。")]
+        [Range(0f, 5f)]
+        public float finaleHoldSeconds = 1.4f;
+
+        [Tooltip("当たった瞬間の光（白→暗→白の点滅）の強さ。0 で光らない。")]
+        [Range(0f, 1f)]
+        public float finaleFlashStrength = 0.75f;
+
+        [Tooltip("撃破のときの画面の揺れの強さ（下の「撃破」の揺れに掛ける）。0 で揺れない。")]
+        [Range(0f, 2f)]
+        public float finaleShakeStrength = 1f;
+
+        [Tooltip("最後の「全員で握れ！」の最長の秒数（安全のため。ゲージ・演出がこれより長くても、ここで必ず終わる）。")]
         [Min(3f)]
         public float finaleMaxSeconds = 30f;
 
-        [Tooltip("（仮・とどめの演出ができるまで）部位を全部壊してから爆発するまでの秒数。")]
-        [Min(0.5f)]
-        public float finalePlaceholderSeconds = 2.4f;
+        [Header("終わり")]
 
         [Tooltip("ボスがコアに届いたときに減らすコアの体力（最大の体力に対する割合。2026-11-15 ユーザー決定 45%）。")]
         [Range(0f, 1f)]
@@ -252,6 +375,43 @@ namespace MS2026.Fortress
         [Tooltip("ボスを倒したとき（大爆発）。")]
         public FortressEffect onDefeat = new FortressEffect { tintWithPlayerColor = false };
 
+        [Tooltip("口が雑魚を吐いたとき（口の場所）。")]
+        public FortressEffect onMouthSpit = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("鏡が飛び出したとき。")]
+        public FortressEffect onMirrorAppear = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("鏡がレーザーをはね返し始めたとき（当てた人の色。鏡の場所）。")]
+        public FortressEffect onMirrorReflect = new FortressEffect();
+
+        [Tooltip("舌がコアをつかんだとき。")]
+        public FortressEffect onTongueGrab = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("綱引きに勝って舌がちぎれたとき（いちばん握った人の色）。")]
+        public FortressEffect onTugWin = new FortressEffect();
+
+        [Tooltip("綱引きに負けたとき（コアの場所）。")]
+        public FortressEffect onTugLose = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("「全員で握れ！」が出たとき。")]
+        public FortressEffect onFinaleStart = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("1人のゲージが満タンになったとき（その人の色。その人の砲台の場所）。")]
+        public FortressEffect onGaugeFull = new FortressEffect();
+
+        [Tooltip("4人のレーザーが1点に集まり始めたとき。")]
+        public FortressEffect onMerge = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("合体ビームがボスに当たった瞬間（止め）。")]
+        public FortressEffect onFinaleHit = new FortressEffect { tintWithPlayerColor = false };
+
+        /// <summary>合体ビームの、集まり始めてからボスに当たるまでの秒数（見本 E の流れ）。</summary>
+        public const float MergeToHitSeconds = 1.15f;
+
+        /// <summary>ゲージが満タンになってから試合が終わるまでの秒数。</summary>
+        public float FinaleShowSeconds =>
+            MergeToHitSeconds + finaleHitStopSeconds + finaleSlowSeconds + finaleReturnSeconds + finaleHoldSeconds;
+
         /// <summary>ボスウェーブの「WARNING ＋ 登場」の段階の長さ。</summary>
         public float WarningSeconds => Mathf.Max(0.5f, warningSeconds) + Mathf.Max(0.2f, enterSeconds);
 
@@ -260,17 +420,31 @@ namespace MS2026.Fortress
 
         public int PartCount => parts?.Count ?? 0;
 
+        /// <summary>デザイナーの絵で組み立てるか。</summary>
+        public bool UsesArt => art != null && art.HasBody;
+
+        /// <summary>体の中心から、いちばん前（左）までの距離（体の半径を 1 とした値。配置とカメラの計算に使う）。</summary>
+        public float FrontExtent => UsesArt ? Mathf.Max(0.5f, art.frontExtent) : 1f;
+
+        /// <summary>体の中心から、いちばん後ろ（右）までの距離。</summary>
+        public float BackExtent => UsesArt ? Mathf.Max(0.5f, art.backExtent) : 1f;
+
+        /// <summary>既定の部位: 目玉3つ（2026-11-27 ユーザー決定）。巡回する円の上に 120 度ずつ。</summary>
         public static List<BossPartDefinition> DefaultParts() => new List<BossPartDefinition>
         {
-            new BossPartDefinition { label = "砲口（上）", kind = BossPartKind.Cannon, offset = new Vector2(-0.57f, 0.73f), radius = 0.2f, maxHealth = 80f, firstDelaySeconds = 1.2f },
-            new BossPartDefinition { label = "菌の口（上）", kind = BossPartKind.Vent, offset = new Vector2(-0.95f, 0.27f), radius = 0.18f, maxHealth = 70f, firstDelaySeconds = 2.4f, intervalMin = 3f, intervalMax = 3.8f },
-            new BossPartDefinition { label = "菌の口（下）", kind = BossPartKind.Vent, offset = new Vector2(-0.95f, -0.27f), radius = 0.18f, maxHealth = 70f, firstDelaySeconds = 4f, intervalMin = 3f, intervalMax = 3.8f },
-            new BossPartDefinition { label = "砲口（下）", kind = BossPartKind.Cannon, offset = new Vector2(-0.57f, -0.73f), radius = 0.2f, maxHealth = 80f, firstDelaySeconds = 2.8f },
+            new BossPartDefinition { label = "目玉（上）", kind = BossPartKind.Eye, orbitStartDegrees = 94f, radius = 0.23f, maxHealth = 80f, firstDelaySeconds = 1.2f, intervalMin = 2.6f, intervalMax = 3.6f },
+            new BossPartDefinition { label = "目玉（右）", kind = BossPartKind.Eye, orbitStartDegrees = -26f, radius = 0.23f, maxHealth = 80f, firstDelaySeconds = 2.4f, intervalMin = 2.6f, intervalMax = 3.6f },
+            new BossPartDefinition { label = "目玉（左下）", kind = BossPartKind.Eye, orbitStartDegrees = -146f, radius = 0.23f, maxHealth = 80f, firstDelaySeconds = 3.6f, intervalMin = 2.6f, intervalMax = 3.6f },
         };
 
         private void OnValidate()
         {
             parts ??= DefaultParts();
+            art ??= BossArtSettings.CreateDefault();
+            mouth ??= new BossMouthSettings();
+            moves ??= new BossMoveSettings();
+            moves.mirror ??= new BossMirrorSettings();
+            moves.tug ??= new BossTugSettings();
         }
     }
 }

@@ -68,7 +68,7 @@ namespace MS2026.Fortress.EditorTools
             DrawAfter(element, wave, final);
         }
 
-        private static void DrawRules(SerializedProperty element, WaveDefinition wave)
+        internal static void DrawRules(SerializedProperty element, WaveDefinition wave)
         {
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
@@ -115,7 +115,7 @@ namespace MS2026.Fortress.EditorTools
                 : (float?)null;
         }
 
-        private static void DrawCopyFromPrevious(WavePlan plan, SerializedObject serialized, int index)
+        internal static void DrawCopyFromPrevious(WavePlan plan, SerializedObject serialized, int index)
         {
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -142,7 +142,7 @@ namespace MS2026.Fortress.EditorTools
             }
         }
 
-        private static void DrawAfter(SerializedProperty element, WaveDefinition wave, bool final)
+        internal static void DrawAfter(SerializedProperty element, WaveDefinition wave, bool final)
         {
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {

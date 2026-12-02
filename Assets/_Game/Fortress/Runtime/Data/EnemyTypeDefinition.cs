@@ -102,6 +102,12 @@ namespace MS2026.Fortress
         [Header("螺旋（くるくる回りながら近づく。今は群衆モードのみ）")]
         public EnemySpiralSettings spiral = new EnemySpiralSettings();
 
+        [Header("倒せる人（色つき菌。今は群衆モードのみ）")]
+        [Tooltip("−1 ならだれのレーザーでも倒せる（ふつう）。0〜3 なら、その人（P1〜P4）のレーザー・スキルでしか倒せない" +
+                 "（ほかの人の攻撃はすり抜ける。ボス戦の色つき菌。2026-11-26 ユーザー決定）。")]
+        [Range(-1, 3)]
+        public int onlyPlayer = -1;
+
         [Header("見た目（Actorモード・共通）")]
         [Tooltip("（Actorのみ）スポーン時に生成する見た目のプレファブ。未設定の場合はプレースホルダーの円形を使う。")]
         public GameObject visualPrefab;
