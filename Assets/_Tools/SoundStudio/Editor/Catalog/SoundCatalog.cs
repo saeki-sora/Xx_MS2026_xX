@@ -49,10 +49,10 @@ namespace MS2026.SoundStudio
             E(Chara + "PasteCurtainSettings", "onReveal", CharacterSelect, "歯みがき粉の幕", "幕が開く"),
 
             // 遊び方
-            E(HowTo + "HowToPlaySettings", "onStepDone", HowToPlay, "握る練習", "練習の1段ができた"),
-            E(HowTo + "HowToPlaySettings", "onLocalDone", HowToPlay, "握る練習", "自分の練習が全部できた"),
-            E(HowTo + "HowToPlaySettings", "onOverheat", HowToPlay, "握る練習", "練習でオーバーヒートした"),
-            E(HowTo + "HowToPlaySettings", "onFinished", HowToPlay, "握る練習", "練習の時間が終わった"),
+            E(HowTo + "HowToPlaySettings", "onStepDone", HowToPlay, "研修の進み", "自分の研修の1段ができた"),
+            E(HowTo + "HowToPlaySettings", "onLocalDone", HowToPlay, "研修の進み", "自分の研修が全部できた"),
+            E(HowTo + "HowToPlaySettings", "onOverheat", HowToPlay, "自分の様子", "研修でオーバーヒートした"),
+            E(HowTo + "HowToPlaySettings", "onFinished", HowToPlay, "研修の終わり", "研修の時間が終わった"),
             E(HowTo + "HowToPlaySettings", "onTipShow", HowToPlay, "読み込み中", "歯みがきの豆知識が出た"),
 
             // ステージ抽選
@@ -181,12 +181,12 @@ namespace MS2026.SoundStudio
             E(Fort + "BossDefinition", "onDefeat", Boss, "やっつける", "ボスをやっつけた"),
 
             // 結果
-            E(Fort + "FortressMatchRules", "onClear", Result, "試合の終わり", "クリア"),
-            E(Fort + "FortressMatchRules", "onGameOver", Result, "試合の終わり", "ゲームオーバー"),
-            E(Fort + "FortressMatchRules", "onResultShown", Result, "結果画面", "結果画面が出る"),
-            E(Fort + "FortressMatchRules", "onCountUp", Result, "結果画面", "数字が増えていく"),
-            E(Fort + "FortressMatchRules", "onMaxCombo", Result, "結果画面", "最大コンボの発表"),
-            E(Fort + "FortressMatchRules", "onReturnToTitle", Result, "結果画面", "タイトルへ戻る"),
+            E(Fort + "FortressMatchRules", "onClear", Result, "決着", "クリア（決着の瞬間）"),
+            E(Fort + "FortressMatchRules", "onGameOver", Result, "決着", "ゲームオーバー（決着の瞬間）"),
+            E(Fort + "FortressMatchRules", "onResultShown", Result, "古いリザルト用", "結果画面が出る（古いリザルト）"),
+            E(Fort + "FortressMatchRules", "onCountUp", Result, "古いリザルト用", "数字が増えていく（古いリザルト）"),
+            E(Fort + "FortressMatchRules", "onMaxCombo", Result, "古いリザルト用", "最大コンボの発表（古いリザルト）"),
+            E(Fort + "FortressMatchRules", "onReturnToTitle", Result, "リザルト画面", "タイトルへ戻る"),
             Bgm(Fort + "FortressMatchRules", "clearBgm", Result, "クリアの BGM"),
             Bgm(Fort + "FortressMatchRules", "gameOverBgm", Result, "ゲームオーバーの BGM"),
         };
@@ -231,17 +231,39 @@ namespace MS2026.SoundStudio
         }
 
         // 「この仕組みを使っているか」のスイッチ（同じ設定の中の bool の欄）。OFF の物の音の欄は「使っていない」として薄く出す。
+        // 「型|欄」はその欄だけ、「型」はその型の全部の欄に効く。頭に ! を付けると、スイッチが OFF のときに使う。
         private static readonly Dictionary<string, string> ActiveSwitches = new Dictionary<string, string>
         {
             { Fort + "EnemyBombSettings", "explodeOnDeath" },
             { Fort + "EnemyShieldSettings", "hasShield" },
             { Skills + "SkillCutInEntry", "enabled" },
+
+            // 古いリザルト（新しいリザルトが OFF の試合）だけで鳴る欄。
+            { Fort + "FortressMatchRules|onResultShown", "!newResultPresentation" },
+            { Fort + "FortressMatchRules|onCountUp", "!newResultPresentation" },
+            { Fort + "FortressMatchRules|onMaxCombo", "!newResultPresentation" },
         };
 
-        /// <summary>この型の音の欄が使われているかを決める bool の欄の名前（無ければ null = いつも使っている）。</summary>
-        public static string ActiveSwitchOf(string declaringType)
+        /// <summary>この欄が使われているかを決める bool の欄の名前（頭に ! なら OFF のとき使う）。無ければ null = いつも使っている。</summary>
+        public static string ActiveSwitchOf(string declaringType, string fieldName)
         {
-            return declaringType != null && ActiveSwitches.TryGetValue(declaringType, out var name) ? name : null;
+            if (declaringType == null)
+            {
+                return null;
+            }
+
+            if (fieldName != null && ActiveSwitches.TryGetValue(declaringType + "|" + fieldName, out var perField))
+            {
+                return perField;
+            }
+
+            return ActiveSwitches.TryGetValue(declaringType, out var perType) ? perType : null;
+        }
+
+        /// <summary>スイッチの値から、使っているかを決める（! 付きは逆）。</summary>
+        public static bool IsActiveBy(string rule, bool switchValue)
+        {
+            return rule != null && rule.StartsWith("!") ? !switchValue : switchValue;
         }
 
         // みんなの事

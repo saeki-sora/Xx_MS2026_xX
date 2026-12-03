@@ -123,14 +123,15 @@ namespace MS2026.SoundStudio
         // 同じ設定の中の「この仕組みを使うか」のスイッチが OFF なら、使っていない欄。
         private static bool IsActive(FoundSlot f)
         {
-            var name = SoundCatalog.ActiveSwitchOf(f.DeclaringType.FullName);
-            if (name == null || f.Container == null)
+            var rule = SoundCatalog.ActiveSwitchOf(f.DeclaringType.FullName, f.Field.Name);
+            if (rule == null || f.Container == null)
             {
                 return true;
             }
 
+            var name = rule.TrimStart('!');
             var field = f.Container.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            return field == null || field.FieldType != typeof(bool) || (bool)field.GetValue(f.Container);
+            return field == null || field.FieldType != typeof(bool) || SoundCatalog.IsActiveBy(rule, (bool)field.GetValue(f.Container));
         }
 
         private static string FallbackLabel(string tooltip, string fieldName)

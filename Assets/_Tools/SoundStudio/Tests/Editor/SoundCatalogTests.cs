@@ -66,6 +66,25 @@ namespace MS2026.SoundStudio.Tests
         }
 
         [Test]
+        public void ActiveSwitch_PerFieldAndInverted()
+        {
+            // 古いリザルト用の欄は「新しいリザルト」が OFF のときだけ使う。新しいリザルトの欄は ON のときだけ。
+            Assert.That(SoundCatalog.ActiveSwitchOf("MS2026.Fortress.FortressMatchRules", "onCountUp"), Is.EqualTo("!newResultPresentation"));
+            Assert.That(SoundCatalog.ActiveSwitchOf("MS2026.Fortress.FortressMatchRules", "onClear"), Is.Null);
+            // 型ごとの決まり（爆弾の設定）は、どの欄にも効く。
+            Assert.That(SoundCatalog.ActiveSwitchOf("MS2026.Fortress.EnemyBombSettings", "onExplode"), Is.EqualTo("explodeOnDeath"));
+        }
+
+        [TestCase("explodeOnDeath", true, ExpectedResult = true)]
+        [TestCase("explodeOnDeath", false, ExpectedResult = false)]
+        [TestCase("!newResultPresentation", true, ExpectedResult = false)]
+        [TestCase("!newResultPresentation", false, ExpectedResult = true)]
+        public bool SwitchMeans(string rule, bool switchValue)
+        {
+            return SoundCatalog.IsActiveBy(rule, switchValue);
+        }
+
+        [Test]
         public void Pages_InFlowOrder()
         {
             Assert.That((int)SoundPageId.Start, Is.LessThan((int)SoundPageId.Title));

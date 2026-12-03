@@ -232,11 +232,11 @@ namespace MS2026.UI.Game
             switch (step)
             {
                 case ResultRules.StepPanel:
-                    Cue(_rules != null ? _rules.onResultShown : null);
+                    OldCue(_rules != null ? _rules.onResultShown : null);
                     UiRoot.Active?.Close(HudScreenId);
                     PublishCoreColors();
                     UiValues.Set(FortressUiKeys.ResultTotalKills, _result.totalKills);
-                    Cue(_rules != null ? _rules.onCountUp : null);
+                    OldCue(_rules != null ? _rules.onCountUp : null);
                     for (var p = 0; p < EnemyKillCounter.PlayerCount; p++)
                     {
                         UiValues.Set(FortressUiKeys.PlayerInResult(p), IsInResult(p));
@@ -245,14 +245,14 @@ namespace MS2026.UI.Game
                     break;
                 case ResultRules.StepDurability:
                     UiValues.Set(FortressUiKeys.ResultDurability01, _result.coreHealth01);
-                    Cue(_rules != null ? _rules.onCountUp : null);
+                    OldCue(_rules != null ? _rules.onCountUp : null);
                     break;
                 case ResultRules.StepBrightness:
                     UiValues.Set(FortressUiKeys.ResultBrightness01, Brightness());
-                    Cue(_rules != null ? _rules.onCountUp : null);
+                    OldCue(_rules != null ? _rules.onCountUp : null);
                     break;
                 case ResultRules.StepPlayers:
-                    Cue(_rules != null ? _rules.onCountUp : null);
+                    OldCue(_rules != null ? _rules.onCountUp : null);
                     for (var p = 0; p < EnemyKillCounter.PlayerCount; p++)
                     {
                         UiValues.Set(FortressUiKeys.PlayerResultKills(p), Get(_result.kills, p));
@@ -260,7 +260,7 @@ namespace MS2026.UI.Game
 
                     break;
                 case ResultRules.StepCombos:
-                    Cue(_rules != null ? _rules.onMaxCombo : null);
+                    OldCue(_rules != null ? _rules.onMaxCombo : null);
                     var mvp = _result.Mvp;
                     for (var p = 0; p < EnemyKillCounter.PlayerCount; p++)
                     {
@@ -282,6 +282,15 @@ namespace MS2026.UI.Game
         private static void Cue(FortressEffect effect)
         {
             FortressEffectPlayer.PlaySound(effect, Vector3.zero);
+        }
+
+        // 古いリザルト用の音（新しいリザルトは段階を飛ばすので、これらが一度に鳴ってしまう。新しいリザルトでは鳴らさない）。
+        private void OldCue(FortressEffect effect)
+        {
+            if (!_useNew)
+            {
+                Cue(effect);
+            }
         }
 
         private bool IsInResult(int player)
