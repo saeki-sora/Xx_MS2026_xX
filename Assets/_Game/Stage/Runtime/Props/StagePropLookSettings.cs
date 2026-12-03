@@ -7,12 +7,15 @@ namespace MS2026.Stage
     public enum StageOcclusionMode
     {
         /// <summary>透けない。</summary>
+        [InspectorName("透けない")]
         None,
 
         /// <summary>隠している部分だけ、丸く穴をあけたように透かす（おすすめ）。</summary>
+        [InspectorName("重なった所だけ透ける（おすすめ）")]
         Hole,
 
         /// <summary>隠しているとき、オブジェクト全体を薄くする。</summary>
+        [InspectorName("全体を薄くする")]
         WholeFade
     }
 
@@ -20,7 +23,7 @@ namespace MS2026.Stage
     [Serializable]
     public sealed class StagePropLookSettings
     {
-        [Tooltip("手前でこのオブジェクトが砲台・コアを隠したときの見せ方。")]
+        [Tooltip("手前でこのオブジェクトが砲台・コアを隠したときの見せ方。「透けない」にすると、重なっても透けません（床役の物はいつも透けません）。")]
         public StageOcclusionMode occlusion = StageOcclusionMode.Hole;
 
         [Tooltip("「全体を薄く」のときの薄さ。0で完全に消え、1で透けない。")]

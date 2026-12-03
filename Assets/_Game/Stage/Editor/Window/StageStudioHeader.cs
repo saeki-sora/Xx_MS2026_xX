@@ -28,16 +28,12 @@ namespace MS2026.Stage.EditorTools
         {
             _context = context;
             _onStageChanged = onStageChanged;
+            // 上の帯の残りの幅いっぱいを使い、狭いときは下の3つのまとまりごとに折り返す（まとまりの中では折り返さない。
+            // 部品1つずつ折り返すと、ボタンだけ次の行に落ちて形が崩れて見えるため）。
             AddToClassList("sk-row");
-
-            _footprints = new Toggle("輪郭") { tooltip = "シーンビューに、敵が通れない範囲（オレンジ）・遅くなる地帯（水色）を表示します。" };
-            _footprints.RegisterValueChangedCallback(e => _context.ShowFootprints = e.newValue);
-            _gaps = new Toggle("すき間") { tooltip = "シーンビューに、背景どうしのすき間の幅を表示します（赤＝敵が通れない、黄＝敵より狭い、緑＝通れる）。" };
-            _gaps.RegisterValueChangedCallback(e => _context.ShowGaps = e.newValue);
-            _footprints.style.marginRight = 8;
-            _gaps.style.marginRight = 12;
-            Add(_footprints);
-            Add(_gaps);
+            style.flexGrow = 1;
+            style.flexShrink = 1;
+            style.justifyContent = Justify.FlexEnd;
 
             _picker = new PopupField<StageSet>(new List<StageSet> { null }, 0, FormatStage, FormatStage)
             {
@@ -45,18 +41,39 @@ namespace MS2026.Stage.EditorTools
             };
             _picker.style.minWidth = 170;
             _picker.RegisterValueChangedCallback(e => OnPicked(e.newValue));
-            Add(_picker);
-
-            Add(StudioUi.Button("＋ 新しいステージ", CreateStage, "新しい空のステージ（StageSet と Prefab）を作り、シーンに出します。", small: true));
+            var newStage = StudioUi.Button("＋ 新しいステージ", CreateStage, "新しい空のステージ（StageSet と Prefab）を作り、シーンに出します。", small: true);
+            Add(Group(_picker, newStage));
 
             _status = StudioUi.Chip("", ChipKind.Plain);
-            _status.style.marginLeft = 8;
-            Add(_status);
-
             _place = StudioUi.Button("シーンに出す", PlaceSelected, "選んでいるステージの背景をシーンに置きます（前の背景はシーンから外れます。ステージのPrefabは消えません）。", primary: true, small: true);
             _save = StudioUi.Button("ステージに保存", Save, "シーンで直した背景を、ステージ（Prefab）へ書き戻します。シーンを保存するだけでは入りません。", small: true);
-            Add(_place);
-            Add(_save);
+            Add(Group(_status, _place, _save));
+
+            // 文字はチェックの右に出す（ラベル欄にすると、スタジオ共通のラベル幅 170px が付いて間延びする）。
+            _footprints = new Toggle { text = "輪郭", tooltip = "シーンビューに、敵が通れない範囲（オレンジ）・遅くなる地帯（水色）を表示します。" };
+            _footprints.RegisterValueChangedCallback(e => _context.ShowFootprints = e.newValue);
+            _gaps = new Toggle { text = "すき間", tooltip = "シーンビューに、背景どうしのすき間の幅を表示します（赤＝敵が通れない、黄＝敵より狭い、緑＝通れる）。" };
+            _gaps.RegisterValueChangedCallback(e => _context.ShowGaps = e.newValue);
+            _footprints.style.marginRight = 10;
+            Add(Group(_footprints, _gaps));
+        }
+
+        // 折り返さない1まとまり。行が分かれたときに上下がくっつかないよう、少し余白を付ける。
+        private static VisualElement Group(params VisualElement[] items)
+        {
+            var group = new VisualElement();
+            group.style.flexDirection = FlexDirection.Row;
+            group.style.alignItems = Align.Center;
+            group.style.flexShrink = 0;
+            group.style.marginLeft = 12;
+            group.style.marginTop = 2;
+            group.style.marginBottom = 2;
+            foreach (var item in items)
+            {
+                group.Add(item);
+            }
+
+            return group;
         }
 
         public void Refresh()

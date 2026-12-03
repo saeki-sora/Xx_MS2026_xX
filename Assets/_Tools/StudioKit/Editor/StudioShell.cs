@@ -57,7 +57,7 @@ namespace MS2026.StudioKit
 
             var header = StudioUi.Styled(new VisualElement(), "sk-header");
             header.Add(StudioUi.Styled(new Label(logo), "sk-logo"));
-            var titles = new VisualElement();
+            var titles = StudioUi.Styled(new VisualElement(), "sk-titles");
             titles.Add(StudioUi.Styled(new Label(title), "sk-title"));
             titles.Add(StudioUi.Styled(new Label(subtitle), "sk-subtitle"));
             header.Add(titles);

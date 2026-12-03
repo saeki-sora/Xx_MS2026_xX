@@ -7,7 +7,9 @@ namespace MS2026.Stage
     /// 背景オブジェクトの見た目の状態（<see cref="StagePropLook"/>）を、子のRendererへまとめて渡す。
     /// 反応部品（透け・熱・壊れ）は Look を書き換えて <see cref="MarkDirty"/> を呼ぶだけでよい。
     /// 何も変化が無いときはシェーダーに値を渡さない（SRP Batcher の軽い描画のまま）。
+    /// Play していないときも動く（エディタでも「透けない」の設定を見せるため。値は保存されないので、シーンは変わらない）。
     /// </summary>
+    [ExecuteAlways]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(StageProp))]
     public sealed class StagePropRenderer : MonoBehaviour

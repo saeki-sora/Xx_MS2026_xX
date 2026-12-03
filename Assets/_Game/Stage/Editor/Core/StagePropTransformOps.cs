@@ -67,6 +67,15 @@ namespace MS2026.Stage.EditorTools
             t.position += new Vector3(worldDelta.x, worldDelta.y, 0f);
         }
 
+        /// <summary>
+        /// 根元ごと Z（カメラから見た奥行き。マイナスがカメラ側）にずらす。モデル・通れない範囲も一緒に動く。
+        /// 床からの高さ（<see cref="Lift"/>）は根元から測るので変わらない。
+        /// </summary>
+        public static void MoveZ(StageProp prop, float deltaZ)
+        {
+            prop.transform.position += new Vector3(0f, 0f, deltaZ);
+        }
+
         /// <summary>根元を中心に、床の上で回す（Z回転だけ）。</summary>
         public static void SetYaw(StageProp prop, float degrees)
         {

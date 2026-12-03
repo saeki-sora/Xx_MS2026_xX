@@ -22,6 +22,7 @@ namespace MS2026.Stage.EditorTools
         private readonly Label _role;
         private readonly FloatField _x;
         private readonly FloatField _y;
+        private readonly FloatField _z;
         private readonly FloatField _yaw;
         private readonly FloatField _tiltX;
         private readonly FloatField _tiltY;
@@ -58,10 +59,12 @@ namespace MS2026.Stage.EditorTools
             _body.Add(head);
             _body.Add(Hint("欄の名前を左右にドラッグすると値が動きます。"));
 
-            _body.Add(Group("位置（m）", "床の上の位置。ゲーム画面でつかんで動かすのが一番早いです。矢印キーでも少しずつ動きます。"));
+            _body.Add(Group("位置（m）", "床の上の位置（X・Y）と、カメラから見た奥行き（Z）。ゲーム画面でつかんで動かすのが一番早いです。矢印キーでも少しずつ動きます。"));
             _x = Field("横 X", "床の上の横の位置（m）。名前を左右にドラッグで動かせます。", (o, n) => StageSelectionAdjust.Nudge(_context.SelectedProps, new Vector2(n - o, 0f)));
             _y = Field("縦 Y", "床の上の縦の位置（m）。名前を左右にドラッグで動かせます。", (o, n) => StageSelectionAdjust.Nudge(_context.SelectedProps, new Vector2(0f, n - o)));
-            _body.Add(StudioUi.Row(_x, _y));
+            _z = Field("深さ Z", "カメラから見た奥行きの位置（m）。Unity の Position Z と同じ値で、マイナスがカメラ側（手前）。根元ごと動くので、下の「床からの高さ」の数字は変わりません。名前を左右にドラッグで動かせます。",
+                (o, n) => StageSelectionAdjust.NudgeZ(_context.SelectedProps, n - o));
+            _body.Add(StudioUi.Row(_x, _y, _z));
 
             // 2つ以上選んだときだけ出す: 端や真ん中をそろえる・すき間を同じにする（見た目の床の上の範囲で測る）。
             _arrange = new VisualElement();
@@ -185,6 +188,7 @@ namespace MS2026.Stage.EditorTools
             var lift = StagePropTransformOps.Lift(prop);
             Show(_x, p.x);
             Show(_y, p.y);
+            Show(_z, p.z);
             Show(_yaw, Mathf.Repeat(StagePropTransformOps.Yaw(prop), 360f));
             var tilt = StagePropTransformOps.Tilt(prop);
             Show(_tiltX, tilt.x);

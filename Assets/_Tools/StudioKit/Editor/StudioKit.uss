@@ -59,8 +59,16 @@
     color: var(--sk-sub);
 }
 
+/* 題名はつぶさない（狭いときは右側の操作が折り返す） */
+.sk-titles {
+    flex-shrink: 0;
+}
+
 .sk-header-slot {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-left: 12px;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;

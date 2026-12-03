@@ -20,6 +20,16 @@ namespace MS2026.Stage.EditorTools
             });
         }
 
+        /// <summary>根元ごと Z（奥行き）にずらす（メートル。マイナスがカメラ側）。</summary>
+        public static void NudgeZ(IReadOnlyList<StageProp> props, float deltaZ)
+        {
+            Run(props, "背景を動かす", prop =>
+            {
+                Undo.RecordObject(prop.transform, "背景を動かす");
+                StagePropTransformOps.MoveZ(prop, deltaZ);
+            });
+        }
+
         /// <summary>それぞれの根元を中心に回す（度。反時計回りが正）。</summary>
         public static void Rotate(IReadOnlyList<StageProp> props, float degrees)
         {
