@@ -285,6 +285,11 @@ namespace MS2026.Skills.Green
 
         private GreenSpiritState SpiritState(Vector2 core, float dt)
         {
+            if (definition.art.UsesFlipbook)
+            {
+                return FlipbookSpiritState(core, dt);
+            }
+
             var timing = definition.timing;
             var spirit = definition.spirit;
             var t = _time;
@@ -299,7 +304,8 @@ namespace MS2026.Skills.Green
                 Height = spirit.giantHeight,
                 Alpha = 1f,
                 TailFrom = 0f,
-                TailTo = 1f
+                TailTo = 1f,
+                FlipbookFrame = -1
             };
 
             switch (_phase)
@@ -329,13 +335,7 @@ namespace MS2026.Skills.Green
                     state.TailTo = GreenMintUtil.EaseOutCubic(GreenMintUtil.Segment(t, land, land + 0.6f));
                     if (shrink > 0f && shrink < 1f)
                     {
-                        // 縮むとき、体からふわっと煙がこぼれる。
-                        var count = GreenMintUtil.Accumulate(ref _smokeCarry, 42f * dt);
-                        for (var i = 0; i < count; i++)
-                        {
-                            var p = state.Center + right * (Random.Range(-0.25f, 0.25f) * state.Height) - up * (Random.Range(-0.5f, 0.2f) * state.Height);
-                            _fx.Smoke(p, 1, 1.3f, 2f, Vector2.zero, 0.8f);
-                        }
+                        EmitShrinkSmoke(state.Center, state.Height, up, right, dt);
                     }
 
                     break;
@@ -353,19 +353,82 @@ namespace MS2026.Skills.Green
                     state.Glow = spirit.glow.z + g;
                     state.TailMode = 2;
                     state.TailTo = 1f - GreenMintUtil.EaseOutCubic(GreenMintUtil.Segment(p, 0f, 0.6f));
-                    var count = GreenMintUtil.Accumulate(ref _smokeCarry, 50f * dt);
-                    for (var i = 0; i < count; i++)
-                    {
-                        var a = Time.time * 10f + i * 0.4f;
-                        var r = Mathf.Lerp(5f, 0.5f, g);
-                        _fx.Smoke(core + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r, 1, 0.9f, 0.3f, Vector2.zero, 0.5f);
-                    }
-
+                    EmitSuckSwirl(core, g, dt);
                     break;
                 }
             }
 
             return state;
+        }
+
+        /// <summary>
+        /// 連番アニメのとき（ユーザー決定 2026-12-01）。大きさ・動き・しっぽは絵のとおりなので、コードはコアの位置に置いて、時刻に合うコマを選ぶだけ。
+        /// 光の粒・縮むときの煙・吸い込みの渦は、コードで描くときと同じように足す。
+        /// </summary>
+        private GreenSpiritState FlipbookSpiritState(Vector2 core, float dt)
+        {
+            var timing = definition.timing;
+            var flipbook = definition.art.spiritFlipbook;
+            var land = timing.Land;
+            var up = GreenMintUtil.ScreenUp;
+            var right = GreenMintUtil.RightOf(up);
+            var state = new GreenSpiritState
+            {
+                Visible = true,
+                Center = core,
+                Height = definition.spirit.stayHeight,
+                Alpha = GreenMintUtil.Segment(_time, 0f, 0.15f),
+                TailMode = 0,
+                FlipbookFrame = flipbook.FrameAt(_time, land, timing.GuardEnd, timing.suckSeconds)
+            };
+
+            switch (_phase)
+            {
+                case Phase.Descend:
+                    RainSparkles(core, up, right, dt);
+                    break;
+                case Phase.Guard:
+                {
+                    flipbook.ShrinkWindow(land, out var shrinkStart, out var shrinkEnd);
+                    if (_time > shrinkStart && _time < shrinkEnd)
+                    {
+                        EmitShrinkSmoke(core, definition.spirit.stayHeight * 1.3f, up, right, dt);
+                    }
+
+                    break;
+                }
+                case Phase.Suck:
+                {
+                    var p = GreenMintUtil.Segment(_time, timing.GuardEnd, timing.GuardEnd + timing.suckSeconds);
+                    EmitSuckSwirl(core, GreenMintUtil.EaseInCubic(p), dt);
+                    break;
+                }
+            }
+
+            return state;
+        }
+
+        /// <summary>縮むとき、体からふわっと煙がこぼれる。</summary>
+        private void EmitShrinkSmoke(Vector2 center, float height, Vector2 up, Vector2 right, float dt)
+        {
+            var count = GreenMintUtil.Accumulate(ref _smokeCarry, 42f * dt);
+            for (var i = 0; i < count; i++)
+            {
+                var p = center + right * (Random.Range(-0.25f, 0.25f) * height) - up * (Random.Range(-0.5f, 0.2f) * height);
+                _fx.Smoke(p, 1, 1.3f, 2f, Vector2.zero, 0.8f);
+            }
+        }
+
+        /// <summary>吸い込まれるとき、コアのまわりを煙が渦を巻いて縮む（g = 吸い込みの進み 0〜1）。</summary>
+        private void EmitSuckSwirl(Vector2 core, float g, float dt)
+        {
+            var count = GreenMintUtil.Accumulate(ref _smokeCarry, 50f * dt);
+            for (var i = 0; i < count; i++)
+            {
+                var a = Time.time * 10f + i * 0.4f;
+                var r = Mathf.Lerp(5f, 0.5f, g);
+                _fx.Smoke(core + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r, 1, 0.9f, 0.3f, Vector2.zero, 0.5f);
+            }
         }
 
         /// <summary>光の柱の中を、上から光の粒が降る（降りてくる間）。</summary>

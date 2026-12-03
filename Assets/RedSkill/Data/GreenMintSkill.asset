@@ -80,7 +80,10 @@ MonoBehaviour:
     puffSmoke: 7
     appearSeconds: 0.35
   art:
-    spiritMode: 0
+    spiritMode: 2
+    spiritFlipbook: {fileID: 11400000, guid: 75e57d103a474baaaf7f9b9fc8322676, type: 2}
+    flipbookCanvasMeters: 28
+    flipbookOffset: {x: 0, y: 0}
     poseDescend: {fileID: 0}
     poseSpread: {fileID: 0}
     poseHug: {fileID: 0}

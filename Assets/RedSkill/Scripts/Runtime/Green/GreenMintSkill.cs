@@ -313,7 +313,7 @@ namespace MS2026.Skills.Green
         public float startAbove = 30f;
 
         [SkillQuick(2, "守護霊の体の濃さ")]
-        [Tooltip("守護霊の体の濃さ（0〜1）。輪郭の線はいつも濃い。")]
+        [Tooltip("守護霊の体の濃さ（0〜1）。コードで描いた絵では輪郭の線はいつも濃い。連番アニメでは絵全体の濃さ。")]
         [SkillLabel("体の濃さ")]
         [Range(0.1f, 1f)]
         public float fillOpacity = 0.74f;
@@ -390,7 +390,10 @@ namespace MS2026.Skills.Green
         PosePictures,
 
         [InspectorName("パーツ分け（体と両腕）")]
-        Parts
+        Parts,
+
+        [InspectorName("連番アニメ（デザイナーの動く絵）")]
+        Flipbook
     }
 
     [Serializable]
@@ -399,6 +402,22 @@ namespace MS2026.Skills.Green
         [Tooltip("守護霊の絵の入れ方。ポーズごとの1枚絵なら、ポーズの間は絵を重ねて切り替える。パーツ分けなら、両腕を肩で回してポーズを作る。")]
         [SkillLabel("守護霊の絵の入れ方")]
         public GreenSpiritArtMode spiritMode = GreenSpiritArtMode.PosePictures;
+
+        [Tooltip("連番アニメ: デザイナーが描いた守護霊の動く絵（降りる〜漂う〜回って消えるまで全部入り）。大きさ・動き・しっぽは絵のとおりで、コードは動かさない（砲台へつながるしっぽも出さない）。体の濃さは「守護霊」の欄の「体の濃さ」。")]
+        [SkillLabel("連番アニメ")]
+        public GreenSpiritFlipbook spiritFlipbook;
+
+        [Tooltip("連番アニメ: 元の絵の縦（画面の縦）が何 m に当たるか。画面の縦は約28m なので、28 なら描いたとおりの大きさ。")]
+        [SkillLabel("連番アニメ: 絵の縦（m）")]
+        [Min(1f)]
+        public float flipbookCanvasMeters = 28f;
+
+        [Tooltip("連番アニメ: 絵の真ん中をコアからずらす量（画面の右・上 m）。")]
+        [SkillLabel("連番アニメ: 位置のずれ（右・上 m）")]
+        public Vector2 flipbookOffset = Vector2.zero;
+
+        /// <summary>連番アニメで守護霊を出すか（連番アニメを選んでいて、ファイルがそろっている）。</summary>
+        public bool UsesFlipbook => spiritMode == GreenSpiritArtMode.Flipbook && spiritFlipbook != null && spiritFlipbook.IsUsable;
 
         [Tooltip("1枚絵: 両手を上げて降りてくる姿。空ならコードで描いた仮の絵。絵の高さ＝守護霊の高さ、絵の中心（Pivot）がコアに重なる。")]
         [SkillLabel("1枚絵: 両手を上げて降りる")]
