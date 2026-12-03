@@ -19,10 +19,13 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 17773350788429738752
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   maxEffectsPerFrame: 2
   minDistance: 1.2
   minSeconds: 0.15

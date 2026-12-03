@@ -231,6 +231,9 @@ namespace MS2026.Stages
         [Min(0.5f)]
         public float spinSeconds = 3.6f;
 
+        [Tooltip("元の選択音の刻みに合わせ、各秒でカードが中央を通る。空なら通常の減速。最後の時刻で決定する。")]
+        public float[] soundCardTimes = Array.Empty<float>();
+
         [Tooltip("止まってから、ゲームへ進むまでの秒数（決まったステージを見せる時間）。")]
         [Min(0f)]
         public float holdSeconds = 1.8f;
@@ -277,6 +280,9 @@ namespace MS2026.Stages
         public FortressEffect onStop = new FortressEffect();
 
         /// <summary>回り始めてからゲームへ進むまでの秒数。</summary>
-        public float TotalSeconds => spinSeconds + holdSeconds;
+        public float SpinDuration => soundCardTimes != null && soundCardTimes.Length >= 2
+            ? soundCardTimes[soundCardTimes.Length - 1] : spinSeconds;
+
+        public float TotalSeconds => SpinDuration + holdSeconds;
     }
 }

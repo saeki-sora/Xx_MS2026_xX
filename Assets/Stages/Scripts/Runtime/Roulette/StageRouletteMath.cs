@@ -8,6 +8,21 @@ namespace MS2026.Stages
     /// </summary>
     public static class StageRouletteMath
     {
+        /// <summary>音源の各刻みでカードを中央へ合わせる。音源のピッチと速度は変更しない。</summary>
+        public static float PositionAtSound(float time, float finalPosition, float[] beats)
+        {
+            var start = finalPosition - (beats.Length - 1);
+            if (time <= beats[0]) return start - 0.5f + Mathf.InverseLerp(0f, beats[0], time) * 0.5f;
+            for (var i = 1; i < beats.Length; i++)
+            {
+                if (time > beats[i]) continue;
+                var t = Mathf.InverseLerp(beats[i - 1], beats[i], time);
+                // Continuous motion, with the exact card centre reached on every audible tick.
+                return start + i - 1 + t;
+            }
+            return finalPosition;
+        }
+
         /// <summary>止まる位置（カード何枚ぶん）。少なくとも minLaps 周してから、選ばれたカード（列の中の番号）で止まる。</summary>
         public static float FinalPosition(int cardCount, int chosenSlot, int minLaps)
         {

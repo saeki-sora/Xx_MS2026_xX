@@ -154,8 +154,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 3494215513836305781
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
       audience: 0
@@ -214,8 +214,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 11422091020438832573
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
       audience: 0

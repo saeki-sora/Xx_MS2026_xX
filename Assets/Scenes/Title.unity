@@ -166,10 +166,13 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0
   floatAmplitude: {x: 0.08, y: 0.05, z: 0}
   floatSpeed: 0.08
@@ -266,10 +269,13 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0.5
   floatAmplitude: {x: 0, y: 0.08, z: 0}
   floatSpeed: 0.4
@@ -629,10 +635,29 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 5597038206205186476
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  bgm:
+    value: 13523012526100748745
+    type: 2
+  onGripBegin:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 5597038206205186476
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  gripBeginThreshold: 0.1
 --- !u!4 &305972123
 Transform:
   m_ObjectHideFlags: 0
@@ -704,10 +729,13 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0.5
   floatAmplitude: {x: 0, y: 0.08, z: 0}
   floatSpeed: 0.4
@@ -869,10 +897,13 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0.6
   floatAmplitude: {x: 0, y: 0, z: 0}
   floatSpeed: 0.5
@@ -950,7 +981,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.12, y: 1.12, z: 1}
+  m_LocalScale: {x: 1.1291387, y: 1.1291387, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 10877401}
@@ -6890,15 +6921,21 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onEject:
     vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 8085046432602437559
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onCovered:
     vfx:
       value: 0
@@ -6908,6 +6945,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
 --- !u!4 &1297605040
 Transform:
   m_ObjectHideFlags: 0
@@ -11900,10 +11940,13 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0
   floatAmplitude: {x: 0, y: 0, z: 0}
   floatSpeed: 0.5
@@ -16964,7 +17007,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.12, y: 1.12, z: 1}
+  m_LocalScale: {x: 1.1291387, y: 1.1291387, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 10877401}

@@ -553,10 +553,13 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 15507994683596647505
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onJump:
       vfx:
         value: 0
@@ -566,6 +569,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onLand:
       vfx:
         value: 0
@@ -575,6 +581,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onSparkle:
       vfx:
         value: 0
@@ -584,6 +593,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onGather:
       vfx:
         value: 0
@@ -593,6 +605,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 0
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onOk:
       vfx:
         value: 0
@@ -602,6 +617,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
   onOpening:
     vfx:
       value: 0
@@ -611,6 +629,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onAnnounce:
     vfx:
       value: 0
@@ -620,6 +641,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onFinalAnnounce:
     vfx:
       value: 0
@@ -629,6 +653,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onCountdownTick:
     vfx:
       value: 0
@@ -638,6 +665,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onWaveStart:
     vfx:
       value: 0
@@ -647,15 +677,21 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onWaveClear:
     vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 17734965285564504923
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onTimeWarning:
     vfx:
       value: 0
@@ -665,3 +701,19 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onEnemiesAppear:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  enemiesAppearGapSeconds: 2

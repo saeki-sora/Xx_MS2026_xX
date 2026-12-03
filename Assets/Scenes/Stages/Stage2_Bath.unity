@@ -1059,11 +1059,50 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 11024829961736024289
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onGameOver:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 5267362751407350298
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onResultShown:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 12483270310180564457
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onCountUp:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 5633459265241541854
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMaxCombo:
     vfx:
       value: 0
       type: 0
@@ -1072,6 +1111,27 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onReturnToTitle:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 6129321861339469022
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  clearBgm:
+    value: 0
+    type: 0
+  gameOverBgm:
+    value: 0
+    type: 0
 --- !u!4 &994876916
 Transform:
   m_ObjectHideFlags: 0
@@ -1184,6 +1244,9 @@ MonoBehaviour:
           type: 0
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       hitInterval: 0.15
       onStageChanged:
         vfx:
@@ -1194,6 +1257,9 @@ MonoBehaviour:
           type: 0
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       onDestroyed:
         vfx:
           value: 14956730833521469517
@@ -1203,6 +1269,9 @@ MonoBehaviour:
           type: 1
         tintWithPlayerColor: 0
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       onRegenerated:
         vfx:
           value: 0
@@ -1212,6 +1281,9 @@ MonoBehaviour:
           type: 0
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       placeholderDebris: 1
       debrisCount: 10
       debrisColor: {r: 0.72, g: 0.52, b: 0.34, a: 1}
@@ -2162,15 +2234,21 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onLand:
     vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 8644236137358320864
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   landShake:
     amplitude: 0.35
     rollAmplitude: 0.6
@@ -2514,6 +2592,9 @@ MonoBehaviour:
           type: 1
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       hitInterval: 0.15
       onStageChanged:
         vfx:
@@ -2524,6 +2605,9 @@ MonoBehaviour:
           type: 1
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       onDestroyed:
         vfx:
           value: 0
@@ -2533,6 +2617,9 @@ MonoBehaviour:
           type: 0
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       onRegenerated:
         vfx:
           value: 12177394001233572784
@@ -2542,6 +2629,9 @@ MonoBehaviour:
           type: 1
         tintWithPlayerColor: 1
         colorParam: Color
+        audience: 0
+        volumeScale: 1
+        isVoice: 0
       placeholderDebris: 1
       debrisCount: 10
       debrisColor: {r: 0.72, g: 0.52, b: 0.34, a: 1}
@@ -2607,10 +2697,13 @@ MonoBehaviour:
         value: 9076089593357038298
         type: 3
       se:
-        value: 6116545328458876446
+        value: 14462874383704893570
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     recordHistory: 1
     regenGraceInvulnerableSeconds: 1
     exclusiveRotation: 0

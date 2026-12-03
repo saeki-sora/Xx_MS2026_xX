@@ -92,6 +92,9 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     impact:
       vfx:
         value: 4949327726820022131
@@ -101,6 +104,9 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     swarmHit:
       vfx:
         value: 3298427915611929982
@@ -110,6 +116,9 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     steam:
       vfx:
         value: 5465202105630298506
@@ -119,9 +128,74 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    onChargeStart:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    onOverheat:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 13607420374063632142
+        type: 1
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    onRecovered:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    onHeatWarning:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    heatWarnAt: 0.8
     steamSecondsPerFireSecond: 1
     maxSteamSeconds: 10
   look:
     enabled: 1
     flowSpeedWeak: 1.5
     flowSpeedStrong: 7
+  beamLight:
+    enabled: 1
+    floorIntensity: 2.5
+    floorRange: 2.8
+    lightHeight: 0.8
+    impactBoost: 1.6
+    surfaceColorInfluence: 0.4
+    enemyStrength: 0.8
+    enemyRadius: 1.3
+    enemyColorOverlay: 0.35
+    colorSaturation: 1.3
+    weakGripBrightness: 0.45
+    fadeSpeed: 14

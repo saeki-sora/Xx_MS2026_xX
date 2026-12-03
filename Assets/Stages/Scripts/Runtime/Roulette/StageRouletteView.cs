@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using DDrive.Foundation.Handle;
+using DDrive.Runtime.Audio;
+using DDrive.Runtime.Loop;
 using MS2026.Fortress;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +41,7 @@ namespace MS2026.Stages
         private float _fade;
         private int _lastCenter = -1;
         private bool _stopped;
+        private Handle<SeMarker> _selectionSound = Handle<SeMarker>.Invalid;
 
         private CanvasGroup _group;
         private RectTransform _reel;
@@ -96,12 +100,24 @@ namespace MS2026.Stages
 
             if (immediate)
             {
+                _current.StopSelectionSound();
                 Destroy(_current.gameObject);
                 _current = null;
                 return;
             }
 
             _current._keepVisible = () => false;
+            _current.StopSelectionSound();
+        }
+
+        private void OnDisable() => StopSelectionSound();
+
+        private void StopSelectionSound()
+        {
+            var audio = DDriveRuntimeBootstrap.Instance != null ? DDriveRuntimeBootstrap.Instance.Audio : null;
+            if (audio != null && _selectionSound != Handle<SeMarker>.Invalid && audio.IsPlaying(_selectionSound))
+                audio.Stop(_selectionSound);
+            _selectionSound = Handle<SeMarker>.Invalid;
         }
 
         private void OnDestroy()
@@ -135,13 +151,23 @@ namespace MS2026.Stages
             _chosenSlot = Mathf.Max(0, _slots.IndexOf(chosenIndex));
             _final = StageRouletteMath.FinalPosition(_slots.Count, _chosenSlot, _settings.minLaps);
             BuildUi();
-            FortressEffectPlayer.PlaySound(_settings.onStart, Vector3.zero);
+            _selectionSound = FortressEffectPlayer.PlaySound(_settings.onStart, Vector3.zero);
         }
 
         private void Update()
         {
             var dt = Time.unscaledDeltaTime;
-            _time += dt;
+            // Drive the reel from the original sound's playhead. Never alter its pitch or speed.
+            var audio = DDriveRuntimeBootstrap.Instance != null ? DDriveRuntimeBootstrap.Instance.Audio : null;
+            if (!_stopped && audio != null && _selectionSound != Handle<SeMarker>.Invalid && audio.IsPlaying(_selectionSound))
+            {
+                if (!audio.IsPending(_selectionSound))
+                    _time = Mathf.Max(_time, audio.GetTime(_selectionSound) ?? _time + dt);
+            }
+            else
+            {
+                _time += dt;
+            }
 
             var keep = _keepVisible == null || _keepVisible();
             _fade = keep ? Mathf.Min(1f, _fade + dt / FadeSeconds) : _fade - dt / FadeSeconds;
@@ -160,15 +186,17 @@ namespace MS2026.Stages
 
         private void TickReel()
         {
-            var spin = _settings.spinSeconds;
-            var position = StageRouletteMath.PositionAt(_time, spin, _final, _settings.overshootCards);
+            var spin = _settings.SpinDuration;
+            var position = _settings.soundCardTimes != null && _settings.soundCardTimes.Length >= 2
+                ? StageRouletteMath.PositionAtSound(_time, _final, _settings.soundCardTimes)
+                : StageRouletteMath.PositionAt(_time, spin, _final, _settings.overshootCards);
             var count = _slots.Count;
 
             // 真ん中を通るたびにカチッ。
             var center = Mathf.FloorToInt(position + 0.5f);
             if (center != _lastCenter)
             {
-                if (_lastCenter >= 0 && !_stopped)
+                if (_lastCenter >= 0 && !_stopped && _time < spin)
                 {
                     FortressEffectPlayer.PlaySound(_settings.onTick, Vector3.zero);
                 }
@@ -213,6 +241,7 @@ namespace MS2026.Stages
 
         private void OnStopped()
         {
+            StopSelectionSound();
             FortressEffectPlayer.PlaySound(_settings.onStop, Vector3.zero);
             var stage = _catalog.Get(_slots[_chosenSlot]);
             _caption.text = stage != null ? $"{stage.DisplayName} に決定！" : _settings.decidedText;
@@ -221,7 +250,7 @@ namespace MS2026.Stages
 
         private void TickDecoration(float dt)
         {
-            var spin = _settings.spinSeconds;
+            var spin = _settings.SpinDuration;
             var accent = _settings.accent;
 
             // 見出しは上から降りてくる。
