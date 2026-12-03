@@ -52,7 +52,7 @@ namespace MS2026.Fortress.EditorTools
                 {
                     if (e.type == EventType.Repaint)
                     {
-                        state.Hover = $"{WaveTimelinePanel.TypeName(type)}（体力 {type.maxHealth:0}・速さ {type.moveSpeed:0.#}）。地図の丸へ運ぶと群れが増えます。";
+                        state.Hover = $"{WaveTimelinePanel.TypeName(type)}（体力 {type.maxHealth:0.##}・速さ {type.moveSpeed:0.#}）。地図の丸へ運ぶと群れが増えます。";
                     }
 
                     if (e.type == EventType.MouseDown && e.button == 0)

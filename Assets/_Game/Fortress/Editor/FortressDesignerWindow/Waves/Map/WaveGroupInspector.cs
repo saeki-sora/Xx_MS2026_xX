@@ -155,7 +155,7 @@ namespace MS2026.Fortress.EditorTools
                     GUI.backgroundColor = type.placeholderColor;
                 }
 
-                if (GUI.Toggle(rect, on, new GUIContent(WaveTimelinePanel.TypeName(type), $"体力 {type.maxHealth:0}・速さ {type.moveSpeed:0.#}"), EditorStyles.miniButton) && !on)
+                if (GUI.Toggle(rect, on, new GUIContent(WaveTimelinePanel.TypeName(type), $"体力 {type.maxHealth:0.##}・速さ {type.moveSpeed:0.#}"), EditorStyles.miniButton) && !on)
                 {
                     var t = type;
                     target.Modify("敵の種類を変える", () => entry.enemyType = t);

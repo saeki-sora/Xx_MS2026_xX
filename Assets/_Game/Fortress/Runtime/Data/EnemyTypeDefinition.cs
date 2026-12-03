@@ -72,7 +72,8 @@ namespace MS2026.Fortress
         [Tooltip("Swarm=数千体向けの軽量な敵 / Actor=1体ごとにGameObjectを持つ特別な敵（ボスなど）。")]
         public EnemySimulationMode simulationMode = EnemySimulationMode.Swarm;
 
-        [Min(1f)]
+        [Tooltip("体力。1 未満（0.1 など）にすると、レーザーが触れたとたんに倒れる。")]
+        [Min(0.01f)]
         public float maxHealth = 10f;
 
         [Min(0f)]
