@@ -49,18 +49,18 @@ namespace MS2026.SoundStudio
             E(Chara + "PasteCurtainSettings", "onReveal", CharacterSelect, "歯みがき粉の幕", "幕が開く"),
 
             // 遊び方
+            E(HowTo + "HowToPlaySettings", "onScreenShown", HowToPlay, "研修の進み", "研修の画面が出た"),
             E(HowTo + "HowToPlaySettings", "onStepDone", HowToPlay, "研修の進み", "自分の研修の1段ができた"),
             E(HowTo + "HowToPlaySettings", "onLocalDone", HowToPlay, "研修の進み", "自分の研修が全部できた"),
-            E(HowTo + "HowToPlaySettings", "onOverheat", HowToPlay, "自分の様子", "研修でオーバーヒートした"),
-            E(HowTo + "HowToPlaySettings", "onFinished", HowToPlay, "研修の終わり", "研修の時間が終わった"),
-            E(HowTo + "HowToPlaySettings", "onScreenShown", HowToPlay, "研修の進み", "研修の画面が出た"),
             E(HowTo + "HowToPlaySettings", "onOtherProgress", HowToPlay, "研修の進み", "ほかの人の研修が進んだ（ハンコ）"),
             P(HowTo + "HowToPlaySettings", "onLine", HowToPlay, "自分の様子", "吹き出しのセリフが変わった"),
             P(HowTo + "HowToPlaySettings", "onFreeze", HowToPlay, "自分の様子", "画面が止まって説明が出た"),
             P(HowTo + "HowToPlaySettings", "onUnfreeze", HowToPlay, "自分の様子", "画面がまた動き出した"),
             P(HowTo + "HowToPlaySettings", "onFocus", HowToPlay, "自分の様子", "注目の輪が出た"),
+            E(HowTo + "HowToPlaySettings", "onOverheat", HowToPlay, "自分の様子", "研修でオーバーヒートした"),
             P(HowTo + "HowToPlaySettings", "onPracticeKill", HowToPlay, "自分の様子", "練習の敵を倒した"),
             E(HowTo + "HowToPlaySettings", "onTimeWarning", HowToPlay, "研修の終わり", "研修の残り時間が少ない（1秒ごと）"),
+            E(HowTo + "HowToPlaySettings", "onFinished", HowToPlay, "研修の終わり", "研修の時間が終わった"),
             Bgm(HowTo + "HowToPlaySettings", "practiceBgm", HowToPlay, "研修の BGM"),
             E(HowTo + "HowToPlaySettings", "onTipShow", HowToPlay, "読み込み中", "歯みがきの豆知識が出た"),
 
@@ -188,6 +188,10 @@ namespace MS2026.SoundStudio
             P(Fort + "BossDefinition", "onPartBreak", Boss, "やっつける", "ボスの部位をこわした"),
             E(Fort + "BossDefinition", "onReachCore", Boss, "やっつける", "ボスがコアに届いた"),
             E(Fort + "BossDefinition", "onDefeat", Boss, "やっつける", "ボスをやっつけた"),
+            E(Fort + "BossDefinition", "onFinaleStart", Boss, "フィナーレ", "「全員で握れ！」が出た"),
+            P(Fort + "BossDefinition", "onGaugeFull", Boss, "フィナーレ", "1人のゲージが満タンになった"),
+            E(Fort + "BossDefinition", "onMerge", Boss, "フィナーレ", "4人のレーザーが1点に集まりはじめた"),
+            E(Fort + "BossDefinition", "onFinaleHit", Boss, "フィナーレ", "合体ビームがボスに当たった"),
 
             // 結果
             E(Fort + "FortressMatchRules", "onClear", Result, "決着", "クリア（決着の瞬間）"),
