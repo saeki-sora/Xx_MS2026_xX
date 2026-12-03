@@ -131,6 +131,9 @@ namespace MS2026.Stage.EditorTools
             var colors = new Color[count];
             var inside = new bool[count];
             var known = new bool[count];
+            // 大きな絵を縮めるときは、1 画素に入る元の画素をならして読む（1 点だけ読むと細い線・文字がぎざぎざになる）。
+            var sx = rect.width > 0 ? Mathf.Clamp(Mathf.CeilToInt((float)source.width / rect.width), 1, 8) : 1;
+            var sy = rect.height > 0 ? Mathf.Clamp(Mathf.CeilToInt((float)source.height / rect.height), 1, 8) : 1;
             for (var y = 0; y < tile; y++)
             {
                 for (var x = 0; x < tile; x++)
@@ -141,9 +144,23 @@ namespace MS2026.Stage.EditorTools
                         continue;
                     }
 
-                    var u = (x - rect.xMin + 0.5f) / rect.width;
-                    var v = (y - rect.yMin + 0.5f) / rect.height;
-                    var c = source.GetPixelBilinear(u, v);
+                    var premul = Vector3.zero;
+                    var alpha = 0f;
+                    for (var j = 0; j < sy; j++)
+                    {
+                        for (var k = 0; k < sx; k++)
+                        {
+                            var u = (x - rect.xMin + (k + 0.5f) / sx) / rect.width;
+                            var v = (y - rect.yMin + (j + 0.5f) / sy) / rect.height;
+                            var s = source.GetPixelBilinear(u, v);
+                            premul += new Vector3(s.r, s.g, s.b) * s.a;
+                            alpha += s.a;
+                        }
+                    }
+
+                    var a = alpha / (sx * sy);
+                    var rgb = alpha > 1e-5f ? premul / alpha : Vector3.zero;
+                    var c = new Color(rgb.x, rgb.y, rgb.z, a);
                     colors[i] = c;
                     inside[i] = c.a >= 0.5f;
                     known[i] = inside[i];
