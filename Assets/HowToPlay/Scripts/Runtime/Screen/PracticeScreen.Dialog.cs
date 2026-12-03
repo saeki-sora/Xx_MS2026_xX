@@ -26,6 +26,7 @@ namespace MS2026.HowToPlay
         private Text _tagText;
         private Text _line;
         private Text _more;
+        private Text _nextHint;
         private string _lineMarked;
         private string _lineWrapped;
         private float _lineStart;
@@ -55,7 +56,143 @@ namespace MS2026.HowToPlay
             _line.supportRichText = true;
             _line.lineSpacing = 1.05f;
             _more = Label("More", _bubble.transform, "▼", 22, info.Color, TextAnchor.MiddleCenter, new Vector2((BubbleW * 0.5f) - 60f, -(BubbleH * 0.5f) + 34f), new Vector2(40f, 30f));
+            // 説明を待っている間だけ、吹き出しの右上の外に「握って次へ」（白い字に紺のふち。キャラの色の影）。
+            _nextHint = Heading("Next Hint", _bubble.transform, string.IsNullOrEmpty(Ui.gripToNext) ? "握って次へ" : Ui.gripToNext, 26, new Vector2((BubbleW * 0.5f) - 120f, (BubbleH * 0.5f) + 26f), new Vector2(260f, 40f), TextAnchor.MiddleRight, info.Color);
+            _nextHint.enabled = false;
             _bubbleStart = _time;
+            BeginExplanations();
+        }
+
+        // ───────── 説明の吹き出し（握って次へ・2026-12-03 ユーザー決定） ─────────
+        // 最初のあいさつと、課題ごとの説明（stepLines）は、握るまで次へ進まない（時間では進まない）。
+        // 文字が出ている途中で握ると、まず全部出す。全部出ているときに握ると次の説明へ。
+        // 最後の説明を閉じたら、すぐ動き出す（閉じた手をそのまま握り続ければ、続けて撃てる。2026-12-03 ユーザーの希望。
+        // 前は一度離すまで止めていたが、握り続けるとキャラが止まったままに見えた）。
+        // 説明が出ている間は、レーザーもスキルも出ない（PracticeTrainer.Explaining。本物の砲台は PracticeSceneDriver が止める）。
+        // ばい菌を倒した・オーバーヒート・スキルの掛け声・修了などの「様子のセリフ」は今までどおり時間で替わり、撃つのを止めない。
+
+        // 握ってから次の握りを受け付けるまでの秒数（センサーの揺れで2つ続けて進まないように）。
+        private const float ExplainPressGap = 0.3f;
+
+        private readonly Queue<(string line, bool intro)> _explainQueue = new Queue<(string line, bool intro)>();
+        private string _explaining;
+        private bool _explainingIntro; // 今の説明が最初のあいさつか（スポットライトは歯に当てる）
+        private bool _explainRevealed;
+        private bool _explainWaitRelease;
+        private bool _explainGripDown = true; // 握ったまま始まっても「握った」にしない
+        private float _explainPressAt = -10f;
+        private PracticeStep _explainStep;
+        private bool _explainStarted;
+
+        private void BeginExplanations()
+        {
+            _explainQueue.Clear();
+            _explaining = null;
+            _explainRevealed = false;
+            _explainWaitRelease = false;
+            _explainGripDown = true;
+            _explainStarted = false;
+            PracticeTrainer.Explaining = false;
+        }
+
+        /// <summary>その課題の説明（キャラのセリフがあればそれ）。</summary>
+        private string StepLine(PracticeStep step)
+        {
+            var look = _seats[_local].Look;
+            var own = look != null ? PracticeScreenSettings.Pick(look.stepLines, (int)step) : null;
+            return PracticeScreenSettings.Line(own, PracticeScreenSettings.Pick(_cfg.stepLines, (int)step));
+        }
+
+        private void Explain(string marked, bool intro = false)
+        {
+            if (!string.IsNullOrEmpty(marked))
+            {
+                _explainQueue.Enqueue((marked, intro));
+            }
+        }
+
+        private void NextExplanation()
+        {
+            var next = _explainQueue.Count > 0 ? _explainQueue.Dequeue() : (null, false);
+            _explaining = next.line;
+            _explainingIntro = next.intro;
+            _explainRevealed = false;
+            if (_explaining == null)
+            {
+                // 最後の説明を閉じた: すぐ動き出す（握り続けていれば、そのまま撃てる）。
+                // ただしスキルの課題だけは、閉じた手を一度離すまで撃てない（握り続けるとそのままスキルが出てしまうため・2026-12-03）。
+                // このときも砲台・ばい菌は動く（撃つのだけ止める）。
+                _explainWaitRelease = _explainStep == PracticeStep.Skill;
+            }
+        }
+
+        /// <summary>課題が変わったら説明を出し、握ったら次へ進める。撃てない間かどうかを練習の係へ伝える。</summary>
+        private void TickExplanations()
+        {
+            var provider = MS2026.GripInputBridge.GripInputBridge.Provider;
+            var gripping = provider != null && provider.IsGripping(0);
+            var pressed = gripping && !_explainGripDown;
+            _explainGripDown = gripping;
+
+            var step = LocalStep;
+            if (_board.finished || step == PracticeStep.Done)
+            {
+                _explainQueue.Clear();
+                _explaining = null;
+                _explainWaitRelease = false;
+                _explainStarted = true;
+                _explainStep = step;
+                PracticeTrainer.Explaining = false;
+                PracticeTrainer.HoldFire = false;
+                return;
+            }
+
+            if (!_explainStarted || step != _explainStep)
+            {
+                _explainQueue.Clear();
+                if (!_explainStarted && step == PracticeStep.Grip)
+                {
+                    Explain(PracticeScreenSettings.Line(_seats[_local].Look?.introLine, _cfg.introLine), true);
+                }
+
+                Explain(StepLine(step));
+                _explainStarted = true;
+                _explainStep = step;
+                _explainWaitRelease = false;
+                NextExplanation();
+                _explainPressAt = _time;
+            }
+            else if (_explaining != null && pressed && _time - _explainPressAt >= ExplainPressGap)
+            {
+                _explainPressAt = _time;
+                if (!_explainRevealed && !ExplanationFullyShown())
+                {
+                    _explainRevealed = true; // 途中なら、まず全部出す
+                }
+                else
+                {
+                    NextExplanation();
+                }
+            }
+
+            if (_explainWaitRelease && _explaining == null && !gripping)
+            {
+                _explainWaitRelease = false;
+            }
+
+            PracticeTrainer.Explaining = _explaining != null;
+            PracticeTrainer.HoldFire = _explaining == null && _explainWaitRelease;
+        }
+
+        /// <summary>今の説明が、吹き出しに全部出ているか。</summary>
+        private bool ExplanationFullyShown()
+        {
+            if (_explaining == null || _lineMarked != _explaining)
+            {
+                return false;
+            }
+
+            return _explainRevealed || Mathf.FloorToInt((_time - _lineStart) * Mathf.Max(1f, _cfg.lineCharsPerSecond)) >= Plain(_explaining).Length;
         }
 
         /// <summary>立ち絵から顔のまわりを切り抜く（窓の縦横に合わせる）。</summary>
@@ -111,11 +248,6 @@ namespace MS2026.HowToPlay
                 return PracticeScreenSettings.Line(look?.overheatLine, _cfg.overheatLine);
             }
 
-            if (step == PracticeStep.Grip && _time < _cfg.introSeconds)
-            {
-                return PracticeScreenSettings.Line(look?.introLine, _cfg.introLine);
-            }
-
             if (skillActive)
             {
                 if (_skillLine == null)
@@ -150,28 +282,44 @@ namespace MS2026.HowToPlay
                 }
             }
 
-            var own =look != null ? PracticeScreenSettings.Pick(look.stepLines, (int)step) : null;
-            return PracticeScreenSettings.Line(own, PracticeScreenSettings.Pick(_cfg.stepLines, (int)step));
+            return StepLine(step);
         }
 
         private void TickDialog(float dt)
         {
             var info = _seats[_local];
-            // 次のセリフは、今のセリフを出し終わって読む時間が経つまで待つ（課題が続けて進んでも速すぎないように）。
+            TickExplanations();
+            TickFocus();
+
+            // 説明の吹き出しは、握って進めるのですぐ替える（読む時間を待たない）。
+            // 様子のセリフは、今のセリフを出し終わって読む時間が経つまで待つ（課題が続けて進んでも速すぎないように）。
             // ただしオーバーヒートの警告と、スキルを出したときの掛け声は、すぐ割り込む。待っている間に次の課題へ進んだら、いちばん新しいセリフを出す。
-            var wanted = CurrentLine(out var wantedMood);
-            if (wanted != _lineMarked)
+            if (_explaining != null)
             {
-                var cps = Mathf.Max(1f, _cfg.lineCharsPerSecond);
-                var shown = _time - _lineStart;
-                var need = string.IsNullOrEmpty(_lineMarked) ? 0f : (Plain(_lineMarked).Length / cps) + _cfg.lineReadSeconds;
-                var interrupt = (wantedMood == Mood.Alert && _mood != Mood.Alert) || (_skillLine != null && wanted == _skillLine);
-                if (shown >= need || interrupt)
+                if (_explaining != _lineMarked)
                 {
-                    _lineMarked = wanted;
-                    _lineWrapped = WrapLine(wanted);
+                    _lineMarked = _explaining;
+                    _lineWrapped = WrapLine(_explaining);
                     _lineStart = _time;
-                    _mood = wantedMood;
+                    _mood = Mood.Normal;
+                }
+            }
+            else
+            {
+                var wanted = CurrentLine(out var wantedMood);
+                if (wanted != _lineMarked)
+                {
+                    var cps = Mathf.Max(1f, _cfg.lineCharsPerSecond);
+                    var shown = _time - _lineStart;
+                    var need = string.IsNullOrEmpty(_lineMarked) ? 0f : (Plain(_lineMarked).Length / cps) + _cfg.lineReadSeconds;
+                    var interrupt = (wantedMood == Mood.Alert && _mood != Mood.Alert) || (_skillLine != null && wanted == _skillLine);
+                    if (shown >= need || interrupt)
+                    {
+                        _lineMarked = wanted;
+                        _lineWrapped = WrapLine(wanted);
+                        _lineStart = _time;
+                        _mood = wantedMood;
+                    }
                 }
             }
 
@@ -212,12 +360,21 @@ namespace MS2026.HowToPlay
             _tag.rectTransform.localScale = Vector3.one * EaseOutBack(Mathf.Clamp01((tIn - 0.06f) / 0.25f));
             _tag.rectTransform.anchoredPosition = P(BubbleX + 220f, BubbleY - 12f) + shake;
 
-            // 文字（1文字ずつ出る）。
-            var visible = Mathf.FloorToInt(tText * Mathf.Max(1f, _cfg.lineCharsPerSecond));
+            // 文字（1文字ずつ出る。説明の途中で握ったら全部出す）。
+            var visible = _explaining != null && _explainRevealed ? int.MaxValue : Mathf.FloorToInt(tText * Mathf.Max(1f, _cfg.lineCharsPerSecond));
             var highlight = info.Light;
             _line.text = tIn > 0.2f ? Rich(line, highlight, visible, out var complete) : string.Empty;
-            _more.enabled = tIn > 0.2f && Plain(line).Length <= visible && Mathf.Repeat(_time * 1.2f, 1f) < 0.5f;
+
+            // ▼と「握って次へ」は、説明が全部出て握るのを待っている間だけ（様子のセリフでは出さない）。
+            var waiting = _explaining != null && tIn > 0.2f && Plain(line).Length <= visible;
+            _more.enabled = waiting && Mathf.Repeat(_time * 1.2f, 1f) < 0.5f;
             _more.color = accent;
+            _nextHint.enabled = waiting;
+            if (waiting)
+            {
+                var pulse = 1f + (0.06f * Mathf.Sin(_time * 6f));
+                _nextHint.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+            }
         }
 
         // ───────── 吹き出しの改行（2026-11-19） ─────────
@@ -277,13 +434,16 @@ namespace MS2026.HowToPlay
                 return marked;
             }
 
-            var settings = _line.GetGenerationSettings(Vector2.zero);
-            settings.horizontalOverflow = HorizontalWrapMode.Overflow;
-            settings.resizeTextForBestFit = false;
-            settings.richText = false;
-            var gen = _line.cachedTextGeneratorForLayout;
-            var ppu = Mathf.Max(0.0001f, _line.pixelsPerUnit);
-            float Measure(int from, int to) => gen.GetPreferredWidth(Plain(marked.Substring(from, to - from)), settings) / ppu;
+            // 幅は1文字ずつ測って足す（同じ文字・同じ大きさは覚えておく）。前は折り返しの位置を探すたびに「頭からその文字まで」を
+            // 測り直していて、セリフが替わるたびに文字の生成が数百回走り、一瞬重くなっていた（2026-12-03）。
+            var prefix = new float[marked.Length + 1];
+            for (var i = 0; i < marked.Length; i++)
+            {
+                var ch = marked[i];
+                prefix[i + 1] = prefix[i] + (ch == '【' || ch == '】' ? 0f : CharWidth(ch));
+            }
+
+            float Measure(int from, int to) => prefix[to] - prefix[from];
 
             // 言葉の切れ目を優先しすぎて行が増える（吹き出しからはみ出す）ときは、切れ目の好みをゆるめてやり直す。
             // 吹き出しには 3 行まで入る。
@@ -298,6 +458,30 @@ namespace MS2026.HowToPlay
             }
 
             return string.Join("\n", Wrap(marked, Measure, width, 2f));
+        }
+
+        private readonly Dictionary<(char ch, int size), float> _charWidths = new Dictionary<(char ch, int size), float>();
+
+        /// <summary>今の文字の大きさでの、1文字の幅（覚えておく）。</summary>
+        private float CharWidth(char ch)
+        {
+            var key = (ch, _line.fontSize);
+            if (_charWidths.TryGetValue(key, out var width))
+            {
+                return width;
+            }
+
+            var settings = _line.GetGenerationSettings(Vector2.zero);
+            settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+            settings.resizeTextForBestFit = false;
+            settings.richText = false;
+            var gen = _line.cachedTextGeneratorForLayout;
+            var ppu = Mathf.Max(0.0001f, _line.pixelsPerUnit);
+            width = char.IsWhiteSpace(ch)
+                ? (gen.GetPreferredWidth("x" + ch + "x", settings) - gen.GetPreferredWidth("xx", settings)) / ppu // 空白だけだと幅が 0 になることがある
+                : gen.GetPreferredWidth(ch.ToString(), settings) / ppu;
+            _charWidths[key] = width;
+            return width;
         }
 
         /// <summary>minRatio = 切れ目を探すのは、行の長さのこの割合より後ろだけ（1 より大きいと、切れ目を探さず入るだけ入れる）。</summary>

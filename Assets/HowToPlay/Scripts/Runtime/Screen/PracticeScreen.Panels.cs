@@ -582,12 +582,12 @@ namespace MS2026.HowToPlay
             }
         }
 
-        /// <summary>今の課題の進みの輪（握り続けて倒す = 倒した割合、オーバーヒート = 熱、冷ます = 残りの熱）。</summary>
+        /// <summary>今の課題の進みの輪（握る = 握り続けた秒数の割合、握り続けて倒す = 倒した割合、オーバーヒート = 熱、冷ます = 残りの熱）。</summary>
         private void DrawProgressRing(PracticeShape target, PracticeStep task, Vector2 pos, float radius, SeatInfo info)
         {
             float? ring = null;
             var ringColor = info.Color;
-            if (task == PracticeStep.Hold && Source != null)
+            if ((task == PracticeStep.Grip || task == PracticeStep.Hold) && Source != null)
             {
                 ring = Source.HoldProgress01;
             }

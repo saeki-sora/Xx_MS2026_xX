@@ -11,7 +11,11 @@ namespace MS2026.HowToPlay
     /// 練習のシーン（PracticeTutorial.unity）の係（2026-11-13）。キャラ選択の上に重ねて読み込まれる。
     /// 中身は本物: 砲台（LaserTurret＋キャラのポッド）・レーザー・敵（群衆）・スマッシュボール・スキル。背景や置物はステージと同じでなくてよい。
     /// ・通信中: Host が通信経由で読み込み、本番と同じ同期の部品（[Fortress] NetSync）で4人が同じ砲台・敵・泡を見る
-    ///   （砲台の握力・敵・泡は本番と同じく Host が決めて配る。この係は握力に口を出さない）
+    ///   （砲台の握力・敵・泡は本番と同じく Host が決めて配る。この係が握力に口を出すのは、説明の吹き出しを読んでいる人を止めるときだけ）
+    /// ・説明の吹き出しを読んでいる人（自分は <see cref="PracticeTrainer.Explaining"/>、ほかの人は席の listening）の砲台は撃てない。
+    ///   吹き出しを閉じたら、すぐ撃てる（閉じるために握った手をそのまま握り続ければ、続けて撃てる。前は一度離すまで止めていたが、
+    ///   握り続けるとキャラが止まったままに見えたので 2026-12-03 にやめた）。
+    ///   通信中は Host が、同期の部品（TurretNetworkHub）が砲台に渡している握力の入口を、この係で包んで止める（共通のコードは変えない）
     /// ・通信していない（エディタで試すとき）: 自分の砲台はこのPCのセンサー（番号0。キーボードなら Q）、ほかの3人は届いた握力（<see cref="PracticeBoard"/>）で動かす。
     ///   ほかの人がスキルの段階に来たら、その人のスキルを使える状態にする
     /// ・練習の敵: 1人ずつ別（<see cref="PracticeLocalEnemies"/>。このPCの中だけ・自分の歯磨き粉でしか倒せない）。
@@ -50,6 +54,10 @@ namespace MS2026.HowToPlay
 
         private readonly LaserTurret[] _turrets = new LaserTurret[Players];
         private readonly bool[] _granted = new bool[Players];
+        // 説明を読んでいる間、止めている砲台（止めた物だけ、あとで動かし直す）。
+        private readonly bool[] _frozen = new bool[Players];
+        // 通信中（Host）: 同期の部品が砲台に渡していた握力の入口（この係で包む）。
+        private ITurretGripSource _netGrip;
         // 誰もいない席の砲台（2026-11-23）: 砲台そのもの（キャラの絵が無く、黒い丸のように見える）は隠し、
         // 代わりに、誰も選んでいないキャラの砲台の絵を「ダミー」として出す（砲台は本物と同じく回る。撃たない）。
         // 0 = まだ決めていない、1 = 出す（人がいる）、-1 = 隠してダミーを出す。
@@ -136,6 +144,13 @@ namespace MS2026.HowToPlay
         private void Awake()
         {
             Current = this;
+
+            // 歯（コア）を、このPCの練習のカメラの向きに合わせて回す係（本番はカメラのリグが合わせるが、ここにはリグが無い）。
+            if (GetComponent<PracticeToothFacing>() == null)
+            {
+                gameObject.AddComponent<PracticeToothFacing>();
+            }
+
             var settings = HowToPlaySettings.Load();
             _tuning = settings.sceneTuning ?? new PracticeSceneTuning();
             _noOverheatInLesson1 = settings.rules == null || settings.rules.noOverheatInLesson1;
@@ -174,11 +189,21 @@ namespace MS2026.HowToPlay
                 PracticeTrainer.World = null;
             }
 
+            for (var p = 0; p < Players; p++)
+            {
+                if (_turrets[p] != null && _frozen[p])
+                {
+                    _turrets[p].enabled = true;
+                }
+            }
+
+            // 包んでいた同期の部品の入口がまだあれば戻す。
+            var netGrip = _netGrip is Object netObject && netObject == null ? null : _netGrip;
             foreach (var turret in _turrets)
             {
                 if (turret != null && ReferenceEquals(turret.GripSourceOverride, this))
                 {
-                    turret.GripSourceOverride = null;
+                    turret.GripSourceOverride = netGrip;
                 }
             }
 
@@ -395,6 +420,43 @@ namespace MS2026.HowToPlay
             }
         }
 
+        /// <summary>
+        /// 説明の吹き出しを読んでいる人の砲台を、まるごと止める（2026-12-03「説明中はフィールドを止める」）。
+        /// 回らない・熱が上がりも下がりもしない・オーバーヒートの残り時間も減らない。研修2でオーバーヒートしたあと、
+        /// 「手を離して冷まそう」を読んでいる間に冷め切ってしまい、冷ますところを見られなかったため（2026-12-03）。
+        /// 砲台の様子は結果を決めるPC（Host・オフライン）が計算して配るので、そのPCだけが砲台の部品（LaserTurret）を止める
+        /// （止めている間も、最後の様子は全員に配られ続ける）。読み終えて一度離したら、続きから動く。
+        /// </summary>
+        private void FreezeWhileListening(int seat, LaserTurret turret)
+        {
+            if (Online && !FortressNet.HasSimulationAuthority)
+            {
+                return;
+            }
+
+            // 撃っている途中（握っている途中）では止めない。止めるとビームが出たまま固まり、画面が止まったように見える
+            // （「離す」の説明は必ず握りっぱなしで出るので、研修1→2の間でラグのように見えていた・2026-12-03）。
+            // 説明中は握っていない扱いになるので、砲台がふつうに撃つのをやめた次のフレームで止める。
+            var firing = turret.State == TurretState.Charging || turret.State == TurretState.Firing;
+            var freeze = Listening(seat) && !(firing && !_frozen[seat]);
+
+            // 変わったときだけ触る（ほかの理由で止まっている砲台を勝手に動かさない）。
+            if (freeze == _frozen[seat])
+            {
+                return;
+            }
+
+            _frozen[seat] = freeze;
+            turret.enabled = !freeze;
+        }
+
+        /// <summary>真ん中の歯（コア）の場所（説明のスポットライトに使う）。</summary>
+        public bool TryGetCorePosition(out Vector3 position)
+        {
+            position = _core != null ? _core.transform.position : Vector3.zero;
+            return _core != null;
+        }
+
         private bool SeatPresent(int seat) => seat == _local || (_board != null && _board.seats[seat].present);
 
         /// <summary>
@@ -591,15 +653,34 @@ namespace MS2026.HowToPlay
                 }
 
                 ApplyTuning(p, turret);
+                FreezeWhileListening(p, turret);
                 ShowTurret(p, turret, SeatPresent(p));
                 if (p == _local && _localEnemies != null)
                 {
-                    _localEnemies.Tick(turret, viewCamera, Time.deltaTime);
+                    // 説明の吹き出しを読んでいる間は、自分のばい菌を止める（ばい菌は自分のPCの中だけなので止められる）。
+                    _localEnemies.Tick(turret, viewCamera, PracticeTrainer.Explaining ? 0f : Time.deltaTime);
                 }
 
                 if (Online)
                 {
                     // 通信中は、握力も敵もスキルも本物の同期に任せる。
+                    // ただし Host は、砲台の握力の入口をいつもこの係で包んで、説明を読んでいる人を止める。
+                    // 前は「同期の部品（TurretNetworkHub）がもう入口を差し替えていたら」だけ包んでいたので、差し替えが無いとき
+                    // （1台で試している・同期の部品の出るのが遅れた など）は砲台がセンサーを直接読み、説明中に長押しするとレーザーが出ていた（2026-12-03）。
+                    if (FortressNet.HasSimulationAuthority)
+                    {
+                        var current = turret.GripSourceOverride;
+                        if (!ReferenceEquals(current, this))
+                        {
+                            if (current != null)
+                            {
+                                _netGrip = current;
+                            }
+
+                            turret.GripSourceOverride = this;
+                        }
+                    }
+
                     continue;
                 }
 
@@ -683,12 +764,82 @@ namespace MS2026.HowToPlay
             }
         }
 
-        /// <summary>砲台の握力: 自分の席はこのPCのセンサー（番号0）、ほかの人は届いた値。</summary>
+        /// <summary>
+        /// 砲台の握力: 自分の席はこのPCのセンサー（番号0）、ほかの人は届いた値（通信中は同期の部品の値）。
+        /// 説明の吹き出しを読んでいる人は握っていない扱い（閉じたらすぐ、握っていればそのまま撃てる）。
+        /// </summary>
         public void GetGrip(int playerIndex, out bool isGripping, out float grip01)
+        {
+            ReadGrip(playerIndex, out isGripping, out grip01);
+            if (playerIndex < 0 || playerIndex >= Players)
+            {
+                return;
+            }
+
+            if (Listening(playerIndex) || HoldingFire(playerIndex))
+            {
+                isGripping = false;
+                grip01 = 0f;
+            }
+        }
+
+        /// <summary>その席の人が、撃つのだけ止める間か（スキルの説明を閉じた手を離すまで。砲台は止めない）。</summary>
+        private bool HoldingFire(int seat)
+        {
+            if (!_bound)
+            {
+                return false;
+            }
+
+            if (seat == _local)
+            {
+                return PracticeTrainer.HoldFire;
+            }
+
+            return _board != null && PracticeBoard.IsValid(seat) && _board.seats[seat].present && _board.seats[seat].holdFire;
+        }
+
+        /// <summary>その席の人が、説明の吹き出しを読んでいる（撃てない）間か。</summary>
+        private bool Listening(int seat)
+        {
+            if (!_bound)
+            {
+                return false;
+            }
+
+            if (seat == _local)
+            {
+                return PracticeTrainer.Explaining;
+            }
+
+            return _board != null && PracticeBoard.IsValid(seat) && _board.seats[seat].present && _board.seats[seat].listening;
+        }
+
+        private void ReadGrip(int playerIndex, out bool isGripping, out float grip01)
         {
             isGripping = false;
             grip01 = 0f;
-            if (!_bound || Online)
+            if (Online)
+            {
+                // 通信中（Host）: 同期の部品の値（自分はこのPCのセンサー、ほかの人は届いた値）。
+                if (_netGrip != null && !(_netGrip is Object netObject && netObject == null))
+                {
+                    _netGrip.GetGrip(playerIndex, out isGripping, out grip01);
+                    return;
+                }
+
+                // 同期の部品がまだ無い: 砲台がふだん自分で読むのと同じ（センサーのその番号）。
+                var direct = MS2026.GripInputBridge.GripInputBridge.Provider;
+                if (direct != null)
+                {
+                    isGripping = direct.IsGripping(playerIndex);
+                    grip01 = direct.GetGripValue(playerIndex);
+                }
+
+                return;
+            }
+
+            if (!_bound)
             {
                 return;
             }

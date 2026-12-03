@@ -45,9 +45,105 @@ namespace MS2026.HowToPlay.Tests
         }
 
         [Test]
+        public void 握るは_決めた秒数握り続けるまで進まない()
+        {
+            var rules = new PracticeRules { gripSeconds = 1.5f };
+            var trainer = NewTrainer();
+            Run(trainer, true, 0.6f, 1.0f, rules);
+            Assert.AreEqual(PracticeStep.Grip, trainer.Step, "1.5秒たっていない");
+            Assert.Greater(trainer.HoldProgress01, 0.5f, "進みが輪に出る");
+            Run(trainer, true, 0.6f, 0.6f, rules);
+            Assert.AreEqual(PracticeStep.Hold, trainer.Step);
+        }
+
+        [Test]
+        public void 握るは_離すと進みが戻る()
+        {
+            var rules = new PracticeRules { gripSeconds = 1.5f };
+            var trainer = NewTrainer();
+            Run(trainer, true, 0.6f, 1.0f, rules);
+            Run(trainer, false, 0f, 0.5f, rules);
+            Assert.Less(trainer.HoldProgress01, 0.05f, "離していた時間の2倍で戻る");
+            Run(trainer, true, 0.6f, 1.0f, rules);
+            Assert.AreEqual(PracticeStep.Grip, trainer.Step, "続けて1.5秒握っていない");
+        }
+
+        [Test]
+        public void 説明の吹き出しを読んでいる間は_撃てず課題も進まない()
+        {
+            var rules = new PracticeRules { gripSeconds = 0f };
+            var trainer = NewTrainer();
+            PracticeTrainer.Explaining = true;
+            try
+            {
+                Run(trainer, true, 1f, 1f, rules);
+                Assert.AreEqual(PracticeStep.Grip, trainer.Step);
+                Assert.IsFalse(trainer.Firing);
+            }
+            finally
+            {
+                PracticeTrainer.Explaining = false;
+            }
+
+            Run(trainer, true, 1f, 0.1f, rules);
+            Assert.AreEqual(PracticeStep.Hold, trainer.Step);
+        }
+
+        [Test]
+        public void 説明を読んでいる間は_オーバーヒートが冷めない()
+        {
+            var rules = new PracticeRules { gripSeconds = 0f, noOverheatInLesson1 = false };
+            var trainer = NewTrainer();
+            for (var i = 0; i < 1200 && !trainer.Overheated; i++)
+            {
+                trainer.Tick(true, 1f, Dt, rules);
+            }
+
+            Assert.IsTrue(trainer.Overheated);
+            var heat = trainer.Heat01;
+            PracticeTrainer.Explaining = true;
+            try
+            {
+                Run(trainer, false, 0f, rules.overheatSilenceSeconds + 1f, rules);
+                Assert.IsTrue(trainer.Overheated, "読んでいる間はオーバーヒートのまま");
+                Assert.AreEqual(heat, trainer.Heat01, 1e-4f, "熱も下がらない");
+            }
+            finally
+            {
+                PracticeTrainer.Explaining = false;
+            }
+
+            Run(trainer, false, 0f, rules.overheatSilenceSeconds + 0.1f, rules);
+            Assert.IsFalse(trainer.Overheated, "読み終えたら冷め始める");
+            Assert.Less(trainer.Heat01, heat);
+        }
+
+        [Test]
+        public void 撃つのだけ止める間は_撃てないが砲台は回る()
+        {
+            var rules = new PracticeRules { gripSeconds = 0f };
+            var trainer = NewTrainer();
+            var before = trainer.TurretDegrees;
+            PracticeTrainer.HoldFire = true;
+            try
+            {
+                Run(trainer, true, 1f, 0.5f, rules);
+                Assert.IsFalse(trainer.Firing, "握っていても撃てない");
+                Assert.AreNotEqual(before, trainer.TurretDegrees, "砲台は止めない");
+            }
+            finally
+            {
+                PracticeTrainer.HoldFire = false;
+            }
+
+            Run(trainer, true, 1f, 0.1f, rules);
+            Assert.IsTrue(trainer.Firing);
+        }
+
+        [Test]
         public void 弱すぎる握りでは_握るが進まない()
         {
-            var rules = new PracticeRules();
+            var rules = new PracticeRules { gripSeconds = 0f };
             var trainer = NewTrainer();
             Run(trainer, true, rules.firstGripThreshold * 0.5f, 1f, rules);
             Assert.AreEqual(PracticeStep.Grip, trainer.Step);
@@ -60,7 +156,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void 握り続けて_離すと_研修1が終わる()
         {
-            var rules = new PracticeRules();
+            var rules = new PracticeRules { gripSeconds = 0f };
             var trainer = NewTrainer();
             Run(trainer, true, 0.5f, rules.holdSeconds * 0.5f, rules);
             Assert.AreEqual(PracticeStep.Hold, trainer.Step, "まだ握り続けていない");
@@ -75,7 +171,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void 研修2は_弱い握りでもオーバーヒートまで届き_離して冷ますと終わる()
         {
-            var rules = new PracticeRules();
+            var rules = new PracticeRules { gripSeconds = 0f };
             var trainer = NewTrainer();
             Run(trainer, true, 0.6f, rules.holdSeconds + 0.1f, rules);
             Run(trainer, false, 0f, 2.5f, rules);
@@ -96,7 +192,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void 泡はビームが重なっている間だけ削れ_割れるとスキルがたまる()
         {
-            var rules = new PracticeRules();
+            var rules = new PracticeRules { gripSeconds = 0f };
             var trainer = ToBubble(rules);
             var events = PracticeEvents.None;
             var hp = trainer.BubbleHp01;
@@ -124,7 +220,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void スキルは一度離してから握ると出て_出し終わると全部できる()
         {
-            var rules = new PracticeRules();
+            var rules = new PracticeRules { gripSeconds = 0f };
             var trainer = ToBubble(rules);
             for (var i = 0; i < 60 * 30 && trainer.Step == PracticeStep.Bubble; i++)
             {
@@ -154,7 +250,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void 研修1ではオーバーヒートしない()
         {
-            var rules = new PracticeRules();
+            var rules = new PracticeRules { gripSeconds = 0f };
             Assert.IsTrue(rules.noOverheatInLesson1, "最初から ON");
             var trainer = NewTrainer();
             // 研修1のあいだ、思いきり握りっぱなしにしても熱はたまらない。
@@ -170,7 +266,7 @@ namespace MS2026.HowToPlay.Tests
         public void 研修1の間にオーバーヒートしても_研修2は一気に進まない()
         {
             // 「研修1ではオーバーヒートしない」を切ったとき（研修1で熱がたまる設定）。
-            var rules = new PracticeRules { noOverheatInLesson1 = false };
+            var rules = new PracticeRules { gripSeconds = 0f, noOverheatInLesson1 = false };
             var trainer = NewTrainer();
             // 研修1: 思いきり握りっぱなしでオーバーヒートまで行く。
             var events = PracticeEvents.None;
@@ -214,7 +310,7 @@ namespace MS2026.HowToPlay.Tests
             var trainer = NewTrainer();
             trainer.Complete();
             Assert.IsTrue(trainer.IsDone);
-            trainer.Tick(true, 1f, Dt, new PracticeRules());
+            trainer.Tick(true, 1f, Dt, new PracticeRules { gripSeconds = 0f });
             Assert.IsTrue(trainer.IsDone, "その後も戻らない");
             Assert.IsTrue(trainer.Firing, "ビームは出る");
         }
@@ -371,7 +467,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void 青のボトル3本は_3本とも投げるまで研修3が終わらない()
         {
-            var rules = new PracticeRules { afterSkillSeconds = 0f };
+            var rules = new PracticeRules { gripSeconds = 0f, afterSkillSeconds = 0f };
             var world = new FakeWorld();
             try
             {
@@ -403,7 +499,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void 一瞬で終わるスキル_黄の矢_でも研修3は終わる()
         {
-            var rules = new PracticeRules { afterSkillSeconds = 0f };
+            var rules = new PracticeRules { gripSeconds = 0f, afterSkillSeconds = 0f };
             var world = new FakeWorld();
             try
             {
@@ -423,7 +519,7 @@ namespace MS2026.HowToPlay.Tests
         [Test]
         public void 赤や緑は_スキルの効果が続いている間は終わらない()
         {
-            var rules = new PracticeRules { afterSkillSeconds = 0f };
+            var rules = new PracticeRules { gripSeconds = 0f, afterSkillSeconds = 0f };
             var world = new FakeWorld();
             try
             {

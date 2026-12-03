@@ -257,9 +257,10 @@ namespace MS2026.HowToPlay
         [Tooltip("課題ごとの小さい説明（同じ順）。")]
         public string[] taskHints = { "歯磨き粉が出る", "ばい菌に歯磨き粉を当てる", "歯磨き粉が止まる", "熱がたまる", "冷えたら また撃てる", "本番の泡は 先に割った人のもの（研修だけ 1人1つ）", "スキルを最後まで使うと 研修修了" };
 
-        [Tooltip("最初に出すセリフ（この秒数だけ）。")]
+        [Tooltip("最初に出すセリフ。課題ごとのセリフと同じく、握るまで次へ進まない（2026-12-03）。")]
         public string introLine = "新人研修をはじめるよ！ 真ん中の【歯】を ばい菌から守ろう！";
 
+        [Tooltip("使っていない（2026-12-03 から最初のセリフは握って次へ進む）。")]
         [Min(0f)]
         public float introSeconds = 3.2f;
 
@@ -271,7 +272,7 @@ namespace MS2026.HowToPlay
         [Min(0f)]
         public float lineReadSeconds = 1.8f;
 
-        [Tooltip("課題ごとのセリフ（Grip・Hold・Release・Overheat・Cool・Bubble・Skill の順）。")]
+        [Tooltip("課題ごとのセリフ（Grip・Hold・Release・Overheat・Cool・Bubble・Skill の順）。課題に来たら説明として出し、握るまで次へ進まない。出ている間はレーザーもスキルも出ない（2026-12-03）。")]
         public string[] stepLines =
         {
             "まずは【ギュッと握って】みて！ 砲台から【歯磨き粉】が出るよ！",

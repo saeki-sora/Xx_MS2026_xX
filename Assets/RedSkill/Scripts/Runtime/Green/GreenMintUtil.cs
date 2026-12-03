@@ -62,11 +62,20 @@ namespace MS2026.Skills.Green
             return core.CurrentHealth - before;
         }
 
-        /// <summary>この PC の画面の上向き（地面の上で）。カメラが回っていても、絵をこの向きに立てれば画面の上を向く。</summary>
+        /// <summary>
+        /// この PC の画面の上向き（地面の上で）。カメラが回っていても、絵をこの向きに立てれば画面の上を向く。
+        /// 敵の絵を画面に合わせる値（EnemyScreenAlign）が入っていればそれを使う（本番はカメラのリグ、新人研修は練習のシーンのカメラが入れる）。
+        /// 新人研修では Camera.main がキャラ選択のカメラ（回っていない）なので、2P〜4P の画面で向きがずれていた（2026-12-03）。
+        /// </summary>
         public static Vector2 ScreenUp
         {
             get
             {
+                if (MS2026.Fortress.Billboards.EnemyScreenAlign.Enabled)
+                {
+                    return MS2026.Fortress.Billboards.EnemyScreenAlign.ScreenUp;
+                }
+
                 var camera = Camera.main;
                 if (camera == null)
                 {

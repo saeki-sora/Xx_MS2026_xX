@@ -157,11 +157,18 @@ namespace MS2026.HowToPlay
                 Mathf.Lerp(rect.y, _viewCameraRect.y, toFull),
                 Mathf.Lerp(rect.width, _viewCameraRect.width, toFull),
                 Mathf.Lerp(rect.height, _viewCameraRect.height, toFull));
+            if (FreezeCapturing)
+            {
+                // 止まった絵を撮るフレーム: 撮る絵（枠の大きさ）いっぱいに映す。
+                target = new Rect(0f, 0f, 1f, 1f);
+            }
+
             cam.rect = target;
         }
 
         private void RestoreCamera()
         {
+            Unfreeze();
             if (_viewCamera != null)
             {
                 _viewCamera.rect = _viewCameraRect;

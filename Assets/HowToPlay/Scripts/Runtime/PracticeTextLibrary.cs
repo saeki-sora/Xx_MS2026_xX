@@ -90,6 +90,12 @@ namespace MS2026.HowToPlay
         public string clearBig = "クリア！";
         public string timeUp = "時間になったよ！";
 
+        [Tooltip("説明の吹き出しが握るのを待っているとき、吹き出しの右上に出す（2026-12-03）。")]
+        public string gripToNext = "握って次へ";
+
+        [Tooltip("説明の吹き出しが出ている間（フィールドが止まっている間）、フィールドの上に出す（2026-12-03）。")]
+        public string stopping = "ストップ中";
+
         [Header("絵で描いたフィールド（練習のシーンを使わないとき）")]
         public string fakeBubbleHint = "泡を割れ！";
         public string burnLabel = "オーバーヒート！";

@@ -285,7 +285,9 @@ namespace MS2026.HowToPlay
             {
                 _liveDot.color = Mathf.Repeat(_time * 1.6f, 1f) < 0.5f ? Pink : new Color32(0xff, 0xc2, 0xdf, 0xff);
             }
-            _spawnAcc += dt * 3.2f;
+            // 説明の吹き出しを読んでいる間は、ばい菌を止める（出てこない・動かない。2026-12-03）。
+            var enemyDt = PracticeTrainer.Explaining ? 0f : dt;
+            _spawnAcc += enemyDt * 3.2f;
             while (_spawnAcc > 1f)
             {
                 _spawnAcc -= 1f;
@@ -297,7 +299,7 @@ namespace MS2026.HowToPlay
                 TickTurret(_turrets[i], dt);
             }
 
-            TickEnemies(dt);
+            TickEnemies(enemyDt);
             TickParticles(dt);
             TickFloaters();
 

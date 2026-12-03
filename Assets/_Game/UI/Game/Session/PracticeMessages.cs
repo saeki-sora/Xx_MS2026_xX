@@ -17,6 +17,8 @@ namespace MS2026.UI.Game
 
         private const byte FlagGripping = 1;
         private const byte FlagOverheated = 2;
+        private const byte FlagListening = 4; // 説明の吹き出しを読んでいる（握っても撃てない・2026-12-03）
+        private const byte FlagHoldFire = 8;  // 撃つのだけ止める（スキルの説明を閉じた手を離すまで・2026-12-03）
 
         public static void Register(NetworkManager manager, CustomMessagingManager.HandleNamedMessageDelegate onInput, CustomMessagingManager.HandleNamedMessageDelegate onState)
         {
@@ -82,7 +84,7 @@ namespace MS2026.UI.Game
 
         private static void WriteSeat(FastBufferWriter writer, PracticeBoard.Seat seat)
         {
-            var flags = (byte)((seat.gripping ? FlagGripping : 0) | (seat.overheated ? FlagOverheated : 0));
+            var flags = (byte)((seat.gripping ? FlagGripping : 0) | (seat.overheated ? FlagOverheated : 0) | (seat.listening ? FlagListening : 0) | (seat.holdFire ? FlagHoldFire : 0));
             writer.WriteValueSafe(flags);
             writer.WriteValueSafe(seat.grip);
             writer.WriteValueSafe(seat.heat);
@@ -99,6 +101,8 @@ namespace MS2026.UI.Game
             {
                 gripping = (flags & FlagGripping) != 0,
                 overheated = (flags & FlagOverheated) != 0,
+                listening = (flags & FlagListening) != 0,
+                holdFire = (flags & FlagHoldFire) != 0,
                 grip = grip,
                 heat = heat,
                 step = step <= (byte)PracticeStep.Done ? (PracticeStep)step : PracticeStep.Grip
