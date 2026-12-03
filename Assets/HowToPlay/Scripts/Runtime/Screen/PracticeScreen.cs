@@ -135,6 +135,9 @@ namespace MS2026.HowToPlay
 
         private void OnDestroy()
         {
+            PracticeTrainer.Explaining = false; // 消えたら説明は終わり（撃てなくなったままにしない）
+            PracticeTrainer.HoldFire = false;
+            EndFreeze();
             EndRealField();
             EndScene();
             if (_current == this)
@@ -173,6 +176,7 @@ namespace MS2026.HowToPlay
             BuildDialog();
             BuildGuide();
             BuildOverlay();
+            BuildFocus(); // 説明のスポットライト（吹き出しまわりのすぐ下、ほかの全部の上に並べ直す）
         }
 
         private SeatInfo MakeSeat(int seat)
@@ -275,6 +279,7 @@ namespace MS2026.HowToPlay
             TickCards();
             TickChecklist();
             TickDialog(dt);
+            TickFreeze();
             TickGuide();
             TickOverlay();
         }

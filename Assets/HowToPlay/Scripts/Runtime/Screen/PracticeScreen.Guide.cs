@@ -37,7 +37,7 @@ namespace MS2026.HowToPlay
             Label("Name", _enemyCard, Ui.enemyCardName, 26, Ink, TextAnchor.MiddleLeft, new Vector2(60f, 22f), new Vector2(260f, 32f));
             Label("Hint", _enemyCard, Ui.enemyCardHint, 17, Ink, TextAnchor.MiddleLeft, new Vector2(60f, -20f), new Vector2(260f, 50f));
             SetCardAlpha(0f);
-            BuildHeatGauge();
+            // 研修2の熱のゲージ（砲台の下）は出さない（2026-12-03 ユーザー決定で消した。熱は本物の砲台のまわりの輪と、右の課題の輪で見える）。
         }
 
         private void SetCardAlpha(float a)
@@ -112,7 +112,6 @@ namespace MS2026.HowToPlay
 
             // ───── 泡: だれの泡か（持ち主の色の輪と名前） ─────
             TickBallMarkers();
-            TickHeatGauge();
         }
 
         // 泡の目印（2026-11-13）。泡は1人に1つで、持ち主しか割れない。自分の泡は太い輪・「あなたの泡」・下向きの矢印、ほかの人の泡は細い輪と「2P」。

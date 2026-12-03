@@ -108,6 +108,7 @@ namespace MS2026.HowToPlay
     {
         private float _silence;
         private float _hold;
+        private float _gripHold; // 研修1「握る」で握り続けている秒数
         private bool _wasGripping;
         private bool _needRelease;
 
@@ -122,6 +123,28 @@ namespace MS2026.HowToPlay
         /// あれば熱やオーバーヒートは本物の砲台の値を使い、泡とスキルも本物の出来事で進める。無ければ今までどおり自分で計算する。
         /// </summary>
         public static IPracticeWorld World { get; set; }
+
+        /// <summary>
+        /// 説明の吹き出しが「握って次へ」を待っている間（閉じたらすぐ false。握り続けていれば、そのまま撃てる）。2026-12-03 ユーザー決定:
+        /// 説明が終わるまでレーザーもスキルも出さない。true の間、このPCの係（<see cref="Local"/>）は握っていない扱いになり、課題も進まない。
+        /// 本物の砲台は <see cref="PracticeSceneDriver"/> が止める（ほかの人の分は席の <see cref="PracticeBoard.Seat.listening"/> を見る）。
+        /// 画面（<see cref="PracticeScreen"/>）が入れる。
+        /// </summary>
+        public static bool Explaining { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Explaining = false;
+            HoldFire = false;
+        }
+
+        /// <summary>
+        /// 撃つのだけ止める間（2026-12-03）。スキルの課題の説明を握って閉じたあと、その手を一度離すまで。
+        /// 閉じた手で握り続けると、そのままスキルが出てしまうため。<see cref="Explaining"/> と違い、砲台・ばい菌・熱・課題は止めない。
+        /// ほかの人の分は席の <see cref="PracticeBoard.Seat.holdFire"/> を見る。画面（<see cref="PracticeScreen"/>）が入れる。
+        /// </summary>
+        public static bool HoldFire { get; set; }
 
         public PracticeStep Step { get; private set; }
 
@@ -171,7 +194,7 @@ namespace MS2026.HowToPlay
         /// <summary>スキルが出ている残り秒（0 なら出ていない）。</summary>
         public float SkillRemaining { get; private set; }
 
-        /// <summary>「握り続ける」の進み（0〜1）。練習のシーンでは倒した数の割合。</summary>
+        /// <summary>「握る」の進み（握り続けた秒数の割合）と、「握り続ける」の進み（0〜1。練習のシーンでは倒した数の割合）。</summary>
         public float HoldProgress01 { get; private set; }
 
         /// <summary>練習のシーンで、研修1の間に倒した数（決めた数で止まる）。</summary>
@@ -200,6 +223,7 @@ namespace MS2026.HowToPlay
             HoldProgress01 = 0f;
             _silence = 0f;
             _hold = 0f;
+            _gripHold = 0f;
             _wasGripping = false;
             _needRelease = false;
             _skillUsesAtStart = int.MaxValue;
@@ -221,9 +245,17 @@ namespace MS2026.HowToPlay
             rules ??= new PracticeRules();
             // 本物の砲台で判定するのは「このPCの自分」の係だけ（エディタで試すときの自動の2P〜4Pは、今までどおり自分で計算する）。
             var world = ReferenceEquals(this, Local) ? World : null;
+            var explaining = ReferenceEquals(this, Local) && Explaining;
             if (world != null && world.IsReady)
             {
-                return TickWorld(world, grip, dt, rules);
+                return TickWorld(world, grip, dt, rules, explaining);
+            }
+
+            if (explaining || (ReferenceEquals(this, Local) && HoldFire))
+            {
+                // 説明の吹き出しを読んでいる間（と、スキルの説明を閉じた手を離すまで）は撃てない（握っていない扱い）。
+                gripping = false;
+                grip = 0f;
             }
 
             dt = Mathf.Max(0f, dt);
@@ -240,7 +272,11 @@ namespace MS2026.HowToPlay
                 SkillRemaining = Mathf.Max(0f, SkillRemaining - dt);
             }
 
-            if (Overheated)
+            if (explaining)
+            {
+                // 説明の吹き出しを読んでいる間は、熱もオーバーヒートの残り時間もそのまま（読んでいる間に冷め切らないように・2026-12-03）。
+            }
+            else if (Overheated)
             {
                 _silence -= dt;
                 Heat01 = Mathf.Max(0f, Heat01 - rules.heatCoolingPerSecond * dt);
@@ -278,14 +314,15 @@ namespace MS2026.HowToPlay
             }
 
             // 砲台は勝手に回る（撃っている間は少しゆっくり）。
-            var speed = rules.turretDegreesPerSecond * (Firing ? rules.firingTurnScale : 1f);
+            // 説明の吹き出しを読んでいる間は止める（2026-12-03）。
+            var speed = explaining ? 0f : rules.turretDegreesPerSecond * (Firing ? rules.firingTurnScale : 1f);
             TurretDegrees = Mathf.Repeat(TurretDegrees + speed * dt, 360f);
 
             var before = Step;
-            switch (Step)
+            switch (explaining ? PracticeStep.Done : Step) // 説明の間は課題を進めない（Done = 何もしない）
             {
                 case PracticeStep.Grip:
-                    if (Gripping && Grip01 >= rules.firstGripThreshold)
+                    if (TickGripStep(Gripping && Grip01 >= rules.firstGripThreshold, dt, rules))
                     {
                         Step = PracticeStep.Hold;
                         _hold = 0f;
@@ -385,7 +422,7 @@ namespace MS2026.HowToPlay
         private int _skillUsesAtStart = int.MaxValue;
 
         /// <summary>練習のシーンの本物の砲台・スキルで進める。</summary>
-        private PracticeEvents TickWorld(IPracticeWorld world, float grip, float dt, PracticeRules rules)
+        private PracticeEvents TickWorld(IPracticeWorld world, float grip, float dt, PracticeRules rules, bool explaining)
         {
             dt = Mathf.Max(0f, dt);
             var state = world.LocalTurretState;
@@ -412,10 +449,10 @@ namespace MS2026.HowToPlay
             }
 
             var before = Step;
-            switch (Step)
+            switch (explaining ? PracticeStep.Done : Step) // 説明の間は課題を進めない（本物の砲台も止めてある）
             {
                 case PracticeStep.Grip:
-                    if (Gripping)
+                    if (TickGripStep(Gripping, dt, rules))
                     {
                         Step = PracticeStep.Hold;
                         _hold = 0f;
@@ -499,6 +536,19 @@ namespace MS2026.HowToPlay
             }
 
             return events;
+        }
+
+        /// <summary>
+        /// 研修1「握る」: 決めた秒数（<see cref="PracticeRules.gripSeconds"/>）握り続けたら true。
+        /// 途中で離すと、離していた時間の2倍の速さで進みが戻る（センサーが一瞬揺れても、やり直しにならないように）。
+        /// </summary>
+        private bool TickGripStep(bool gripping, float dt, PracticeRules rules)
+        {
+            var need = Mathf.Max(0f, rules.gripSeconds);
+            _gripHold = gripping ? _gripHold + dt : Mathf.Max(0f, _gripHold - (dt * 2f));
+            var done = gripping && _gripHold >= need;
+            HoldProgress01 = done ? 0f : need > 0f ? Mathf.Clamp01(_gripHold / need) : 0f;
+            return done;
         }
 
         private void SpawnBubble(PracticeRules rules)

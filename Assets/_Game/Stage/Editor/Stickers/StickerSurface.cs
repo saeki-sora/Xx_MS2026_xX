@@ -245,6 +245,126 @@ namespace MS2026.Stage.EditorTools
             return true;
         }
 
+        /// <summary>
+        /// p に一番近い表面の点（maxDistance 以内）。法線は p の側へ向ける。
+        /// シールが物のふちからはみ出した所を、ふちの側面へ折り返して貼るのに使う。
+        /// </summary>
+        public bool ClosestPoint(Vector3 p, float maxDistance, out Vector3 point, out Vector3 normal)
+        {
+            point = default;
+            normal = default;
+            if (_cells.Length == 0 || maxDistance <= 0f)
+            {
+                return false;
+            }
+
+            var center = ToPlane(p);
+            var reach = new Vector2(maxDistance, maxDistance);
+            CellRange(center - reach, center + reach, out var x0, out var y0, out var x1, out var y1);
+            _stampId++;
+            if (_stampId == int.MaxValue)
+            {
+                System.Array.Clear(_stamp, 0, _stamp.Length);
+                _stampId = 1;
+            }
+
+            var best = maxDistance * maxDistance;
+            var found = -1;
+            for (var y = y0; y <= y1; y++)
+            {
+                for (var x = x0; x <= x1; x++)
+                {
+                    var list = _cells[y * _gridW + x];
+                    if (list == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (var tri in list)
+                    {
+                        if (_stamp[tri] == _stampId)
+                        {
+                            continue;
+                        }
+
+                        _stamp[tri] = _stampId;
+                        var q = ClosestOnTriangle(p, _v[_t[tri * 3]], _v[_t[tri * 3 + 1]], _v[_t[tri * 3 + 2]]);
+                        var d = (q - p).sqrMagnitude;
+                        if (d < best)
+                        {
+                            best = d;
+                            found = tri;
+                            point = q;
+                        }
+                    }
+                }
+            }
+
+            if (found < 0)
+            {
+                return false;
+            }
+
+            normal = _n[found];
+            if (Vector3.Dot(p - point, normal) < 0f)
+            {
+                normal = -normal;
+            }
+
+            return true;
+        }
+
+        // 三角形の上で p に一番近い点（Ericson『Real-Time Collision Detection』5.1.5）
+        private static Vector3 ClosestOnTriangle(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+        {
+            var ab = b - a;
+            var ac = c - a;
+            var ap = p - a;
+            var d1 = Vector3.Dot(ab, ap);
+            var d2 = Vector3.Dot(ac, ap);
+            if (d1 <= 0f && d2 <= 0f)
+            {
+                return a;
+            }
+
+            var bp = p - b;
+            var d3 = Vector3.Dot(ab, bp);
+            var d4 = Vector3.Dot(ac, bp);
+            if (d3 >= 0f && d4 <= d3)
+            {
+                return b;
+            }
+
+            var vc = d1 * d4 - d3 * d2;
+            if (vc <= 0f && d1 >= 0f && d3 <= 0f)
+            {
+                return a + ab * (d1 / (d1 - d3));
+            }
+
+            var cp = p - c;
+            var d5 = Vector3.Dot(ab, cp);
+            var d6 = Vector3.Dot(ac, cp);
+            if (d6 >= 0f && d5 <= d6)
+            {
+                return c;
+            }
+
+            var vb = d5 * d2 - d1 * d6;
+            if (vb <= 0f && d2 >= 0f && d6 <= 0f)
+            {
+                return a + ac * (d2 / (d2 - d6));
+            }
+
+            var va = d3 * d6 - d5 * d4;
+            if (va <= 0f && d4 - d3 >= 0f && d5 - d6 >= 0f)
+            {
+                return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));
+            }
+
+            var denom = 1f / (va + vb + vc);
+            return a + ab * (vb * denom) + ac * (vc * denom);
+        }
+
         /// <summary>平面の座標 (s,t) から、表面の一番上（上から見て最初に当たる所）に落とす。</summary>
         public bool ProjectDown(Vector2 planePoint, out Vector3 point, out Vector3 normal)
         {

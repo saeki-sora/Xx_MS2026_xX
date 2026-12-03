@@ -1,0 +1,548 @@
+<title>新人研修 吹き出しの目立たせ方</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 並べ方: 説明 → 操作の帯 → 研修画面の見本（1枚・切り替えて比べる） → 手法ごとの良い所と注意 → おすすめ → 人間が見に行ける参考 */
+:root{
+  --bg:#f4f3fa; --panel:#ffffff; --fg:#1f2246; --muted:#5d6185; --line:#dcdaee;
+  --accent:#4a3fd6; --chip:#ecebf8; --warn:#c2410c;
+  --display:"Zen Maru Gothic","M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --body:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12131f; --panel:#1b1c2c; --fg:#e7e7f5; --muted:#a3a5c4; --line:#2e3048;
+  --accent:#9d95ff; --chip:#25273b; --warn:#ff8a5b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12131f; --panel:#1b1c2c; --fg:#e7e7f5; --muted:#a3a5c4; --line:#2e3048;
+  --accent:#9d95ff; --chip:#25273b; --warn:#ff8a5b; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.7}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+.wrap > *{min-width:0}
+.tablebox{overflow-x:auto}
+h1{font-family:var(--display);font-weight:800;font-size:1.8rem;margin:0;letter-spacing:.02em}
+h2{font-family:var(--display);font-weight:800;font-size:1.2rem;margin:0 0 8px}
+p{margin:0}
+.lead{color:var(--muted);max-width:68ch}
+.bar{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.row .name{font-size:.86rem;color:var(--muted);min-width:7.5em}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--chip);color:var(--fg);
+  border-radius:999px;padding:5px 13px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grip{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:9px 22px;background:#ff66b3;color:#fff;border-color:#232c7a;border-width:2px}
+.grip:active{transform:translateY(1px)}
+.state{margin-left:auto;font-size:.9rem;color:var(--muted)}
+.state b{color:var(--fg)}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stage svg text{font-family:var(--display)}
+.stage svg{display:block;width:100%;height:auto;border-radius:8px;cursor:pointer;user-select:none}
+.note{font-size:.86rem;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{font-family:var(--display);font-size:1.02rem;margin:0 0 6px}
+.card ul{margin:6px 0 0;padding-left:1.2em}
+.card li{margin:2px 0}
+.tag{display:inline-block;font-size:.75rem;background:var(--chip);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--muted)}
+.good{color:inherit}
+.bad{color:var(--warn)}
+.rec{border:2px solid var(--accent)}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style>
+<div class="wrap">
+  <header>
+    <h1>新人研修：吹き出しに目を向ける工夫（見本）</h1>
+    <p class="lead">いまの研修では、説明が出ている間もフィールドが動き続けるので、目がフィールドへ行ってしまい吹き出しが読まれにくい。
+    よく使われる工夫を、<b>この研修画面の配置で一から描いた見本</b>で切り替えて比べられるようにした。
+    下の「握る」ボタン（またはスペースキー・画面をクリック）で、本物と同じく「文字を全部出す → 次へ」と進む。閉じると数秒プレイして、次の課題の説明が出る。</p>
+  </header>
+
+  <section class="bar" aria-label="切り替え">
+    <div class="row"><span class="name">まとめて</span>
+      <button data-preset="now">いまのまま</button>
+      <button data-preset="rec">おすすめ</button>
+      <button data-preset="all">全部のせ</button>
+    </div>
+    <div class="row"><span class="name">画面の暗さ</span>
+      <button data-g="dim" data-v="none">なし</button>
+      <button data-g="dim" data-v="dim">全体を暗く</button>
+      <button data-g="dim" data-v="spot">スポットライト</button>
+    </div>
+    <div class="row"><span class="name">フィールドの動き</span>
+      <button data-g="move" data-v="run">そのまま</button>
+      <button data-g="move" data-v="slow">スロー</button>
+      <button data-g="move" data-v="stop">止める</button>
+    </div>
+    <div class="row"><span class="name">対象とつなぐ</span>
+      <button data-g="link" data-v="none">なし</button>
+      <button data-g="link" data-v="line">吹き出しから線</button>
+      <button data-g="link" data-v="arrow">矢印でさす</button>
+    </div>
+    <div class="row"><span class="name">吹き出し</span>
+      <button data-g="talk" data-v="normal">いまの位置</button>
+      <button data-g="talk" data-v="big">大きく・前へ</button>
+    </div>
+    <div class="row"><span class="name">課題</span><span id="steps" class="row"></span></div>
+    <div class="row">
+      <button class="grip" id="grip">握る</button>
+      <span class="state" id="state"></span>
+    </div>
+  </section>
+
+  <section class="stage">
+    <svg id="svg" viewBox="0 0 1920 1080" role="img" aria-label="研修画面の見本">
+      <defs>
+        <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff66b3"/><stop offset="1" stop-color="#5ce1f5"/>
+        </linearGradient>
+        <clipPath id="fieldClip"><rect x="40" y="40" width="1230" height="698" rx="26"/></clipPath>
+        <mask id="spotMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <rect x="0" y="0" width="1920" height="1080" fill="#fff"/>
+          <circle id="spotHole" cx="655" cy="250" r="0" fill="#000"/>
+        </mask>
+        <filter id="sat" x="0" y="0" width="1" height="1"><feColorMatrix id="satM" type="saturate" values="1"/></filter>
+        <radialGradient id="ballGrad" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9f6ff"/><stop offset="1" stop-color="#7fd8f0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- 背景 -->
+      <rect width="1920" height="1080" fill="#eee9ff"/>
+
+      <!-- フィールド -->
+      <g clip-path="url(#fieldClip)">
+        <g id="field" filter="url(#sat)">
+          <rect x="40" y="40" width="1230" height="698" fill="#f6f1e6"/>
+          <g stroke="#e6dccb" stroke-width="2" id="grid"></g>
+          <!-- 歯（コア） -->
+          <g transform="translate(655 400)">
+            <ellipse cx="6" cy="10" rx="62" ry="58" fill="#232c7a" opacity=".18"/>
+            <path d="M-50,-36 C-50,-64 -18,-64 0,-48 C18,-64 50,-64 50,-36 C50,-6 40,10 34,48 C30,66 16,66 12,44 C8,26 -8,26 -12,44 C-16,66 -30,66 -34,48 C-40,10 -50,-6 -50,-36 Z"
+                  fill="#ffffff" stroke="#232c7a" stroke-width="6"/>
+          </g>
+          <!-- 砲台（ほかの3人） -->
+          <g id="others"></g>
+          <!-- ビーム -->
+          <g id="beam"></g>
+          <!-- 敵 -->
+          <g id="enemies"></g>
+          <!-- 泡 -->
+          <g id="ball" transform="translate(800 160)">
+            <circle r="32" fill="url(#ballGrad)" stroke="#232c7a" stroke-width="4"/>
+            <ellipse cx="-10" cy="-12" rx="9" ry="5" fill="#fff" opacity=".9"/>
+          </g>
+          <!-- 自分の砲台 -->
+          <g id="myTurret" transform="translate(655 250)">
+            <circle id="skillGlow" r="52" fill="none" stroke="#ffd23f" stroke-width="8" opacity="0"/>
+            <g id="myBarrel"><rect x="-11" y="-64" width="22" height="46" rx="6" fill="#ff5a5f" stroke="#232c7a" stroke-width="4"/></g>
+            <circle r="34" fill="#ff5a5f" stroke="#232c7a" stroke-width="5"/>
+            <circle r="16" fill="#fff" stroke="#232c7a" stroke-width="4"/>
+          </g>
+          <!-- 熱ゲージ -->
+          <g id="heat" transform="translate(748 250)">
+            <rect x="-12" y="-52" width="24" height="104" rx="10" fill="#fff" stroke="#232c7a" stroke-width="4"/>
+            <rect id="heatFill" x="-6" y="46" width="12" height="0" rx="5" fill="#ff7a3d"/>
+          </g>
+        </g>
+        <!-- 止めているとき -->
+        <g id="pauseChip" opacity="0">
+          <rect x="70" y="70" width="210" height="52" rx="26" fill="#232c7a"/>
+          <rect x="96" y="84" width="8" height="24" rx="2" fill="#fff"/><rect x="112" y="84" width="8" height="24" rx="2" fill="#fff"/>
+          <text x="136" y="106" font-size="26" fill="#fff" font-weight="800" font-family="var(--display)">ストップ中</text>
+        </g>
+      </g>
+      <rect x="40" y="40" width="1230" height="698" rx="26" fill="none" stroke="url(#frameGrad)" stroke-width="10"/>
+      <g transform="translate(1110 22)">
+        <rect width="190" height="44" rx="22" fill="#232c7a"/>
+        <text x="95" y="30" font-size="22" text-anchor="middle" fill="#fff" font-weight="800">ためしてみてね</text>
+      </g>
+
+      <!-- 右上: 研修の欄 -->
+      <g>
+        <rect x="1290" y="40" width="590" height="480" rx="22" fill="#fff" stroke="#232c7a" stroke-width="4"/>
+        <circle cx="1350" cy="104" r="36" fill="#fff" stroke="#ff5a5f" stroke-width="7"/>
+        <text x="1350" y="116" font-size="34" text-anchor="middle" fill="#232c7a" font-weight="800" id="lessonNo">1</text>
+        <text x="1402" y="118" font-size="38" fill="#232c7a" font-weight="800" id="lessonTitle">歯を守れ</text>
+        <g id="taskCards"></g>
+      </g>
+      <!-- 右下: 準備中 -->
+      <g>
+        <rect x="1290" y="560" width="590" height="480" rx="22" fill="#fff" stroke="#232c7a" stroke-width="4"/>
+        <text x="1320" y="620" font-size="32" fill="#232c7a" font-weight="800">準備中 …</text>
+        <text x="1850" y="620" font-size="32" text-anchor="end" fill="#232c7a" font-weight="800">0/4</text>
+        <g id="roster"></g>
+      </g>
+
+      <!-- 暗くする幕（スポットライトなら穴があく） -->
+      <rect id="dim" x="0" y="0" width="1920" height="1080" fill="#0e1030" opacity="0" mask="url(#spotMask)"/>
+
+      <!-- 対象とつなぐ -->
+      <g id="link" opacity="0">
+        <path id="linkUnder" fill="none" stroke="#232c7a" stroke-width="16" stroke-linecap="round"/>
+        <path id="linkLine" fill="none" stroke="#ff5a5f" stroke-width="8" stroke-linecap="round" stroke-dasharray="22 14"/>
+        <circle id="linkRing" fill="none" stroke="#ff5a5f" stroke-width="8"/>
+        <circle id="linkRing2" fill="none" stroke="#fff" stroke-width="3"/>
+      </g>
+      <g id="arrow" opacity="0">
+        <g id="arrowBody">
+          <path d="M0,0 L-30,-44 L-12,-44 L-12,-90 L12,-90 L12,-44 L30,-44 Z" fill="#ffd23f" stroke="#232c7a" stroke-width="5" stroke-linejoin="round"/>
+        </g>
+        <g id="arrowChip">
+          <rect id="arrowChipBg" x="-90" y="-150" width="180" height="46" rx="23" fill="#232c7a"/>
+          <text id="arrowChipText" x="0" y="-118" font-size="26" text-anchor="middle" fill="#fff" font-weight="800"></text>
+        </g>
+      </g>
+
+      <!-- 左下: 立ち絵と吹き出し -->
+      <g id="talk">
+        <g>
+          <!-- 立ち絵の代わりの形（本物はキャラの立ち絵） -->
+          <path d="M60,1080 C70,960 140,930 235,930 C330,930 400,960 410,1080 Z" fill="#ff5a5f" stroke="#232c7a" stroke-width="6"/>
+          <circle cx="235" cy="850" r="92" fill="#ffe3d6" stroke="#232c7a" stroke-width="6"/>
+          <path d="M143,840 C150,760 320,750 327,840 C300,800 180,800 143,840 Z" fill="#c2253b" stroke="#232c7a" stroke-width="6"/>
+          <text x="235" y="1060" font-size="22" text-anchor="middle" fill="#fff" font-weight="700">立ち絵</text>
+        </g>
+        <g id="bubble">
+          <path d="M405,860 L1080,838 L1062,1053 L422,1027 L355,1010 L380,984 L345,954 L376,928 L359,894 Z" fill="#ff5a5f" transform="translate(14 13)"/>
+          <path d="M405,860 L1080,838 L1062,1053 L422,1027 L355,1010 L380,984 L345,954 L376,928 L359,894 Z" fill="#151a4f" stroke="#232c7a" stroke-width="20" stroke-linejoin="round"/>
+          <path d="M405,860 L1080,838 L1062,1053 L422,1027 L355,1010 L380,984 L345,954 L376,928 L359,894 Z" fill="#151a4f" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+          <g transform="translate(450 810) skewX(-14)">
+            <rect x="4" y="5" width="300" height="42" fill="#232c7a"/>
+            <rect width="300" height="42" fill="#ff5a5f" stroke="#232c7a" stroke-width="3"/>
+          </g>
+          <text x="590" y="840" font-size="24" text-anchor="middle" fill="#fff" font-weight="800">1P 赤星レイザ</text>
+          <foreignObject x="420" y="872" width="600" height="170">
+            <div xmlns="http://www.w3.org/1999/xhtml" id="lineText" style="font-size:36px;line-height:1.38;word-break:auto-phrase;color:#fff;font-weight:700;font-family:var(--display);"></div>
+          </foreignObject>
+          <text id="more" x="1035" y="1035" font-size="26" fill="#ff8f93" text-anchor="middle">▼</text>
+          <g id="hint" opacity="0">
+            <rect x="840" y="786" width="230" height="46" rx="23" fill="#fff" stroke="#232c7a" stroke-width="4"/>
+            <text x="955" y="818" font-size="26" text-anchor="middle" fill="#232c7a" font-weight="800">握って次へ ▼</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <p class="note">絵はすべてこの見本のために描いた仮の形（立ち絵・砲台・ばい菌・泡は本物の絵ではない）。配置は今の研修画面（フィールド左上・研修の欄右上・準備中右下・吹き出し左下）に合わせてある。</p>
+  </section>
+
+  <section>
+    <h2>手法ごとの良い所・気をつける所</h2>
+    <div class="cards">
+      <div class="card"><h3>全体を暗く<span class="tag">P1 読める</span><span class="tag">P8 引き算</span></h3>
+        <ul><li class="good">明るいのが吹き出しだけになり、目が自然にそっちへ行く。</li>
+        <li class="good">作るのが簡単（半透明の黒い幕を1枚）。</li>
+        <li class="bad">何を見ればいいか（砲台・熱ゲージ・泡）は伝わらない。</li></ul></div>
+      <div class="card"><h3>スポットライト<span class="tag">P1 読める</span></h3>
+        <ul><li class="good">暗い中で「説明している物」だけ明るい。吹き出しと対象の2か所だけを見ればよくなる。</li>
+        <li class="good">課題ごとに穴の場所を変えるだけで、7つの説明すべてに使える。</li>
+        <li class="bad">穴の位置を課題ごとに決める必要がある（砲台・ばい菌の来る所・熱ゲージ・泡）。</li></ul></div>
+      <div class="card"><h3>止める／スロー<span class="tag">P6 止めとメリハリ</span></h3>
+        <ul><li class="good">止める: 読んでいる間にばい菌が来ないので、焦らず読める。閉じた瞬間に動き出すので「始まった」が分かりやすい。</li>
+        <li class="good">スロー: 場面が切れずに、ゆっくり読める。止めるより「生きている」感じが残る。</li>
+        <li class="bad">オンラインで止められるのは自分の画面の物だけ（下の「作るときの注意」）。</li></ul></div>
+      <div class="card"><h3>吹き出しから線でつなぐ<span class="tag">P1 読める</span></h3>
+        <ul><li class="good">吹き出しの【色の言葉】と、対象を囲む輪を同じキャラの色にすると、「この言葉＝この物」がすぐ分かる。</li>
+        <li class="bad">線は1本だけにする。何本も出すとうるさい（P8）。</li></ul></div>
+      <div class="card"><h3>矢印でさす</h3>
+        <ul><li class="good">いちばん簡単で、遠くからでも目に入る。名前の札（「熱ゲージ」など）も付けられる。</li>
+        <li class="bad">吹き出しとの関係は線より弱い。暗くしないと、動くフィールドの中で埋もれやすい。</li></ul></div>
+      <div class="card"><h3>吹き出しを大きく・前へ</h3>
+        <ul><li class="good">字が大きくなり、展示会場で少し離れて見ても読める。</li>
+        <li class="bad">フィールドの下の方（自分の砲台の反対側）が隠れる。閉じたら元の位置に戻す必要がある。</li></ul></div>
+    </div>
+  </section>
+
+  <section class="card rec">
+    <h2>おすすめ（「おすすめ」ボタンの組み合わせ）</h2>
+    <p>説明が出ている間だけ <b>スポットライト ＋ 止める ＋ 吹き出しから線1本</b>。閉じたら幕も線もすぐ消して、フィールドがその場から動き出す。</p>
+    <ul>
+      <li>暗さは強すぎないくらい（フィールドの形がうっすら見える程度）。何の画面かは分かるまま、吹き出しと対象だけが浮く。</li>
+      <li>【】で色を付けている言葉と、対象を囲む輪の色をそろえる（キャラの色）。</li>
+      <li>今の「説明中は撃てない」決まりとも合う（止まっている間に握っても何も起きないのが自然に見える）。</li>
+    </ul>
+    <h2 style="margin-top:12px">作るときの注意（オンライン4人）</h2>
+    <ul>
+      <li><b>暗くする・線・矢印・吹き出しを大きく</b>: 研修の画面（各PCが自分で描く）だけで作れる。共通のコードは触らない。</li>
+      <li><b>止める・スロー</b>: ばい菌は1人ずつ別（自分のPCの中だけ）なので、自分のばい菌は止められる。砲台の回転と泡は全員共通（ホストが計算）なので、そのままでは止められない。暗くして目立たなくするか、ホストで「説明中の人の砲台は回さない」を足すかを決める必要がある。</li>
+      <li>ほかの人の砲台は、ほかの人の説明とは関係なく動く。スポットライトで暗くすれば気にならない。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>実際のゲームの例を見たいとき（人間が見る用）</h2>
+    <p class="note" style="margin-bottom:8px">決まりにより、他社のゲーム画面は Claude からは開かない。見て気に入った所を「言葉で」教えてもらえれば、それをもとに作る。</p>
+    <div class="tablebox"><table>
+      <tr><th>見たいもの</th><th>場所</th></tr>
+      <tr><td>案内つきチュートリアル（暗くする・指さし・吹き出しの例がまとまっている）</td><td><a href="https://www.gameuidatabase.com/index.php?&amp;scrn=152" target="_blank" rel="noopener">Game UI Database › Guided Tutorial</a></td></tr>
+      <tr><td>状況に合わせた操作の表示（「握れ！」のような案内）</td><td><a href="https://www.gameuidatabase.com/index.php?&amp;scrn=151" target="_blank" rel="noopener">Game UI Database › Button Prompts (Contextual)</a></td></tr>
+      <tr><td>一時停止の画面（暗くして止める例）</td><td><a href="https://www.gameuidatabase.com/index.php?&amp;scrn=44" target="_blank" rel="noopener">Game UI Database › Pause</a></td></tr>
+      <tr><td>動画で見る（画面に重ねる表示）</td><td><a href="https://interfaceingame.com/screenshots/?elements=overlay" target="_blank" rel="noopener">Interface In Game › Overlay</a>（左の絞り込みで「Tutorial」も選べる）</td></tr>
+      <tr><td>動画サイト・画像検索で探すときの言葉</td><td>「チュートリアル スポットライト」「コーチマーク」「tutorial spotlight overlay」「coach marks game tutorial」「tutorial dim background highlight」</td></tr>
+    </table></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+  const CHAR = '#ff5a5f', CHAR_LIGHT = '#ffb3b5', INK = '#232c7a';
+
+  // 研修の説明（ゲームの共通のセリフと同じ）と、説明している物の場所。
+  const STEPS = [
+    { chip:'はじめ', lesson:0, line:'新人研修をはじめるよ！ 真ん中の【歯】を ばい菌から守ろう！', t:{x:655,y:400,r:82,label:'守る歯'}, beam:false },
+    { chip:'握る', lesson:0, line:'まずは【ギュッと握って】みて！ 砲台から【歯磨き粉】が出るよ！', t:{x:655,y:250,r:74,label:'あなたの砲台'}, beam:true },
+    { chip:'倒す', lesson:0, line:'【歯磨き粉】をばい菌に当てると倒せる！ 握ったまま【3体】倒そう！', t:{x:655,y:115,r:118,label:'ばい菌'}, beam:true },
+    { chip:'離す', lesson:0, line:'3体倒した！ 【パッと離す】と、歯磨き粉が止まるよ！', t:{x:655,y:250,r:74,label:'あなたの砲台'}, beam:false },
+    { chip:'オーバーヒート', lesson:1, line:'次は【オーバーヒート】するまで握りっぱなしにしてみよう！', t:{x:748,y:250,r:68,label:'熱ゲージ'}, beam:true, heat:1 },
+    { chip:'冷ます', lesson:1, line:'【手を離して】冷まそう！ 冷えたら また撃てる', t:{x:748,y:250,r:68,label:'熱ゲージ'}, beam:false, heat:-1 },
+    { chip:'泡', lesson:2, line:'【泡】を壊すと、次の攻撃が【スキル】になる！ 研修では【あなたの泡】を割ろう！', t:{x:800,y:160,r:60,label:'あなたの泡'}, beam:true, ball:true },
+    { chip:'スキル', lesson:2, line:'次の攻撃は【スキル】！ 一度離して【もう一度握る】と発動！', t:{x:655,y:250,r:86,label:'スキル'}, beam:true, skill:true },
+  ];
+  const LESSONS = [
+    { title:'歯を守れ', tasks:['握る','握り続けて 敵を3体倒す','離す'] },
+    { title:'オーバーヒートに注意', tasks:['握り続けてオーバーヒート','離して冷ます'] },
+    { title:'泡でスキル', tasks:['「あなたの泡」を割る','もう一度握って スキル'] },
+  ];
+  const PRESETS = {
+    now: { dim:'none', move:'run', link:'none', talk:'normal' },
+    rec: { dim:'spot', move:'stop', link:'line', talk:'normal' },
+    all: { dim:'spot', move:'stop', link:'arrow', talk:'big' },
+  };
+  const opt = { ...PRESETS.rec };
+  const CPS = 22, PLAY_SECONDS = 4.5;
+  // 動きを減らす設定の人には、飾りの揺れ（輪のふくらみ・矢印の上下・線の流れ）を止める。
+  const WOBBLE = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
+
+  // ── 部品を作る ──
+  const grid = $('grid');
+  for (let x = 100; x < 1270; x += 80) line(grid, x, 40, x, 738);
+  for (let y = 80; y < 738; y += 80) line(grid, 40, y, 1270, y);
+  function line(g, x1, y1, x2, y2) { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); g.appendChild(l); }
+
+  const others = $('others');
+  [[505,400,'#4aa8ff'],[805,400,'#ffd23f'],[655,550,'#3fcf8e']].forEach(([x,y,c]) => {
+    others.insertAdjacentHTML('beforeend', `<g transform="translate(${x} ${y})"><circle r="30" fill="${c}" stroke="${INK}" stroke-width="5"/><circle r="13" fill="#fff" stroke="${INK}" stroke-width="4"/></g>`);
+  });
+
+  const roster = $('roster');
+  ['#ff5a5f','#4aa8ff','#ffd23f','#3fcf8e'].forEach((c, i) => {
+    const x = 1360 + i * 140;
+    roster.insertAdjacentHTML('beforeend', `<g transform="translate(${x} 790)"><circle r="56" fill="${c}" stroke="${INK}" stroke-width="5"/><circle cy="-8" r="22" fill="#fff" opacity=".85"/><path d="M-34,40 C-30,10 30,10 34,40 Z" fill="#fff" opacity=".85"/>${i===0?`<text y="100" font-size="24" text-anchor="middle" fill="${INK}" font-weight="800">あなた</text>`:''}</g>`);
+  });
+
+  const stepsBar = $('steps');
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.textContent = s.chip; b.dataset.step = i;
+    b.addEventListener('click', () => openStep(i));
+    stepsBar.appendChild(b);
+  });
+
+  // 敵
+  const enemies = [];
+  const enemyG = $('enemies');
+  for (let i = 0; i < 7; i++) {
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = `<circle r="24" fill="#8fd14f" stroke="${INK}" stroke-width="4"/><circle cx="-8" cy="-4" r="5" fill="${INK}"/><circle cx="8" cy="-4" r="5" fill="${INK}"/><path d="M-12,-22 L-16,-32 M0,-24 L0,-35 M12,-22 L16,-32" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+    enemyG.appendChild(g);
+    const e = { g, x:0, y:0, pop:0 };
+    respawn(e, true);
+    enemies.push(e);
+  }
+  function respawn(e, anywhere) {
+    e.x = 470 + Math.random() * 370;
+    e.y = anywhere ? 50 + Math.random() * 110 : 30 - Math.random() * 60;
+    e.pop = 0;
+  }
+
+  // ── 状態 ──
+  let step = 0, explaining = true, revealed = false, lineAt = 0, playAt = 0, now = 0;
+  let timeScale = 0, dimK = 0, linkK = 0, talkK = 0, angle = 0, phase = 0, heat = 0, skillK = 0;
+  let hole = { ...STEPS[0].t, r:0 };
+
+  function openStep(i) {
+    step = (i + STEPS.length) % STEPS.length;
+    explaining = true; revealed = false; lineAt = now;
+    heat = STEPS[step].heat === -1 ? 1 : (step === 4 ? 0 : heat);
+    renderLesson(); renderButtons();
+  }
+  function fullyShown() { return revealed || Math.floor((now - lineAt) * CPS) >= plain(STEPS[step].line).length; }
+  function grip() {
+    if (explaining) {
+      if (!fullyShown()) revealed = true;
+      else { explaining = false; playAt = now; }
+    } else openStep(step + 1);
+    renderButtons();
+  }
+  $('grip').addEventListener('click', grip);
+  $('svg').addEventListener('click', grip);
+  addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); grip(); } });
+
+  document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { opt[b.dataset.g] = b.dataset.v; renderButtons(); }));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { Object.assign(opt, PRESETS[b.dataset.preset]); renderButtons(); }));
+
+  function renderButtons() {
+    document.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', opt[b.dataset.g] === b.dataset.v));
+    document.querySelectorAll('[data-preset]').forEach(b => {
+      const p = PRESETS[b.dataset.preset];
+      b.setAttribute('aria-pressed', Object.keys(p).every(k => p[k] === opt[k]));
+    });
+    document.querySelectorAll('[data-step]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === step));
+    $('state').innerHTML = explaining ? '<b>説明中</b>（握っても撃てない）' : '<b>プレイ中</b>（少しすると次の説明）';
+  }
+
+  function renderLesson() {
+    const L = LESSONS[STEPS[step].lesson];
+    $('lessonNo').textContent = STEPS[step].lesson + 1;
+    $('lessonTitle').textContent = L.title;
+    const doneUpTo = { 0:-1, 1:-1, 2:0, 3:1, 4:-1, 5:0, 6:-1, 7:0 }[step];
+    const cur = doneUpTo + 1;
+    $('taskCards').innerHTML = L.tasks.map((t, i) => {
+      const y = 170 + i * 112, done = i <= doneUpTo, now_ = i === cur;
+      return `<g><rect x="1320" y="${y}" width="530" height="92" rx="16" fill="${now_ ? '#fff0f0' : done ? '#eefaf3' : '#f5f4fb'}" stroke="${now_ ? CHAR : INK}" stroke-width="${now_ ? 6 : 3}"/>
+        <text x="1352" y="${y + 58}" font-size="34" fill="${INK}" font-weight="800">${i + 1}</text>
+        <text x="1396" y="${y + 58}" font-size="30" fill="${INK}" font-weight="700">${t}</text>
+        ${done ? `<text x="1820" y="${y + 60}" font-size="34" text-anchor="end" fill="#1fbf74" font-weight="800">✓</text>` : ''}</g>`;
+    }).join('');
+  }
+
+  const plain = s => s.replace(/[【】]/g, '');
+  function rich(s, visible) {
+    let out = '', shown = 0, open = false;
+    for (const ch of s) {
+      if (ch === '【') { out += `<span style="color:${CHAR_LIGHT}">`; open = true; continue; }
+      if (ch === '】') { if (open) out += '</span>'; open = false; continue; }
+      if (shown >= visible) break;
+      out += ch === '<' ? '&lt;' : ch; shown++;
+    }
+    return open ? out + '</span>' : out;
+  }
+
+  // 吹き出しの上の辺から、対象へ伸ばす線の出どころ（吹き出しを大きくすると一緒に動く）。
+  const BUBBLE_C = { x:715, y:945 };
+  function talkPoint(p) {
+    const s = 1 + 0.22 * talkK, dy = -95 * talkK, dx = 60 * talkK;
+    return { x: BUBBLE_C.x + (p.x - BUBBLE_C.x) * s + dx, y: BUBBLE_C.y + (p.y - BUBBLE_C.y) * s + dy };
+  }
+
+  const approach = (v, t, rate, dt) => v + (t - v) * Math.min(1, rate * dt);
+
+  let last = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts; now += dt;
+    const S = STEPS[step];
+
+    // フィールドの速さ（説明中だけ、止める／スロー）
+    const want = explaining ? (opt.move === 'stop' ? 0 : opt.move === 'slow' ? 0.15 : 1) : 1;
+    timeScale = approach(timeScale, want, 12, dt);
+    const g = dt * timeScale;
+
+    // 自分の砲台（左右にゆっくり振る。本物は回り続ける）
+    phase += g * 0.9;
+    angle = Math.sin(phase) * 50;
+    $('myBarrel').setAttribute('transform', `rotate(${angle})`);
+
+    // ビームは説明が閉じてから（説明中は撃てない）
+    const firing = !explaining && S.beam && !(S.heat === 1 && heat >= 1);
+    const rad = (angle - 90) * Math.PI / 180;
+    const bx = 655 + Math.cos(rad) * 60, by = 250 + Math.sin(rad) * 60;
+    const ex = 655 + Math.cos(rad) * 900, ey = 250 + Math.sin(rad) * 900;
+    const w = S.skill && !explaining ? 46 : 22;
+    $('beam').innerHTML = firing ? `<line x1="${bx}" y1="${by}" x2="${ex}" y2="${ey}" stroke="${INK}" stroke-width="${w + 10}" stroke-linecap="round"/>
+      <line x1="${bx}" y1="${by}" x2="${ex}" y2="${ey}" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>
+      <line x1="${bx}" y1="${by}" x2="${ex}" y2="${ey}" stroke="${CHAR}" stroke-width="${w * 0.35}" stroke-dasharray="26 22" stroke-dashoffset="${-now * 300}"/>` : '';
+
+    // 敵: 歯へ向かって歩く。ビームに当たると消えて、また上から出る
+    for (const e of enemies) {
+      if (e.pop > 0) { e.pop -= g * 3; if (e.pop <= 0) respawn(e, false); }
+      else {
+        const dx = 655 - e.x, dy = 400 - e.y, d = Math.hypot(dx, dy) || 1;
+        e.x += dx / d * 38 * g; e.y += dy / d * 38 * g;
+        if (d < 70) respawn(e, false);
+        if (firing) {
+          const a = Math.atan2(e.y - 250, e.x - 655) * 180 / Math.PI + 90;
+          let diff = ((a - angle + 540) % 360) - 180;
+          if (Math.abs(diff) < (S.skill ? 14 : 7) && e.y < 250) e.pop = 1;
+        }
+      }
+      const s = e.pop > 0 ? 1 + (1 - e.pop) * 0.8 : 1;
+      e.g.setAttribute('transform', `translate(${e.x} ${e.y}) scale(${s})`);
+      e.g.setAttribute('opacity', e.pop > 0 ? e.pop : 1);
+    }
+
+    // 熱
+    if (!explaining && S.heat === 1) heat = Math.min(1, heat + g * 0.35);
+    else if (!explaining && S.heat === -1) heat = Math.max(0, heat - g * 0.3);
+    else if (!S.heat) heat = Math.max(0, heat - g * 0.4);
+    const hh = 92 * heat;
+    $('heatFill').setAttribute('y', 46 - hh); $('heatFill').setAttribute('height', hh);
+    $('heatFill').setAttribute('fill', heat >= 1 && Math.floor(now * 6) % 2 ? '#ff2b2b' : '#ff7a3d');
+
+    // 泡・スキル
+    $('ball').setAttribute('opacity', S.ball ? 1 : 0);
+    skillK = approach(skillK, S.skill ? 1 : 0, 6, dt);
+    $('skillGlow').setAttribute('opacity', skillK * (0.6 + 0.4 * Math.sin(now * 6)));
+
+    // 色を薄く（スローのときだけ）
+    const sat = explaining && opt.move === 'slow' ? 0.35 : 1;
+    $('satM').setAttribute('values', approach(+$('satM').getAttribute('values'), sat, 8, dt).toFixed(3));
+    $('pauseChip').setAttribute('opacity', explaining && opt.move === 'stop' ? 1 : 0);
+
+    // 暗くする幕・スポットライトの穴
+    dimK = approach(dimK, explaining && opt.dim !== 'none' ? 1 : 0, 10, dt);
+    $('dim').setAttribute('opacity', (0.62 * dimK).toFixed(3));
+    hole.x = approach(hole.x, S.t.x, 10, dt); hole.y = approach(hole.y, S.t.y, 10, dt);
+    hole.r = approach(hole.r, opt.dim === 'spot' ? S.t.r + 6 * WOBBLE * Math.sin(now * 3) : 0, 10, dt);
+    $('spotHole').setAttribute('cx', hole.x); $('spotHole').setAttribute('cy', hole.y); $('spotHole').setAttribute('r', Math.max(0, hole.r));
+
+    // 吹き出し（大きく・前へ）
+    talkK = approach(talkK, explaining && opt.talk === 'big' ? 1 : 0, 10, dt);
+    const s = 1 + 0.22 * talkK;
+    $('talk').setAttribute('transform', `translate(${60 * talkK} ${-95 * talkK}) translate(${BUBBLE_C.x} ${BUBBLE_C.y}) scale(${s}) translate(${-BUBBLE_C.x} ${-BUBBLE_C.y})`);
+
+    // 線でつなぐ
+    linkK = approach(linkK, explaining && opt.link === 'line' ? 1 : 0, 10, dt);
+    $('link').setAttribute('opacity', linkK.toFixed(3));
+    if (linkK > 0.01) {
+      const from = talkPoint({ x:900, y:848 });
+      const ang = Math.atan2(from.y - S.t.y, from.x - S.t.x);
+      const to = { x: S.t.x + Math.cos(ang) * (S.t.r + 6), y: S.t.y + Math.sin(ang) * (S.t.r + 6) };
+      const c = { x: (from.x + to.x) / 2 + 120, y: (from.y + to.y) / 2 };
+      const d = `M${from.x},${from.y} Q${c.x},${c.y} ${to.x},${to.y}`;
+      $('linkUnder').setAttribute('d', d); $('linkLine').setAttribute('d', d);
+      $('linkLine').setAttribute('stroke-dashoffset', -now * 60 * WOBBLE);
+      const rr = S.t.r + 4 * WOBBLE * Math.sin(now * 4);
+      ['linkRing','linkRing2'].forEach((id, k) => { const r = $(id); r.setAttribute('cx', S.t.x); r.setAttribute('cy', S.t.y); r.setAttribute('r', rr + (k ? 7 : 0)); });
+    }
+
+    // 矢印でさす
+    const arrowOn = explaining && opt.link === 'arrow';
+    $('arrow').setAttribute('opacity', arrowOn ? 1 : 0);
+    if (arrowOn) {
+      const bob = 10 * WOBBLE * Math.abs(Math.sin(now * 4));
+      $('arrow').setAttribute('transform', `translate(${S.t.x} ${S.t.y - S.t.r - 4 - bob})`);
+      $('arrowChipText').textContent = S.t.label;
+      const wChip = 40 + S.t.label.length * 27;
+      $('arrowChipBg').setAttribute('x', -wChip / 2); $('arrowChipBg').setAttribute('width', wChip);
+    }
+
+    // セリフ（1文字ずつ。説明が全部出たら「握って次へ」）
+    const vis = revealed ? 1e9 : Math.floor((now - lineAt) * CPS);
+    $('lineText').innerHTML = rich(S.line, vis);
+    const waiting = explaining && fullyShown();
+    $('more').setAttribute('opacity', waiting && Math.floor(now * 2.4) % 2 === 0 ? 1 : 0);
+    $('hint').setAttribute('opacity', waiting ? 1 : 0);
+
+    // 閉じたあと少しプレイしたら、次の説明
+    if (!explaining && now - playAt > PLAY_SECONDS) openStep(step + 1);
+
+    requestAnimationFrame(frame);
+  }
+
+  renderLesson(); renderButtons();
+  requestAnimationFrame(frame);
+})();
+</script>

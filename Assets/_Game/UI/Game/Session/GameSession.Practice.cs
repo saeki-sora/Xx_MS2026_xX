@@ -8,7 +8,7 @@ using UnityEngine;
 namespace MS2026.UI.Game
 {
     // あそびかた（2026-10-29、ユーザー決定: 「握って練習」＋「読み込み中のヒント」。設定は Assets/HowToPlay/Resources/HowToPlaySettings）。
-    // ・ホスト: ステージ抽選の後、段階を Practice にする。全員が3つの課題を終えたら（または時間切れで）少し待ち、幕で隠してゲームへ進む。
+    // ・ホスト: ステージ抽選の後、段階を Practice にする。全員が3つの課題を終えたら（時間制限を付けたときは時間切れでも）少し待ち、幕で隠してゲームへ進む。
     // ・全員: Practice の間は自分の握力（このPCのセンサー＝番号0）で練習を動かし、参加側はホストへ送る。ホストは全員分をまとめて配る。
     //   画面と音は各PCが自分で出す（PracticeView）。
     // ・ゲームへの幕が覆いきったら、歯みがきタイムのヒント（LoadingTipView）を出し、最低秒数たつまで幕を上げない。
@@ -137,7 +137,7 @@ namespace MS2026.UI.Game
 
             _practiceTrainer.Tick(gripping, grip, dt, HowToPlay.rules);
             var seat = LocalSeat;
-            _practice.SetSeat(seat, _practiceTrainer.Grip01, _practiceTrainer.Heat01, _practiceTrainer.Gripping, _practiceTrainer.Overheated, _practiceTrainer.Step);
+            _practice.SetSeat(seat, _practiceTrainer.Grip01, _practiceTrainer.Heat01, _practiceTrainer.Gripping, _practiceTrainer.Overheated, _practiceTrainer.Step, PracticeTrainer.Explaining, PracticeTrainer.HoldFire);
             _practice.Tick(dt);
 
             if (now < _practiceNextSend)
@@ -176,7 +176,7 @@ namespace MS2026.UI.Game
 
         private static bool SamePracticeInput(PracticeBoard.Seat a, PracticeBoard.Seat b)
         {
-            return a.grip == b.grip && a.heat == b.heat && a.gripping == b.gripping && a.overheated == b.overheated && a.step == b.step;
+            return a.grip == b.grip && a.heat == b.heat && a.gripping == b.gripping && a.overheated == b.overheated && a.step == b.step && a.listening == b.listening && a.holdFire == b.holdFire;
         }
 
         // ───────── 届いたメッセージ ─────────
@@ -195,7 +195,7 @@ namespace MS2026.UI.Game
                 return;
             }
 
-            _practice.SetSeat(seat, input.Grip01, input.Heat01, input.gripping, input.overheated, input.step);
+            _practice.SetSeat(seat, input.Grip01, input.Heat01, input.gripping, input.overheated, input.step, input.listening, input.holdFire);
         }
 
         private void HandlePracticeState(ulong sender, FastBufferReader reader)

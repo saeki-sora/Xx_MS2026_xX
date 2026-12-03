@@ -11,9 +11,9 @@ namespace MS2026.HowToPlay
     public sealed class PracticeSceneTuning
     {
         [Header("砲台（熱）")]
-        [Tooltip("思いきり握ってから、オーバーヒートするまでの秒数（0 = 本番のまま）。短くすると研修2がすぐ体験できる。")]
+        [Tooltip("思いきり握ってから、オーバーヒートするまでの秒数（0 = 本番のまま）。短くすると研修2がすぐ体験できる（2026-12-03 ユーザーの希望で 5 → 3.5）。")]
         [Min(0f)]
-        public float secondsToOverheat = 5f;
+        public float secondsToOverheat = 3.5f;
 
         [Tooltip("熱がいっぱいの状態から、手を離して熱が 0 に戻るまでの秒数（0 = 本番のまま）。短くすると冷めるのが早い。")]
         [Min(0f)]

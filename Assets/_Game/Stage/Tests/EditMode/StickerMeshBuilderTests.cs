@@ -23,18 +23,18 @@ namespace MS2026.Stage.Tests.EditMode
         }
 
         [Test]
-        public void Build_TwoStickers_Makes50VerticesAnd64Triangles()
+        public void Build_TwoStickers_MakesTwoGridsOfVerticesAndTriangles()
         {
             var lib = Library(("a", StickerStyle.Holo, 2));
             var mesh = NewMesh();
             StickerMeshBuilder.Build(mesh, new[] { FlatPlacement("a", Vector3.zero), FlatPlacement("a", Vector3.right * 3) }, lib);
-            Assert.AreEqual(50, mesh.vertexCount);
-            Assert.AreEqual(64 * 3, mesh.triangles.Length);
+            Assert.AreEqual(2 * StickerMeshBuilder.VerticesPerSticker, mesh.vertexCount);
+            Assert.AreEqual(2 * StickerMeshBuilder.TrianglesPerSticker * 3, mesh.triangles.Length);
             var uv0 = new List<Vector4>();
             mesh.GetUVs(0, uv0);
             Assert.AreEqual(2f, uv0[0].z);
             Assert.AreEqual((float)StickerStyle.Holo, uv0[0].w);
-            Assert.AreEqual(new Vector4(1f, 1f, 2f, 1f), uv0[24]);
+            Assert.AreEqual(new Vector4(1f, 1f, 2f, 1f), uv0[StickerMeshBuilder.VerticesPerSticker - 1]);
         }
 
         [Test]
@@ -58,13 +58,14 @@ namespace MS2026.Stage.Tests.EditMode
             var c = new Vector3(5, 0, 0);
             StickerMeshBuilder.Build(mesh, new[] { FlatPlacement("gone", c), FlatPlacement("a", Vector3.zero) }, Library(("a", StickerStyle.Paper, 0)));
             var v = mesh.vertices;
-            Assert.AreEqual(50, v.Length);
-            for (var i = 0; i < 25; i++)
+            const int n = StickerMeshBuilder.VerticesPerSticker;
+            Assert.AreEqual(2 * n, v.Length);
+            for (var i = 0; i < n; i++)
             {
                 Assert.AreEqual(c, v[i]);
             }
 
-            Assert.AreNotEqual(v[25], v[49]);
+            Assert.AreNotEqual(v[n], v[2 * n - 1]);
         }
 
         [Test]
@@ -78,7 +79,7 @@ namespace MS2026.Stage.Tests.EditMode
             heat.Pulse(0, 1f, new StickerHeatRates(1, 1, 0.5f, 1, 0.8f, 0.2f));
             var uv1 = new List<Vector4>();
             StickerMeshBuilder.WriteHeat(uv1, new[] { p }, lib, heat);
-            Assert.AreEqual(25, uv1.Count);
+            Assert.AreEqual(StickerMeshBuilder.VerticesPerSticker, uv1.Count);
             Assert.AreEqual(new Vector4(0.8f, 0.2f, 0.7f, 0f), uv1[0]);
         }
 

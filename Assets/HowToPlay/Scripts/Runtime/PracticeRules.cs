@@ -33,6 +33,11 @@ namespace MS2026.HowToPlay
         [Range(0.05f, 1f)]
         public float firstGripThreshold = 0.25f;
 
+        [Tooltip("「握る」: この秒数握り続けたらできた（0 = 握った瞬間。2026-12-03 ユーザーの希望で 1.5。一瞬すぎて分からないため）。" +
+                 "途中で離すと、離していた時間の2倍の速さで進みが戻る。進みは右の課題の輪に出る。")]
+        [Min(0f)]
+        public float gripSeconds = 1.5f;
+
         [Tooltip("「握り続けて敵を倒す」: 練習のシーン（本物の敵）では、この数の敵を倒したらできた。")]
         [Min(1)]
         public int lesson1Kills = 3;
@@ -44,7 +49,7 @@ namespace MS2026.HowToPlay
         [Header("研修2 オーバーヒートに注意")]
         [Tooltip("研修2の「握り続けてオーバーヒート」の間だけ、熱は最低でも毎秒この量たまる（握る力が弱い人でも数秒でオーバーヒートを体験できる）。")]
         [Min(0f)]
-        public float overheatStepMinGainPerSecond = 0.32f;
+        public float overheatStepMinGainPerSecond = 0.45f; // 2026-12-03: 0.32（約3.1秒）→ 0.45（約2.2秒）。練習のシーンの secondsToOverheat と同じ割合で短く
 
         [Tooltip("「離して冷ます」: 手を離して熱がこの割合以下まで下がったらできた。")]
         [Range(0f, 1f)]

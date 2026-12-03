@@ -19,6 +19,12 @@ namespace MS2026.HowToPlay
             public bool overheated;
             public PracticeStep step;
 
+            /// <summary>説明の吹き出しを読んでいる間（握っても撃てない。ホストが本物の砲台を止めるのに使う・2026-12-03）。</summary>
+            public bool listening;
+
+            /// <summary>撃つのだけ止める間（スキルの説明を閉じた手を離すまで。砲台は止めない・2026-12-03）。</summary>
+            public bool holdFire;
+
             public float Grip01 => grip / 255f;
             public float Heat01 => heat / 255f;
             public bool IsDone => step == PracticeStep.Done;
@@ -94,7 +100,7 @@ namespace MS2026.HowToPlay
         }
 
         /// <summary>その席の様子を入れる（課題は戻さない。終わった後は全員「できた」のまま）。</summary>
-        public void SetSeat(int seat, float grip01, float heat01, bool gripping, bool overheated, PracticeStep step)
+        public void SetSeat(int seat, float grip01, float heat01, bool gripping, bool overheated, PracticeStep step, bool listening = false, bool holdFire = false)
         {
             if (!IsValid(seat))
             {
@@ -107,13 +113,15 @@ namespace MS2026.HowToPlay
             next.heat = ToByte(heat01);
             next.gripping = gripping;
             next.overheated = overheated;
+            next.listening = listening && !finished;
+            next.holdFire = holdFire && !finished;
             next.step = step > current.step ? step : current.step;
             if (finished && next.present)
             {
                 next.step = PracticeStep.Done;
             }
 
-            if (next.grip != current.grip || next.heat != current.heat || next.gripping != current.gripping || next.overheated != current.overheated || next.step != current.step)
+            if (next.grip != current.grip || next.heat != current.heat || next.gripping != current.gripping || next.overheated != current.overheated || next.step != current.step || next.listening != current.listening || next.holdFire != current.holdFire)
             {
                 seats[seat] = next;
                 Touch();
@@ -147,6 +155,8 @@ namespace MS2026.HowToPlay
             finished = true;
             for (var i = 0; i < SeatCount; i++)
             {
+                seats[i].listening = false;
+                seats[i].holdFire = false;
                 if (seats[i].present)
                 {
                     seats[i].step = PracticeStep.Done;

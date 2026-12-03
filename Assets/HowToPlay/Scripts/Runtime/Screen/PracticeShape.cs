@@ -31,11 +31,26 @@ namespace MS2026.HowToPlay
         private readonly List<FillPart> _fills = new List<FillPart>();
         private readonly List<StrokePart> _strokes = new List<StrokePart>();
         private readonly List<int> _order = new List<int>();
+        private readonly List<RingPart> _rings = new List<RingPart>();
+
+        // 輪（ドーナツ形）の番号は、この数から先（塗り = 0 から、線 = -1 から下）。
+        private const int RingId = 1 << 20;
+
+        private struct RingPart
+        {
+            public Vector2 Center;
+            public float Inner;
+            public float Outer;
+            public Color32 InnerColor;
+            public Color32 OuterColor;
+            public int Segments;
+        }
 
         public void Clear()
         {
             _fills.Clear();
             _strokes.Clear();
+            _rings.Clear();
             _order.Clear();
             SetVerticesDirty();
         }
@@ -66,6 +81,22 @@ namespace MS2026.HowToPlay
             SetVerticesDirty();
         }
 
+        /// <summary>
+        /// 輪（ドーナツ形）を塗る。内側の色 → 外側の色のグラデーション。inner = 0 なら丸。
+        /// 説明のスポットライトの暗い幕（真ん中だけ穴があく）に使う（2026-12-03）。
+        /// </summary>
+        public void Ring(Vector2 center, float inner, float outer, Color innerColor, Color outerColor, int segments = 64)
+        {
+            if (outer <= inner || segments < 3)
+            {
+                return;
+            }
+
+            _order.Add(RingId + _rings.Count);
+            _rings.Add(new RingPart { Center = center, Inner = Mathf.Max(0f, inner), Outer = outer, InnerColor = innerColor, OuterColor = outerColor, Segments = segments });
+            SetVerticesDirty();
+        }
+
         /// <summary>塗ってから線で囲む。</summary>
         public void FillStroke(IList<Vector2> points, Color fill, Color line, float width, Color? fill2 = null, bool vertical = true)
         {
@@ -78,7 +109,11 @@ namespace MS2026.HowToPlay
             vh.Clear();
             foreach (var id in _order)
             {
-                if (id >= 0)
+                if (id >= RingId)
+                {
+                    AddRing(vh, _rings[id - RingId]);
+                }
+                else if (id >= 0)
                 {
                     AddFill(vh, _fills[id]);
                 }
@@ -86,6 +121,29 @@ namespace MS2026.HowToPlay
                 {
                     AddStroke(vh, _strokes[-1 - id]);
                 }
+            }
+        }
+
+        // ───────── 輪 ─────────
+
+        private static void AddRing(VertexHelper vh, RingPart part)
+        {
+            var start = vh.currentVertCount;
+            for (var i = 0; i <= part.Segments; i++)
+            {
+                var a = i * Mathf.PI * 2f / part.Segments;
+                var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var pi = part.Center + (d * part.Inner);
+                var po = part.Center + (d * part.Outer);
+                vh.AddVert(new Vector3(pi.x, pi.y), part.InnerColor, Vector4.zero);
+                vh.AddVert(new Vector3(po.x, po.y), part.OuterColor, Vector4.zero);
+            }
+
+            for (var i = 0; i < part.Segments; i++)
+            {
+                var a = start + (i * 2);
+                vh.AddTriangle(a, a + 1, a + 3);
+                vh.AddTriangle(a, a + 3, a + 2);
             }
         }
 

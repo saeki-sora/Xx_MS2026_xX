@@ -5,9 +5,9 @@ using UnityEngine.Rendering;
 namespace MS2026.Stage
 {
     /// <summary>
-    /// 貼ったシールを1つのメッシュにまとめる（1枚 = 5×5 頂点の格子 = 32 三角形。頂点の並びは placement の順）。
+    /// 貼ったシールを1つのメッシュにまとめる（1枚 = GridSide×GridSide 頂点の格子。頂点の並びは placement の順）。
     /// UV0 = (u, v, 配列の何枚目, 見え方)、UV1 = (光り, 焦げ, ばらつき, 白いふち)。
-    /// 絵柄が見つからないシールは 25 頂点を中心に集めて見えなくする（番号はずらさない）。
+    /// 絵柄が見つからないシール（格子の数が合わない古いシールも）は全部の頂点を中心に集めて見えなくする（番号はずらさない）。
     /// </summary>
     public static class StickerMeshBuilder
     {
