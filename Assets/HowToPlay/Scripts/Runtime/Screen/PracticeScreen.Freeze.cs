@@ -73,6 +73,7 @@ namespace MS2026.HowToPlay
                     }
 
                     _freeze = FreezeState.Frozen;
+                    FortressEffectPlayer.PlaySound(_settings.onFreeze, Vector3.zero, _local);
                     break;
             }
         }
@@ -128,6 +129,11 @@ namespace MS2026.HowToPlay
             if (_freezeImage != null)
             {
                 _freezeImage.enabled = false;
+            }
+
+            if (_freeze == FreezeState.Frozen)
+            {
+                FortressEffectPlayer.PlaySound(_settings.onUnfreeze, Vector3.zero, _local);
             }
 
             _freeze = FreezeState.Live;

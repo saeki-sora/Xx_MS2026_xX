@@ -1,3 +1,4 @@
+using MS2026.Fortress;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -73,6 +74,7 @@ namespace MS2026.HowToPlay
                     _holePos = target;
                     _holeR = radius + 420f;
                     _holeShown = true;
+                    FortressEffectPlayer.PlaySound(_settings.onFocus, Vector3.zero, _local);
                 }
 
                 var rate = Mathf.Min(1f, Time.unscaledDeltaTime * 10f);

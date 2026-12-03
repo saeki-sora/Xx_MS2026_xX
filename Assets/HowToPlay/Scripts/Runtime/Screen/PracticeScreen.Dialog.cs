@@ -1,3 +1,4 @@
+using MS2026.Fortress;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -96,6 +97,15 @@ namespace MS2026.HowToPlay
         }
 
         /// <summary>その課題の説明（キャラのセリフがあればそれ）。</summary>
+        // セリフが変わったときの音（自分のキャラが話す。サウンドスタジオ A2）。空のセリフでは鳴らさない。
+        private void PlayLineSound(string line)
+        {
+            if (!string.IsNullOrEmpty(line))
+            {
+                FortressEffectPlayer.PlaySound(_settings.onLine, Vector3.zero, _local);
+            }
+        }
+
         private string StepLine(PracticeStep step)
         {
             var look = _seats[_local].Look;
@@ -302,6 +312,7 @@ namespace MS2026.HowToPlay
                     _lineWrapped = WrapLine(_explaining);
                     _lineStart = _time;
                     _mood = Mood.Normal;
+                    PlayLineSound(_explaining);
                 }
             }
             else
@@ -319,6 +330,7 @@ namespace MS2026.HowToPlay
                         _lineWrapped = WrapLine(wanted);
                         _lineStart = _time;
                         _mood = wantedMood;
+                        PlayLineSound(wanted);
                     }
                 }
             }

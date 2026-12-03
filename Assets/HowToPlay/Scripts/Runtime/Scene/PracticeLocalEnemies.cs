@@ -49,6 +49,9 @@ namespace MS2026.HowToPlay
         /// <summary>自分が倒した数（練習のシーンを読み込んでから）。</summary>
         public int Kills { get; private set; }
 
+        /// <summary>練習の敵が倒れたとき（持ち主の席）。研修の画面が音を鳴らすのに使う（サウンドスタジオ A6）。</summary>
+        public static event System.Action<int> Killed;
+
         public void Setup(EnemyTypeDefinition type, PracticeSceneTuning tuning, Vector3 core)
         {
             _type = type;
@@ -260,6 +263,7 @@ namespace MS2026.HowToPlay
             e.GoneAt = _time;
             e.Killed = true;
             Kills++;
+            Killed?.Invoke(owner);
             var director = KillFxDirector.Instance;
             if (director != null)
             {

@@ -44,6 +44,8 @@ namespace MS2026.HowToPlay
         private readonly SeatInfo[] _seats = new SeatInfo[PracticeBoard.SeatCount];
         private readonly PracticeStep[] _lastSteps = new PracticeStep[PracticeBoard.SeatCount];
         private bool _lastOverheated;
+        private int _lastWarnSecond = -1;
+        private bool _bgmSwitched;
 
         private CanvasGroup _group;
         private RectTransform _root;
@@ -135,6 +137,17 @@ namespace MS2026.HowToPlay
 
         private void OnDestroy()
         {
+            PracticeLocalEnemies.Killed -= OnPracticeKilled;
+            if (_bgmSwitched)
+            {
+                // 研修の BGM から、試合の BGM（係があれば）に戻す。
+                var bgm = FindFirstObjectByType<FortressBgmPlayer>();
+                if (bgm != null && bgm.isActiveAndEnabled)
+                {
+                    bgm.Play();
+                }
+            }
+
             PracticeTrainer.Explaining = false; // 消えたら説明は終わり（撃てなくなったままにしない）
             PracticeTrainer.HoldFire = false;
             EndFreeze();
@@ -160,6 +173,15 @@ namespace MS2026.HowToPlay
             {
                 _seats[i] = MakeSeat(i);
                 _lastSteps[i] = board.seats[i].step;
+            }
+
+            // 研修の画面の音（サウンドスタジオ A1・A6・A8）。
+            FortressEffectPlayer.PlaySound(settings.onScreenShown, Vector3.zero);
+            PracticeLocalEnemies.Killed += OnPracticeKilled;
+            if (settings.practiceBgm.IsValid)
+            {
+                FortressAudioMix.PlayBgm(settings.practiceBgm);
+                _bgmSwitched = true;
             }
 
             var canvasGo = new GameObject("Canvas", typeof(RectTransform));
@@ -292,6 +314,11 @@ namespace MS2026.HowToPlay
                 if (step > _lastSteps[i])
                 {
                     OnStepChanged(i, _lastSteps[i], step);
+                    if (i != _local && !_board.finished)
+                    {
+                        FortressEffectPlayer.PlaySound(_settings.onOtherProgress, Vector3.zero);
+                    }
+
                     if (i == _local && !_board.finished)
                     {
                         FortressEffectPlayer.PlaySound(step == PracticeStep.Done ? _settings.onLocalDone : _settings.onStepDone, Vector3.zero);
@@ -308,6 +335,20 @@ namespace MS2026.HowToPlay
             }
 
             _lastOverheated = overheated;
+
+            // 残り時間が少ないとき、1秒ごと（A7）。
+            var second = Mathf.CeilToInt(_board.remaining);
+            if (_board.HasTimeLimit && !_board.finished && second > 0 && second <= _settings.timeWarningSeconds && second != _lastWarnSecond)
+            {
+                FortressEffectPlayer.PlaySound(_settings.onTimeWarning, Vector3.zero);
+            }
+
+            _lastWarnSecond = second;
+        }
+
+        private void OnPracticeKilled(int owner)
+        {
+            FortressEffectPlayer.PlaySound(_settings != null ? _settings.onPracticeKill : null, Vector3.zero, owner);
         }
 
         // ───────── 自分の様子（係があれば係から、無ければ届いた値から） ─────────

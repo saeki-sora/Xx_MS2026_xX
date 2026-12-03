@@ -66,6 +66,37 @@ namespace MS2026.HowToPlay
         [Tooltip("練習が終わってゲームへ進むとき。")]
         public FortressEffect onFinished = new FortressEffect { tintWithPlayerColor = false };
 
+        [Header("新人研修の画面の音（サウンドスタジオ。新しい研修の画面だけで鳴る）")]
+        [Tooltip("研修の画面が出た瞬間（A1）。")]
+        public FortressEffect onScreenShown = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("自分のキャラの吹き出しのセリフが変わった瞬間（A2）。文字送りの音ではなく、セリフ1つに1回。")]
+        public FortressEffect onLine = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("ほかの人の研修が1段進んだ瞬間（社員証にハンコが押されるとき。A3）。")]
+        public FortressEffect onOtherProgress = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("画面が止まって、説明が出た瞬間（A4）。")]
+        public FortressEffect onFreeze = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("止まっていた画面が、また動き出した瞬間（A4）。")]
+        public FortressEffect onUnfreeze = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("注目の輪（点線の丸）が出はじめた瞬間（A5）。")]
+        public FortressEffect onFocus = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("練習の敵を倒した瞬間（A6）。練習の敵にも本番の「やられ」の演出が付くので、試合の「敵をやっつけた」の音と重なって鳴る。")]
+        public FortressEffect onPracticeKill = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("研修の残り時間が少ないとき、下の秒数から1秒ごと（A7）。")]
+        public FortressEffect onTimeWarning = new FortressEffect { tintWithPlayerColor = false };
+
+        [Min(0f), Tooltip("「残り時間が少ない」を鳴らしはじめる残りの秒数。")]
+        public float timeWarningSeconds = 5f;
+
+        [Tooltip("研修の BGM（A8）。研修の画面が出たら切り替え、終わったら試合の BGM（係があれば）に戻す。空なら切り替えない。")]
+        public DDrive.Foundation.Identity.AssetId<DDrive.Runtime.Audio.BgmMarker> practiceBgm;
+
         [Header("読み込み中のヒント（ゲームへの幕の上）")]
         [Tooltip("OFF にするとヒントを出さず、読み込みが終わればすぐ幕を上げる。")]
         public bool tipEnabled = true;
