@@ -158,6 +158,7 @@ namespace MS2026.Stage.EditorTools
                 propRenderer.CollectRenderers();
             }
             RebuildFootprint(prop);
+            StagePropAnimationSetup.RefitAfterModelChange(prop);
         }
 
         /// <summary>見た目のモデルが Visual の外にあるか（動かす・揺れ・透け・焦げが見た目に効かない状態）。</summary>
@@ -206,6 +207,7 @@ namespace MS2026.Stage.EditorTools
             }
 
             RebuildFootprint(prop);
+            StagePropAnimationSetup.RefitAfterModelChange(prop);
         }
 
         /// <summary>根元（揺れの支点・回転の中心）を、見た目の真下の床へ移す。子の見た目の位置は変わらない。</summary>

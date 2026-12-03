@@ -71,6 +71,12 @@ namespace MS2026.Stage.EditorTools
         public GameObject SourceAsset;
         public readonly List<StageImportNode> Nodes = new List<StageImportNode>();
 
+        /// <summary>
+        /// 「中の物を別々にする」がONでも、骨で動くモデル（SkinnedMeshRenderer 入り）なので分けずに1つで取り込むか。
+        /// 分けると形だけがコピーされて骨が置いていかれ、アニメで動かなくなるため（2026-12-03 クラゲ）。
+        /// </summary>
+        public bool KeptWholeBecauseRigged;
+
         /// <summary>取り込む物全体（目印を除く）の範囲。中心合わせに使う。</summary>
         public Bounds TotalBounds;
 

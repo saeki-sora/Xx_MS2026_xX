@@ -15,6 +15,7 @@ namespace MS2026.Stage.EditorTools
             new PropRoleSection(),
             new PropFootprintSection(),
             new PropLookSection(),
+            new PropAnimationSection(),
             new PropStickerSection(),
             new PropModelSection()
         };

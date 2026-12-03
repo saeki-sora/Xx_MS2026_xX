@@ -64,6 +64,8 @@ namespace MS2026.Stage.EditorTools
                 return false;
             }
 
+            // アニメの試し再生中の姿勢を書き込まないよう、先に止めて元の姿勢に戻す。
+            StagePropAnimationPreview.Stop();
             PrefabUtility.ApplyPrefabInstance(root.instance, InteractionMode.UserAction);
             return true;
         }

@@ -28,6 +28,7 @@ namespace MS2026.Stage.EditorTools
         private VisualElement _sizeNote;
         private Label _sizeText;
         private ImportPlanTable _table;
+        private VisualElement _riggedNote;
         private Button _importButton;
         private VisualElement _resultCard;
         private PopupField<string> _fitTarget;
@@ -63,6 +64,9 @@ namespace MS2026.Stage.EditorTools
             _body.Add(BuildOptions());
 
             _body.Add(StudioUi.Section("中身（取り込む物と役割）", "名前から役割を推測しています。行ごとに直せます。"));
+            _riggedNote = StudioUi.Note("骨で動くモデル（クラゲなど）なので、「中の物を別々にする」がONでも分けずに1つで取り込みます。分けると骨が置いていかれて、アニメで動かなくなるためです。", NoteKind.Info);
+            _riggedNote.style.display = DisplayStyle.None;
+            _body.Add(_riggedNote);
             _table = new ImportPlanTable();
             _body.Add(_table);
 
@@ -184,6 +188,8 @@ namespace MS2026.Stage.EditorTools
                     }
                 }
             }
+
+            _riggedNote.style.display = _plan != null && _plan.KeptWholeBecauseRigged ? DisplayStyle.Flex : DisplayStyle.None;
 
             _importButton.text = count > 0 ? $"取り込む（{count}個）" : "取り込む";
             _importButton.SetEnabled(_plan != null && count > 0);

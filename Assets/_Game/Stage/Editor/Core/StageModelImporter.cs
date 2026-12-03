@@ -74,7 +74,10 @@ namespace MS2026.Stage.EditorTools
                 plan.Nodes.Add(node);
             }
 
-            if (options.splitChildren && root.childCount > 0)
+            // 骨で動くモデルは分けない（形と骨が別々の子にあるので、分けると骨が取り込まれずアニメで動かない）。
+            var rigged = root.GetComponentInChildren<SkinnedMeshRenderer>(true) != null;
+            plan.KeptWholeBecauseRigged = options.splitChildren && rigged && root.childCount > 0;
+            if (options.splitChildren && root.childCount > 0 && !rigged)
             {
                 var splitRoot = UnwrapGroups(root);
                 foreach (Transform child in splitRoot)
@@ -137,6 +140,12 @@ namespace MS2026.Stage.EditorTools
                     StripMarkers(instance.transform);
 
                     var prop = StagePropComposer.CreateFromModel(container, node.Name, instance, node.Role, plan.SourceAsset, node.Path);
+
+                    // アニメ入りのモデルは、取り込んだ時点でアニメ再生を付ける（要らなければ「動き」で外せる）。
+                    if (string.IsNullOrEmpty(node.Path) && StagePropAnimationSetup.FindClips(prop).Count > 0)
+                    {
+                        StagePropAnimationSetup.Enable(prop);
+                    }
                     if (options.convertMaterials)
                     {
                         StageMaterialConverter.Convert(prop, folder);
