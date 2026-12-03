@@ -56,6 +56,46 @@ namespace MS2026.Fortress
         [Tooltip("結果画面からタイトルへ戻る瞬間（握り続けた・時間がたった。サウンドスタジオ N16）。戻すきっかけになったPCで鳴る。")]
         public FortressEffect onReturnToTitle = new FortressEffect { tintWithPlayerColor = false };
 
+        [Header("新しいリザルトの演出の音（サウンドスタジオ。新しいリザルトが ON の試合だけ。各PCで鳴らす）")]
+        [Tooltip("クリアの演出: 泡が画面を埋めはじめた瞬間（2.9 秒）。")]
+        public FortressEffect onClearFoamStart = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("クリアの演出: 画面が泡で埋まった瞬間（4.7 秒）。")]
+        public FortressEffect onClearCovered = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("クリアの演出: CLEAR の文字が出はじめた瞬間（5.5 秒）。")]
+        public FortressEffect onClearTitle = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("クリアの演出: ノイズでリザルトへ切り替わりはじめた瞬間（9.3 秒）。")]
+        public FortressEffect onClearNoise = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("ゲームオーバーの演出: 紫の画面切り替えが始まった瞬間（決着から 2.3 秒）。")]
+        public FortressEffect onGameOverWipe = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("ゲームオーバーの演出: 覆いが開いて、リザルトが見えた瞬間。")]
+        public FortressEffect onGameOverReveal = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("リザルト画面: GAME OVER のバナーが出た瞬間（ゲームオーバーのときだけ）。")]
+        public FortressEffect onResultBanner = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("リザルト画面: コアの体力ゲージが減りはじめた瞬間（ゲームオーバーのときだけ）。")]
+        public FortressEffect onGaugeDrain = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("リザルト画面: コアがすべって、プレイヤーの札が出てくる瞬間（クリアは演出の終わりで鳴る）。")]
+        public FortressEffect onCoreSlide = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("リザルト画面: 順位の札が1枚開くたび（下の順位から。1位は下の欄）。")]
+        public FortressEffect onRankReveal = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("リザルト画面: 最後に1位の札が開いた瞬間。空なら、上の「順位の札」の音を鳴らす。")]
+        public FortressEffect onTopRankReveal = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("リザルト画面: 「握って次へ」（タイトルへ戻れる）が出た瞬間（8.7 秒）。")]
+        public FortressEffect onNextReady = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("リザルト画面: 握りはじめて、タイトルへ戻るゲージがたまりはじめた瞬間。")]
+        public FortressEffect onHoldStart = new FortressEffect { tintWithPlayerColor = false };
+
         [Header("結果画面の BGM（サウンドスタジオ N20。空なら試合の BGM のまま）")]
         [Tooltip("クリアしたときの結果画面の BGM。試合が終わった瞬間に切り替える。")]
         public AssetId<BgmMarker> clearBgm;

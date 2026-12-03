@@ -201,6 +201,9 @@ namespace MS2026.UI.Game
             _frame.offsetMin = _frame.offsetMax = Vector2.zero;
         }
 
+        /// <summary>順位の札の数（サウンドスタジオが、札が開く音の数に使う）。</summary>
+        public int RowCount => _rowMasks.Count;
+
         public void Render(float elapsed, float hold, float autoLeft)
         {
             // CLEARの入りは専用演出で完了している。最終状態のコアと結果パネルから表示する。

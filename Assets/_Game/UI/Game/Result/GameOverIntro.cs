@@ -12,7 +12,7 @@ namespace MS2026.UI.Game
     internal sealed class GameOverIntro : MonoBehaviour
     {
         private const float ZoomSeconds = 0.6f;
-        private const float DecisionSeconds = 2.3f;
+        internal const float DecisionSeconds = 2.3f;
         private const float FrameRate = 30f;
         private FortressCameraRig _rig;
         private Camera _camera;

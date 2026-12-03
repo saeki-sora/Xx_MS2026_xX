@@ -41,6 +41,14 @@ namespace MS2026.UI.Game
         private GameOverResultView _gameOverView;
         private bool _shuttingDown;
 
+        // 新しいリザルトの音（サウンドスタジオ。欄は FortressMatchRules）。前のフレームの時刻から今の時刻までに来た音を鳴らす。
+        private readonly System.Collections.Generic.List<ResultCue> _cues = new System.Collections.Generic.List<ResultCue>();
+        private float _introStartedAt;
+        private float _introLast;
+        private float _viewLast;
+        private bool _wipePlayed;
+        private bool _holdWasZero = true;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
@@ -150,11 +158,13 @@ namespace MS2026.UI.Game
                 _showing = false;
                 UiRoot.Active?.Close(HudScreenId);
                 _intro = GameOverIntro.Begin(transform, OpenResult, result.coreHealth01 <= 0f);
+                StartIntroCues();
                 return;
             }
             _showing = false;
             UiRoot.Active?.Close(HudScreenId);
             _clearIntro = ClearMatchIntro.Begin(transform, result, OpenResult);
+            StartIntroCues();
         }
 
         private void OpenResult()
@@ -162,6 +172,13 @@ namespace MS2026.UI.Game
             if (_shuttingDown || !isActiveAndEnabled || !FortressMatch.InMatch || !FortressMatch.HasEnded) return;
             _startedAt = Time.unscaledTime;
             _showing = true;
+            _viewLast = -0.001f;
+            _holdWasZero = true;
+            if (!_clear)
+            {
+                Cue(_rules != null ? _rules.onGameOverReveal : null);
+            }
+
             var root = UiRoot.Active;
             var finalCore = _clear && _clearIntro != null ? _clearIntro.ReleaseCorePortrait() : null;
             _gameOverView = GameOverResultView.Create(transform, _result, Brightness(), finalCore);
@@ -186,6 +203,7 @@ namespace MS2026.UI.Game
             if (!_showing)
             {
                 if ((_intro != null || _clearIntro != null) && (!FortressMatch.HasEnded || !FortressMatch.InMatch)) CancelIntro();
+                TickIntroCues();
                 return;
             }
 
@@ -213,12 +231,22 @@ namespace MS2026.UI.Game
             var autoLeft = Mathf.Max(0f, AutoSeconds - Mathf.Max(0f, elapsed - panelAt));
             UiValues.Set(FortressUiKeys.ResultAutoSeconds, Mathf.Ceil(autoLeft));
             _gameOverView?.Render(elapsed, _hold, autoLeft);
+            if (sharedView)
+            {
+                TickViewCues(elapsed);
+            }
             if (_step < ResultRules.StepNext)
             {
                 return;
             }
 
             TickHold();
+            if (_hold > 0f && _holdWasZero && _useNew)
+            {
+                Cue(_rules != null ? _rules.onHoldStart : null);
+            }
+
+            _holdWasZero = _hold <= 0f;
             if (_hold >= 1f || autoLeft <= 0f)
             {
                 GoNext();
@@ -275,6 +303,73 @@ namespace MS2026.UI.Game
                     UiValues.Set(FortressUiKeys.ResultRankColor, ResultRules.RankColor(rank));
                     UiValues.Set(FortressUiKeys.ResultRankComment, ResultRules.RankComment(rank));
                     break;
+            }
+        }
+
+        private void StartIntroCues()
+        {
+            _introStartedAt = Time.unscaledTime;
+            _introLast = -0.001f;
+            _wipePlayed = false;
+        }
+
+        // 決着の演出の間の音（クリアは時間表、ゲームオーバーは紫の画面切り替え）。
+        private void TickIntroCues()
+        {
+            var now = Time.unscaledTime - _introStartedAt;
+            if (_clearIntro != null)
+            {
+                _cues.Clear();
+                ResultSoundTimeline.ClearIntroCues(_introLast, now, _cues);
+                PlayCues();
+            }
+            else if (_intro != null && !_wipePlayed && now >= GameOverIntro.DecisionSeconds)
+            {
+                _wipePlayed = true;
+                Cue(_rules != null ? _rules.onGameOverWipe : null);
+            }
+
+            _introLast = now;
+        }
+
+        // 共通のリザルト画面の音（バナー・ゲージ・コアのすべり・順位の札・握って次へ）。
+        private void TickViewCues(float elapsed)
+        {
+            _cues.Clear();
+            ResultSoundTimeline.ViewCues(_clear, _gameOverView != null ? _gameOverView.RowCount : 0, _viewLast, elapsed, _cues);
+            _viewLast = elapsed;
+            PlayCues();
+        }
+
+        private void PlayCues()
+        {
+            foreach (var cue in _cues)
+            {
+                Cue(EffectOf(cue));
+            }
+        }
+
+        private FortressEffect EffectOf(ResultCue cue)
+        {
+            if (_rules == null)
+            {
+                return null;
+            }
+
+            switch (cue)
+            {
+                case ResultCue.ClearFoamStart: return _rules.onClearFoamStart;
+                case ResultCue.ClearCovered: return _rules.onClearCovered;
+                case ResultCue.ClearTitle: return _rules.onClearTitle;
+                case ResultCue.ClearNoise: return _rules.onClearNoise;
+                case ResultCue.ResultBanner: return _rules.onResultBanner;
+                case ResultCue.GaugeDrain: return _rules.onGaugeDrain;
+                case ResultCue.CoreSlide: return _rules.onCoreSlide;
+                case ResultCue.RankReveal: return _rules.onRankReveal;
+                case ResultCue.TopRankReveal:
+                    return _rules.onTopRankReveal != null && !_rules.onTopRankReveal.IsEmpty ? _rules.onTopRankReveal : _rules.onRankReveal;
+                case ResultCue.NextReady: return _rules.onNextReady;
+                default: return null;
             }
         }
 
