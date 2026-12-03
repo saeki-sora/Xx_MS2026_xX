@@ -122,7 +122,27 @@ namespace MS2026.Stage.EditorTools
             card.Add(StudioUi.Row(
                 StudioUi.Button("通れない範囲を作り直す", () => ForEach(p => StagePropComposer.RebuildFootprint(p)), "選んでいる物すべての輪郭を作り直します。", small: true),
                 StudioUi.Button("専用シェーダーに切り替え", () => ForEach(ConvertMaterials), "選んでいる物すべてのマテリアルを専用シェーダーのコピーに替えます。", small: true)));
+            card.Add(StudioUi.Row(
+                StudioUi.Button("霞ませる", () => ForEach(p => SetAerial(p, true)), "選んでいる物すべてを空気遠近法で霞ませます（霞の色・強さは「光」ページ）。", small: true),
+                StudioUi.Button("霞ませない", () => ForEach(p => SetAerial(p, false)), "選んでいる物すべての霞を外します。", small: true)));
             return card;
+        }
+
+        /// <summary>空気遠近法で霞ませるかを変え、マテリアルを合った版に付け替える。</summary>
+        internal static void SetAerial(StageProp prop, bool on)
+        {
+            if (prop.look.aerial != on)
+            {
+                Undo.RecordObject(prop, on ? "霞ませる" : "霞ませない");
+                prop.look.aerial = on;
+                EditorUtility.SetDirty(prop);
+            }
+
+            // 霞ませるには専用シェーダーが要るので ON なら必ず切り替える。OFF は霞む版が付いている物だけ戻す（未切り替えの物は勝手に替えない）。
+            if (on || StageMaterialConverter.CountAerialMismatch(prop) > 0)
+            {
+                ConvertMaterials(prop);
+            }
         }
 
         private void SetRoleAll(StagePropRole role)
@@ -144,7 +164,8 @@ namespace MS2026.Stage.EditorTools
             _context.RecheckNow();
         }
 
-        private static void ConvertMaterials(StageProp prop)
+        /// <summary>専用シェーダーのコピーに替える（役割・影の印・霞の設定に合った版にそろえる）。</summary>
+        internal static void ConvertMaterials(StageProp prop)
         {
             var root = StageSceneService.FindRoot();
             StageMaterialConverter.Convert(prop, StageAssetFactory.FolderOf(root != null ? root.current : null));

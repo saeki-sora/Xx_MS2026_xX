@@ -71,6 +71,7 @@ namespace MS2026.Stage
                 MS2026.Fortress.KillBurstLook.Settings = null;
                 MS2026.Fortress.FoamPopLook.Settings = null;
                 Shader.SetGlobalFloat(StageShaderIds.GlossShift, 0f);
+                StageAerialSettings.ClearShaderGlobals();
                 // 背景が無くなったら画面のふちの靄も消す。
                 MS2026.Fortress.EdgeMistLook.Settings = null;
             }
@@ -111,6 +112,7 @@ namespace MS2026.Stage
             }
 
             current.lighting.ApplyShaderGlobals();
+            current.aerial.ApplyShaderGlobals();
             if (current.lighting.apply)
             {
                 current.lighting.ApplyTo(EnsureSun());

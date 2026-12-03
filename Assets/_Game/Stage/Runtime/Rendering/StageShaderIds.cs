@@ -14,6 +14,10 @@ namespace MS2026.Stage
         public static readonly int StencilRef = Shader.PropertyToID("_StencilRef");
         public static readonly int ReceiveHoles = Shader.PropertyToID("_ReceiveHoles");
 
+        /// <summary>空気遠近法で霞ませるか（マテリアルの項目名とキーワード）。ステージ背景スタジオが物ごとの設定に合わせて付け替える。</summary>
+        public const string AerialToggle = "_StageAerial";
+        public const string AerialKeyword = "_STAGE_AERIAL";
+
         // オブジェクトごと（MaterialPropertyBlock）。どれも0が「何もしない」。
         public static readonly int Fade = Shader.PropertyToID("_StageFade");
         public static readonly int NoHole = Shader.PropertyToID("_StageNoHole");
@@ -36,6 +40,11 @@ namespace MS2026.Stage
 
         /// <summary>光の集中度（StageLightingSettings）。-1〜1、0=材質のつやのまま。</summary>
         public static readonly int GlossShift = Shader.PropertyToID("_StageGlossShift");
+        /// <summary>空気遠近法（StageAerialSettings）。色 / x=強さ y=色を抜く量 z=足もと w=足もとの高さ / xy=中心 z=霞まない距離 w=霞みきる距離。</summary>
+        public static readonly int AerialColor = Shader.PropertyToID("_StageAerialColor");
+        public static readonly int AerialAmount = Shader.PropertyToID("_StageAerialAmount");
+        public static readonly int AerialDistance = Shader.PropertyToID("_StageAerialDistance");
+
         public static readonly int SilhouetteColor = Shader.PropertyToID("_FortressSilhouetteColor");
         public static readonly int SilhouetteEnabled = Shader.PropertyToID("_FortressSilhouetteEnabled");
 

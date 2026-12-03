@@ -32,6 +32,9 @@ namespace MS2026.Stage
 
         public StageLightingSettings lighting = new StageLightingSettings();
 
+        [Tooltip("空気遠近法（遠く・足もとほど霞む）の値。どの物を霞ませるかは物ごとに選ぶ。")]
+        public StageAerialSettings aerial = new StageAerialSettings();
+
         [Tooltip("このステージが始まったときに流すBGM（D-Drive）。空なら何もしない。")]
         public BgmId bgm;
 

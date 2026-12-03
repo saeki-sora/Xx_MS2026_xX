@@ -13,6 +13,20 @@ MonoBehaviour:
   m_Name: AudioCatalog
   m_EditorClassIdentifier: DDrive.Foundation::DDrive.Foundation.Registry.AssetCatalog
   entries:
+  - Id: 568406413386233278
+    Type: 1
+    Address: SE_Other_Sound
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 830934790130038943
     Type: 1
     Address: SE_Fortress_DestructRegen
@@ -167,6 +181,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 13381551521230697572
+    Type: 2
+    Address: BGM_Other_Chara
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 15534537489305070377
     Type: 2
     Address: BGM_Fortress_BattleTillDawn
@@ -184,6 +212,20 @@ MonoBehaviour:
   - Id: 16135865275358210923
     Type: 1
     Address: SE_Fortress_LaserMuzzle
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 16727519594566790126
+    Type: 2
+    Address: BGM_Other_Sound
     Flags:
       Pause: 0
       Load: 1

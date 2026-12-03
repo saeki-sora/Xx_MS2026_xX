@@ -170,6 +170,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0
   floatAmplitude: {x: 0.08, y: 0.05, z: 0}
   floatSpeed: 0.08
@@ -270,6 +273,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0.5
   floatAmplitude: {x: 0, y: 0.08, z: 0}
   floatSpeed: 0.4
@@ -633,6 +639,25 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  bgm:
+    value: 16727519594566790126
+    type: 2
+  onGripBegin:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  gripBeginThreshold: 0.1
 --- !u!4 &305972123
 Transform:
   m_ObjectHideFlags: 0
@@ -708,6 +733,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0.5
   floatAmplitude: {x: 0, y: 0.08, z: 0}
   floatSpeed: 0.4
@@ -873,6 +901,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0.6
   floatAmplitude: {x: 0, y: 0, z: 0}
   floatSpeed: 0.5
@@ -6890,6 +6921,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onEject:
     vfx:
       value: 0
@@ -6899,6 +6933,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onCovered:
     vfx:
       value: 0
@@ -6908,6 +6945,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
 --- !u!4 &1297605040
 Transform:
   m_ObjectHideFlags: 0
@@ -11904,6 +11944,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   glitchIn: 0
   floatAmplitude: {x: 0, y: 0, z: 0}
   floatSpeed: 0.5

@@ -37,6 +37,15 @@ MonoBehaviour:
     fogEnd: 60
     toneMapping: 0
     exposure: 0
+  aerial:
+    color: {r: 0.62, g: 0.68, b: 0.8, a: 1}
+    strength: 0.264
+    desaturate: 0.284
+    center: {x: 0, y: 0}
+    near: 12
+    far: 40
+    floor: 0.5
+    floorHeight: 2.5
   bgm:
     value: 0
     type: 0

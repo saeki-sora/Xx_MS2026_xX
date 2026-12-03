@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace MS2026.Stage.EditorTools
 {
-    /// <summary>見た目の反応（透け・敵の影・熱・揺れ）の設定と、Play中に試すボタン。</summary>
+    /// <summary>見た目の反応（透け・敵の影・熱・揺れ・空気遠近法の霞）の設定と、Play中に試すボタン。</summary>
     public sealed class PropLookSection : PropSection
     {
         private VisualElement _playButtons;
@@ -29,6 +29,8 @@ namespace MS2026.Stage.EditorTools
             fields.Add(Field(so, "look.wobbleStrength", "揺れの大きさ"));
             fields.Bind(so);
             Body.Add(fields);
+
+            Body.Add(BuildAerialToggle(prop));
 
             Body.Add(StudioUi.Note("「裏に隠れた敵を影で見せる」を変えたら、「モデル」の「専用シェーダーに切り替え」を押すと反映されます（マテリアルの印を付け替えるため）。", NoteKind.Info));
 
@@ -71,6 +73,34 @@ namespace MS2026.Stage.EditorTools
             {
                 heat.ReceiveLaser(point, 0.3f, 1f / 30f);
             }
+        }
+
+        /// <summary>
+        /// 「空気遠近法で霞ませる」。切り替えるとその場でマテリアルを霞む版／霞まない版に付け替える（Ctrl+Z で戻せる）。
+        /// 霞の色・強さ・距離はステージに1組なので、ここには出さない（「光」ページ）。
+        /// </summary>
+        private static VisualElement BuildAerialToggle(StageProp prop)
+        {
+            var box = new VisualElement();
+            var toggle = new Toggle("空気遠近法で霞ませる")
+            {
+                value = prop.look.aerial,
+                tooltip = "ONにすると、ステージの中心から遠い所・床に近い所ほど霞の色に霞みます。遠景の飾り向け。霞の色・強さ・距離は「光」ページの「空気遠近法」でステージに1組です。"
+            };
+            toggle.RegisterValueChangedCallback(e =>
+            {
+                if (prop != null && e.newValue != prop.look.aerial)
+                {
+                    PropDetailPanel.SetAerial(prop, e.newValue);
+                    SceneView.RepaintAll();
+                }
+            });
+
+            // Ctrl+Z やインスペクターで変わったときも表示を合わせる。
+            toggle.TrackPropertyValue(new SerializedObject(prop).FindProperty("look.aerial"), p => toggle.SetValueWithoutNotify(p.boolValue));
+            box.Add(toggle);
+            box.Add(StudioUi.Note("霞の色・強さ・距離は「光」ページの「空気遠近法」で、ステージ全体に1組です。", NoteKind.Info));
+            return box;
         }
 
         private StagePropWobble Wobble() => Prop != null && Prop.TryGetComponent<StagePropWobble>(out var w) ? w : null;

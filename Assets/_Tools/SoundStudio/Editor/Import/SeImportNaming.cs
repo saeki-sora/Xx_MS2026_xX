@@ -18,10 +18,32 @@ namespace MS2026.SoundStudio
             return SoundExtensions.Contains(ext);
         }
 
-        /// <summary>英字と数字だけの名前（単語の頭を大文字）。名前に英字が無ければ元のファイル名から作る。どちらも無ければ <c>Sound</c>。</summary>
+        private static readonly string[] BgmWords = { "bgm", "music", "theme", "loop", "song" };
+
+        /// <summary>
+        /// 「はじめに」に落とした音が BGM らしいか（窓で最初に選んでおく方。あとで変えられる）。
+        /// 名前に bgm / music / theme / loop / song があれば BGM。無ければ長さの目安: mp3・ogg は 600 KB、wav・aiff は 4 MB を超えたら BGM。
+        /// </summary>
+        public static bool GuessIsBgm(string fileName, long bytes)
+        {
+            var name = (fileName ?? string.Empty).ToLowerInvariant();
+            if (BgmWords.Any(w => name.Contains(w)))
+            {
+                return true;
+            }
+
+            var ext = Path.GetExtension(name);
+            var compressed = ext == ".mp3" || ext == ".ogg";
+            return bytes > (compressed ? 600_000L : 4_000_000L);
+        }
+
+        /// <summary>
+        /// 英字と数字だけの名前（単語の頭を大文字）。1つ目（欄の英語の名前や、打ち込んだ名前）に英字が無ければ、元のファイル名から作る。
+        /// どちらも無ければ <c>Sound</c>（日本語だけの名前は英字にできないため）。欄の名前の頭の on / while（onWaveClear など）は外す。
+        /// </summary>
         public static string SuggestName(string label, string sourceFileName)
         {
-            var name = Pascal(label);
+            var name = StripEventPrefix(Pascal(label));
             if (name.Length == 0)
             {
                 name = Pascal(Path.GetFileNameWithoutExtension(sourceFileName ?? string.Empty));
@@ -34,6 +56,40 @@ namespace MS2026.SoundStudio
 
             // 番号札の名前は数字で始められない。
             return char.IsDigit(name[0]) ? "S" + name : name;
+        }
+
+        /// <summary>もう使われている名前なら、後ろに 2・3… を付けて空いている名前にする（上書きしてしまわないように）。</summary>
+        public static string UniqueName(string name, System.Func<string, bool> isUsed)
+        {
+            if (isUsed == null || !isUsed(name))
+            {
+                return name;
+            }
+
+            for (var i = 2; i < 1000; i++)
+            {
+                var candidate = name + i;
+                if (!isUsed(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return name;
+        }
+
+        // onWaveClear → WaveClear、whileFiring → Firing（後ろが大文字のときだけ外す。Onion などはそのまま）。
+        private static string StripEventPrefix(string name)
+        {
+            foreach (var prefix in new[] { "While", "On" })
+            {
+                if (name.Length > prefix.Length && name.StartsWith(prefix, System.StringComparison.Ordinal) && char.IsUpper(name[prefix.Length]))
+                {
+                    return name.Substring(prefix.Length);
+                }
+            }
+
+            return name;
         }
 
         /// <summary>素材の置き場所: <c>&lt;root&gt;/Se/&lt;場面&gt;/&lt;名前&gt;&lt;拡張子&gt;</c>（BGM は Bgm）。</summary>

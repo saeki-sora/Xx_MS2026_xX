@@ -30,10 +30,22 @@ namespace MS2026.SoundStudio
 
             var isBgm = slot != null && slot.Kind == SoundSlotKind.Bgm;
             var page = slot?.Page ?? SoundPageId.Other;
-            var suggested = SeImportNaming.SuggestName(slot?.Label, Path.GetFileName(sourcePath));
-            SeNameDialog.Ask(suggested, SoundPageIds.SeFolder(page), name =>
+            // 名前の初めの案: 欄の英語の名前（onWaveClear → WaveClear）→ ファイル名の英字 → Sound。
+            // もうある名前なら後ろに番号を付ける（日本語のファイル名ばかりでも Sound・Sound2… と分かれ、上書きしない）。
+            var root = ImportRuleService.ResolveSourceRoot(ImportRuleService.DefaultSourceRoot);
+            var suggested = SeImportNaming.UniqueName(
+                SeImportNaming.SuggestName(slot?.FieldName, Path.GetFileName(sourcePath)),
+                n => NameUsed(root, page, n));
+            // 欄が決まっていない（「はじめに」に落とした）ときは、効果音か BGM かを窓で選ぶ。最初の選びはファイル名と大きさで推測する。
+            var chooseKind = slot == null;
+            if (chooseKind)
             {
-                var root = ImportRuleService.ResolveSourceRoot(ImportRuleService.DefaultSourceRoot);
+                isBgm = SeImportNaming.GuessIsBgm(Path.GetFileName(sourcePath), new FileInfo(sourcePath).Length);
+            }
+
+            SeNameDialog.Ask(suggested, SoundPageIds.SeFolder(page), chooseKind, isBgm, (name, chosenBgm) =>
+            {
+                isBgm = chosenBgm;
                 var target = SeImportNaming.MakeFileName(root, page, name, Path.GetExtension(sourcePath), isBgm);
                 if (File.Exists(target) && !EditorUtility.DisplayDialog("サウンドスタジオ",
                         "同じ名前の音がもうあります。\n" + target + "\n\n上書きしますか？（その音を使っている所すべてが新しい音になります）", "上書きする", "やめる"))
@@ -44,6 +56,21 @@ namespace MS2026.SoundStudio
                 Copy(sourcePath, target);
                 WaitForData(context, target, isBgm, slot, EditorApplication.timeSinceStartup + WaitSeconds);
             });
+        }
+
+        // その場面のフォルダに、この名前の音（SE でも BGM でも、どの拡張子でも）がもうあるか。
+        private static bool NameUsed(string root, SoundPageId page, string name)
+        {
+            foreach (var ext in new[] { ".wav", ".mp3", ".ogg", ".aiff", ".aif" })
+            {
+                if (File.Exists(SeImportNaming.MakeFileName(root, page, name, ext, false))
+                    || File.Exists(SeImportNaming.MakeFileName(root, page, name, ext, true)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static void Copy(string sourcePath, string target)

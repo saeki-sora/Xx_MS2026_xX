@@ -46,5 +46,8 @@ namespace MS2026.Stage
         [Tooltip("揺れの大きさの倍率。重そうな物は小さく、軽そうな物は大きく。")]
         [Range(0f, 3f)]
         public float wobbleStrength = 1f;
+
+        [Tooltip("ONなら、ステージの空気遠近法の設定で、中心から遠い所・床に近い所ほど霞の色に霞む（霞の値はステージ背景スタジオの「光」ページ）。遠景の飾り向け。")]
+        public bool aerial;
     }
 }

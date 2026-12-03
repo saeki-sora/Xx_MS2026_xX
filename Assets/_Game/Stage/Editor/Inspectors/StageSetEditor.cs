@@ -65,6 +65,19 @@ namespace MS2026.Stage.EditorTools
                 ("lighting.exposure", "画面全体の明るさ（露出）"));
             root.Add(light);
 
+            var aerial = StageInspectorUi.Folded("空気遠近法（遠く・足もとほど霞む）", "StageSet.Aerial");
+            aerial.Add(StudioUi.Note("霞ませる物は、ステージ背景スタジオの「オブジェクト」で物ごとに選びます。"));
+            StageInspectorUi.AddFields(aerial, serializedObject,
+                ("aerial.color", "霞の色"),
+                ("aerial.strength", "霞の強さ"),
+                ("aerial.desaturate", "霞むときに色を抜く量"),
+                ("aerial.center", "霞の中心（XY）"),
+                ("aerial.near", "霞まない距離（m）"),
+                ("aerial.far", "霞みきる距離（m）"),
+                ("aerial.floor", "足もとの霞の強さ"),
+                ("aerial.floorHeight", "足もとの霞が消える高さ（m）"));
+            root.Add(aerial);
+
             var motes = StageInspectorUi.Folded("空中をただよう粒（0と1の文字・泡・湯気）", "StageSet.Motes");
             StageInspectorUi.AddFields(motes, serializedObject,
                 ("ambientMotes.enabled", "粒を出す"),

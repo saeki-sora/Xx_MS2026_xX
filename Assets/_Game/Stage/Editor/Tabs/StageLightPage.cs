@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace MS2026.Stage.EditorTools
 {
-    /// <summary>光: ステージごとの太陽・まわりの明るさ・霧。値を変えるとすぐシーンに反映する。</summary>
+    /// <summary>光: ステージごとの太陽・まわりの明るさ・霧・空気遠近法の霞。値を変えるとすぐシーンに反映する。</summary>
     public sealed class StageLightPage : StagePageBase
     {
         private VisualElement _host;
@@ -17,7 +17,7 @@ namespace MS2026.Stage.EditorTools
 
         public override string Icon => "☀";
         public override string Label => "光";
-        public override string Tooltip => "ステージごとの光（太陽の向き・色、まわりの明るさ、霧）。";
+        public override string Tooltip => "ステージごとの光（太陽の向き・色、まわりの明るさ、霧、空気遠近法の霞）。";
 
         public override VisualElement Build()
         {
@@ -78,6 +78,7 @@ namespace MS2026.Stage.EditorTools
             card.TrackSerializedObjectValue(so, _ => Apply());
             LightOffNotice.Attach(card, so);
             _host.Add(card);
+            _host.Add(AerialPanel.Build(_bound, so, Apply));
             _host.Add(MaterialGlossPanel.Build(() => Context.Root));
             _host.Add(StudioUi.Note("太陽は「[Stage] Sun」という名前でステージの置き場所の下に自動で作られます。シーンに別の Directional Light があると明るすぎることがあるので、そちらは消すかOFFにしてください。", NoteKind.Info));
             _host.Add(LightCopyPanel.Build(_bound, so, Apply));

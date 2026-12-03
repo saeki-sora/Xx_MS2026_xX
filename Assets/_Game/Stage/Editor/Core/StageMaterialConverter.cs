@@ -8,7 +8,7 @@ namespace MS2026.Stage.EditorTools
     /// 背景オブジェクトのマテリアルを専用シェーダー（MS2026/Stage/Prop）のコピーに切り替える／元に戻す。
     /// 元のマテリアル（FBXの中の読み取り専用の物でも可）は変えず、ステージのフォルダの Materials/ にコピーを作る。
     /// コピーには元のマテリアルの場所を覚えさせておく（アセットの userData）ので、いつでも元に戻せる。
-    /// 床用（透け穴なし・敵の影の印なし）は別のコピーになる。
+    /// 床用（透け穴なし・敵の影の印なし）は別のコピーになる。空気遠近法で霞ませる物（StagePropLookSettings.aerial）も別のコピー（_Aerial）になる。
     /// </summary>
     public static class StageMaterialConverter
     {
@@ -28,6 +28,7 @@ namespace MS2026.Stage.EditorTools
 
             var floor = prop.role == StagePropRole.Floor;
             var mark = !floor && prop.look.showHiddenEnemies;
+            var aerial = prop.look.aerial;
             var changed = 0;
             foreach (var renderer in Renderers(prop))
             {
@@ -41,7 +42,7 @@ namespace MS2026.Stage.EditorTools
                         continue;
                     }
 
-                    var converted = GetOrCreateCopy(source, folder, shader, holes: !floor, enemyMark: mark);
+                    var converted = GetOrCreateCopy(source, materials[i], folder, shader, holes: !floor, enemyMark: mark, aerial: aerial);
                     if (converted != materials[i])
                     {
                         materials[i] = converted;
@@ -107,6 +108,24 @@ namespace MS2026.Stage.EditorTools
             return count;
         }
 
+        /// <summary>専用シェーダーのマテリアルのうち、霞ませるかどうかが物の設定（look.aerial）と合っていない数（点検用）。</summary>
+        public static int CountAerialMismatch(StageProp prop)
+        {
+            var count = 0;
+            foreach (var renderer in Renderers(prop))
+            {
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    if (material != null && material.shader != null && material.shader.name == StageShaderIds.PropShaderName && IsAerial(material) != prop.look.aerial)
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+
         /// <summary>コピーなら元のマテリアル、コピーでなければ自分自身。</summary>
         public static Material OriginalOf(Material material)
         {
@@ -139,8 +158,8 @@ namespace MS2026.Stage.EditorTools
             return loaded != null ? loaded : material;
         }
 
-        /// <summary>同じ元・同じ種類（床用か・影の印あり）のコピーが既にあればそれを使い回す。</summary>
-        private static Material FindExistingCopy(Material source, string folder, bool holes, bool enemyMark)
+        /// <summary>同じ元・同じ種類（床用か・影の印あり・霞ませるか）のコピーが既にあればそれを使い回す。</summary>
+        private static Material FindExistingCopy(Material source, string folder, bool holes, bool enemyMark, bool aerial)
         {
             foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { folder }))
             {
@@ -152,7 +171,8 @@ namespace MS2026.Stage.EditorTools
 
                 var candidateHoles = candidate.GetFloat("_StageNoHoles") < 0.5f;
                 var candidateMark = candidate.GetFloat(StageShaderIds.StencilRef) > 0.5f;
-                if (candidateHoles == holes && candidateMark == enemyMark)
+                var candidateAerial = IsAerial(candidate);
+                if (candidateHoles == holes && candidateMark == enemyMark && candidateAerial == aerial)
                 {
                     return candidate;
                 }
@@ -161,24 +181,44 @@ namespace MS2026.Stage.EditorTools
             return null;
         }
 
-        private static Material GetOrCreateCopy(Material source, string folder, Shader shader, bool holes, bool enemyMark)
+        /// <summary>このマテリアルが空気遠近法で霞む版か。</summary>
+        public static bool IsAerial(Material material)
         {
-            var suffix = holes ? (enemyMark ? "" : "_NoMark") : "_Floor";
+            return material != null && material.HasProperty(StageShaderIds.AerialToggle) && material.GetFloat(StageShaderIds.AerialToggle) > 0.5f;
+        }
+
+        /// <summary>
+        /// コピーを探す／作る。今付いているのが既に専用シェーダーのコピー（current）なら、手で変えた色・テクスチャ・つやを引き継ぐため
+        /// それを丸ごと写してから種類の印だけ替える。そうでなければ元のマテリアルから色・テクスチャを引き継ぐ。
+        /// </summary>
+        private static Material GetOrCreateCopy(Material source, Material current, string folder, Shader shader, bool holes, bool enemyMark, bool aerial)
+        {
+            var suffix = (holes ? (enemyMark ? "" : "_NoMark") : "_Floor") + (aerial ? "_Aerial" : "");
             var materialsFolder = folder + "/Materials";
             StageAssetFactory.EnsureFolder(materialsFolder);
             var path = $"{materialsFolder}/{StageAssetFactory.MakeSafeFileName(source.name)}_Stage{suffix}.mat";
 
-            var reusable = FindExistingCopy(source, materialsFolder, holes, enemyMark);
+            var reusable = FindExistingCopy(source, materialsFolder, holes, enemyMark, aerial);
             if (reusable != null)
             {
                 return reusable;
             }
 
             path = AssetDatabase.GenerateUniqueAssetPath(path);
-            var copy = new Material(shader) { name = System.IO.Path.GetFileNameWithoutExtension(path) };
-            CopyLookFrom(source, copy);
+            Material copy;
+            if (current != null && current != source && current.shader == shader)
+            {
+                copy = new Material(current) { name = System.IO.Path.GetFileNameWithoutExtension(path) };
+            }
+            else
+            {
+                copy = new Material(shader) { name = System.IO.Path.GetFileNameWithoutExtension(path) };
+                CopyLookFrom(source, copy);
+            }
+
             copy.SetFloat("_StageNoHoles", holes ? 0f : 1f);
             copy.SetFloat(StageShaderIds.StencilRef, enemyMark ? StageShaderIds.SilhouetteStencilBit : 0f);
+            copy.SetFloat(StageShaderIds.AerialToggle, aerial ? 1f : 0f);
             StagePropShaderGUI.SetupKeywords(copy);
             AssetDatabase.CreateAsset(copy, path);
 

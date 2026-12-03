@@ -5973,6 +5973,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onConfirm:
     vfx:
       value: 0
@@ -5982,6 +5985,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onCancel:
     vfx:
       value: 0
@@ -5991,6 +5997,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onRejected:
     vfx:
       value: 0
@@ -6000,6 +6009,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onAllDecided:
     vfx:
       value: 0
@@ -6009,6 +6021,57 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  bgm:
+    value: 13381551521230697572
+    type: 2
+  characterVoices:
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 1
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 1
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 1
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 1
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   view: {fileID: 1170388718}
 --- !u!4 &1170388720
 Transform:

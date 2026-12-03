@@ -121,6 +121,16 @@ namespace MS2026.Stage.EditorTools
                             "このままでも表示はされますが、透け・焦げ・光り・壊れて溶ける・敵の影が出ません。", prop)
                         .WithFix("切り替える", () => ConvertMaterials(prop)));
                 }
+
+                var aerialMismatch = StageMaterialConverter.CountAerialMismatch(prop);
+                if (aerialMismatch > 0)
+                {
+                    issues.Add(new StudioIssue(StudioIssueSeverity.Warning, $"{name}: 霞（空気遠近法）の設定とマテリアルが合っていません",
+                            prop.look.aerial
+                                ? "「空気遠近法で霞ませる」が ON ですが、霞まないマテリアルが付いています。合わせると霞むマテリアルに付け替えます。"
+                                : "「空気遠近法で霞ませる」が OFF ですが、霞むマテリアルが付いています。合わせると霞まないマテリアルに付け替えます。", prop)
+                        .WithFix("合わせる", () => ConvertMaterials(prop)));
+                }
             }
         }
 

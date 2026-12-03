@@ -3,7 +3,7 @@
 // ・追加の反応: 砲台・コアを隠す所に穴をあける / 全体を薄く / 熱で光る・焦げる / 壊れると溶ける / 被弾で光る / 暗くなる。
 //   値は C# の StagePropRenderer・StageFocusPoints が渡す（Runtime/Rendering/StageShaderIds.cs）。
 // ・ステンシルに印（64）を書き、群衆の敵がこの裏に隠れたときだけシルエットを出せるようにする（床用は 0 にする）。
-// ・「空気遠近法を使う」を ON にすると、遠く・足もとほど霞の色に霞む（StageAerialPerspective.hlsl。OFF なら何もしない）。
+// ・空気遠近法: 物ごとに ON にすると、遠く・足もとほど霞の色に霞む（StageAerialPerspective.hlsl。値はステージに1組。OFF なら何もしない）。
 // ・影・深度は URP の Lit のパスをそのまま使う（穴は色の描画にだけ効く。デプスプライミングOFFが前提）。
 Shader "MS2026/Stage/Prop"
 {
@@ -44,16 +44,9 @@ Shader "MS2026/Stage/Prop"
         [Toggle(_STAGE_NO_HOLES)] _StageNoHoles("透け穴をあけない（床用）", Float) = 0.0
         [IntRange] _StencilRef("敵の影の印（64=出す / 0=出さない）", Range(0, 255)) = 64
 
-        // 空気遠近法（StageAerialPerspective.hlsl）。ON のときだけ下の項目がインスペクターに出る（StagePropShaderGUI）。
-        [Toggle(_STAGE_AERIAL)] _StageAerial("空気遠近法を使う（遠くが霞む）", Float) = 0.0
-        _AerialColor("霞の色（空気の色）", Color) = (0.24, 0.13, 0.40, 1)
-        _AerialStrength("霞の強さ（いちばん霞んだとき）", Range(0.0, 1.0)) = 0.7
-        _AerialDesaturate("霞むときに色を抜く量", Range(0.0, 1.0)) = 0.5
-        _AerialCenter("霞の中心（XY・ふつうはステージの中心）", Vector) = (0, 0, 0, 0)
-        _AerialNear("中心からこの距離までは霞まない（m）", Float) = 12
-        _AerialFar("中心からこの距離で霞みきる（m）", Float) = 40
-        _AerialFloor("足もとの霞の強さ", Range(0.0, 1.0)) = 0.5
-        _AerialFloorHeight("足もとの霞が消える高さ（m）", Float) = 2.5
+        // 空気遠近法（StageAerialPerspective.hlsl）。ステージ背景スタジオが物ごとの設定に合わせて付け替えるので、ここでは触らない。
+        // 霞の色・強さ・距離はステージに1組（StageAerialSettings、「光」ページ）で、全体の値として届く。
+        [HideInInspector][Toggle(_STAGE_AERIAL)] _StageAerial("空気遠近法で霞ませる", Float) = 0.0
 
         // URP の Lit と同じ内部用の値（触らない）
         [HideInInspector] _Surface("__surface", Float) = 0.0

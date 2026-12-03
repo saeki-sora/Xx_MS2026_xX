@@ -46,6 +46,39 @@ namespace MS2026.SoundStudio.Tests
                 Is.EqualTo(SeImportNaming.MakeFileName(Root, SoundPageId.Match, "Hit", ".wav", false)));
         }
 
+        // 欄の英語の名前（FortressEffect の欄の名前）から付けるとき、頭の on / while は外す。
+        [TestCase("onWaveClear", "ウェーブクリア.wav", ExpectedResult = "WaveClear")]
+        [TestCase("whileFiring", "", ExpectedResult = "Firing")]
+        [TestCase("bgm", "曲.mp3", ExpectedResult = "Bgm")]
+        [TestCase("onion", "", ExpectedResult = "Onion")] // on の後が小文字なら外さない
+        [TestCase(null, "和太鼓でドン.mp3", ExpectedResult = "Sound")]
+        [TestCase(null, "push_start.wav", ExpectedResult = "PushStart")]
+        public string SuggestName_FromFieldOrFile(string fieldName, string file)
+        {
+            return SeImportNaming.SuggestName(fieldName, file);
+        }
+
+        [Test]
+        public void UniqueName_AddsNumberUntilFree()
+        {
+            var used = new System.Collections.Generic.HashSet<string> { "Sound", "Sound2" };
+            Assert.That(SeImportNaming.UniqueName("Sound", used.Contains), Is.EqualTo("Sound3"));
+            Assert.That(SeImportNaming.UniqueName("Hit", used.Contains), Is.EqualTo("Hit"));
+        }
+
+        // 「はじめに」に落としたとき、BGM か効果音かの最初の選び（あとで窓で変えられる）。
+        [TestCase("Sound.mp3", 950_000L, ExpectedResult = true)] // mp3 で 1 MB 近い = 1 分ほどある
+        [TestCase("和太鼓でドン.mp3", 82_000L, ExpectedResult = false)]
+        [TestCase("title_bgm.wav", 100_000L, ExpectedResult = true)] // 名前に bgm
+        [TestCase("MainTheme.ogg", 50_000L, ExpectedResult = true)] // 名前に theme
+        [TestCase("hit.wav", 900_000L, ExpectedResult = false)] // wav は 5 秒でも 1 MB 近い
+        [TestCase("long.wav", 6_000_000L, ExpectedResult = true)]
+        [TestCase("", 0L, ExpectedResult = false)]
+        public bool GuessIsBgm(string file, long bytes)
+        {
+            return SeImportNaming.GuessIsBgm(file, bytes);
+        }
+
         [TestCase("a.wav", ExpectedResult = true)]
         [TestCase("a.MP3", ExpectedResult = true)]
         [TestCase("a.ogg", ExpectedResult = true)]

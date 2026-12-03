@@ -477,6 +477,7 @@ MonoBehaviour:
     heatScale: 1
     wobble: 1
     wobbleStrength: 1
+    aerial: 1
   visualRoot: {fileID: 1594407943}
   modelRoot: {fileID: 1047244085}
   modelTilt: {x: -0.2699585, y: -7.220459}

@@ -9,13 +9,13 @@ using UnityEngine.UIElements;
 
 namespace MS2026.Stage.EditorTools
 {
-    /// <summary>光ページ: ほかのステージの光の設定を、このステージへまるごとコピーする（BGM はコピーしない）。</summary>
+    /// <summary>光ページ: ほかのステージの光の設定（空気遠近法の霞も）を、このステージへまるごとコピーする（BGM はコピーしない）。</summary>
     public static class LightCopyPanel
     {
         public static VisualElement Build(StageSet stage, SerializedObject so, Action onApplied)
         {
             var card = StudioUi.Card();
-            card.Add(StudioUi.Section("ほかのステージから光をコピー", "別のステージで作った光（太陽・まわりの明るさ・霧など）を、このステージにまるごと入れます。BGM はそのまま。"));
+            card.Add(StudioUi.Section("ほかのステージから光をコピー", "別のステージで作った光（太陽・まわりの明るさ・霧・空気遠近法など）を、このステージにまるごと入れます。BGM はそのまま。"));
 
             var others = FindStages().Where(s => s != stage).ToList();
             if (others.Count == 0)
@@ -62,6 +62,7 @@ namespace MS2026.Stage.EditorTools
 
             Undo.RecordObject(stage, $"光をコピー（{source.Label}から）");
             CopyLighting(source.lighting, stage.lighting);
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(source.aerial), stage.aerial);
             EditorUtility.SetDirty(stage);
             so.Update();
             onApplied?.Invoke();
