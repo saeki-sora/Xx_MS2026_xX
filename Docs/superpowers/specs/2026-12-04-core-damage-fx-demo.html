@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コアのダメージ演出 見本</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 選ぶための見本。短い説明、大きな動く絵
+   IDEA: ゲームの1場面（床・歯のコア・菌・上のHPバー）を小さく再現した試写室
+   PICTURE: 各案のキャンバスそのもの。最初の画面に2〜3枚見える
+   COLOUR and TYPE: ゲームに寄せる（明るい床・マゼンタ→シアンのバー・紺の枠）。ページ自体は白地＋墨＋警告の赤 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d22,#eceef2);--sub:light-dark(#5b606b,#a6acb8);--line:light-dark(#e3e5ea,#2a2e36);--card:light-dark(#f6f7f9,#1a1d22);--red:#e6261f;--blue:light-dark(#0a5cff,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px)}h3{font-size:20px}
+.lead{color:var(--sub);max-width:66ch;margin:.6em 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:18px;margin-top:22px}
+.c{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.c.rec{outline:3px solid var(--red)}
+.hd{display:flex;gap:10px;align-items:baseline}
+.tag{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:22px;color:var(--red)}
+.feel{font-size:14.5px;margin:0}
+.fig{position:relative;aspect-ratio:36/22;border-radius:12px;overflow:hidden;background:#dfe7ee}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 140px;font-size:14px}
+dl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:3px 8px;font-size:14px;margin:0}
+dt{color:var(--sub)}dd{margin:0}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--red);color:#fff;vertical-align:2px;margin-left:6px}
+.foot{font-size:14px;color:var(--sub);max-width:75ch}
+.foot li{margin:5px 0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>コアのダメージ演出 見本</h1>
+  <p class="lead">今の演出は「白い閃光＋水色のガラス片＋キラキラ」（クリスタルだった頃の名残）で、きれいに見えて痛そうに見えない。歯のコアが「やられた！」と分かる案を並べた。どの案も4人全員の画面に出る。組み合わせても良い（例: B の HP バー＋D の欠け）。</p>
+  <div class="bar">
+    <button class="main" id="all">全部いっせいに再生</button>
+    <button id="slow" aria-pressed="false">ゆっくり（1/4）</button>
+    <span class="foot">各カードの下のボタンで、「菌がかじり続ける（小さいダメージが続く）」と「ボスの弾（一度に大きなダメージ）」を切り替えて見られる。</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h3>見るときのポイント</h3>
+  <ul class="foot">
+    <li>ダメージは毎フレーム入るので、演出は「0.25秒に1回まで」の今の仕組みのまま。小さいダメージの時はうるさくならないか、大きい時は十分に重いかを見てほしい。</li>
+    <li>止め（ヒットストップ）は見た目だけ（菌の動きと演出が一瞬止まる）。試合の時間は止めない。大きいダメージの時だけ使う案にしている。</li>
+    <li>音はページでは鳴らない。各カードの「音」の欄が、入れる予定の仮の音。</li>
+    <li>参考にした考え方: 痛いと分かる体の反応、段階で変わる色、大中小で変える揺れ（「褒める・知らせる演出の参考」K1・K2・K10）。絵はこのページ用に一から描いた。</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const OPTS=[
+ {id:'0',name:'今',feel:'白い閃光とガラス片が飛び、カメラが少し揺れる。HP が減るほど画面がじわっと赤くなる。',len:'0.8秒',good:'すでにある。',warn:'水色・白のキラキラで「きれい」に見え、痛そうでない。',snd:'ガラスがパリーンと割れる音',f:{shards:1,oldShake:1,plainBar:1}},
+ {id:'A',name:'歯が痛がる',feel:'歯がギュッと潰れて戻り、赤く2回点滅。頭の上に痛みのマークと汗。',len:'0.4秒',good:'「コアが痛い」が一目で分かる。キャラっぽくて可愛い。',warn:'遠いカメラでは潰れが小さく見えるので大げさに。',snd:'ズキッ（短い高めの音）＋大きい時は低いドン',f:{squash:1,toothFlash:1,pain:1,plainBar:1,stopBig:1}},
+ {id:'B',name:'HPバーがやられる',feel:'上のHPバーが揺れ、減った分が白→赤に変わってから遅れて減る。減った量の数字が飛び出す。',len:'0.7秒',good:'どれだけ減ったかが正確に分かる。画面の真ん中を邪魔しない。',warn:'バーを見ていない人は気づきにくい。単独より他と組み合わせ向き。',snd:'ビシッ（乾いた音）',f:{hud:1}},
+ {id:'C',name:'画面の縁が赤く脈打つ',feel:'画面の四隅から赤がドクンと入り、揺れる。小さいダメージは縦だけ小さく、大きいと縦横に強く。',len:'0.5秒',good:'どこを見ていても気づける。ダメージの大きさで強さが変わる。',warn:'続くと目が疲れる。今の「HP が減るほど赤くなる」と色が重なる。',snd:'心臓のようなドクン',f:{edge:1,patShake:1,plainBar:1,stopBig:1}},
+ {id:'D',name:'かじられて欠ける',feel:'菌が当たった所から歯のかけらが飛び、かじり跡が一瞬残る。どこからやられたかが分かる。',len:'1.2秒',good:'原因（どの方向の菌か）が分かり、守る向きを直せる。',warn:'小さいので遠目には弱い。単独より他と組み合わせ向き。',snd:'ガリッ（かじる音）',f:{chips:1,dents:1,plainBar:1}},
+ {id:'E',name:'A＋B＋C（おすすめ）',rec:1,feel:'歯が痛がり、HPバーがやられ、画面の縁が赤く脈打つ。大きいダメージだけ一瞬止めてフラッシュ。',len:'0.4〜0.7秒',good:'体・数字・画面の3つで同時に伝わる。小さい時は控えめ、大きい時は重い。',warn:'要素が多いので、小さいダメージの時の縁の赤は弱めにする。',snd:'ズキッ＋ビシッ（大きい時は低いドン）',f:{squash:1,toothFlash:1,pain:1,hud:1,edge:1,edgeSoft:1,patShake:1,stopBig:1,flashBig:1}},
+];
+const W=360,H=220,CX=180,CY=128;
+let slow=false;
+const grid=document.getElementById('grid');
+grid.innerHTML=OPTS.map(o=>`<article class="c${o.rec?' rec':''}" data-id="${o.id}">
+ <div class="hd"><span class="tag">${o.id}</span><h3>${o.name}${o.rec?'<span class="pill">おすすめ</span>':''}</h3></div>
+ <p class="feel">${o.feel}</p>
+ <div class="fig"><canvas></canvas></div>
+ <div class="btns"><button data-m="nib">菌がかじり続ける</button><button data-m="big">ボスの弾（大きい）</button></div>
+ <dl><dt>長さ</dt><dd>${o.len}</dd><dt>良い所</dt><dd>${o.good}</dd><dt>注意</dt><dd>${o.warn}</dd><dt>音</dt><dd>${o.snd}</dd></dl>
+</article>`).join('');
+
+const tooth=new Path2D('M-30,-26 C-34,-44 -14,-46 0,-38 C14,-46 34,-44 30,-26 C28,-8 26,6 20,26 C17,36 9,36 7,24 C5,14 2,8 0,8 C-2,8 -5,14 -7,24 C-9,36 -17,36 -20,26 C-26,6 -28,-8 -30,-26 Z');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function mk(card,opt){
+ const cv=card.querySelector('canvas'),ctx=cv.getContext('2d');
+ const s={opt,f:opt.f,ctx,cv,t:0,hp:1,shown:1,lag:1,germs:[],bullet:null,parts:[],dents:[],nums:[],fx:{shake:0,shakeBig:0,flash:0,squash:-1,tflash:-1,pain:-1,edge:0,bar:0,white:0,stop:0},mode:'nib',run:false,next:0};
+ return s;
+}
+function start(s,mode){
+ s.mode=mode;s.t=0;s.hp=1;s.shown=1;s.lag=1;s.germs=[];s.parts=[];s.dents=[];s.nums=[];s.bullet=null;s.next=0;
+ Object.assign(s.fx,{shake:0,shakeBig:0,flash:0,squash:-1,tflash:-1,pain:-1,edge:0,bar:0,white:0,stop:0});
+ if(mode==='nib'){
+  const angs=[-0.2,3.3,0.5,2.6];
+  angs.forEach((a,i)=>s.germs.push({a,d:200,delay:i*0.55,eat:0,dead:-1,c:['#5a3d8a','#2f7a55','#6b4a2a','#5a3d8a'][i]}));
+ }else{
+  s.bullet={x:W+20,y:CY-10,t0:0.5,hit:false};
+ }
+ s.run=true;
+}
+function hit(s,amt,x,y,big){
+ const f=s.f,fx=s.fx;
+ s.hp=Math.max(0.05,s.hp-amt);
+ if(f.shards)for(let i=0;i<(big?24:12);i++){const a=rnd(0,6.28),v=rnd(60,170);s.parts.push({k:'shard',x:CX,y:CY-6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.35,.7),age:0});}
+ if(f.oldShake){fx.shake=Math.max(fx.shake,big?3:1.6);fx.flash=big?.25:.18;}
+ if(f.squash)fx.squash=0;
+ if(f.toothFlash)fx.tflash=0;
+ if(f.pain)fx.pain=0;
+ if(f.hud){fx.bar=big?1:.6;fx.white=0;s.lag=Math.max(s.lag,s.shown);s.nums.push({v:Math.round(amt*100),age:0,big});}
+ s.shown=s.hp;
+ if(f.edge)fx.edge=Math.max(fx.edge,big?1:(f.edgeSoft?.35:.6));
+ if(f.patShake){if(big)fx.shakeBig=Math.max(fx.shakeBig,1);else fx.shake=Math.max(fx.shake,1.2);}
+ if(f.chips){for(let i=0;i<(big?14:6);i++){const a=Math.atan2(y-CY,x-CX)+rnd(-.9,.9),v=rnd(50,140);s.parts.push({k:'chip',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:rnd(.5,.9),age:0});}
+  s.dents.push({x:x-CX,y:y-CY,age:0,big});}
+ if(big&&f.stopBig)fx.stop=.1;
+ if(big&&f.flashBig)fx.flash=.2;
+}
+function edgePoint(a){return{x:CX+Math.cos(a)*30,y:CY-6+Math.sin(a)*30};}
+function step(s,dt){
+ const fx=s.fx;
+ if(fx.stop>0){fx.stop-=dt;dt*=0.0;}
+ s.t+=dt;
+ // 敵
+ for(const g of s.germs){
+  if(s.t<g.delay||g.dead>=0){if(g.dead>=0)g.dead+=dt;continue;}
+  if(g.d>34){g.d-=dt*120;}
+  else{g.eat+=dt;
+   if(s.t>=s.next){s.next=s.t+0.25;const p=edgePoint(g.a);hit(s,0.03,p.x,p.y,false);}
+   if(g.eat>1.0)g.dead=0;}
+ }
+ const b=s.bullet;
+ if(b&&s.t>b.t0&&!b.hit){b.x-=dt*360;if(b.x<CX+30){b.hit=true;hit(s,0.18,CX+28,CY-8,true);}}
+ for(const p of s.parts){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.k==='chip'?260:120)*dt;}
+ s.parts=s.parts.filter(p=>p.age<p.l);
+ for(const d of s.dents)d.age+=dt;s.dents=s.dents.filter(d=>d.age<1.4);
+ for(const n of s.nums)n.age+=dt;s.nums=s.nums.filter(n=>n.age<.9);
+ fx.shake=Math.max(0,fx.shake-dt*8);fx.shakeBig=Math.max(0,fx.shakeBig-dt*3);fx.flash=Math.max(0,fx.flash-dt);
+ fx.edge=Math.max(0,fx.edge-dt*2.2);fx.bar=Math.max(0,fx.bar-dt*3);
+ if(fx.squash>=0){fx.squash+=dt;if(fx.squash>.4)fx.squash=-1;}
+ if(fx.tflash>=0){fx.tflash+=dt;if(fx.tflash>.3)fx.tflash=-1;}
+ if(fx.pain>=0){fx.pain+=dt;if(fx.pain>.7)fx.pain=-1;}
+ fx.white+=dt;if(fx.white>.45)s.lag+= (s.shown-s.lag)*Math.min(1,dt*6);
+ if(s.t>3.6)s.run=false;
+}
+function draw(s){
+ const {ctx,cv,fx,f}=s;const dpr=devicePixelRatio||1;
+ const cw=cv.clientWidth,ch=cv.clientHeight;if(cv.width!==Math.round(cw*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);}
+ const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);
+ let sx=0,sy=0;
+ if(fx.shake>0){sy=Math.sin(s.t*90)*fx.shake*(f.oldShake?1:1);sx=f.oldShake?Math.cos(s.t*70)*fx.shake:0;}
+ if(fx.shakeBig>0){const a=fx.shakeBig*fx.shakeBig*6;sx+=Math.sin(s.t*55)*a;sy+=Math.cos(s.t*63)*a*.8;}
+ ctx.save();ctx.translate(sx,sy);
+ // 床
+ ctx.fillStyle='#e6edf3';ctx.fillRect(-10,-10,W+20,H+20);
+ ctx.strokeStyle='rgba(120,150,180,.18)';ctx.lineWidth=1;
+ for(let x=-20;x<W+20;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+ for(let y=40;y<H+20;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ // 今の危険の赤み（HPで）
+ if(f.oldShake){ctx.fillStyle=`rgba(255,60,40,${(1-s.hp)*.25})`;ctx.fillRect(-10,-10,W+20,H+20);}
+ // 影
+ ctx.fillStyle='rgba(40,60,90,.18)';ctx.beginPath();ctx.ellipse(CX,CY+30,34,8,0,0,6.28);ctx.fill();
+ // 歯
+ ctx.save();ctx.translate(CX,CY);
+ let qx=1,qy=1;if(fx.squash>=0){const u=fx.squash/.4;const e=Math.sin(u*Math.PI*2.2)*Math.exp(-u*4);qx=1+e*.28;qy=1-e*.28;}
+ ctx.translate(0,30);ctx.scale(qx,qy);ctx.translate(0,-30);
+ const tc=fx.tflash>=0&&Math.floor(fx.tflash/.075)%2===0;
+ ctx.fillStyle=tc?'#ff4a3d':'#fbfbff';ctx.fill(tooth);
+ ctx.lineWidth=3;ctx.strokeStyle=tc?'#8a0d08':'#4b3f7a';ctx.stroke(tooth);
+ // ふちの光
+ ctx.save();ctx.clip(tooth);ctx.fillStyle='rgba(180,140,255,.25)';ctx.beginPath();ctx.ellipse(-12,-28,10,6,-.4,0,6.28);ctx.fill();
+ for(const d of s.dents){const a=1-d.age/1.4;ctx.fillStyle=`rgba(90,50,40,${.55*a})`;ctx.beginPath();ctx.arc(d.x,d.y,d.big?9:5,0,6.28);ctx.fill();}
+ ctx.restore();
+ // 顔
+ const hurt=fx.pain>=0||tc;
+ ctx.strokeStyle='#2a2340';ctx.lineWidth=2.2;ctx.lineCap='round';
+ if(hurt){ctx.beginPath();ctx.moveTo(-14,-22);ctx.lineTo(-8,-18);ctx.lineTo(-14,-14);ctx.moveTo(14,-22);ctx.lineTo(8,-18);ctx.lineTo(14,-14);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-8,-6);for(let i=0;i<5;i++)ctx.lineTo(-8+i*4,i%2?-9:-5);ctx.stroke();}
+ else{ctx.fillStyle='#2a2340';ctx.beginPath();ctx.arc(-11,-18,2.6,0,6.28);ctx.arc(11,-18,2.6,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(0,-10,5,.2,2.94);ctx.stroke();}
+ ctx.restore();
+ // 痛みマーク
+ if(fx.pain>=0){const u=fx.pain/.7,a=u<.8?1:(1-u)/.2,sc=.7+Math.min(1,u*6)*.4;ctx.save();ctx.globalAlpha=a;ctx.translate(CX+30,CY-52);ctx.scale(sc,sc);
+  ctx.strokeStyle='#e6261f';ctx.lineWidth=3.2;ctx.lineCap='round';
+  for(let i=0;i<4;i++){const r=i*1.5708+.785;ctx.beginPath();ctx.moveTo(Math.cos(r)*3,Math.sin(r)*3);ctx.quadraticCurveTo(Math.cos(r+.6)*10,Math.sin(r+.6)*10,Math.cos(r)*12,Math.sin(r)*12);ctx.stroke();}
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#7cc7ff';ctx.beginPath();const sy2=CY-46+u*10;ctx.moveTo(CX-36,sy2-8);ctx.quadraticCurveTo(CX-30,sy2,CX-36,sy2+3);ctx.quadraticCurveTo(CX-42,sy2,CX-36,sy2-8);ctx.fill();ctx.restore();
+  ctx.strokeStyle=`rgba(230,38,31,${a})`;ctx.lineWidth=2;for(let i=0;i<3;i++){const r=-2.2+i*.5;ctx.beginPath();ctx.moveTo(CX+Math.cos(r)*42,CY-6+Math.sin(r)*42);ctx.lineTo(CX+Math.cos(r)*52,CY-6+Math.sin(r)*52);ctx.stroke();}
+ }
+ // 菌
+ for(const g of s.germs){if(s.t<g.delay)continue;const sc=g.dead>=0?Math.max(0,1-g.dead*5):1;if(sc<=0)continue;
+  const x=CX+Math.cos(g.a)*g.d,y=CY-6+Math.sin(g.a)*g.d;const wob=Math.sin(s.t*20+g.a)*1.2;
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.fillStyle=g.c;ctx.strokeStyle='#1a1426';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(0,0,7+wob*.3,6-wob*.3,0,0,6.28);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-2.4,-1.5,1.8,0,6.28);ctx.arc(2.4,-1.5,1.8,0,6.28);ctx.fill();ctx.restore();}
+ const b=s.bullet;if(b&&!b.hit&&s.t>b.t0-.2){ctx.save();ctx.fillStyle='#d23aa0';ctx.shadowColor='#ff5ad0';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(b.x,b.y,11,0,6.28);ctx.fill();ctx.restore();}
+ // 破片
+ for(const p of s.parts){const a=1-p.age/p.l;if(p.k==='shard'){ctx.strokeStyle=`rgba(${200},${245},255,${a})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(p.x-1.5,p.y-1.5,3,3);}
+  else{ctx.fillStyle=`rgba(250,250,255,${a})`;ctx.strokeStyle=`rgba(75,63,122,${a})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y-3);ctx.lineTo(p.x+3,p.y+2);ctx.lineTo(p.x-3,p.y+2);ctx.closePath();ctx.fill();ctx.stroke();}}
+ ctx.restore();
+ // 画面の縁
+ if(fx.edge>0){const e=fx.edge;const g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);g.addColorStop(0,'rgba(230,30,20,0)');g.addColorStop(1,`rgba(230,30,20,${.75*e})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+ // フラッシュ（明暗を交互に）
+ if(fx.flash>0){const ph=Math.floor(fx.flash/.05)%2;ctx.fillStyle=ph?`rgba(255,255,255,${fx.flash*2.2})`:`rgba(60,0,0,${fx.flash*1.4})`;ctx.fillRect(0,0,W,H);}
+ // HUD（上のコアのHPバー）
+ let bx=0;if(fx.bar>0)bx=Math.sin(s.t*80)*fx.bar*4;
+ ctx.save();ctx.translate(bx,0);
+ const X=120,Y=12,BW=150,BH=16;
+ ctx.save();ctx.translate(X-14,Y+8);ctx.scale(.28,.28);ctx.fillStyle=(f.hud&&fx.bar>.2&&Math.floor(s.t*20)%2)?'#ff4a3d':'#f2b7ff';ctx.fill(tooth);ctx.lineWidth=7;ctx.strokeStyle='#28224a';ctx.stroke(tooth);ctx.restore();
+ ctx.fillStyle='#28224a';ctx.fillRect(X-3,Y-3,BW+6,BH+6);
+ ctx.fillStyle='#3a3460';ctx.fillRect(X,Y,BW,BH);
+ if(f.hud){const lag=Math.max(s.lag,s.shown);ctx.fillStyle=fx.white<.12?'#ffffff':'#ff3b30';ctx.fillRect(X+BW*s.shown,Y,BW*(lag-s.shown),BH);}
+ const gr=ctx.createLinearGradient(X,0,X+BW,0);gr.addColorStop(0,'#e040b0');gr.addColorStop(1,'#3fd9f0');ctx.fillStyle=gr;ctx.fillRect(X,Y,BW*s.shown,BH);
+ if(f.hud&&fx.bar>0){ctx.strokeStyle=`rgba(255,59,48,${fx.bar})`;ctx.lineWidth=3;ctx.strokeRect(X-3,Y-3,BW+6,BH+6);}
+ ctx.fillStyle='#fff';ctx.font='800 12px "M PLUS Rounded 1c",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Math.round(s.hp*100)+'%',X+BW/2,Y+BH/2+1);
+ for(const n of s.nums){const u=n.age/.9;ctx.globalAlpha=u<.7?1:(1-u)/.3;ctx.fillStyle='#ff3b30';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.font=`800 ${n.big?20:14}px "M PLUS Rounded 1c",sans-serif`;const ny=Y+BH+14+u*10;ctx.strokeText('-'+n.v+'%',X+BW*s.shown,ny);ctx.fillText('-'+n.v+'%',X+BW*s.shown,ny);ctx.globalAlpha=1;}
+ ctx.restore();
+}
+const states=[...grid.querySelectorAll('.c')].map((card,i)=>{const s=mk(card,OPTS[i]);card.querySelectorAll('button').forEach(bt=>bt.addEventListener('click',()=>start(s,bt.dataset.m)));return s;});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000)*(slow?.25:1);last=now;for(const s of states){if(s.run)step(s,dt);draw(s);}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);window.__demo={states,step,draw,start};
+document.getElementById('all').addEventListener('click',()=>{let m=states[0].mode==='nib'&&states[0].run?'big':'nib';states.forEach(s=>start(s,m));});
+const sb=document.getElementById('slow');sb.addEventListener('click',()=>{slow=!slow;sb.setAttribute('aria-pressed',slow);});
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const s=states.find(x=>x.cv===e.target.querySelector('canvas'));if(s&&!s.seen){s.seen=1;start(s,'nib');}}},{threshold:.5});
+grid.querySelectorAll('.c').forEach(c=>io.observe(c));
+}
+</script>
+</body>
+</html>
