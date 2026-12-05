@@ -26,5 +26,7 @@ namespace MS2026.Stage
         public static readonly int Scorch = Shader.PropertyToID("_StickerScorch");
         public static readonly int PaperTan = Shader.PropertyToID("_StickerPaperTan");
         public static readonly int Ember = Shader.PropertyToID("_StickerEmber");
+        /// <summary>キラキラ（光の帯・星のまたたき・つやのきらっ・虹の流れ）を動かすか。1=Play 中、0=編集中（止まる）。<see cref="StickerSparkleSwitch"/> が入れる。</summary>
+        public static readonly int Animate = Shader.PropertyToID("_StickerAnimate");
     }
 }

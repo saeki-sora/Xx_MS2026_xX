@@ -37,6 +37,7 @@ Shader "MS2026/Stage/Sticker"
     half4 _StickerScorch;
     half4 _StickerPaperTan;
     half4 _StickerEmber;
+    float _StickerAnimate;         // 1=キラキラが動く（Play 中）, 0=止まる（編集中。StickerSparkleSwitch）
 
     #define STICKER_SDF_SCALE 48.0  // = 2 * StickerLibrary.SdfRangePx
     #define STICKER_TILE 256.0
@@ -170,7 +171,9 @@ Shader "MS2026/Stage/Sticker"
                 float burn = saturate(input.uv1.y);
                 float seed = input.uv1.z;
                 bool hasBorder = input.uv1.w > 0.5;
-                float sparkle = 1.0 - burn; // キラキラは焦げると止まる
+                float animate = saturate(_StickerAnimate); // 編集中は 0（キラキラを止める）
+                float sparkle = (1.0 - burn) * animate; // キラキラは焦げると止まる
+                float timeY = _Time.y * animate;
 
                 half4 tex = SAMPLE_TEXTURE2D_ARRAY(_Atlas, sampler_Atlas, uv, slice);
                 float d = (tex.a - 0.5) * STICKER_SDF_SCALE;
@@ -226,7 +229,7 @@ Shader "MS2026/Stage/Sticker"
                     float period = max(_StickerPaperShine.x, 0.5) * lerp(0.8, 1.25, StickerHash(seed * 91.7 + 3.1));
                     float len = clamp(_StickerPaperShine.y > 0.0 ? _StickerPaperShine.y : 0.6, 0.05, period);
                     float t = frac((_Time.y + seed * 97.0) / period) * period;
-                    if (t < len)
+                    if (animate > 0.5 && t < len)
                     {
                         float p = t / len;
                         float x = (uv.x + (1.0 - uv.y)) * 0.5;
@@ -237,7 +240,7 @@ Shader "MS2026/Stage/Sticker"
                 else if (style == 1)
                 {
                     // ── ホログラム ──
-                    float hue = _Time.y * _StickerHolo.x + dot(input.positionWS.xy, float2(0.7, 0.4)) + seed + (uv.x + uv.y) * 0.25;
+                    float hue = timeY * _StickerHolo.x + dot(input.positionWS.xy, float2(0.7, 0.4)) + seed + (uv.x + uv.y) * 0.25;
                     half3 rainbow = StickerSRGBToLinear(lerp(1.0h, StickerHue(hue), 0.7h)) ;
                     half3 holoArt = lerp(art, rainbow, 0.55h);
                     half3 holoBorder = lerp(borderColor, rainbow, 0.18h);
@@ -307,7 +310,7 @@ Shader "MS2026/Stage/Sticker"
                     float2 hq = uv - hc;
                     float2 hr = float2(hq.x * 0.866 + hq.y * 0.5, -hq.x * 0.5 + hq.y * 0.866);
                     float ell = 1.0 - smoothstep(0.8, 1.0, length(hr / float2(0.15, 0.065)));
-                    emission += ell * (0.35 + 0.45 * glint) * sparkle * artMask;
+                    emission += ell * (0.35 + 0.45 * glint) * (1.0 - burn) * artMask; // ふだんのつや（動かない）は編集中も見せる
                     emission += StickerStar(uv - hc, 0.17 + glint * 0.08) * glint * 1.4;
                     specular = (1.0 - burn) * 0.55;
 
