@@ -318,7 +318,8 @@ namespace MS2026.Fortress
             var effect = useMany ? s.soundMany : s.sound;
             if (effect != null && effect.HasSe)
             {
-                FortressEffectPlayer.PlaySound(effect, Vector3.zero);
+                // 続けて倒すほど音を高く（褒める・知らせる演出「菌を倒す」2026-12-04）。
+                Feedback.FeedbackSound.Play(effect, -1, Feedback.KillStreakPitch.CurrentPitch());
             }
 
             _pendingKills = 0;
