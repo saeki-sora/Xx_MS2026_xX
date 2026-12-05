@@ -16,7 +16,7 @@ namespace MS2026.Fortress.EditorTools
     /// 空いている欄だけ入れる（入力済みは上書きしない。ただし発射音が初期の和太鼓のままなら置き換える）。
     /// D-Drive のデータ（.asset）はコードで新規作成せず、登録済みのものを探して設定だけ変える。
     /// </summary>
-    public static class FortressFxAssigner
+    public static partial class FortressFxAssigner
     {
         private const string GameDataRoot = "Assets/_Game/DDrive/GameData";
         private static readonly List<string> Problems = new List<string>();

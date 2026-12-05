@@ -57,5 +57,67 @@ namespace MS2026.Fortress
 
         /// <summary>輪を見せたいか。オーバーヒート中はいつも見せる。それ以外は熱が <paramref name="showFrom"/> 以上のとき。</summary>
         public static bool RingWanted(bool overheated, float heat01, float showFrom) => overheated || heat01 >= Mathf.Max(0.0001f, showFrom);
+
+        // ───────── 砲台の焼け（2026-12-04 案 A＋1） ─────────
+
+        /// <summary>オーバーヒートした瞬間に砲台が止まる時間（秒）。焼けを出さない設定なら止めない。</summary>
+        public static float FreezeSeconds(LaserHeatLookSettings settings) =>
+            settings != null && settings.enabled && settings.skinEnabled ? Mathf.Max(0f, settings.overheatFreezeSeconds) : 0f;
+
+        /// <summary>黒焦げが濃くなりきるまでの時間（秒。止まる時間のあとから）。</summary>
+        public const float CharRampSeconds = 0.12f;
+
+        /// <summary>
+        /// 砲台の焼け具合（0〜1）。熱が危ない所 <paramref name="warnAt"/> で 0、オーバーヒート直前で 1。
+        /// 火花の間隔にも使う。
+        /// </summary>
+        public static float SkinGlow01(float heat01, float warnAt)
+        {
+            if (warnAt >= 1f)
+            {
+                return 0f;
+            }
+
+            return Mathf.Clamp01((heat01 - warnAt) / (1f - warnAt));
+        }
+
+        /// <summary>
+        /// オーバーヒートした瞬間の白い光（0〜1）。止まっている間（<paramref name="freezeSeconds"/>）はずっと 1、
+        /// そのあと <paramref name="fadeSeconds"/> かけて 0 へ。<paramref name="sinceOverheat"/> が負（オーバーヒートしていない）なら 0。
+        /// </summary>
+        public static float OverheatFlash(float sinceOverheat, float freezeSeconds, float fadeSeconds)
+        {
+            if (sinceOverheat < 0f)
+            {
+                return 0f;
+            }
+
+            var afterFreeze = sinceOverheat - Mathf.Max(0f, freezeSeconds);
+            if (afterFreeze <= 0f)
+            {
+                return 1f;
+            }
+
+            return fadeSeconds > 0f ? Mathf.Clamp01(1f - afterFreeze / fadeSeconds) : 0f;
+        }
+
+        /// <summary>
+        /// 黒焦げの濃さ（0〜1）。止まっている時間のあとに一気に黒くなり、そのあとは熱と一緒に薄くなる
+        /// （オーバーヒート中の熱は、止まる時間が終わるまでに 0 まで下がる）。
+        /// </summary>
+        public static float Char01(float sinceOverheat, float freezeSeconds, float heat01)
+        {
+            if (sinceOverheat < 0f)
+            {
+                return 0f;
+            }
+
+            var ramp = Mathf.Clamp01((sinceOverheat - Mathf.Max(0f, freezeSeconds)) / CharRampSeconds);
+            return ramp * Mathf.Clamp01(heat01);
+        }
+
+        /// <summary>火花を出す間隔（秒）。焼け始め（<paramref name="glow01"/>=0）で start、直前（1）で end。</summary>
+        public static float SparkInterval(float glow01, float start, float end) =>
+            Mathf.Lerp(Mathf.Max(0.02f, start), Mathf.Max(0.02f, end), Mathf.Clamp01(glow01));
     }
 }

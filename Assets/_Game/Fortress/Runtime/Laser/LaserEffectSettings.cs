@@ -67,6 +67,28 @@ namespace MS2026.Fortress
         [Range(0f, 1f), Tooltip("熱の音の大きさ（オーバーヒート直前）。")]
         public float heatLoopVolumeHot = 1f;
 
+        [Header("砲台の焼け（2026-12-04 案 A＋1）")]
+        [Tooltip("熱が危ない所（heatWarnAt）を越えて撃っている間、下の間隔ごとに発射口で1回出す火花のエフェクトと効果音。" +
+                 "熱いほど間隔が短くなる。エフェクトの上方向（Y+）がレーザーの向き。")]
+        public FortressEffect heatSparks = new FortressEffect();
+
+        [Min(0.02f), Tooltip("火花の間隔（秒。危ない所を越えた直後）。")]
+        public float heatSparkIntervalStart = 0.22f;
+
+        [Min(0.02f), Tooltip("火花の間隔（秒。オーバーヒート直前）。")]
+        public float heatSparkIntervalEnd = 0.06f;
+
+        [Tooltip("オーバーヒートで砲台が止まったあと（熱の見せ方の「止まる時間」のあと）、「ボフッ」と弾けるときに1回出すエフェクトと効果音" +
+                 "（大きな湯気の輪・白い光・すす）。上の「オーバーヒートした瞬間」も同じタイミングで鳴る。")]
+        public FortressEffect overheatBurst = new FortressEffect();
+
+        [Tooltip("黒焦げになっている間（オーバーヒートで止まっている間）、下の間隔ごとに砲台で1回出す燃えさしのエフェクトと効果音" +
+                 "（くすぶる火の粉・細い煙）。冷めてくると出なくなる。")]
+        public FortressEffect charEmbers = new FortressEffect();
+
+        [Min(0.05f), Tooltip("燃えさしを出す間隔（秒）。")]
+        public float charEmberInterval = 0.35f;
+
         [Min(0f), Tooltip("ビームを1秒撃つごとに増える湯気の時間（秒）。1なら、撃った時間と同じだけ湯気が出る。")]
         public float steamSecondsPerFireSecond = 1f;
 

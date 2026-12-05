@@ -296,6 +296,7 @@ namespace MS2026.Fortress.EditorTools
             LaserEffectsPanel.Draw(tuning);
             LaserLookPanel.Draw(tuning, turrets);
             LaserHeatLookPanel.Draw(tuning);
+            LaserHeatSkinPanel.Draw(tuning);
             LaserLightPanel.Draw(tuning);
 
             EditorGUILayout.Space(4);

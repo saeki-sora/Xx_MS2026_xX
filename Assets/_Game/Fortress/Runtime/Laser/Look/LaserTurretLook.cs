@@ -6,7 +6,7 @@ namespace MS2026.Fortress
     /// 歯磨き粉ビームの見た目の強化（<see cref="LaserTuningConfig.look"/>）と、熱の見せ方（<see cref="LaserTuningConfig.heatLook"/>、2026-11-27 案A）。
     /// <see cref="LaserTurret"/> が起動時に自動で付けるので、シーンに手で置く必要はない。
     /// ビームのシェーダー（MS2026/Fortress/ToothpasteBeam）へ、流れ・強さ・長さ・太さ・芯の熱の色を渡す（<see cref="BeamGelDriver"/>）。
-    /// 砲台のまわりの熱の輪（<see cref="TurretHeatRing"/>）もここで動かす（芯と輪の点滅をそろえるため）。
+    /// 砲台のまわりの熱の輪（<see cref="TurretHeatRing"/>）と、砲台の焼け（<see cref="TurretHeatSkin"/>、2026-12-04 案 A＋1）もここで動かす（芯と輪の点滅をそろえるため）。
     /// 太さ・状態・熱はネット対戦のClientにもHostから届いているので、通信を増やさずに全員の画面で同じように見える。
     /// 既存の演出（<see cref="LaserTurretEffects"/> の発射口・着弾点・湯気、カメラの揺れ、ビームのうねり・光の層）には触れない。
     /// </summary>
@@ -17,6 +17,7 @@ namespace MS2026.Fortress
         private LaserTurret _turret;
         private BeamGelDriver _beam;
         private TurretHeatRing _ring;
+        private TurretHeatSkin _skin;
         private float _blinkPhase;
         private float _silenceRemaining;
         private TurretState _lastState = TurretState.Idle;
@@ -26,17 +27,21 @@ namespace MS2026.Fortress
             _turret = GetComponent<LaserTurret>();
             _beam = new BeamGelDriver(GetComponent<LaserBeamVisual>());
             _ring = new TurretHeatRing(transform);
+            _skin = new TurretHeatSkin(transform);
         }
 
         private void OnDisable()
         {
             _ring?.Hide();
+            _skin?.Hide();
         }
 
         private void OnDestroy()
         {
             _ring?.Destroy();
             _ring = null;
+            _skin?.Destroy();
+            _skin = null;
         }
 
         private void LateUpdate()
@@ -75,6 +80,7 @@ namespace MS2026.Fortress
             {
                 _blinkPhase = 0f;
                 _ring.Hide();
+                _skin.Hide();
                 return BeamHeatLook.None;
             }
 
@@ -86,6 +92,7 @@ namespace MS2026.Fortress
             var blink = overheated ? 1f : LaserHeatLookMath.Blink(_blinkPhase, heat01, warnAt, settings.blinkDepth);
 
             _ring.Update(settings, transform.position, heat01, overheated, _silenceRemaining, silenceDuration, blink, dt);
+            _skin.Update(FortressMatch.NewResultEnded ? null : settings, heat01, overheated, warnAt, blink, dt);
 
             var tint = settings.coreColors.Evaluate(heat01);
             tint.a = settings.coreTintStrength;

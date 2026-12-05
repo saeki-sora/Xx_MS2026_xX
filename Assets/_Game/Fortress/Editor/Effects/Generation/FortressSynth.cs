@@ -299,6 +299,18 @@ namespace MS2026.Fortress.EditorTools
             return b;
         }
 
+        /// <summary>オーバーヒートで弾ける: 低い「ボフッ」と、そのあと「ジュウウ」と焼ける音（2026-12-04 案1）。</summary>
+        public static float[] OverheatBurst()
+        {
+            var b = Buffer(1.1f);
+            Tone(b, 0f, 0.35f, 130f, 42f, 0.75f, Wave.Sine, 0.002f, 3f);
+            Tone(b, 0f, 0.12f, 260f, 90f, 0.25f, Wave.Tri, 0.001f, 2.5f);
+            Noise(b, 0f, 0.35f, 0.55f, 3f, 0.35f, 0f, 201);
+            Noise(b, 0.12f, 0.95f, 0.18f, 1.4f, 0.95f, 0.6f, 202);
+            Finish(b);
+            return b;
+        }
+
         // ───────── BGM ─────────
 
         public const float BgmBpm = 140f;

@@ -51,5 +51,42 @@ namespace MS2026.Fortress.Tests.EditMode
             Assert.AreEqual(0.11f, LaserHeatLookMath.CoreWiden(0.5f, 0.22f), 1e-4f);
             Assert.AreEqual(0.22f, LaserHeatLookMath.CoreWiden(2f, 0.22f), 1e-4f);
         }
+
+        [Test]
+        public void SkinStartsGlowingAtTheWarningHeatAndIsFullJustBeforeOverheat()
+        {
+            Assert.AreEqual(0f, LaserHeatLookMath.SkinGlow01(0.79f, 0.8f));
+            Assert.AreEqual(0.5f, LaserHeatLookMath.SkinGlow01(0.9f, 0.8f), 1e-4f);
+            Assert.AreEqual(1f, LaserHeatLookMath.SkinGlow01(1f, 0.8f), 1e-4f);
+            Assert.AreEqual(0f, LaserHeatLookMath.SkinGlow01(1f, 1f));
+        }
+
+        [Test]
+        public void OverheatFlashHoldsWhileFrozenThenFades()
+        {
+            Assert.AreEqual(0f, LaserHeatLookMath.OverheatFlash(-1f, 0.1f, 0.25f));
+            Assert.AreEqual(1f, LaserHeatLookMath.OverheatFlash(0.05f, 0.1f, 0.25f));
+            Assert.AreEqual(0.5f, LaserHeatLookMath.OverheatFlash(0.225f, 0.1f, 0.25f), 1e-4f);
+            Assert.AreEqual(0f, LaserHeatLookMath.OverheatFlash(1f, 0.1f, 0.25f));
+            Assert.AreEqual(0f, LaserHeatLookMath.OverheatFlash(0.2f, 0.1f, 0f));
+        }
+
+        [Test]
+        public void CharAppearsAfterTheFreezeAndCoolsWithTheHeat()
+        {
+            Assert.AreEqual(0f, LaserHeatLookMath.Char01(-1f, 0.1f, 1f));
+            Assert.AreEqual(0f, LaserHeatLookMath.Char01(0.05f, 0.1f, 1f));
+            Assert.AreEqual(1f, LaserHeatLookMath.Char01(0.1f + LaserHeatLookMath.CharRampSeconds, 0.1f, 1f), 1e-4f);
+            Assert.AreEqual(0.3f, LaserHeatLookMath.Char01(2f, 0.1f, 0.3f), 1e-4f);
+            Assert.AreEqual(0f, LaserHeatLookMath.Char01(3f, 0.1f, 0f));
+        }
+
+        [Test]
+        public void SparksComeFasterAsTheTurretGetsHotter()
+        {
+            Assert.AreEqual(0.22f, LaserHeatLookMath.SparkInterval(0f, 0.22f, 0.06f), 1e-4f);
+            Assert.AreEqual(0.06f, LaserHeatLookMath.SparkInterval(1f, 0.22f, 0.06f), 1e-4f);
+            Assert.AreEqual(0.02f, LaserHeatLookMath.SparkInterval(1f, 0.22f, 0f), 1e-4f);
+        }
     }
 }

@@ -126,6 +126,7 @@ namespace MS2026.Fortress
 
         private float _silenceRemaining;
         private float _heatAtOverheat;
+        private float _overheatFreeze;
         private float _chargeTimer;
         private bool _hasChargedThisGrip;
 
@@ -274,6 +275,29 @@ namespace MS2026.Fortress
             Heat = Mathf.Min(Heat, tuning.overheatThreshold * Mathf.Clamp01(heat01));
         }
 
+        /// <summary>試し用（要塞デザイナーの「焼けを試す」ボタン）。熱をこの割合にする。Host・オフラインだけ。オーバーヒート中は触らない。</summary>
+        public void DebugSetHeat01(float heat01)
+        {
+            if (IsReplica || tuning == null || State == TurretState.Overheated)
+            {
+                return;
+            }
+
+            Heat = tuning.overheatThreshold * Mathf.Clamp01(heat01);
+        }
+
+        /// <summary>試し用（要塞デザイナーの「焼けを試す」ボタン）。今すぐオーバーヒートさせる。Host・オフラインだけ。</summary>
+        public void DebugOverheat()
+        {
+            if (IsReplica || tuning == null || State == TurretState.Overheated)
+            {
+                return;
+            }
+
+            Heat = tuning.overheatThreshold;
+            EnterOverheated();
+        }
+
         public void ReadGrip(out bool isGripping, out float grip)
         {
             if (GripSourceOverride != null)
@@ -361,6 +385,16 @@ namespace MS2026.Fortress
                 // スキルのカットイン中はその場でぴたっと止める（なめらかに止めると、止まるまでに少し回ってしまう）。
                 CurrentRotationMultiplier = 0f;
                 CurrentRotationSpeed = 0f;
+                return;
+            }
+
+            if (_overheatFreeze > 0f)
+            {
+                // オーバーヒートした瞬間、この砲台だけ少しの間ぴたっと止める（2026-12-04 案1「白く光って止まってからボフッ」）。
+                // 倍率はそのまま残すので、止めが終わると前の速さからなめらかに回り出す。Client には回転速度 0 が届くので一緒に止まる。
+                _overheatFreeze -= dt;
+                CurrentRotationSpeed = 0f;
+                _signedSpeed = 0f;
                 return;
             }
 
@@ -474,6 +508,7 @@ namespace MS2026.Fortress
         {
             _heatAtOverheat = Heat;
             _silenceRemaining = tuning.overheatSilenceDuration;
+            _overheatFreeze = LaserHeatLookMath.FreezeSeconds(tuning.heatLook);
             CurrentThickness01 = 0f;
             CurrentThicknessMeters = 0f;
             ChargeProgress01 = 0f;

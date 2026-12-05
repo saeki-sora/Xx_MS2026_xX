@@ -101,6 +101,9 @@ namespace MS2026.SoundStudio
             P(Fort + "LaserEffectSettings", "onHeatWarning", SoundPageId.Match, "レーザー", "熱が危ない（もうすぐオーバーヒート）"),
             P(Fort + "LaserEffectSettings", "onDryFire", SoundPageId.Match, "レーザー", "オーバーヒート中に握った（空撃ち）"),
             P(Fort + "LaserEffectSettings", "heatLoop", SoundPageId.Match, "レーザー", "撃っている間の熱の音（熱いほど高く・ループの音を選ぶ）"),
+            P(Fort + "LaserEffectSettings", "heatSparks", SoundPageId.Match, "レーザー", "焼けて火花が散る（危ない所を越えて撃っている間）"),
+            P(Fort + "LaserEffectSettings", "overheatBurst", SoundPageId.Match, "レーザー", "オーバーヒートでボフッと弾けた"),
+            P(Fort + "LaserEffectSettings", "charEmbers", SoundPageId.Match, "レーザー", "黒焦げがくすぶる（オーバーヒートで止まっている間）"),
 
             // 試合 › 敵・コア
             E(Fort + "WavePlan", "onEnemiesAppear", SoundPageId.Match, "敵・コア", "敵が画面に出てくる"),

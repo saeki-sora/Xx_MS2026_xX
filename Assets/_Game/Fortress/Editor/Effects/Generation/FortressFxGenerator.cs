@@ -10,7 +10,7 @@ namespace MS2026.Fortress.EditorTools
     /// 見た目はコンセプトアート（水色・ピンク・紫・白、泡としぶき、4点のきらめき、0と1、RGBずれ）に寄せてある。
     /// 生成後は D-Drive が自動で VFX / SE / BGM として登録する。続けて「2 演出欄へ割り当て」を実行する。
     /// </summary>
-    public static class FortressFxGenerator
+    public static partial class FortressFxGenerator
     {
         public const string SourceRoot = "Assets/_Game/DDrive/SourceAssets";
         public const string VfxFolder = SourceRoot + "/Vfx/Fortress";
