@@ -109,6 +109,7 @@ namespace MS2026.UI.EditorTools
             return key switch
             {
                 FortressUiKeys.LocalPlayerLabel => "P1",
+                FortressUiKeys.LocalSeatLabel => "1P",
                 FortressUiKeys.NetMode => "ホスト",
                 FortressUiKeys.LobbyStatus => "みんなが入ってくるのを待っています",
                 FortressUiKeys.LobbySelectedLabel => "P1",

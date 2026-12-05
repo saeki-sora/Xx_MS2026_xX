@@ -3,6 +3,9 @@
 #    Hud_CoreTooth.png (icon), Hud_CoreFrame.png (navy frame, hole in the middle) and Hud_CoreFill.png (gradient only, the text removed)
 #    so the bar can shrink and the percentage can be live text.
 #  - PlayerFrame / PlayerGaugeBack / PlayerGaugeFill / OtherIcon are copied as they are (Hud_ prefix).
+#  - Gray/ (2026-12-04, the team's grayscale pictures, tinted in the game with the player's colour by the MS2026/UI/OverlayTint shader):
+#    HP_frame.png -> Hud_PlayerFrameGray.png (copied; character card and "1P" tag are empty, the HUD puts the face and the text on top),
+#    skill_gage.png -> Hud_PlayerGaugeGray.png (cropped to the stripes). HP_sub_*.png (other players' rows) are kept but not used yet.
 # Replace a picture in HudSource and run this again to reskin (needs Python + Pillow: pip install pillow).
 import os, shutil
 from PIL import Image
@@ -73,6 +76,16 @@ def copies():
         print("copied Hud_" + name + ".png")
 
 
+def gray():
+    gray_src = os.path.join(SRC, "Gray")
+    shutil.copyfile(os.path.join(gray_src, "HP_frame.png"), os.path.join(OUT, "Hud_PlayerFrameGray.png"))
+    gauge = Image.open(os.path.join(gray_src, "skill_gage.png")).convert("RGBA")
+    gauge = gauge.crop(gauge.getchannel("A").getbbox())
+    gauge.save(os.path.join(OUT, "Hud_PlayerGaugeGray.png"))
+    print("wrote Hud_PlayerFrameGray.png / Hud_PlayerGaugeGray.png", gauge.size)
+
+
 if __name__ == "__main__":
     core()
     copies()
+    gray()
