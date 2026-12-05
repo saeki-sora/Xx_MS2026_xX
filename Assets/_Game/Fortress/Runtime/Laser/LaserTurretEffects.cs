@@ -34,6 +34,9 @@ namespace MS2026.Fortress
         private float _dryFireTimer;
         private Handle<SeMarker> _heatLoopSe = Handle<SeMarker>.Invalid;
         private bool _heatLoopActive;
+        private float _sparkTimer;
+        private float _emberTimer;
+        private float _burstDelay = -1f;
 
         private LaserEffectSettings Settings => _turret != null && _turret.tuning != null ? _turret.tuning.effects : null;
 
@@ -62,6 +65,9 @@ namespace MS2026.Fortress
             StopImpact();
             StopHeatLoop();
             _dryFireTimer = 0f;
+            _sparkTimer = 0f;
+            _emberTimer = 0f;
+            _burstDelay = -1f;
         }
 
         private void OnDestroy()
@@ -88,6 +94,9 @@ namespace MS2026.Fortress
             UpdateHeatWarning();
             UpdateDryFire();
             UpdateHeatLoop();
+            UpdateOverheatBurst();
+            UpdateHeatSparks();
+            UpdateCharEmbers();
         }
 
         /// <summary>
@@ -178,7 +187,18 @@ namespace MS2026.Fortress
 
             if (settings != null && state == TurretState.Overheated && _lastState != TurretState.Overheated)
             {
-                PlayAtTurret(settings.onOverheat);
+                // 砲台が止まっている間（白く光ったまま）はためて、止めが終わった瞬間に「ボフッ」と鳴らす（2026-12-04 案1）。
+                _burstDelay = LaserHeatLookMath.FreezeSeconds(_turret.tuning.heatLook);
+                _emberTimer = 0f;
+                if (_burstDelay <= 0f)
+                {
+                    PlayOverheatBurst(settings);
+                }
+            }
+
+            if (state != TurretState.Overheated)
+            {
+                _burstDelay = -1f;
             }
 
             if (settings != null && _lastState == TurretState.Overheated && state != TurretState.Overheated)
@@ -196,6 +216,79 @@ namespace MS2026.Fortress
             {
                 FortressEffectPlayer.Stop(ref _muzzleVfx);
             }
+        }
+
+        private void PlayOverheatBurst(LaserEffectSettings settings)
+        {
+            _burstDelay = -1f;
+            PlayAtTurret(settings.onOverheat);
+            PlayAtTurret(settings.overheatBurst);
+        }
+
+        private void UpdateOverheatBurst()
+        {
+            if (_burstDelay < 0f)
+            {
+                return;
+            }
+
+            var settings = Settings;
+            if (settings == null || _turret.State != TurretState.Overheated)
+            {
+                _burstDelay = -1f;
+                return;
+            }
+
+            _burstDelay -= Time.deltaTime;
+            if (_burstDelay <= 0f)
+            {
+                PlayOverheatBurst(settings);
+            }
+        }
+
+        /// <summary>熱が危ない所を越えて撃っている間、発射口で火花を散らす。熱いほど間隔が短い（2026-12-04 案A）。</summary>
+        private void UpdateHeatSparks()
+        {
+            var settings = Settings;
+            var effect = settings?.heatSparks;
+            var glow = settings != null ? LaserHeatLookMath.SkinGlow01(_turret.HeatRatio01, settings.heatWarnAt) : 0f;
+            if (effect == null || effect.IsEmpty || !_turret.IsFiring || glow <= 0f)
+            {
+                _sparkTimer = 0f;
+                return;
+            }
+
+            _sparkTimer += Time.deltaTime;
+            var interval = LaserHeatLookMath.SparkInterval(glow, settings.heatSparkIntervalStart, settings.heatSparkIntervalEnd);
+            if (_sparkTimer < interval)
+            {
+                return;
+            }
+
+            _sparkTimer = 0f;
+            PlayAtMuzzle(effect);
+        }
+
+        /// <summary>黒焦げの間（止めのあと、冷めきるまで）、砲台で燃えさしを出す（2026-12-04 案1）。</summary>
+        private void UpdateCharEmbers()
+        {
+            var settings = Settings;
+            var effect = settings?.charEmbers;
+            if (effect == null || effect.IsEmpty || _turret.State != TurretState.Overheated || _burstDelay >= 0f
+                || _turret.HeatRatio01 < 0.15f)
+            {
+                _emberTimer = 0f;
+                return;
+            }
+
+            _emberTimer += Time.deltaTime;
+            if (_emberTimer < settings.charEmberInterval)
+            {
+                return;
+            }
+
+            _emberTimer -= settings.charEmberInterval;
+            PlayAtTurret(effect);
         }
 
         private void UpdateHeatWarning()

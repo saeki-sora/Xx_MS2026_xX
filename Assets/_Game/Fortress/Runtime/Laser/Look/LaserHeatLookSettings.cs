@@ -62,6 +62,49 @@ namespace MS2026.Fortress
         [Tooltip("オーバーヒート中の輪の色（止まっている残り時間ぶんが減っていく）。")]
         public Color overheatRingColor = new Color(0.42f, 0.45f, 0.5f, 0.95f);
 
+        [Header("砲台の焼け（2026-12-04 案 A＋1）")]
+        [Tooltip("OFFにすると、砲台が赤く焼ける・オーバーヒートで白く光って黒焦げになる見た目を出さない（止める0.1秒もなくなる）。" +
+                 "火花・ボフッ・燃えさしの演出欄（エフェクト・効果音）は、この設定に関係なく鳴る。")]
+        public bool skinEnabled = true;
+
+        [Tooltip("熱が危ない所（演出の heatWarnAt）からオーバーヒート直前までの、砲台の焼けの色（左＝危ない所、右＝直前）。" +
+                 "砲台の絵に足し算で重ねるので、右へ行くほど白く光って見える。")]
+        public Gradient skinGlowColors = DefaultSkinGlowColors();
+
+        [Range(0f, 2f), Tooltip("砲台が焼ける光の強さ（オーバーヒート直前のとき）。")]
+        public float skinGlowStrength = 0.9f;
+
+        [Range(0f, 2f), Tooltip("焼けた砲台のまわりの床に出る、ぼんやりした光の強さ。0 で出さない。")]
+        public float skinHaloStrength = 0.6f;
+
+        [Min(0.1f), Tooltip("まわりの光の半径（メートル）。")]
+        public float skinHaloRadius = 2.2f;
+
+        [Range(0f, 1f), Tooltip("焼けの光のゆらぎ（陽炎のようにちらつく量）。0 でちらつかない。")]
+        public float skinShimmer = 0.15f;
+
+        [Range(0f, 0.3f), Tooltip("オーバーヒートした瞬間に、その砲台だけが止まる時間（秒）。白く光ったまま回転が止まり、そのあと「ボフッ」と弾ける。" +
+                 "試合（敵・ほかの人）は止めない。")]
+        public float overheatFreezeSeconds = 0.1f;
+
+        [Range(0f, 3f), Tooltip("オーバーヒートした瞬間の白い光の強さ。")]
+        public float overheatFlashStrength = 1.2f;
+
+        [Min(0f), Tooltip("白い光が消えるまでの時間（秒。止まる時間のあとから数える）。")]
+        public float overheatFlashFadeSeconds = 0.25f;
+
+        [Tooltip("黒焦げの色。止まっている間に、熱が下がるのと一緒に元の色へ戻っていく。")]
+        public Color charColor = new Color(0.08f, 0.06f, 0.05f, 1f);
+
+        [Range(0f, 1f), Tooltip("黒焦げの濃さ（オーバーヒートした直後）。0 で黒くならない。")]
+        public float charStrength = 0.8f;
+
+        [Tooltip("黒焦げの中でくすぶる火の色。")]
+        public Color charEmberColor = new Color(1f, 0.4f, 0.1f, 1f);
+
+        [Range(0f, 2f), Tooltip("黒焦げの中でくすぶる火の明るさ。0 で出さない。")]
+        public float charEmberGlow = 0.8f;
+
         public static Gradient DefaultCoreColors()
         {
             var gradient = new Gradient();
@@ -72,6 +115,20 @@ namespace MS2026.Fortress
                     new GradientColorKey(new Color(1f, 0.89f, 0.42f), 0.5f),
                     new GradientColorKey(new Color(1f, 0.54f, 0.16f), 0.8f),
                     new GradientColorKey(new Color(1f, 0.2f, 0.14f), 1f)
+                },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
+            return gradient;
+        }
+
+        public static Gradient DefaultSkinGlowColors()
+        {
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(new Color(1f, 0.32f, 0.08f), 0f),
+                    new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.6f),
+                    new GradientColorKey(new Color(1f, 0.95f, 0.8f), 1f)
                 },
                 new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
             return gradient;

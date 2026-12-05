@@ -115,6 +115,7 @@ namespace MS2026.UI.Game
             UiValues.Set(FortressUiKeys.LocalPlayer, local);
             UiValues.Set(FortressUiKeys.LocalPlayerLabel, local >= 0 && local < 4 ? _labels[local] : "-");
             UiValues.Set(FortressUiKeys.LocalColor, FortressColors.PlayerColor(Mathf.Max(0, local)));
+            UiValues.Set(FortressUiKeys.LocalSeatLabel, _otherLabels[local >= 0 && local < 4 ? local : 0]);
 
             var provider = MS2026.GripInputBridge.GripInputBridge.Provider;
             foreach (var turret in _turrets)

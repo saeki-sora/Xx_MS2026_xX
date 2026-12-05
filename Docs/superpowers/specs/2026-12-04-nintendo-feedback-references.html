@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>褒める・知らせる演出の参考</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 作業用の参考資料。はっきり・明るく、少しだけゲームの楽しさ
+   IDEA: 試合後の「プラス／マイナス」の成績表。左が知らせる、右が褒める
+   PICTURE: 場面を 大・中・小 × 知らせる・褒める に並べた地図（最初の画面）
+   COLOUR and TYPE: 白地＋墨、褒める=金 #f2a900、知らせる=赤 #e6261f、補助=青。M PLUS Rounded 1c 800 + Zen Kaku Gothic New
+   LAYOUT: 地図を上に大きく → 10の型 → 対応表 → 作品別 → 注意 → 出典 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d22,#eceef2);--sub:light-dark(#5b606b,#a6acb8);
+--line:light-dark(#e3e5ea,#2a2e36);--card:light-dark(#f6f7f9,#1a1d22);
+--plus:#f2a900;--plusbg:light-dark(#fff4d6,#3a2f0c);--plusink:light-dark(#7a5200,#ffd673);
+--minus:#e6261f;--minusbg:light-dark(#ffe3e1,#3d1414);--minusink:light-dark(#a0130e,#ff9b96);
+--blue:light-dark(#0a5cff,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif;font-weight:800;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+h3{font-size:19px}
+p{margin:.5em 0}
+a{color:var(--blue)}
+.lead{font-size:17px;max-width:62ch;color:var(--sub)}
+.note{font-size:14px;color:var(--sub);max-width:70ch}
+.scroll{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.scroll a{flex:none;text-decoration:none}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+/* 地図 */
+.map{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:28px}
+.map .hd{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:18px;padding:10px 14px;border-radius:12px;color:#fff}
+.map .hd.m{background:var(--minus)}.map .hd.p{background:var(--plus);color:#2a1d00}
+.map .sz{display:grid;place-items:center;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:22px;color:var(--sub);border-radius:12px;background:var(--card)}
+.cell{border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:92px}
+.cell.m{background:var(--minusbg)}.cell.p{background:var(--plusbg)}
+.chip{font-size:14px;line-height:1.3;padding:7px 11px;border-radius:999px;background:var(--bg);border:1.5px solid}
+.cell.m .chip{border-color:var(--minus);color:var(--minusink)}.cell.p .chip{border-color:var(--plus);color:var(--plusink)}
+.r3 .chip{font-size:16px;font-weight:700;padding:9px 14px}
+.cap{grid-column:1/-1;font-size:13px;color:var(--sub);margin-top:4px}
+@media(max-width:600px){.map{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);gap:5px}.map .sz{font-size:17px}.chip{font-size:12.5px;padding:5px 8px}.r3 .chip{font-size:13.5px;padding:6px 9px}.cell{padding:7px}.map .hd{font-size:15px;padding:8px}}
+/* 型カード */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:20px}
+.k{background:var(--card);border-radius:14px;padding:18px 18px 16px}
+.k .no{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:14px;color:var(--sub)}
+.k h3{margin:2px 0 6px}
+.k .ex{font-size:14.5px;margin-top:8px}
+.k .us{font-size:14.5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.k .us b{color:var(--blue)}
+.ok,.mem{display:inline-block;font-size:12px;line-height:1;padding:3px 6px;border-radius:6px;margin-left:3px;vertical-align:1px;white-space:nowrap}
+.ok{background:light-dark(#dff3e6,#16351f);color:light-dark(#155c2d,#8fe0a8)}
+.mem{background:light-dark(#ececec,#2b2b2b);color:var(--sub)}
+.strip{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px;margin-top:10px}
+.bar{height:14px;border-radius:7px;display:flex;overflow:hidden}
+.bar i{flex:1}
+.flash{animation:fl .5s steps(2) infinite}
+@keyframes fl{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+/* 表 */
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:12px}
+th,td{text-align:start;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub);font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap}
+code{font-size:13px;overflow-wrap:anywhere;background:var(--card);padding:1px 5px;border-radius:5px}
+.tt{display:flex;align-items:center;gap:10px;margin-top:28px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+details ul{margin:6px 0 4px;padding-inline-start:1.3em}
+details li{margin:4px 0}
+.to{color:var(--blue);font-weight:700}
+.warn li{margin:8px 0}
+.src{font-size:14px;columns:2 320px;padding-inline-start:1.2em}
+.src li{break-inside:avoid;margin:3px 0}
+footer{font-size:13px;color:var(--sub)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--sub);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>褒める・知らせる演出の参考<br>任天堂のゲームから</h1>
+  <p class="lead">テストプレイで「良いことをしても褒めてくれない、コアが傷ついても気づけない」と言われた手応えの弱さを直すための調べもの。任天堂の作品の上手な所を10の型にまとめ、「握れ、灼ける前に」の場面に当てはめた。</p>
+
+  <div class="map" aria-label="このゲームの場面を、強さ（大・中・小）と、知らせる・褒めるで分けた地図">
+    <div></div><div class="hd m">知らせる（マイナス）</div><div class="hd p">褒める（プラス）</div>
+    <div class="sz">大</div>
+    <div class="cell m r3"><span class="chip">コアが壊れた</span><span class="chip">コアがピンチ（最初の1回）</span><span class="chip">ボスがコアに届いた</span></div>
+    <div class="cell p r3"><span class="chip">ボスの部位を壊した</span><span class="chip">スキルで大量撃破</span><span class="chip">試合に勝った</span></div>
+    <div class="sz">中</div>
+    <div class="cell m"><span class="chip">コアにダメージ</span><span class="chip">オーバーヒート</span><span class="chip">残り時間が少ない</span></div>
+    <div class="cell p"><span class="chip">コンボの節目</span><span class="chip">ウェーブを守り切った</span><span class="chip">コアを回復させた</span></div>
+    <div class="sz">小</div>
+    <div class="cell m"><span class="chip">熱が上がってきた</span><span class="chip">敵がコアに近づく</span><span class="chip">撃てない（空打ち）</span></div>
+    <div class="cell p"><span class="chip">菌を倒した</span><span class="chip">スキルが溜まった</span><span class="chip">うまく握れた</span></div>
+    <p class="cap">「大」は試合に数回だけ。左右（褒める・知らせる）を同じくらいの強さでそろえる。並べ方は案で、未決定。</p>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="この資料の節">
+  <a href="#types">10の型</a><a href="#ours">このゲームの場面</a><a href="#games">作品別</a><a href="#rules">気をつけること</a><a href="#src">出典</a>
+</nav>
+
+<section class="band" id="types"><div class="wrap">
+  <h2>くり返し出てくる10の型</h2>
+  <p class="note"><span class="ok">確認</span> ウェブの出典で確かめた ／ <span class="mem">記憶</span> Claude の知識（細部は実機や動画で確かめて）。デデデの例は、NB（すいこみ）ではなく下必殺技「ジェットハンマー」が“溜めすぎると自分が傷つく”技だった。</p>
+  <div class="grid">
+    <article class="k"><div class="no">K1 知らせる・褒める</div><h3>段階を色で見せる</h3>
+      <p>溜まり具合・危なさを3段階くらいの色で。数字を読まなくても分かる。</p>
+      <div class="strip">
+        <span>マリカの火花</span><div class="bar"><i style="background:#2f7bff"></i><i style="background:#ff8a00"></i><i style="background:#a445ff"></i></div>
+        <span>テトリス99</span><div class="bar"><i style="background:#ffd000"></i><i style="background:#e6261f"></i><i class="flash" style="background:#e6261f"></i></div>
+        <span>スマブラの％</span><div class="bar" style="background:linear-gradient(90deg,#f4f4f4,#ffb3a8,#e6261f);border:1px solid var(--line)"></div>
+      </div>
+      <p class="ex">マリオカート8DX のドリフト 青→オレンジ→紫<span class="ok">確認</span>／テトリス99 のおじゃま予告 黄→赤→赤の点滅<span class="ok">確認</span>／スマブラのダメージ％ 白→赤<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> 熱の上がり方、敵がコアに近づく予兆、コアの体力を3色で。</p></article>
+
+    <article class="k"><div class="no">K2 知らせる</div><h3>やりすぎの罰を体で見せる</h3>
+      <p>限界を越えたら、ゲージだけでなく本人が苦しむ・傷つく。</p>
+      <p class="ex">スマブラのデデデ「ジェットハンマー」: 最大まで溜めて持ち続けると自分に毎秒1%のダメージ。溜め中はしかめ顔と汗、火花、周りを照らすほどの光（for 3DS/Wii U）<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> オーバーヒートでキャラが汗・しかめ顔、砲台から火花と煙。コアのダメージは歯が痛がる。</p></article>
+
+    <article class="k"><div class="no">K3 知らせる</div><h3>時間とピンチは音楽で</h3>
+      <p>一度の合図＋その後ずっと続く音楽の変化。画面を見ていなくても分かる。</p>
+      <p class="ex">マリオの残り100秒: BGM を止めてファンファーレ→速い BGM<span class="ok">確認</span>／スプラトゥーンのナワバリ残り1分で専用曲<span class="ok">確認</span>／マリオカートの最終ラップ<span class="mem">記憶</span></p>
+      <p class="us"><b>このゲームへ</b> 残り時間とコアのピンチ。合図は一度、後は BGM を速く・厚く。</p></article>
+
+    <article class="k"><div class="no">K4 褒める</div><h3>一番の見せ場は時間を止める</h3>
+      <p>背景のフラッシュ＋スロー＋ズーム。手応えを一瞬に集める。</p>
+      <p class="ex">スマブラ SP のスペシャルズーム（当てにくい大技が当たった時）、決着の一撃のフィニッシュズーム、最後のストックの画面に向かって飛ぶ演出<span class="ok">確認</span>。ただし3人以上の試合ではスペシャルズームはほぼ出ない<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> 時間を止めるのはボスの部位破壊などチーム全体の見せ場だけ。自分の手柄は自分の画面で大きく。</p></article>
+
+    <article class="k"><div class="no">K5 褒める</div><h3>続けるほど報酬が上がる</h3>
+      <p>2回目・3回目と重ねるほど、数字・音・ご褒美が大きくなる。</p>
+      <p class="ex">スーパーマリオの連続踏みつけ: 点数が倍々で上がり最後は1UP<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> 続けて倒すと撃破音が少しずつ高く。コンボの節目で言葉が出る。</p></article>
+
+    <article class="k"><div class="no">K6 褒める</div><h3>出来ばえを言葉と段階で</h3>
+      <p>「よくできた」を段階の名前で言い切る。最上位にだけ特別なご褒美。</p>
+      <p class="ex">リズム天国の Try Again／OK／Superb（Superb でメダル）<span class="ok">確認</span>／リングフィットは動き1回ずつ100点満点で採点<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> ウェーブの終わりに「守れた量」で段階の名前を出す。</p></article>
+
+    <article class="k"><div class="no">K7 知らせる</div><h3>できない時は即座に見せる</h3>
+      <p>押したのに何も起きない、を作らない。理由がその場で分かる。</p>
+      <p class="ex">スプラトゥーン: インクが足りないとインクタンクが大きな赤い×で点滅<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> オーバーヒート中に握ったら赤い×＋空打ち音（<code>onDryFire</code> の欄がある）。</p></article>
+
+    <article class="k"><div class="no">K8 知らせる</div><h3>警報は鳴らしっぱなしにしない</h3>
+      <p>ずっと鳴る警告音は嫌われる。最初に一度、後は体の動きや色で。</p>
+      <p class="ex">ゼルダの「ハートが少ない時の警告音」は、最近の作品ではやめて疲れた体の動きに置き換えた<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> コアのピンチは大きな合図を1回。後はコアの色と脈打ち、BGM で続ける。</p></article>
+
+    <article class="k"><div class="no">K9 褒める</div><h3>周りの人にも分かる形に</h3>
+      <p>本人だけでなく、横で見ている人にも「今がんばっている」が伝わる。</p>
+      <p class="ex">リングフィットのリングコンは、押し込んで形が変わるのが周りから見ても分かるよう、太さ・素材・色を変えて試作を重ねた（任天堂の採用ページ）<span class="ok">確認</span>。腹筋ガードは長く押すほど守りが強い<span class="ok">確認</span></p>
+      <p class="us"><b>このゲームへ</b> 一番近い作品。ぐっと握った瞬間を画面と音ではっきり返す。展示の見物人にも伝わるように。</p></article>
+
+    <article class="k"><div class="no">K10 褒める・知らせる</div><h3>褒め言葉と止めをはっきり入れる</h3>
+      <p>撃墜の歓声、クリアの拍手。ボス撃破・自分のミスにも止め（ヒットストップ）＋フラッシュ。やられ演出は短く派手に。</p>
+      <p class="ex">桜井政博さんの「ゲーム作るには」の原則（スマブラ）。音の優先順位は「撃墜 ＞ ヒット ＞ 必殺技・ボイス ＞ 爆発 ＞ …」</p>
+      <p class="us"><b>このゲームへ</b> 音に優先順位を付け、コアのダメージやピンチの音が群れの音に埋もれないように。</p></article>
+  </div>
+</div></section>
+
+<section class="band" id="ours" style="background:var(--card)"><div class="wrap">
+  <h2>このゲームの場面に当てはめると</h2>
+  <p class="note">「今ある欄」はソースにある <code>FortressEffect</code> の欄（2026-12-04）。欄はあっても中身や強さが足りていない所が多いと思われる（中身は Unity で確かめる）。案はすべて未決定。</p>
+
+  <div class="tt"><span class="dot" style="background:var(--plus)"></span><h3>褒める（プラス）</h3></div>
+  <table class="stack">
+    <thead><tr><th>場面</th><th>今ある欄</th><th>型・参考</th><th>案</th></tr></thead>
+    <tbody>
+      <tr><td>菌を倒す</td><td>撃破の泡 <code>foamPop</code></td><td>K5 マリオの連続踏みつけ</td><td>小。続けて倒すと撃破音が少しずつ高く</td></tr>
+      <tr><td>コンボの節目</td><td><code>onComboStep</code>・<code>onMaxCombo</code></td><td>K5・K6</td><td>中。節目で言葉と音を、自分の HUD の行と砲台の近くに</td></tr>
+      <tr><td>スキルが溜まった</td><td>スキルのゲージ側</td><td>K1・K9</td><td>小〜中。砲台そのものが光る・揺れる＋音</td></tr>
+      <tr><td>スキルで大量撃破</td><td>スキルごとの欄</td><td>K4（全員は止めない）・K5</td><td>大。倒した数を大きく「×120！」</td></tr>
+      <tr><td>ボスの部位破壊</td><td><code>onPartBreak</code></td><td>K4・K10</td><td>大。短い止め＋フラッシュ＋全員に聞こえる音</td></tr>
+      <tr><td>ウェーブを守り切った</td><td>クリア系の欄</td><td>K6・サーモンランのノルマ</td><td>中。守れた量で段階の名前を出す</td></tr>
+      <tr><td>コアの回復</td><td><code>onHealed</code>・HudCoreHealFx</td><td>K10</td><td>小〜中。回復させた人の色の光がバーに流れ込む</td></tr>
+      <tr><td>試合に勝った</td><td>決定済みのズーム＋スロー</td><td>K4・K10</td><td>大。歓声・拍手を足すか検討</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tt"><span class="dot" style="background:var(--minus)"></span><h3>知らせる（マイナス）</h3></div>
+  <table class="stack">
+    <thead><tr><th>場面</th><th>今ある欄</th><th>型・参考</th><th>案</th></tr></thead>
+    <tbody>
+      <tr><td>熱が上がってきた</td><td><code>onHeatWarning</code>・<code>heatLoop</code></td><td>K1 テトリス99</td><td>小。熱の段階を3色で（砲台の色・音の高さ・湯気の量）</td></tr>
+      <tr><td>オーバーヒート</td><td><code>onOverheat</code>・<code>onDryFire</code>・<code>onRecovered</code></td><td>K2 デデデ・K7 スプラトゥーン</td><td>中〜大。汗・しかめ顔・火花と煙、握ったら赤い×、直ったら気持ちいい音。見本ページは選択待ち（A+3 がおすすめ）</td></tr>
+      <tr><td>コアにダメージ</td><td><code>onDamaged</code></td><td>K1 スマブラの％・K10</td><td>中。HUD のバーが揺れて減り、色が段階で赤へ。画面の縁が一瞬赤く</td></tr>
+      <tr><td>コアがピンチ</td><td><code>onPinch</code></td><td>K3 マリオ・K8 ゼルダ</td><td>大を1回 → 後は BGM とコアの脈打ちで続ける</td></tr>
+      <tr><td>ボスがコアに届いた</td><td><code>onReachCore</code></td><td>K4 の逆</td><td>大。「-45%」の瞬間に止め＋フラッシュ＋重い音</td></tr>
+      <tr><td>敵がコアに近づく</td><td>なし</td><td>K1 テトリス99 のおじゃま予告</td><td>小。近さに合わせてコアの周りを黄→赤</td></tr>
+      <tr><td>残り時間が少ない</td><td><code>onCountdownTick</code></td><td>K3 マリオ・スプラトゥーン</td><td>中。決めた時刻で一度合図 → BGM を速く・厚く</td></tr>
+      <tr><td>負けた</td><td><code>onDestroyed</code>・ゲームオーバー系</td><td>K4・K10</td><td>大。短く派手に。リトライまでを長くしない</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="games"><div class="wrap">
+  <h2>作品別のメモ</h2>
+  <details open><summary>大乱闘スマッシュブラザーズ（for 3DS/Wii U・SPECIAL）</summary><ul>
+    <li><b>デデデ「ジェットハンマー」（下必殺技）</b><span class="ok">確認</span>: 押している間溜める（溜めながら歩ける）。SP では最大120フレーム（約2秒）。最大で持ち続けると自分に毎秒1%のダメージ（ある程度ダメージが溜まると止まる。for では100%まで）。for では溜めの光が周りを照らし、火花と風、しかめ顔と汗。SP では最大溜めが当たると青い炎になり、スペシャルズームが入る。</li>
+    <li class="to">→ 熱は顔と体に出す。溜めが強いほど周りを照らす。最大の「大当たり」と、行きすぎの「罰」を両方作る。</li>
+    <li><b>ダメージ％</b><span class="ok">確認</span>: 低いと白、溜まるほど赤。攻撃を受けた瞬間に数字が揺れる<span class="mem">記憶</span></li>
+    <li><b>スペシャルズーム・フィニッシュズーム</b><span class="ok">確認</span>: 背景が光り、時間が遅くなり、カメラが寄る。3人以上の試合ではスペシャルズームはほぼ出ない。</li>
+    <li>撃墜の瞬間の煙の柱と画面の揺れ、観客の歓声<span class="mem">記憶</span></li>
+  </ul></details>
+  <details><summary>マリオカート8 デラックス</summary><ul>
+    <li><b>ドリフトの火花</b><span class="ok">確認</span>: 長くドリフトするほど青→オレンジ→紫。離すと色に応じて加速。最初の8は2段階、DX で紫が足された。</li>
+    <li class="to">→「ちょうど良く握り続けると強くなる」を足すなら、この3色が分かりやすい。熱（悪い方向）と溜め（良い方向）の色の向きが混ざらないよう注意。</li>
+    <li>最終ラップのジングルと速い BGM<span class="mem">記憶</span></li>
+  </ul></details>
+  <details><summary>スーパーマリオ</summary><ul>
+    <li><b>残り時間の警告</b><span class="ok">確認</span>: 残り100秒（作品により99秒）で BGM を止めてファンファーレ、その後速い BGM。</li>
+    <li><b>連続踏みつけ</b><span class="ok">確認</span>: 着地せずに続けて踏むと点数が倍々、最後は1UP。</li>
+  </ul></details>
+  <details><summary>スプラトゥーン</summary><ul>
+    <li><b>インク不足</b><span class="ok">確認</span>: インクタンクが大きな赤い×で点滅。</li>
+    <li><b>ナワバリの残り1分</b><span class="ok">確認</span>: 専用の曲に切り替わる。</li>
+    <li><b>スペシャルゲージ</b><span class="ok">確認</span>: 塗るほど溜まり、溜まった状態でやられると失う。溜まるとキャラが光り音が鳴る<span class="mem">記憶</span></li>
+    <li><b>サーモンラン</b><span class="ok">確認</span>: ウェーブごとのノルマ、届かないか全滅で終わり。ノルマ達成の音、仲間がやられた時の浮き輪と「ヘルプ」<span class="mem">記憶</span></li>
+    <li class="to">→ 協力して波を守る構造が一番近い。チームの達成はみんなに、自分の手柄は自分の HUD に。</li>
+  </ul></details>
+  <details><summary>テトリス99</summary><ul>
+    <li><b>おじゃまの予告</b><span class="ok">確認</span>: 黄 → 赤 → 赤の点滅（点滅は次に置いた時に入る最後のチャンス）。</li>
+    <li><b>KO バッジ</b><span class="ok">確認</span>: 倒すとかけらがもらえ、相手のバッジも引き継ぐ。終盤の警告と BGM の変化<span class="mem">記憶</span></li>
+    <li class="to">→ 敵がコアに近づく予兆を3段階で。</li>
+  </ul></details>
+  <details><summary>ゼルダの伝説</summary><ul>
+    <li><b>ハートが少ない時の警告音</b><span class="ok">確認</span>: シリーズの代名詞だが、最近の作品ではやめて、疲れた体の動きで知らせる。</li>
+    <li class="to">→ コアのピンチを鳴らしっぱなしにしない。</li>
+  </ul></details>
+  <details><summary>リズム天国</summary><ul>
+    <li><b>段階の評価</b><span class="ok">確認</span>: Try Again／OK／Superb。OK 以上で先へ、Superb でメダル。</li>
+    <li class="to">→ ウェーブの終わりの評価を段階の名前で言い切る。</li>
+  </ul></details>
+  <details><summary>リングフィット アドベンチャー</summary><ul>
+    <li><b>動きの採点</b><span class="ok">確認</span>: 動き1回ずつ100点満点、そのままスコア。</li>
+    <li><b>腹筋ガード</b><span class="ok">確認</span>: 長く押すほど守りが強い。</li>
+    <li><b>リングコンの見え方</b><span class="ok">確認</span>: 形が変わるのが周りからも分かるよう試作を重ねた。</li>
+    <li class="to">→ 体を使う「握る」入力に一番近い。握った瞬間を1回ずつはっきり返し、見物人にも伝える。</li>
+  </ul></details>
+</div></section>
+
+<section class="band" id="rules" style="background:var(--card)"><div class="wrap">
+  <h2>このゲームで気をつけること</h2>
+  <ol class="warn">
+    <li><b>4人がそれぞれ自分の PC の画面で見ている（1台に1人）。</b>自分の手柄は自分の画面では大きく褒めてよく、他の3人の画面では HUD のその人の行に小さく（カットインと同じ分け方）。チーム全体のこと（ボス撃破・コアのダメージ・ピンチ・勝敗）は全員の画面に。スマブラが3人以上でズームをほぼ止めるのは、全員が同じ画面を見るため。</li>
+    <li><b>読めることが先（P1）。</b>褒める演出で敵や弾を隠さない。文字や光は群れの外（HUD・コアの上）へ。</li>
+    <li><b>足しすぎない（P8）。</b>大・中・小を決め、「大」は試合に数回。同時に出る数に上限を。</li>
+    <li><b>展示会場はうるさい。</b>音だけに頼らず色と動きでも同じことを。大事な音には優先順位を。</li>
+    <li><b>決まっていることとの関係。</b>見た目の強化（11/4）は「要素を足さない」「スキル発動は強めない」。今回は手応えの意見なので足すことになりそうだが、どこまで足すかは先に決める。オーバーヒートの見本ページは選択待ち。終わりの演出とカットインは決定済み。</li>
+    <li><b>他社の絵・画面は使わない。</b>仕組みとタイミングだけを参考に、見た目は自分たちで作る。</li>
+  </ol>
+</div></section>
+
+<section class="band" id="src"><div class="wrap">
+  <h2>出典</h2>
+  <ul class="src">
+    <li><a href="https://www.ssbwiki.com/Jet_Hammer">SmashWiki: Jet Hammer</a></li>
+    <li><a href="https://www.ssbwiki.com/King_Dedede_(SSBU)/Down_special">SmashWiki: King Dedede (SSBU)/Down special</a></li>
+    <li><a href="https://www.ssbwiki.com/Damage_Meter">SmashWiki: Damage meter</a></li>
+    <li><a href="https://www.ssbwiki.com/Finish_Zoom">SmashWiki: Special Zoom / Finish Zoom</a></li>
+    <li><a href="https://www.ssbwiki.com/Slow_motion">SmashWiki: Slow motion</a></li>
+    <li><a href="https://www.nintendolife.com/guides/mario-kart-8-deluxe-drifting-guide-how-to-drift-slipstream-and-boost">Nintendo Life: MK8DX drifting guide</a></li>
+    <li><a href="https://www.mariowiki.com/Mini_Turbo">Super Mario Wiki: Mini-Turbo</a></li>
+    <li><a href="https://www.mariowiki.com/Timer_Warning">Super Mario Wiki: Timer Warning</a></li>
+    <li><a href="https://www.mariowiki.com/Point">Super Mario Wiki: Point</a></li>
+    <li><a href="https://splatoonwiki.org/wiki/Ink">Inkipedia: Ink</a></li>
+    <li><a href="https://splatoonwiki.org/wiki/Turf_War">Inkipedia: Turf War</a></li>
+    <li><a href="https://supersmashbros.fandom.com/wiki/List_of_Music_(Splatoon_series)">List of Music (Splatoon series)</a></li>
+    <li><a href="https://primagames.com/eguides/splatoon-eguide/weapons-gear/specials">Prima Games: Splatoon specials</a></li>
+    <li><a href="https://splatoonwiki.org/wiki/Salmon_Run:_Next_Wave">Inkipedia: Salmon Run Next Wave</a></li>
+    <li><a href="https://harddrop.com/wiki/Tetris_99">Hard Drop wiki: Tetris 99</a></li>
+    <li><a href="https://nintendolife.com/news/2019/02/guide_how_to_claim_battle_royale_victory_in_tetris_99">Nintendo Life: Tetris 99 guide</a></li>
+    <li><a href="https://www.zeldadungeon.net/?p=169931">Zelda Dungeon: the sounds of Zelda</a></li>
+    <li><a href="https://www.wikipedia.org/wiki/Rhythm_Heaven">Wikipedia: Rhythm Heaven</a></li>
+    <li><a href="https://game.watch.impress.co.jp/docs/review/1212719.html">GAME Watch: リングフィット アドベンチャー レビュー</a></li>
+    <li><a href="https://www.nintendo.co.jp/jobs/keyword/80.html">任天堂 採用ページ（リングコンの試作）</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Ring_Fit_Adventure">Wikipedia: Ring Fit Adventure</a></li>
+    <li>桜井政博さんの YouTube「桜井政博のゲーム作るには」（褒める演出・音の優先順位・ヒットストップ・やられ演出）</li>
+  </ul>
+  <footer><p>2026-12-04 調べ。リポジトリの <code>Docs/Reference/Nintendo_Feedback_References.md</code> に同じ内容がある。他社の画面写真は載せていない。</p></footer>
+</div></section>
+
+</body>
+</html>

@@ -11,6 +11,7 @@ namespace MS2026.UI.Game
         public const string LocalPlayer = "local.player";
         public const string LocalPlayerLabel = "local.playerLabel";
         public const string LocalColor = "local.color";
+        public const string LocalSeatLabel = "local.seatLabel";
         public const string LocalHeat = "local.heat";
         public const string LocalOverheated = "local.overheated";
         public const string LocalFiring = "local.firing";
@@ -122,6 +123,7 @@ namespace MS2026.UI.Game
                 (LocalPlayer, "自分のプレイヤー番号", "このPCのプレイヤー（0〜3）。決まっていなければ -1。", UiValueKind.Number, "自分", new Vector2(-1, 3), 0),
                 (LocalPlayerLabel, "自分の名前（P1〜P4）", "例: P1。", UiValueKind.Text, "自分", Vector2.up, 0),
                 (LocalColor, "自分の色", "自分のプレイヤー色。", UiValueKind.Color, "自分", Vector2.up, 0),
+                (LocalSeatLabel, "自分の札の文字（1P〜4P）", "左下のパネルの矢印の札に出す。例: 1P。", UiValueKind.Text, "自分", Vector2.up, 0),
                 (LocalHeat, "自分の熱（割合）", "0=冷えている、1=オーバーヒート寸前。", UiValueKind.Number, "自分", Vector2.up, 0.65f),
                 (LocalOverheated, "自分がオーバーヒート中", "撃てない間だけON。", UiValueKind.Bool, "自分", Vector2.up, 0),
                 (LocalFiring, "自分が撃っている", "レーザーを出している間ON。", UiValueKind.Bool, "自分", Vector2.up, 1),
