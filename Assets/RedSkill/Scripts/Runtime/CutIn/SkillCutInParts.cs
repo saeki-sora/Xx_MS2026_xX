@@ -200,7 +200,7 @@ namespace MS2026.Skills
         [SkillLabel("出す")]
         public bool show = true;
 
-        [Tooltip("文字のフォント。空なら Unity に入っている標準のフォント（日本語は PC の文字で出る。HUD と同じ）。")]
+        [Tooltip("文字のフォント（2026-12-06 から Dela Gothic One。日本語も出せる極太の書体）。空なら Unity に入っている標準のフォント（日本語は PC の文字で出る）。")]
         [SkillLabel("フォント")]
         public Font font;
 
@@ -216,7 +216,7 @@ namespace MS2026.Skills
         [SkillLabel("位置（大きい窓）")]
         public Vector2 bigPosition = new Vector2(0.025f, 0.06f);
 
-        [Tooltip("文字のふちの太さ（色はキャラの色）。")]
+        [Tooltip("文字のふちの太さ（4 が標準。色は濃い紺、文字はキャラの色で上が白っぽい。0 でふちと影なし）。")]
         [SkillLabel("ふちの太さ")]
         [Range(0f, 8f)]
         public float outline = 4f;
