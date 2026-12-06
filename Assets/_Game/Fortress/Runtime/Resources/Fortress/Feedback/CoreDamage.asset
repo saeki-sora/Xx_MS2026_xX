@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebfe3a5bb58b43cc8a7716294b64b838, type: 3}
+  m_Name: CoreDamage
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.CoreDamageSettings
+  enabled: 1
+  replaceOldEffect: 1
+  bigDamage01: 0.06
+  interval: 0.25
+  squash: 0.28
+  squashBig: 0.4
+  squashSeconds: 0.4
+  painColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  painStrength: 0.85
+  painBlinks: 2
+  painBlinkSeconds: 0.075
+  showMarks: 1
+  markSize: 78
+  markOffset: {x: 70, y: 120}
+  sweatOffset: {x: -80, y: 100}
+  markSeconds: 0.7
+  barWhiteSeconds: 0.12
+  barLagSeconds: 0.45
+  barLagSpeed: 6
+  barLostColor: {r: 1, g: 0.23, b: 0.19, a: 1}
+  barShakePixels: 6
+  barNumberFormat: -{0}%
+  barNumberSize: {x: 30, y: 46}
+  edgeColor: {r: 0.9, g: 0.12, b: 0.08, a: 1}
+  edgeSmall: 0.35
+  edgeBig: 1
+  edgeSeconds: 0.5
+  shakeSmall: 0.05
+  shakeBig: 0.3
+  hitStop: 0.1
+  flash: 0.5
+  flashDark: {r: 0.35, g: 0, b: 0.02, a: 1}
+  sound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 16447700631793396789
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  bigSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 17718775042187186911
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0

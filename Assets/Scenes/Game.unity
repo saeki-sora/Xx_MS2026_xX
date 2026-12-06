@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingDataAsset: {fileID: 112000004, guid: d04633570fcc8054eb22dee48c458fbf, type: 2}
   m_LightingSettings: {fileID: 0}
 --- !u!196 &4
 NavMeshSettings:
@@ -1284,6 +1284,9 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onDestroyed:
       vfx:
         value: 2734424051633896882
@@ -1293,6 +1296,34 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    onPinch:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    pinchAt: 0.25
+    onHealed:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     damageEffectInterval: 0.25
   dangerLook:
     enabled: 1
@@ -2198,6 +2229,7 @@ MonoBehaviour:
   offsetY: 0.19
   tiltForward: 90
   tiltSide: 0
+  sameViewForEveryone: 1
 --- !u!1 &1428946316
 GameObject:
   m_ObjectHideFlags: 0
@@ -2516,6 +2548,18 @@ MonoBehaviour:
   killMilestoneShowSeconds: 2.2
   coreBarLowActual: 0.25
   coreBarLowShown: 0.35
+  onComboStep:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
 --- !u!114 &1508289551
 MonoBehaviour:
   m_ObjectHideFlags: 0

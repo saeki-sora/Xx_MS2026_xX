@@ -321,6 +321,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 16447700631793396789
+    Type: 1
+    Address: SE_Fortress_FbCoreHurt
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 16727519594566790126
     Type: 2
     Address: BGM_Other_Sound
@@ -352,6 +366,20 @@ MonoBehaviour:
   - Id: 17024609056135836289
     Type: 1
     Address: SE_Fortress_Overheat
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 17718775042187186911
+    Type: 1
+    Address: SE_Fortress_FbCoreHurtBig
     Flags:
       Pause: 0
       Load: 1
