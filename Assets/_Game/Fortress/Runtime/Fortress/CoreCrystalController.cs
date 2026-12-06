@@ -35,6 +35,12 @@ namespace MS2026.Fortress
         public event Action<float, float> OnHealthChanged;
         public event Action OnCoreDestroyed;
 
+        /// <summary>
+        /// 褒める・知らせる演出「コアにダメージ」（Feedback/CoreDamage）が代わりの演出を出している間 true。
+        /// そのときは「ダメージ」欄（onDamaged）を鳴らさない（壊れた・ピンチ・回復の欄はそのまま）。
+        /// </summary>
+        public static bool DamageEffectReplaced;
+
         public float CurrentHealth { get; private set; }
 
         /// <summary>
@@ -199,7 +205,7 @@ namespace MS2026.Fortress
                 Play(effects?.onDestroyed);
                 OnCoreDestroyed?.Invoke();
             }
-            else if (effects != null && Time.time >= _nextDamageEffectTime)
+            else if (effects != null && !DamageEffectReplaced && Time.time >= _nextDamageEffectTime)
             {
                 _nextDamageEffectTime = Time.time + effects.damageEffectInterval;
                 Play(effects.onDamaged);
@@ -231,7 +237,7 @@ namespace MS2026.Fortress
                 Play(effects?.onDestroyed);
                 OnCoreDestroyed?.Invoke();
             }
-            else if (effects != null && Time.time >= _nextDamageEffectTime)
+            else if (effects != null && !DamageEffectReplaced && Time.time >= _nextDamageEffectTime)
             {
                 _nextDamageEffectTime = Time.time + effects.damageEffectInterval;
                 Play(effects.onDamaged);

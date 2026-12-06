@@ -23,7 +23,8 @@ namespace MS2026.Fortress.Cameras
                     var damage = previousHealth - current;
                     previousHealth = current;
 
-                    if (damage > 0f && target != null)
+                    // 褒める・知らせる演出「コアにダメージ」が代わりに揺らしている間は出さない。
+                    if (damage > 0f && target != null && !CoreCrystalController.DamageEffectReplaced)
                     {
                         raise(new CameraFeedbackRequest(CameraFeedbackEvent.CoreDamaged, ViewerIndex.Overview, (Vector2)target.transform.position, damage));
                     }
