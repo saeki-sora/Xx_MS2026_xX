@@ -13,6 +13,20 @@ MonoBehaviour:
   m_Name: AudioCatalog
   m_EditorClassIdentifier: DDrive.Foundation::DDrive.Foundation.Registry.AssetCatalog
   entries:
+  - Id: 181558207446281726
+    Type: 1
+    Address: SE_Match_S19
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 568406413386233278
     Type: 1
     Address: SE_Other_Sound
@@ -30,6 +44,20 @@ MonoBehaviour:
   - Id: 830934790130038943
     Type: 1
     Address: SE_Fortress_DestructRegen
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 905018960395567485
+    Type: 1
+    Address: SE_Match_S29
     Flags:
       Pause: 0
       Load: 1
@@ -69,9 +97,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 1777064168800573115
+    Type: 1
+    Address: SE_CharacterSelect_S2
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 1777448812509017777
     Type: 1
     Address: SE_Fortress_DestructHit
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 1879846079764452099
+    Type: 1
+    Address: SE_CharacterSelect_S5
     Flags:
       Pause: 0
       Load: 1
@@ -111,6 +167,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 3494215513836305781
+    Type: 1
+    Address: SE_Match_S25
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 4210315984573762825
     Type: 1
     Address: SE_Fortress_FbBossBreak
@@ -139,6 +209,62 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 5083634044091886558
+    Type: 1
+    Address: SE_Title_S5
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 5267362751407350298
+    Type: 1
+    Address: SE_Result_S36
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 5597038206205186476
+    Type: 1
+    Address: SE_Title_S1
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 5633459265241541854
+    Type: 1
+    Address: SE_Result_S3840
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 6116545328458876446
     Type: 1
     Address: SE_Fortress_SmashBreak
@@ -153,9 +279,65 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 6129321861339469022
+    Type: 1
+    Address: SE_Result_S42
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 6171970044876594013
+    Type: 1
+    Address: SE_CharacterSelect_S4
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 6198534985779444685
+    Type: 1
+    Address: SE_Title_S12
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 6237521690864252500
     Type: 1
     Address: SE_Fortress_FbWaveNice
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 6346371251426090112
+    Type: 1
+    Address: SE_Match_S20
     Flags:
       Pause: 0
       Load: 1
@@ -209,6 +391,48 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 8085046432602437559
+    Type: 1
+    Address: SE_HowToPlay_S1
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 8459854981289034116
+    Type: 1
+    Address: SE_Match_S22
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 8644236137358320864
+    Type: 1
+    Address: SE_StageIntro_S12
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 9819440828055015967
     Type: 1
     Address: SE_Se
@@ -237,9 +461,65 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 10936024835898881054
+    Type: 1
+    Address: SE_Match_S3233
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 11024829961736024289
+    Type: 1
+    Address: SE_Result_S35
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 11422091020438832573
+    Type: 1
+    Address: SE_Match_S27
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 12053507635172124471
     Type: 1
     Address: SE_Fortress_FoamPopMany
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 12483270310180564457
+    Type: 1
+    Address: SE_Result_S3739
     Flags:
       Pause: 0
       Load: 1
@@ -282,6 +562,118 @@ MonoBehaviour:
   - Id: 13502189439016510297
     Type: 1
     Address: SE_Fortress_FbWavePerfect
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 13523012526100748745
+    Type: 2
+    Address: BGM_Title_BGM
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 13549748366398294765
+    Type: 1
+    Address: SE_Roulette_S6
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 13607420374063632142
+    Type: 1
+    Address: SE_HowToPlay_S10
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 13916907700143510118
+    Type: 1
+    Address: SE_Match_S14
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 14166934250691429537
+    Type: 1
+    Address: SE_HowToPlay_S11
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 14462874383704893570
+    Type: 1
+    Address: SE_Match_S16
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 15381593736631937065
+    Type: 1
+    Address: SE_Roulette_S7
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 15507994683596647505
+    Type: 1
+    Address: SE_Match_S34
     Flags:
       Pause: 0
       Load: 1
@@ -377,9 +769,51 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 17563890337012412224
+    Type: 1
+    Address: SE_Match_S21
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 17718775042187186911
     Type: 1
     Address: SE_Fortress_FbCoreHurtBig
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 17734965285564504923
+    Type: 1
+    Address: SE_Match_S28
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 17773350788429738752
+    Type: 1
+    Address: SE_Match_S17
     Flags:
       Pause: 0
       Load: 1

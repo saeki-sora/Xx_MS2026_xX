@@ -19,6 +19,7 @@ MonoBehaviour:
   chargeBySmashBall: 1
   chargeByKills: 1
   killsToCharge: 120
+  countOwnSkillKills: 0
   ignoreChargeWhileActive: 1
   replacesNormalLaser: 1
   hideNormalLaserUntilRelease: 1
@@ -274,6 +275,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onWindup:
       vfx:
         value: 0
@@ -283,15 +287,21 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onThrow:
       vfx:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 17563890337012412224
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     whileFlying:
       vfx:
         value: 0
@@ -301,15 +311,21 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onBurst:
       vfx:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 8459854981289034116
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     whileVortex:
       vfx:
         value: 0
@@ -319,6 +335,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onTick:
       vfx:
         value: 0
@@ -328,6 +347,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onEnd:
       vfx:
         value: 0
@@ -337,7 +359,60 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
   shaders:
     vortex: {fileID: 4800000, guid: 21231fa1621644ef9b472f939e4615c8, type: 3}
     glow: {fileID: 4800000, guid: 5affbb20903e4d57bc5de4b50f8481d1, type: 3}
     particle: {fileID: 4800000, guid: 0027c23211bb4c259b7ad8a763ce170f, type: 3}
+  subGun:
+    enabled: 1
+    whiten: 0.2
+    opacity: 1
+    outlineWidth: 0.035
+    outlineAlpha: 0.8
+    hitFlashSize: 0.55
+    hitFlashSeconds: 0.16
+    interval:
+      weak: 1
+      strong: 0.5
+    damage: 8
+    popRadius: 0.7
+    speed: 8
+    turnRate: 320
+    searchRadius: 9
+    homingDelay: 0.15
+    lifetime: 2.5
+    hitRadius: 0.28
+    obstacleDamage: 2
+    launchSideOffset: 0.4
+    launchSideways: 0.75
+    maxBubbles: 12
+    visualRadius: 0.36
+    trailPoints: 8
+    popDuration: 0.35
+    launchEffect:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    popEffect:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0

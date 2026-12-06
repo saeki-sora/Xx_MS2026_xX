@@ -66,5 +66,18 @@ namespace MS2026.Stages.Tests
             Assert.AreEqual(1, StageRouletteMath.SlotAt(3.4f, 1, 3));
             Assert.AreEqual(0, StageRouletteMath.CenterSlot(2.6f, 3));
         }
+
+        [Test]
+        public void Roulette_ReachesCardCentresOnOriginalSoundTicks()
+        {
+            var beats = new[] { 0.168f, 0.244f, 0.320f, 0.620f, 1.2f };
+            const float final = 8f;
+            for (var i = 0; i < beats.Length; i++)
+                Assert.That(StageRouletteMath.PositionAtSound(beats[i], final, beats),
+                    Is.EqualTo(final - (beats.Length - 1) + i).Within(0.0001f));
+            Assert.AreEqual(final, StageRouletteMath.PositionAtSound(2f, final, beats));
+            var settings = new StageRouletteSettings { soundCardTimes = beats, holdSeconds = 1.8f };
+            Assert.That(settings.TotalSeconds, Is.EqualTo(3f).Within(0.0001f));
+        }
     }
 }

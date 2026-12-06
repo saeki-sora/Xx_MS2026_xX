@@ -606,8 +606,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 11024829961736024289
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -618,8 +618,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 5267362751407350298
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -630,8 +630,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 12483270310180564457
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -642,8 +642,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 5633459265241541854
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -666,8 +666,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6129321861339469022
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -967,8 +967,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 8644236137358320864
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -1422,7 +1422,7 @@ MonoBehaviour:
         value: 9076089593357038298
         type: 3
       se:
-        value: 6116545328458876446
+        value: 14462874383704893570
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color

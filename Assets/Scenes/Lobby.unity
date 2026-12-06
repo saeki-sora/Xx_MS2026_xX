@@ -556,11 +556,24 @@ MonoBehaviour:
   portName: COM5
   baudRate: 9600
   heartbeatTimeoutMs: 1000
+  devicePlayerCount: 1
   centeredSensor: 1
   sensorCenter01: 0.5
+  autoFindPort: 1
+  portSearchSeconds: 4
+  portRetrySeconds: 5
+  deviceLostSeconds: 3
+  relayBasePort: 47781
+  relayTimeoutSeconds: 0.5
+  relaySendRate: 60
+  editorRelaySensorNumber: 0
+  editorRelayForceSend: 0
+  keepAcrossScenes: 0
   logValues: 1
   logIntervalSeconds: 0.3
   logPlayerCount: 2
+  showRawValues: 0
+  rawValuesToggleKey: 101
 --- !u!4 &220627926
 Transform:
   m_ObjectHideFlags: 0
@@ -706,6 +719,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4ec9d058dae0e349a85c2ee8570583a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MS2026.UI.Game::MS2026.UI.Game.GameSession
+  autoConnect: 1
+  lobbyLaunchArgument: -lobby
+  autoSearchSeconds: 1.5
+  autoSearchJitterSeconds: 1
   characterSelectSceneName: Character_Select
   gameSceneName: Game
   titleSceneName: Title
@@ -744,6 +761,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onPlayerLeft:
     vfx:
       value: 0
@@ -753,6 +773,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onReadyChanged:
     vfx:
       value: 0
@@ -762,15 +785,21 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onCountdownTick:
     vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 13916907700143510118
+      type: 1
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onMatchStart:
     vfx:
       value: 0
@@ -780,6 +809,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onProblem:
     vfx:
       value: 0
@@ -789,6 +821,9 @@ MonoBehaviour:
       type: 0
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   network: {fileID: 1386721244}
 --- !u!4 &384015917
 Transform:
@@ -1445,6 +1480,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fec8ddbb98f8184aaa4b8b25f6ae8bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MS2026.UI.Game::MS2026.UI.Game.FortressUiValues
+  killPublishInterval: 0.1
+  comboWindowSeconds: 2.5
+  killMilestones: 64000000fa000000f4010000e8030000
+  killMilestoneStepAfterLast: 1000
+  killMilestoneShowSeconds: 2.2
+  coreBarLowActual: 0.35
+  coreBarLowShown: 0.25
+  onComboStep:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
 --- !u!114 &1618506887
 MonoBehaviour:
   m_ObjectHideFlags: 0

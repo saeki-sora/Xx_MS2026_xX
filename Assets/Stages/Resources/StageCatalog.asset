@@ -22,6 +22,48 @@ MonoBehaviour:
   roulette:
     enabled: 1
     spinSeconds: 3.6
+    soundCardTimes:
+    - 0.168
+    - 0.244
+    - 0.320
+    - 0.394
+    - 0.468
+    - 0.544
+    - 0.620
+    - 0.694
+    - 0.770
+    - 0.844
+    - 0.920
+    - 0.994
+    - 1.070
+    - 1.146
+    - 1.220
+    - 1.296
+    - 1.370
+    - 1.446
+    - 1.522
+    - 1.596
+    - 1.672
+    - 1.746
+    - 1.822
+    - 1.898
+    - 1.972
+    - 2.048
+    - 2.122
+    - 2.198
+    - 2.272
+    - 2.348
+    - 2.458
+    - 2.566
+    - 2.722
+    - 2.962
+    - 3.268
+    - 3.616
+    - 4.012
+    - 4.510
+    - 5.068
+    - 5.720
+    - 6.464
     holdSeconds: 1.8
     minLaps: 4
     overshootCards: 0.18
@@ -38,10 +80,13 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 13549748366398294765
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onTick:
       vfx:
         value: 0
@@ -51,12 +96,18 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onStop:
       vfx:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 15381593736631937065
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0

@@ -457,6 +457,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onWindup:
       vfx:
         value: 0
@@ -466,6 +469,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onFire:
       vfx:
         value: 0
@@ -475,15 +481,21 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     whileFiring:
       vfx:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 6346371251426090112
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onImpact:
       vfx:
         value: 0
@@ -493,6 +505,9 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onEnd:
       vfx:
         value: 0
@@ -502,9 +517,39 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
   shaders:
     beam: {fileID: 4800000, guid: 32afbcfe7e994540896ec5ef5f6901d7, type: 3}
     radial: {fileID: 4800000, guid: 527d8e270d474a6488fcfeac9ed5f61a, type: 3}
     particle: {fileID: 4800000, guid: b2109d45b11a4d1495705b82af89f548, type: 3}
     floorLight: {fileID: 4800000, guid: e3a1c9d27b5f4f0e8d6c4b2a1f0e9d87, type: 3}
     haze: {fileID: 4800000, guid: f4b2d0e38c6a4a1f9e7d5c3b2a1f0e98, type: 3}
+  subGun:
+    enabled: 1
+    whiten: 0.2
+    opacity: 1
+    outlineWidth: 0.035
+    outlineAlpha: 0.8
+    hitFlashSize: 0.55
+    hitFlashSeconds: 0.16
+    damagePerSecond: 10
+    weakGripDamageScale: 0.35
+    reach: 0.4
+    turnLength:
+      weak: 5.5
+      strong: 3.8
+    spinSpeed:
+      weak: 0.9
+      strong: 1.8
+    obstacleDamagePerSecond: 3
+    rampLength: 1.5
+    strandWidth: 0.11
+    glowWidthScale: 2.4
+    glowAlpha: 0.3
+    backAlpha: 0.5
+    beads: 6
+    beadRadius: 0.09
+    flashInterval: 0.06
+    pointsPerMeter: 8

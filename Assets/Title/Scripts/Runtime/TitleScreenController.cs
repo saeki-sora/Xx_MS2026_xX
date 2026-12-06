@@ -1,6 +1,7 @@
 using System.Linq;
 using DDrive.Foundation.Identity;
 using DDrive.Runtime.Audio;
+using DDrive.Runtime.Loop;
 using MS2026.Fortress;
 using MS2026.GripInputBridge.Processing;
 using UnityEngine;
@@ -198,6 +199,18 @@ namespace MS2026.Title
 
         private void Start()
         {
+            // Title can be opened directly and after the lobby runtime has been torn down.
+            // Its audio runtime belongs to this scene, so the lobby can create its networked one later.
+            if (DDriveRuntimeBootstrap.Instance == null)
+            {
+                var soundRuntime = new GameObject("[Title] Audio Runtime");
+                soundRuntime.SetActive(false);
+                var bootstrap = soundRuntime.AddComponent<DDriveRuntimeBootstrap>();
+                bootstrap.KeepAcrossScenes = false;
+                bootstrap.DefaultNetBridge = DDriveRuntimeBootstrap.NetBridgeMode.Loopback;
+                bootstrap.DefaultNetStart = DDriveRuntimeBootstrap.NetStartMode.Manual;
+                soundRuntime.SetActive(true);
+            }
             AdoptUnlistedElements();
             if (bgm.IsValid) StartCoroutine(FortressAudioMix.PlayBgmWhenReady(bgm));
             if (opening != null) opening.Finished += BeginDrop;
