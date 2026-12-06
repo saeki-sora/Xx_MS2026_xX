@@ -17,6 +17,7 @@ half4  _ToothCrackColor; // ひびから漏れる光
 half4  _ToothInkColor;   // ひびの線
 half4  _ToothStainColor; // しみ（黄ばみ）
 half4  _ToothStainDeepColor; // しみ（HP が少ないときの茶色）
+half4  _ToothPain;       // rgb=痛がる赤 a=濃さ（褒める・知らせる演出「コアにダメージ」が点滅させる。入れなければ 0）
 
 float ToothHash(float3 p)
 {
@@ -141,6 +142,8 @@ half4 CoreToothForwardFragment(Varyings input, FRONT_FACE_TYPE isFrontFace : FRO
     // 歯の面だけを白く光らせ、ひびの暗い線は暗いまま残す（線まで白くすると、敵が続けて着く間ずっとひびが消えて見える）。
     // ひびの中の光は、白ではなくひびの色のまま強くする。
     color += hitFlash * 0.35 * (1.0 - ink);
+    // 痛がる赤の点滅（ひびの線は暗いまま残す）。
+    color = lerp(color, _ToothPain.rgb, saturate(_ToothPain.a) * (1.0 - ink * 0.7));
     color += hitFlash * crackCore * _ToothCrackColor.rgb * 1.2;
 
     color = ObjectToonGrade(color);
