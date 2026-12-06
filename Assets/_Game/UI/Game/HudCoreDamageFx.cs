@@ -213,9 +213,7 @@ namespace MS2026.UI.Game
                 text.verticalOverflow = VerticalWrapMode.Overflow;
                 text.raycastTarget = false;
                 text.enabled = false;
-                var outline = go.AddComponent<Outline>();
-                outline.effectColor = Color.white;
-                outline.effectDistance = new Vector2(3f, -3f);
+                go.AddComponent<FeedbackTextFx>(); // 演出の文字と同じ太い縁取り・影・上が白いグラデーション。
                 ((RectTransform)go.transform).sizeDelta = new Vector2(200f, 60f);
                 _numbers[i] = new Number { Text = text };
             }

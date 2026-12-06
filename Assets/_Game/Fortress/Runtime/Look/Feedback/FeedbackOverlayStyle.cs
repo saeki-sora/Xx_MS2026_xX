@@ -11,7 +11,7 @@ namespace MS2026.Fortress.Feedback
     {
         public const string ResourcePath = "Fortress/Feedback/OverlayStyle";
 
-        [Tooltip("文字のフォント。空なら Unity の標準のフォント。")]
+        [Tooltip("文字のフォント（2026-12-06 から Luckiest Guy。英語用なので、日本語の文字はパソコンの別のフォントで出る）。空なら Unity の標準のフォント。")]
         public Font font;
 
         [Tooltip("一瞬止める演出（見た目だけ）を使うか。画面の写真を撮るので、重いPCでは切ってもよい。")]
