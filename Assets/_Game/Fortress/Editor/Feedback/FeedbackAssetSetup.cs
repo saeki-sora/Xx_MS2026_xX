@@ -21,7 +21,7 @@ namespace MS2026.Fortress.EditorTools.Feedback
     {
         public const string Folder = "Assets/_Game/Fortress/Runtime/Resources/Fortress/Feedback";
         private const string GameDataRoot = "Assets/_Game/DDrive/GameData";
-        private const string FontPath = "Assets/HowToPlay/Art/Fonts/ZenMaruGothic-Bold.ttf";
+        private const string FontPath = "Assets/_Game/Fortress/Runtime/Look/Feedback/Fonts/LuckiestGuy-Regular.ttf"; // 2026-12-06 見本ページの B
 
         private static readonly List<Action> Steps = new List<Action>();
         private static bool _scheduled;

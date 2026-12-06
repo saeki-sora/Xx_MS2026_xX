@@ -12,7 +12,7 @@ namespace MS2026.Fortress.Feedback
         public int minKills = 10;
 
         [Tooltip("画面に出す言葉。")]
-        public string word = "ナイス！";
+        public string word = "NICE!";
 
         [Tooltip("言葉の色。")]
         public Color color = Color.white;
@@ -51,7 +51,7 @@ namespace MS2026.Fortress.Feedback
         public int showFrom = 3;
 
         [Tooltip("数の書き方。{0} が倒した数。")]
-        public string countFormat = "{0}体！";
+        public string countFormat = "{0} COMBO!";
 
         [Tooltip("数の見た目（色はプレイヤー色になる）。")]
         public FeedbackPopupLook countText = new FeedbackPopupLook { size = 64, punch = 1.35f, holdSeconds = 0.5f, fadeSeconds = 0.35f, rise = 24f, tilt = -4f };
@@ -86,13 +86,13 @@ namespace MS2026.Fortress.Feedback
         [Tooltip("段（少ない順に並べる）。一番上の段にも届かなければ、言葉は出さずに数が消えるだけ。")]
         public SkillComboGrade[] grades =
         {
-            new SkillComboGrade { minKills = 10, word = "ナイス！", color = new Color(0.55f, 1f, 0.75f), size = 100, hitStop = 0f, flash = 0f, shake = 0f, pitch = 1f },
-            new SkillComboGrade { minKills = 30, word = "すごい！", color = new Color(1f, 0.85f, 0.3f), size = 130, hitStop = 0.05f, flash = 0f, shake = 0.12f, pitch = 1.12f },
-            new SkillComboGrade { minKills = 60, word = "さいこう！！", color = new Color(1f, 0.5f, 0.85f), size = 160, hitStop = 0.08f, flash = 0.45f, shake = 0.22f, pitch = 1.26f }
+            new SkillComboGrade { minKills = 10, word = "NICE!", color = new Color(0.55f, 1f, 0.75f), size = 100, hitStop = 0f, flash = 0f, shake = 0f, pitch = 1f },
+            new SkillComboGrade { minKills = 30, word = "GREAT!", color = new Color(1f, 0.85f, 0.3f), size = 130, hitStop = 0.05f, flash = 0f, shake = 0.12f, pitch = 1.12f },
+            new SkillComboGrade { minKills = 60, word = "AWESOME!!", color = new Color(1f, 0.5f, 0.85f), size = 160, hitStop = 0.08f, flash = 0.45f, shake = 0.22f, pitch = 1.26f }
         };
 
         [Tooltip("言葉の下に添える数の書き方。{0} が倒した数。空なら添えない。")]
-        public string resultFormat = "{0}体撃破";
+        public string resultFormat = "{0} KILLS";
 
         [Tooltip("言葉の見た目（大きさ・色は段の設定を使う）。")]
         public FeedbackPopupLook resultText = new FeedbackPopupLook { size = 110, punch = 1.7f, holdSeconds = 1.2f, fadeSeconds = 0.4f, rise = 30f, tilt = -6f };
@@ -100,7 +100,7 @@ namespace MS2026.Fortress.Feedback
         [Tooltip("言葉を出す画面の位置（左下 0,0 〜 右上 1,1）。")]
         public Vector2 resultPosition = new Vector2(0.5f, 0.66f);
 
-        [Tooltip("言葉と一緒に鳴らす音（ジャーン）。段の「音の高さ」で高さが変わる。")]
+        [Tooltip("言葉と一緒に鳴らす音。空なら鳴らさない（2026-12-06 ユーザー判断で空。仮の音も自動では入れない）。入れると段の「音の高さ」で高さが変わる。")]
         public FortressEffect resultSound = new FortressEffect { tintWithPlayerColor = false };
 
         [Header("ほかの人のスキル")]

@@ -47,8 +47,7 @@ namespace MS2026.Fortress.Feedback
     {
         private RectTransform _rt;
         private Text _text;
-        private Outline _outline;
-        private Shadow _shadow;
+        private FeedbackTextFx _fx;
         private FeedbackPopupLook _look;
         private float _age;
         private float _punchAge;
@@ -75,10 +74,7 @@ namespace MS2026.Fortress.Feedback
             p._text.horizontalOverflow = HorizontalWrapMode.Overflow;
             p._text.verticalOverflow = VerticalWrapMode.Overflow;
             p._text.raycastTarget = false;
-            p._outline = go.AddComponent<Outline>();
-            p._outline.effectDistance = new Vector2(4f, -4f);
-            p._shadow = go.AddComponent<Shadow>();
-            p._shadow.effectDistance = new Vector2(0f, -7f);
+            p._fx = go.AddComponent<FeedbackTextFx>();
             go.SetActive(false);
             return p;
         }
@@ -97,12 +93,10 @@ namespace MS2026.Fortress.Feedback
             _text.text = text;
             _text.fontSize = look.size;
             _text.color = look.color;
-            _outline.effectColor = look.outline;
-            _outline.effectDistance = new Vector2(1f, -1f) * Mathf.Max(2f, look.size * 0.06f);
+            _fx.outlineColor = look.outline;
             var shadow = look.outline;
-            shadow.a *= 0.6f;
-            _shadow.effectColor = shadow;
-            _shadow.effectDistance = new Vector2(0f, -Mathf.Max(3f, look.size * 0.1f));
+            shadow.a *= 0.85f;
+            _fx.shadowColor = shadow;
             _rt.SetAsLastSibling();
             _rt.gameObject.SetActive(true);
         }
@@ -217,10 +211,7 @@ namespace MS2026.Fortress.Feedback
             var alpha = _held || _age <= _look.holdSeconds ? 1f : 1f - (_age - _look.holdSeconds) / _look.fadeSeconds;
             var c = _text.color;
             c.a = Mathf.Clamp01(alpha);
-            _text.color = c;
-            var o = _outline.effectColor;
-            o.a = _look.outline.a * c.a;
-            _outline.effectColor = o;
+            _text.color = c; // 縁取りと影も、この透明度に合わせて消える（FeedbackTextFx）。
         }
     }
 }

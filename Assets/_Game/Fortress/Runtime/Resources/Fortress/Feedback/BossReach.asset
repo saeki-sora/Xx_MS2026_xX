@@ -22,8 +22,8 @@ MonoBehaviour:
   edgeColor: {r: 1, g: 0.08, b: 0.1, a: 1}
   edgeStrength: 0.9
   edgeSeconds: 1.8
-  label: "\u304B\u3058\u3089\u308C\u305F\uFF01"
-  damageFormat: "\u30B3\u30A2 \u2212{0}%"
+  label: CHOMP!!
+  damageFormat: CORE -{0}%
   text:
     size: 130
     color: {r: 1, g: 0.25, b: 0.25, a: 1}

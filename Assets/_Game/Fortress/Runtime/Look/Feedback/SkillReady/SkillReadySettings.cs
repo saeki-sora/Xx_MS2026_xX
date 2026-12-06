@@ -11,7 +11,7 @@ namespace MS2026.Fortress.Feedback
 
         [Header("自分のスキルが溜まった瞬間")]
         [Tooltip("砲台の上に出す文字。")]
-        public string ownLabel = "スキル OK！";
+        public string ownLabel = "SKILL READY!";
 
         [Tooltip("自分の文字の見た目（色はプレイヤー色になる）。")]
         public FeedbackPopupLook ownText = new FeedbackPopupLook { size = 72, punch = 1.5f, holdSeconds = 1.1f, fadeSeconds = 0.35f, rise = 30f, tilt = -5f };
@@ -65,7 +65,7 @@ namespace MS2026.Fortress.Feedback
 
         [Header("ほかの人のスキルが溜まった瞬間")]
         [Tooltip("ほかの人の砲台の上に出す文字。")]
-        public string otherLabel = "OK！";
+        public string otherLabel = "READY!";
 
         [Tooltip("ほかの人の文字の見た目（小さめ）。")]
         public FeedbackPopupLook otherText = new FeedbackPopupLook { size = 38, punch = 1.25f, holdSeconds = 0.8f, fadeSeconds = 0.3f, rise = 20f, tilt = -5f };

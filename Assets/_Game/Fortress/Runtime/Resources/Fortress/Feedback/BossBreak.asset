@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossBreak
   m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossBreakSettings
   enabled: 1
-  label: "\u30D6\u30EC\u30A4\u30AF\uFF01"
+  label: BREAK!
   text:
     size: 96
     color: {r: 1, g: 1, b: 1, a: 1}
@@ -43,5 +43,5 @@ MonoBehaviour:
   ownFlash: 0.55
   ownTextScale: 1.3
   ownShake: 0.2
-  lastLabel: "\u305C\u3093\u3076\u30D6\u30EC\u30A4\u30AF\uFF01"
+  lastLabel: ALL BREAK!!
   lastExtraHitStop: 0.05

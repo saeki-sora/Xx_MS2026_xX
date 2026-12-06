@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillReady
   m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.SkillReadySettings
   enabled: 1
-  ownLabel: "\u30B9\u30AD\u30EB OK\uFF01"
+  ownLabel: SKILL READY!
   ownText:
     size: 72
     color: {r: 1, g: 1, b: 1, a: 1}
@@ -46,7 +46,7 @@ MonoBehaviour:
   pulseRadius: 1.6
   pulseSeconds: 0.7
   pulseBrightness: 0.7
-  otherLabel: "OK\uFF01"
+  otherLabel: READY!
   otherText:
     size: 38
     color: {r: 1, g: 1, b: 1, a: 1}

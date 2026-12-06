@@ -47,10 +47,10 @@ namespace MS2026.Fortress.Feedback
 
         [Header("文字")]
         [Tooltip("コアの所に出す言葉。")]
-        public string label = "かじられた！";
+        public string label = "CHOMP!!";
 
         [Tooltip("言葉の下に添える減った量の書き方。{0} が減る割合（%）。空なら添えない。")]
-        public string damageFormat = "コア −{0}%";
+        public string damageFormat = "CORE -{0}%";
 
         [Tooltip("文字の見た目。")]
         public FeedbackPopupLook text = new FeedbackPopupLook { size = 130, color = new Color(1f, 0.25f, 0.25f), outline = new Color(0.15f, 0f, 0.02f, 1f), punch = 1.8f, holdSeconds = 1.4f, fadeSeconds = 0.4f, rise = 0f, tilt = 6f };
