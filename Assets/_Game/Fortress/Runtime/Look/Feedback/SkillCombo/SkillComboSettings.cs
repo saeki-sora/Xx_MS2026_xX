@@ -100,7 +100,7 @@ namespace MS2026.Fortress.Feedback
         [Tooltip("言葉を出す画面の位置（左下 0,0 〜 右上 1,1）。")]
         public Vector2 resultPosition = new Vector2(0.5f, 0.66f);
 
-        [Tooltip("言葉と一緒に鳴らす音（ジャーン）。段の「音の高さ」で高さが変わる。")]
+        [Tooltip("言葉と一緒に鳴らす音。空なら鳴らさない（2026-12-06 ユーザー判断で空。仮の音も自動では入れない）。入れると段の「音の高さ」で高さが変わる。")]
         public FortressEffect resultSound = new FortressEffect { tintWithPlayerColor = false };
 
         [Header("ほかの人のスキル")]
