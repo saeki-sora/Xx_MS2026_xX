@@ -1,4 +1,5 @@
 using UnityEngine;
+using MS2026.Fortress.Feedback;
 using UnityEngine.UI;
 
 namespace MS2026.Skills
@@ -36,7 +37,7 @@ namespace MS2026.Skills
         private readonly CutInDiscGraphic _iconBackdrop;
         private readonly CutInDiscGraphic _iconFace;
         private readonly CutInDiscGraphic _iconBurst;
-        private Shadow[] _textEffects;
+        private Color _textColor = Color.white;
 
         private SkillCutInMath.Shapes _shapes;
         private Rect _pictureRect;
@@ -97,20 +98,21 @@ namespace MS2026.Skills
                 _text.font = settings.text.font != null ? settings.text.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 _text.text = label;
                 _text.fontSize = big ? settings.text.bigSize : settings.text.smallSize;
-                _text.fontStyle = FontStyle.BoldAndItalic;
-                _text.color = Color.white;
+                // 入れた書体（Dela Gothic One など）はもともと極太なので、斜めだけにする（太字にすると字の中がつぶれる）。
+                _text.fontStyle = settings.text.font != null ? FontStyle.Italic : FontStyle.BoldAndItalic;
+                // 文字の色はキャラの色を少し明るく。上を白っぽくするグラデーションは FeedbackTextFx が付ける。
+                _textColor = Color.Lerp(entry.color, Color.white, 0.3f);
+                _textColor.a = 1f;
+                _text.color = _textColor;
                 _text.alignment = TextAnchor.LowerLeft;
                 _text.horizontalOverflow = HorizontalWrapMode.Overflow;
                 _text.verticalOverflow = VerticalWrapMode.Overflow;
-                var width = settings.text.outline * scale;
-                if (width > 0f)
+                // 褒める演出の文字と同じ見た目（太くて丸い縁取り＋影＋上が白いグラデーション）。
+                // 縁取りと影は文字の透明度に自動で合わさる。ふちの太さ 4 が標準の太さ。
+                if (settings.text.outline > 0f)
                 {
-                    var outline = _text.gameObject.AddComponent<Outline>();
-                    outline.effectColor = entry.color;
-                    outline.effectDistance = new Vector2(width, -width);
-                    var shadow = _text.gameObject.AddComponent<Shadow>();
-                    shadow.effectColor = new Color(0.05f, 0.04f, 0.15f, 0.8f);
-                    shadow.effectDistance = new Vector2(width * 1.5f, -width * 1.5f);
+                    var fx = _text.gameObject.AddComponent<FeedbackTextFx>();
+                    fx.outlineWidth = Mathf.Clamp(0.13f * settings.text.outline / 4f, 0f, 0.3f);
                 }
 
                 _textRect = _text.rectTransform;
@@ -302,8 +304,9 @@ namespace MS2026.Skills
                 var pos = basePos + new Vector2(-pose.TextSlide * _text.fontSize, 0f);
                 _textRect.anchoredPosition = pivot + (pos - pivot) * pose.Scale;
                 _textRect.localScale = new Vector3(pose.Scale, pose.Scale, 1f);
-                _text.color = new Color(1f, 1f, 1f, pose.TextAlpha);
-                SetEffectAlpha(pose.TextAlpha);
+                var color = _textColor;
+                color.a = pose.TextAlpha;
+                _text.color = color;
             }
         }
 
@@ -363,17 +366,6 @@ namespace MS2026.Skills
         {
             var first = _entry.BackgroundAt(0f);
             return first != null ? first.rect.size : new Vector2(16f, 9f);
-        }
-
-        private void SetEffectAlpha(float alpha)
-        {
-            _textEffects ??= _text.GetComponents<Shadow>();
-            foreach (var effect in _textEffects)
-            {
-                var c = effect.effectColor;
-                c.a = effect is Outline ? alpha : 0.8f * alpha;
-                effect.effectColor = c;
-            }
         }
 
         private T Add<T>(string name) where T : Graphic

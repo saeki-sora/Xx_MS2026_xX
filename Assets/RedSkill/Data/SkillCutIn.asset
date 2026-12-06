@@ -392,7 +392,7 @@ MonoBehaviour:
     smallScale: 0.6
   text:
     show: 1
-    font: {fileID: 0}
+    font: {fileID: 12800000, guid: b67d035a5f3b48d2a0e0d13566baf750, type: 3}
     bigSize: 72
     smallSize: 42
     bigPosition: {x: 0.025, y: 0.06}
