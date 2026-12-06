@@ -39,9 +39,15 @@ namespace MS2026.Fortress.Tests.EditMode
         [Test]
         public void RingHidesWhenCoolButAlwaysShowsWhileOverheated()
         {
-            Assert.IsFalse(LaserHeatLookMath.RingWanted(false, 0.01f, 0.03f));
-            Assert.IsTrue(LaserHeatLookMath.RingWanted(false, 0.05f, 0.03f));
-            Assert.IsTrue(LaserHeatLookMath.RingWanted(true, 0f, 0.03f));
+            Assert.IsFalse(LaserHeatLookMath.RingWanted(false, false, 0.01f, 0.03f));
+            Assert.IsTrue(LaserHeatLookMath.RingWanted(false, false, 0.05f, 0.03f));
+            Assert.IsTrue(LaserHeatLookMath.RingWanted(true, false, 0f, 0.03f));
+        }
+
+        [Test]
+        public void RingShowsAsSoonAsTheBeamFiresEvenWithNoHeat()
+        {
+            Assert.IsTrue(LaserHeatLookMath.RingWanted(false, true, 0f, 0.03f));
         }
 
         [Test]

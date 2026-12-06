@@ -55,8 +55,12 @@ namespace MS2026.Fortress
             return Mathf.Clamp01(heat01);
         }
 
-        /// <summary>輪を見せたいか。オーバーヒート中はいつも見せる。それ以外は熱が <paramref name="showFrom"/> 以上のとき。</summary>
-        public static bool RingWanted(bool overheated, float heat01, float showFrom) => overheated || heat01 >= Mathf.Max(0.0001f, showFrom);
+        /// <summary>
+        /// 輪を見せたいか。オーバーヒート中と撃っている間はいつも見せる（撃ち始めた瞬間に空の輪が出て、溜まっていくのが見える。2026-12-06）。
+        /// それ以外（撃っていない・冷めている途中）は熱が <paramref name="showFrom"/> 以上のとき。
+        /// </summary>
+        public static bool RingWanted(bool overheated, bool firing, float heat01, float showFrom) =>
+            overheated || firing || heat01 >= Mathf.Max(0.0001f, showFrom);
 
         // ───────── 砲台の焼け（2026-12-04 案 A＋1） ─────────
 

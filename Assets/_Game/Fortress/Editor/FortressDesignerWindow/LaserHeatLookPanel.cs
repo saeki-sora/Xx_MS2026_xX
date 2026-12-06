@@ -30,7 +30,7 @@ namespace MS2026.Fortress.EditorTools
             ("heatLook.ringWidth", "輪の太さ（m）"),
             ("heatLook.ringTrackColor", "輪の下地（縁取り）の色"),
             ("heatLook.ringTrackWidthScale", "下地の太さ（倍）"),
-            ("heatLook.ringShowFrom", "輪を出し始める熱（0〜1）"),
+            ("heatLook.ringShowFrom", "撃っていないときに輪を消す熱（0〜1）"),
             ("heatLook.ringFadeSpeed", "輪が出る・消える速さ"),
             ("heatLook.overheatRingColor", "オーバーヒート中の輪の色")
         };

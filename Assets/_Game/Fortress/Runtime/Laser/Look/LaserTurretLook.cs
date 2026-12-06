@@ -91,7 +91,7 @@ namespace MS2026.Fortress
                 settings.blinkPerSecondStart, settings.blinkPerSecondEnd);
             var blink = overheated ? 1f : LaserHeatLookMath.Blink(_blinkPhase, heat01, warnAt, settings.blinkDepth);
 
-            _ring.Update(settings, transform.position, heat01, overheated, _silenceRemaining, silenceDuration, blink, dt);
+            _ring.Update(settings, transform.position, heat01, overheated, _turret.IsFiring, _silenceRemaining, silenceDuration, blink, dt);
             _skin.Update(FortressMatch.NewResultEnded ? null : settings, heat01, overheated, warnAt, blink, dt);
 
             var tint = settings.coreColors.Evaluate(heat01);

@@ -42,11 +42,11 @@ namespace MS2026.Fortress
         }
 
         /// <param name="blink">点滅の明るさ（1＝いつも通り）。</param>
-        public void Update(LaserHeatLookSettings settings, Vector3 center, float heat01, bool overheated,
+        public void Update(LaserHeatLookSettings settings, Vector3 center, float heat01, bool overheated, bool firing,
             float silenceRemaining, float silenceDuration, float blink, float deltaTime)
         {
             var wanted = settings != null && settings.enabled && settings.showRing
-                         && LaserHeatLookMath.RingWanted(overheated, heat01, settings.ringShowFrom);
+                         && LaserHeatLookMath.RingWanted(overheated, firing, heat01, settings.ringShowFrom);
             var speed = settings != null ? settings.ringFadeSpeed : 6f;
             _visibility = Mathf.MoveTowards(_visibility, wanted ? 1f : 0f, speed * Mathf.Max(0f, deltaTime));
             if (_visibility <= 0f || settings == null)

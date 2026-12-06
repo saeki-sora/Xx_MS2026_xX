@@ -53,7 +53,8 @@ namespace MS2026.Fortress
         [Min(1f), Tooltip("下地の太さ（溜まった所の太さに対する倍率）。1 より大きいと、溜まった所のまわりに縁取りが付く。")]
         public float ringTrackWidthScale = 1.6f;
 
-        [Range(0f, 1f), Tooltip("熱がこれより少ないときは輪を消す（いつも出ているとうるさいので）。")]
+        [Range(0f, 1f), Tooltip("撃っていないとき、熱がこれより少なければ輪を消す（いつも出ているとうるさいので）。" +
+                                "撃っている間とオーバーヒート中は、熱が 0 でも輪を出す（撃ち始めた瞬間から溜まっていくのが見える）。")]
         public float ringShowFrom = 0.03f;
 
         [Min(0.1f), Tooltip("輪が出る・消えるときの速さ（大きいほど早く切り替わる）。")]
