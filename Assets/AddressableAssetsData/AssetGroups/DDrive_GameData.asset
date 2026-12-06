@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2178630f715ed2a488e2706b10fbb8f1
+    m_Address: SE_Fortress_FbWavePerfect
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 21c31a20f40cf5141a35c57574701a21
     m_Address: BGM_Other_Chara
     m_ReadOnly: 0
@@ -75,6 +80,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 63b73ddc75881d24b95383e71bc2b37a
+    m_Address: SE_Fortress_FbBossBreak
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6995b285f7b7c6e449457b04b6ae2944
     m_Address: SE_Fortress_FoamPopMany
     m_ReadOnly: 0
@@ -82,6 +92,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6ab8e43b8e9ae284e8f53496138e1b8c
     m_Address: SE_Fortress_Overheat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6c4765b4f9f9efa429bdfea95e16e550
+    m_Address: SE_Fortress_FbWaveSafe
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -97,6 +112,21 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 74caeb077ad4b0c43a060a140aae6c62
     m_Address: VFX_Fortress_ToothpasteImpact
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 78ca6ecd5358837429f724627b40c50f
+    m_Address: SE_Fortress_FbSkillComboBig
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 80c93e05748683944acf6053bc9747f7
+    m_Address: SE_Fortress_FbBossReach
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 84ff640fa8ae5834ca16096ca5363074
+    m_Address: SE_Fortress_FbSkillCount
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -130,6 +160,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b538cb797053c6d49ab3827ca52b1f6f
+    m_Address: SE_Fortress_FbWaveNice
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c1c5ec1a34b4b434f99f55dd5c747b82
     m_Address: SE_Fortress_DestructRegen
     m_ReadOnly: 0
@@ -142,6 +177,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c70dbde9fa5fc994ea22265382e7ad48
     m_Address: BGM_Fortress_CyberRun
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ca19d77ee7dcd6149960889eb1077b45
+    m_Address: SE_Fortress_FbSkillReady
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

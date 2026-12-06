@@ -41,6 +41,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 946499354262842968
+    Type: 1
+    Address: SE_Fortress_FbSkillComboBig
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 1444194907814577389
     Type: 2
     Address: BGM_Fortress_BattleTillDawn2
@@ -97,6 +111,34 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 4210315984573762825
+    Type: 1
+    Address: SE_Fortress_FbBossBreak
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 4535798351110189896
+    Type: 1
+    Address: SE_Fortress_FbSkillCount
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 6116545328458876446
     Type: 1
     Address: SE_Fortress_SmashBreak
@@ -111,9 +153,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 6237521690864252500
+    Type: 1
+    Address: SE_Fortress_FbWaveNice
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 7371773206052366440
     Type: 1
     Address: SE_Fortress_LaserImpact
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 7705557831618221292
+    Type: 1
+    Address: SE_Fortress_FbSkillReady
     Flags:
       Pause: 0
       Load: 1
@@ -181,9 +251,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 13135536576304555754
+    Type: 1
+    Address: SE_Fortress_FbBossReach
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 13381551521230697572
     Type: 2
     Address: BGM_Other_Chara
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 13502189439016510297
+    Type: 1
+    Address: SE_Fortress_FbWavePerfect
     Flags:
       Pause: 0
       Load: 1
@@ -226,6 +324,20 @@ MonoBehaviour:
   - Id: 16727519594566790126
     Type: 2
     Address: BGM_Other_Sound
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 16777940031712608284
+    Type: 1
+    Address: SE_Fortress_FbWaveSafe
     Flags:
       Pause: 0
       Load: 1

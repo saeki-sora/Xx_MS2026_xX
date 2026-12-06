@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02eb1eb558274b0aab7f91ef6446cf04, type: 3}
+  m_Name: SkillCombo
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.SkillComboSettings
+  enabled: 1
+  showFrom: 3
+  countFormat: "{0}\u4F53\uFF01"
+  countText:
+    size: 64
+    color: {r: 1, g: 1, b: 1, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 1.35
+    holdSeconds: 0.5
+    fadeSeconds: 0.35
+    rise: 24
+    tilt: -4
+  countHeight: 150
+  countSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 4535798351110189896
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  countSemitonesPerKill: 0.5
+  countMaxSemitones: 12
+  countSoundInterval: 0.06
+  settleSeconds: 0.4
+  followUpSeconds: 4
+  grades:
+  - minKills: 10
+    word: "\u30CA\u30A4\u30B9\uFF01"
+    color: {r: 0.55, g: 1, b: 0.75, a: 1}
+    size: 100
+    hitStop: 0
+    flash: 0
+    shake: 0
+    pitch: 1
+  - minKills: 30
+    word: "\u3059\u3054\u3044\uFF01"
+    color: {r: 1, g: 0.85, b: 0.3, a: 1}
+    size: 130
+    hitStop: 0.05
+    flash: 0
+    shake: 0.12
+    pitch: 1.12
+  - minKills: 60
+    word: "\u3055\u3044\u3053\u3046\uFF01\uFF01"
+    color: {r: 1, g: 0.5, b: 0.85, a: 1}
+    size: 160
+    hitStop: 0.08
+    flash: 0.45
+    shake: 0.22
+    pitch: 1.26
+  resultFormat: "{0}\u4F53\u6483\u7834"
+  resultText:
+    size: 110
+    color: {r: 1, g: 1, b: 1, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 1.7
+    holdSeconds: 1.2
+    fadeSeconds: 0.4
+    rise: 30
+    tilt: -6
+  resultPosition: {x: 0.5, y: 0.66}
+  resultSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 946499354262842968
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  showOthers: 1
+  otherText:
+    size: 40
+    color: {r: 1, g: 1, b: 1, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 1.3
+    holdSeconds: 0.9
+    fadeSeconds: 0.3
+    rise: 24
+    tilt: -4

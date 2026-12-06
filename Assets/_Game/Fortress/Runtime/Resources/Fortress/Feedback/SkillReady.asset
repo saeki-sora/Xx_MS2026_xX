@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1bdb7e100534b30bfd83751cd13a487, type: 3}
+  m_Name: SkillReady
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.SkillReadySettings
+  enabled: 1
+  ownLabel: "\u30B9\u30AD\u30EB OK\uFF01"
+  ownText:
+    size: 72
+    color: {r: 1, g: 1, b: 1, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 1.5
+    holdSeconds: 1.1
+    fadeSeconds: 0.35
+    rise: 30
+    tilt: -5
+  ringCount: 3
+  ringRadius: 2.4
+  ringWidth: 0.22
+  ringSeconds: 0.55
+  ringGap: 0.12
+  ringBrightness: 1.6
+  sound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 7705557831618221292
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  textHeight: 120
+  pulseInterval: 1.6
+  pulseRadius: 1.6
+  pulseSeconds: 0.7
+  pulseBrightness: 0.7
+  otherLabel: "OK\uFF01"
+  otherText:
+    size: 38
+    color: {r: 1, g: 1, b: 1, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 1.25
+    holdSeconds: 0.8
+    fadeSeconds: 0.3
+    rise: 20
+    tilt: -5
