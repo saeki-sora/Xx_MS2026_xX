@@ -49,23 +49,6 @@ namespace MS2026.Fortress.Feedback
         [Range(0.03f, 0.2f)]
         public float painBlinkSeconds = 0.075f;
 
-        [Tooltip("歯の右上に出す痛みのマーク（ムカッの形）と、左に出す汗。")]
-        public bool showMarks = true;
-
-        [Tooltip("マークの大きさ（画面のピクセル。1920×1080 のとき）。")]
-        [Range(20f, 200f)]
-        public float markSize = 78f;
-
-        [Tooltip("痛みのマークの位置（歯から画面のピクセルで）。")]
-        public Vector2 markOffset = new Vector2(70f, 120f);
-
-        [Tooltip("汗の位置（歯から画面のピクセルで）。")]
-        public Vector2 sweatOffset = new Vector2(-80f, 100f);
-
-        [Tooltip("マークが出ている秒数。")]
-        [Range(0.2f, 2f)]
-        public float markSeconds = 0.7f;
-
         [Header("B HPバーがやられる（上の HUD のコアのバー）")]
         [Tooltip("減った分が白く見えている秒数（そのあと赤に変わる）。")]
         [Range(0f, 0.5f)]

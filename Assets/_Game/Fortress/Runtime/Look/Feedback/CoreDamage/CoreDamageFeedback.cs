@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace MS2026.Fortress.Feedback
 {
     /// <summary>
     /// 「コアにダメージ」の知らせる演出（2026-12-05、見本ページで E = A＋B＋C を選んだ）。コアの HP が減った瞬間に、全員の画面で:
-    /// A 歯が痛がる: 歯がギュッと潰れてぷるんと戻り、赤く2回点滅。右上に痛みのマーク、左に汗。
+    /// A 歯が痛がる: 歯がギュッと潰れてぷるんと戻り、赤く2回点滅（痛みのマーク・汗は出さない。2026-12-06 ユーザー決定）。
     /// B HPバーがやられる: 上の HUD のバー（<c>MS2026.UI.Game.HudCoreDamageFx</c> が受け持つ）。
     /// C 画面の縁が赤く脈打つ: 小さいダメージは弱く・少し揺れる、大きいダメージは強く・大きく揺れる。
     /// 大きいダメージ（ボスの弾など）だけ、一瞬止めて白と赤黒のフラッシュ、低いドン。
@@ -33,14 +32,6 @@ namespace MS2026.Fortress.Feedback
         private float _squashTime = -1f;
         private float _squashAmount;
         private float _painTime = -100f;
-
-        private Canvas _canvas;
-        private RectTransform _root;
-        private RawImage _mark;
-        private RawImage _sweat;
-        private float _markTime = -100f;
-        private static Texture2D _markTexture;
-        private static Texture2D _sweatTexture;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
@@ -88,7 +79,6 @@ namespace MS2026.Fortress.Feedback
 
             ApplySquash(s);
             ApplyPain(s);
-            ApplyMarks(s);
         }
 
         // ───────── コアを見つける ─────────
@@ -171,7 +161,6 @@ namespace MS2026.Fortress.Feedback
             _squashTime = 0f;
             _squashAmount = big ? s.squashBig : s.squash;
             _painTime = Time.time;
-            _markTime = Time.unscaledTime;
 
             // C 画面の縁・揺れ
             var overlay = FeedbackOverlay.Instance;
@@ -203,7 +192,7 @@ namespace MS2026.Fortress.Feedback
             }
         }
 
-        // ───────── A 歯が潰れる・赤く点滅・マーク ─────────
+        // ───────── A 歯が潰れる・赤く点滅 ─────────
 
         private void ApplySquash(CoreDamageSettings s)
         {
@@ -266,184 +255,6 @@ namespace MS2026.Fortress.Feedback
                 _block.SetVector(PainId, value);
                 renderer.SetPropertyBlock(_block);
             }
-        }
-
-        private void ApplyMarks(CoreDamageSettings s)
-        {
-            var age = Time.unscaledTime - _markTime;
-            var showing = s.showMarks && age >= 0f && age < s.markSeconds;
-            if (!showing)
-            {
-                if (_mark != null)
-                {
-                    _mark.enabled = false;
-                    _sweat.enabled = false;
-                }
-
-                return;
-            }
-
-            EnsureCanvas();
-            var cam = FeedbackOverlay.ViewCamera;
-            if (cam == null)
-            {
-                return;
-            }
-
-            var sp = cam.WorldToScreenPoint(_core.transform.position);
-            if (sp.z < 0f)
-            {
-                _mark.enabled = false;
-                _sweat.enabled = false;
-                return;
-            }
-
-            var size = _root.rect.size;
-            var at = new Vector2(sp.x / Mathf.Max(1f, Screen.width) * size.x, sp.y / Mathf.Max(1f, Screen.height) * size.y);
-            var u = age / s.markSeconds;
-            var alpha = u < 0.8f ? 1f : (1f - u) / 0.2f;
-
-            // 痛みのマーク: ポンと大きくなって、少し縮む。
-            var pop = 0.7f + Mathf.Min(1f, u * 6f) * 0.4f;
-            _mark.rectTransform.anchoredPosition = at + s.markOffset;
-            _mark.rectTransform.sizeDelta = Vector2.one * s.markSize * pop;
-            _mark.color = new Color(1f, 1f, 1f, alpha);
-            _mark.enabled = true;
-
-            // 汗: 少しずつ下へ流れる。
-            _sweat.rectTransform.anchoredPosition = at + s.sweatOffset + new Vector2(0f, -u * 26f);
-            _sweat.rectTransform.sizeDelta = new Vector2(0.55f, 0.8f) * s.markSize;
-            _sweat.color = new Color(1f, 1f, 1f, alpha);
-            _sweat.enabled = true;
-        }
-
-        private void EnsureCanvas()
-        {
-            if (_canvas != null)
-            {
-                return;
-            }
-
-            var go = new GameObject("[Feedback] CoreDamage Marks", typeof(RectTransform));
-            go.transform.SetParent(transform, false);
-            _canvas = go.AddComponent<Canvas>();
-            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = FeedbackOverlay.SortingOrder - 1;
-            var scaler = go.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-            _root = (RectTransform)go.transform;
-            _mark = NewImage("PainMark", MarkTexture);
-            _sweat = NewImage("Sweat", SweatTexture);
-        }
-
-        private RawImage NewImage(string objectName, Texture texture)
-        {
-            var go = new GameObject(objectName, typeof(RectTransform));
-            go.transform.SetParent(_root, false);
-            var rt = (RectTransform)go.transform;
-            rt.anchorMin = rt.anchorMax = Vector2.zero;
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            var image = go.AddComponent<RawImage>();
-            image.texture = texture;
-            image.raycastTarget = false;
-            image.enabled = false;
-            return image;
-        }
-
-        // ───────── 絵（コードで描く） ─────────
-
-        /// <summary>痛みのマーク（4つの弧が真ん中へふくらむ形）。赤に白いふち。</summary>
-        private static Texture2D MarkTexture
-        {
-            get
-            {
-                if (_markTexture != null)
-                {
-                    return _markTexture;
-                }
-
-                _markTexture = Paint(96, 96, (x, y) =>
-                {
-                    var p = new Vector2(x * 2f - 1f, y * 2f - 1f);
-                    var best = 9f;
-                    for (var i = 0; i < 4; i++)
-                    {
-                        var c = new Vector2(i % 2 == 0 ? 1f : -1f, i < 2 ? 1f : -1f);
-                        // 同じ側の四分円の中だけ（真ん中の少し外まで）。
-                        if (p.x * c.x < 0.06f || p.y * c.y < 0.06f || p.magnitude > 0.95f)
-                        {
-                            continue;
-                        }
-
-                        best = Mathf.Min(best, Mathf.Abs((p - c * 0.92f).magnitude - 0.62f));
-                    }
-
-                    var red = 1f - Mathf.Clamp01((best - 0.07f) * 40f);
-                    var rim = 1f - Mathf.Clamp01((best - 0.13f) * 40f);
-                    var color = Color.Lerp(Color.white, new Color(0.9f, 0.15f, 0.12f), red);
-                    color.a = rim;
-                    return color;
-                });
-                return _markTexture;
-            }
-        }
-
-        /// <summary>汗（しずくの形）。水色に濃いふち。</summary>
-        private static Texture2D SweatTexture
-        {
-            get
-            {
-                if (_sweatTexture != null)
-                {
-                    return _sweatTexture;
-                }
-
-                _sweatTexture = Paint(64, 96, (x, y) =>
-                {
-                    var p = new Vector2(x * 2f - 1f, y * 2f - 1f);
-                    // 下は丸、上へ向かって細くとがる。
-                    var round = (p - new Vector2(0f, -0.38f)).magnitude - 0.55f;
-                    var h = Mathf.Clamp01((p.y + 0.38f) / 1.3f);
-                    var cone = p.y > -0.38f ? Mathf.Abs(p.x) - 0.55f * (1f - h) : 9f;
-                    var d = Mathf.Min(round, Mathf.Max(cone, p.y - 0.92f));
-                    var fill = 1f - Mathf.Clamp01((d + 0.08f) * 30f);
-                    var rim = 1f - Mathf.Clamp01(d * 30f);
-                    var color = Color.Lerp(new Color(0.18f, 0.35f, 0.6f), new Color(0.55f, 0.82f, 1f), fill);
-                    if ((p - new Vector2(-0.22f, -0.3f)).magnitude < 0.13f)
-                    {
-                        color = Color.Lerp(color, Color.white, 0.7f); // 光
-                    }
-
-                    color.a = rim;
-                    return color;
-                });
-                return _sweatTexture;
-            }
-        }
-
-        private static Texture2D Paint(int width, int height, System.Func<float, float, Color> paint)
-        {
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
-            {
-                name = "CoreDamageMark",
-                hideFlags = HideFlags.HideAndDontSave,
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
-            var pixels = new Color[width * height];
-            for (var y = 0; y < height; y++)
-            {
-                for (var x = 0; x < width; x++)
-                {
-                    pixels[y * width + x] = paint((x + 0.5f) / width, (y + 0.5f) / height);
-                }
-            }
-
-            texture.SetPixels(pixels);
-            texture.Apply(false, false);
-            return texture;
         }
     }
 }
