@@ -172,7 +172,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 6d62ceff880847b682410f0784af8cce, type: 3}
     backgroundFps: 30
     face: {x: 0.53, y: 0.33}
-    faceScale: 1
+    faceScale: 0.55
     color: {r: 0.18, g: 0.53, b: 1, a: 1}
     voice:
       vfx:
@@ -256,7 +256,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 8d010af1b82e49fa83614cb258850170, type: 3}
     backgroundFps: 30
     face: {x: 0.74, y: 0.35}
-    faceScale: 1
+    faceScale: 0.55
     color: {r: 0.09, g: 0.83, b: 0.42, a: 1}
     voice:
       vfx:
@@ -340,7 +340,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 4b5dd1ecc1594ea0a0d6d1d33acea2aa, type: 3}
     backgroundFps: 30
     face: {x: 0.3, y: 0.37}
-    faceScale: 1
+    faceScale: 0.55
     color: {r: 1, g: 0.75, b: 0.1, a: 1}
     voice:
       vfx:
