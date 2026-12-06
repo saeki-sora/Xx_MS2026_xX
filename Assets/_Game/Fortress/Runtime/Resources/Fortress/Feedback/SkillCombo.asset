@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.SkillComboSettings
   enabled: 1
   showFrom: 3
-  countFormat: "{0}\u4F53\uFF01"
+  countFormat: '{0} COMBO!'
   countText:
     size: 64
     color: {r: 1, g: 1, b: 1, a: 1}
@@ -44,7 +44,7 @@ MonoBehaviour:
   followUpSeconds: 4
   grades:
   - minKills: 10
-    word: "\u30CA\u30A4\u30B9\uFF01"
+    word: NICE!
     color: {r: 0.55, g: 1, b: 0.75, a: 1}
     size: 100
     hitStop: 0
@@ -52,7 +52,7 @@ MonoBehaviour:
     shake: 0
     pitch: 1
   - minKills: 30
-    word: "\u3059\u3054\u3044\uFF01"
+    word: GREAT!
     color: {r: 1, g: 0.85, b: 0.3, a: 1}
     size: 130
     hitStop: 0.05
@@ -60,14 +60,14 @@ MonoBehaviour:
     shake: 0.12
     pitch: 1.12
   - minKills: 60
-    word: "\u3055\u3044\u3053\u3046\uFF01\uFF01"
+    word: AWESOME!!
     color: {r: 1, g: 0.5, b: 0.85, a: 1}
     size: 160
     hitStop: 0.08
     flash: 0.45
     shake: 0.22
     pitch: 1.26
-  resultFormat: "{0}\u4F53\u6483\u7834"
+  resultFormat: '{0} KILLS'
   resultText:
     size: 110
     color: {r: 1, g: 1, b: 1, a: 1}

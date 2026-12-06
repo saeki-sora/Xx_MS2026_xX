@@ -11,7 +11,7 @@ namespace MS2026.Fortress.Feedback
 
         [Header("全員の画面")]
         [Tooltip("壊れた所に出す文字。")]
-        public string label = "ブレイク！";
+        public string label = "BREAK!";
 
         [Tooltip("文字の見た目（色は壊した人の色になる）。")]
         public FeedbackPopupLook text = new FeedbackPopupLook { size = 96, punch = 1.7f, holdSeconds = 0.9f, fadeSeconds = 0.35f, rise = 50f, tilt = -8f };
@@ -54,7 +54,7 @@ namespace MS2026.Fortress.Feedback
 
         [Header("最後の部位")]
         [Tooltip("最後の部位を壊した時の文字（全員の画面）。空なら普段と同じ。")]
-        public string lastLabel = "ぜんぶブレイク！";
+        public string lastLabel = "ALL BREAK!!";
 
         [Tooltip("最後の部位の時、止める秒数に足す秒数。")]
         [Range(0f, 0.2f)]

@@ -4,9 +4,9 @@ namespace MS2026.Fortress.Feedback
 {
     /// <summary>
     /// 「スキルが溜まった」の褒める演出（2026-12-04）。スキルのゲージが溜まった（Ready になった）瞬間に:
-    /// ・自分の砲台: 床に光の輪が3重に広がり、砲台の上に「スキル OK！」がポンと出て、キュインという音（自分のPCだけ）。
+    /// ・自分の砲台: 床に光の輪が3重に広がり、砲台の上に「SKILL READY!」がポンと出て、キュインという音（自分のPCだけ）。
     ///   溜まっている間は、ときどき小さな輪で「撃てるよ」と知らせ続ける。
-    /// ・ほかの人の砲台: 小さな輪と小さな「OK！」だけ（自分の画面の邪魔をしない）。
+    /// ・ほかの人の砲台: 小さな輪と小さな「READY!」だけ（自分の画面の邪魔をしない）。
     /// 設定は Resources/Fortress/Feedback/SkillReady。見るのは <see cref="PlayerSkillGauge"/>（ネット対戦では各PCに届く）。
     /// </summary>
     public sealed class SkillReadyFeedback : MonoBehaviour
