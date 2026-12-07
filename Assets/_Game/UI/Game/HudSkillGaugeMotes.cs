@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MS2026.Fortress;
 using MS2026.Fortress.Cameras;
+using MS2026.Fortress.Feedback;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +11,8 @@ namespace MS2026.UI.Game
     /// 自分が敵を倒すと、倒した所から自分の色の光の粒が弧を描いて飛び、左下のスキルゲージの先端に吸い込まれる（見た目だけ。2026-11-04）。
     /// 着いた所でゲージの先端が白く光る。ゲージの量は今まで通り <see cref="PlayerSkillGauge"/> が決める（粒は数えない）。
     /// 今までの「火花が砲台へ飛ぶ」演出はそのまま。通信しない（倒した人は各PCで見えていたビームから決まる）。
+    /// 泡（スマッシュボール）を割って光の玉が砲台に着いた後（2026-12-07 見本ページ ④ の B）は、ゲージが満ちる間は先端が白く光り、
+    /// 満タンになったらゲージ全体がきらっと光る（伸ばす量は <see cref="SkillGaugeShow"/> が決める）。
     /// プレハブは作り直さない: ゲーム中に、自分のスキルゲージ（UiBindFill の key が local.skillGauge の画像）を見つけて自動で付ける。
     /// </summary>
     [DisallowMultipleComponent]
@@ -41,6 +44,10 @@ namespace MS2026.UI.Game
         [Min(0.01f)]
         public float arriveFlashSeconds = 0.22f;
 
+        [Tooltip("泡を割ってゲージが満タンになったときに、ゲージ全体が光って消える秒数。")]
+        [Min(0.05f)]
+        public float ballSparkleSeconds = 0.55f;
+
         private struct Mote
         {
             public Image Image;
@@ -58,6 +65,11 @@ namespace MS2026.UI.Game
         private RectTransform _layer;
         private Image _flash;
         private float _flashAge = 99f;
+        private Image _tip;
+        private Image _sparkle;
+        private Image _burst;
+        private float _sparkleAge = 99f;
+        private float _sparkleFor = -1f;
         private SwarmSystem _subscribed;
         private int _spawnedThisFrame;
         private static Sprite _glowSprite;
@@ -91,6 +103,8 @@ namespace MS2026.UI.Game
             {
                 _flash.enabled = false;
             }
+
+            HideBallFx();
         }
 
         private void OnDestroy()
@@ -98,6 +112,11 @@ namespace MS2026.UI.Game
             if (_layer != null)
             {
                 Destroy(_layer.gameObject);
+            }
+
+            if (_sparkle != null)
+            {
+                Destroy(_sparkle.gameObject);
             }
         }
 
@@ -165,7 +184,7 @@ namespace MS2026.UI.Game
         private void LateUpdate()
         {
             _spawnedThisFrame = 0;
-            if (_layer == null)
+            if (_layer == null && (!effectEnabled || _fill == null || !EnsureLayer()))
             {
                 return;
             }
@@ -200,6 +219,119 @@ namespace MS2026.UI.Game
             }
 
             UpdateFlash(target, scale);
+            UpdateBallFill(target, scale);
+        }
+
+        // 泡のゲージ: 伸びている間は先端が白く光り、満タンになったらゲージ全体がきらっと光る。
+        private void UpdateBallFill(Vector2 target, float scale)
+        {
+            var local = LocalPlayer();
+            var ramp = SkillGaugeShow.RampProgress(local);
+            if (_tip != null)
+            {
+                _tip.enabled = effectEnabled && ramp >= 0f;
+                if (_tip.enabled)
+                {
+                    var size = moteSize * scale * 1.7f;
+                    _tip.rectTransform.anchoredPosition = target;
+                    _tip.rectTransform.sizeDelta = new Vector2(size, size);
+                    _tip.color = new Color(1f, 1f, 1f, 0.95f);
+                    _tip.transform.SetAsLastSibling();
+                }
+            }
+
+            // 伸ばし終わった瞬間（この時刻の分はまだ光らせていない）に、きらっを始める。
+            var end = SkillGaugeShow.RampEndTime(local);
+            if (effectEnabled && ramp < 0f && end > 0f && !Mathf.Approximately(end, _sparkleFor) && Time.unscaledTime - end < 0.3f && EnsureSparkle())
+            {
+                _sparkleFor = end;
+                _sparkleAge = 0f;
+            }
+
+            if (_sparkle == null)
+            {
+                return;
+            }
+
+            _sparkleAge += Time.unscaledDeltaTime;
+            var k = _sparkleAge / ballSparkleSeconds;
+            var on = k < 1f;
+            _sparkle.enabled = on;
+            _burst.enabled = on;
+            if (!on)
+            {
+                return;
+            }
+
+            // ゲージの形のまま白く光って引く（枠の後ろ＝ゲージのすぐ上に置いてある）。
+            _sparkle.color = new Color(1f, 1f, 1f, 0.85f * (1f - k) * (1f - k));
+            // ゲージの真ん中から、白い光がぱっと広がる。
+            var center = GaugeCenter();
+            var bs = moteSize * scale * Mathf.Lerp(3f, 6f, Mathf.Sqrt(k));
+            _burst.rectTransform.anchoredPosition = center;
+            _burst.rectTransform.sizeDelta = new Vector2(bs * 2.2f, bs);
+            _burst.color = new Color(1f, 1f, 1f, 0.7f * (1f - k));
+            _burst.transform.SetAsLastSibling();
+        }
+
+        private void HideBallFx()
+        {
+            if (_tip != null)
+            {
+                _tip.enabled = false;
+            }
+
+            if (_sparkle != null)
+            {
+                _sparkle.enabled = false;
+                _burst.enabled = false;
+            }
+
+            _sparkleAge = 99f;
+        }
+
+        // ゲージの白い重ね絵（ゲージと同じ絵・同じ大きさで、ゲージのすぐ上・枠の下に置く）。
+        private bool EnsureSparkle()
+        {
+            if (_sparkle != null)
+            {
+                return true;
+            }
+
+            if (_fill == null || _layer == null)
+            {
+                return false;
+            }
+
+            var go = new GameObject("BallSparkle", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(_fill.rectTransform.parent, false);
+            rt.SetSiblingIndex(_fill.rectTransform.GetSiblingIndex() + 1);
+            var src = _fill.rectTransform;
+            rt.anchorMin = src.anchorMin;
+            rt.anchorMax = src.anchorMax;
+            rt.pivot = src.pivot;
+            rt.anchoredPosition = src.anchoredPosition;
+            rt.sizeDelta = src.sizeDelta;
+            rt.localRotation = src.localRotation;
+            rt.localScale = src.localScale;
+            _sparkle = go.GetComponent<Image>();
+            _sparkle.sprite = _fill.sprite;
+            _sparkle.type = Image.Type.Simple;
+            _sparkle.preserveAspect = _fill.preserveAspect;
+            _sparkle.raycastTarget = false;
+            _sparkle.enabled = false;
+
+            _burst = NewImage("BallBurst");
+            _burst.enabled = false;
+            return true;
+        }
+
+        // ゲージの真ん中。粒を置く層の中の位置で返す。
+        private Vector2 GaugeCenter()
+        {
+            var world = _fill.rectTransform.TransformPoint(_fill.rectTransform.rect.center);
+            return (Vector2)_layer.InverseTransformPoint(world);
         }
 
         private void Spawn(Vector2 from, Color color)
@@ -298,6 +430,8 @@ namespace MS2026.UI.Game
 
             _flash = NewImage("ArriveFlash");
             _flash.enabled = false;
+            _tip = NewImage("BallFillTip");
+            _tip.enabled = false;
             return true;
         }
 

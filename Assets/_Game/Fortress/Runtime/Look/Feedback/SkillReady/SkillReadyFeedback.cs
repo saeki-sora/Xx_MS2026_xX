@@ -7,14 +7,29 @@ namespace MS2026.Fortress.Feedback
     /// ・自分の砲台: 床に光の輪が3重に広がり、砲台の上に「SKILL READY!」がポンと出て、キュインという音（自分のPCだけ）。
     ///   溜まっている間は、ときどき小さな輪で「撃てるよ」と知らせ続ける。
     /// ・ほかの人の砲台: 小さな輪と小さな「READY!」だけ（自分の画面の邪魔をしない）。
+    /// 泡（スマッシュボール）を自分が割ったとき（2026-12-07 見本ページ ④ の B）:
+    /// ・割れた所でかけらが光の玉に集まり、自分の砲台へ飛ぶ（<see cref="SkillBallOrb"/>）。着くと砲台がぽんとふくらみ（<see cref="TurretPop"/>）、
+    ///   そこで「SKILL READY!」。左下のゲージは玉が着くまで割る前の量のまま止め、着いたら満タンまで伸ばす（<see cref="SkillGaugeShow"/>）。
+    ///   本当にスキルが撃てるようになる時は変えない（見た目だけ遅らせる）。
     /// 設定は Resources/Fortress/Feedback/SkillReady。見るのは <see cref="PlayerSkillGauge"/>（ネット対戦では各PCに届く）。
     /// </summary>
     public sealed class SkillReadyFeedback : MonoBehaviour
     {
+        private const float ReadyAfterArrive = 0.05f;
+        private const float FillSoundAfterArrive = 0.12f;
+
         private SkillReadySettings _settings;
         private readonly bool[] _ready = new bool[4];
         private readonly bool[] _known = new bool[4];
+        private readonly float[] _lastFill = new float[4];
         private float _nextPulse;
+
+        private readonly SkillBallOrb _orb = new SkillBallOrb();
+        private readonly TurretPop _pop = new TurretPop();
+        private int _orbPlayer = -1;
+        private bool _pendingCelebrate;
+        private float _celebrateAt = -1f;
+        private float _fillSoundAt = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
@@ -29,6 +44,18 @@ namespace MS2026.Fortress.Feedback
             _settings = FeedbackSettingsLoader.Load<SkillReadySettings>("SkillReady");
         }
 
+        private void OnEnable()
+        {
+            SmashBallModule.AnyBroken += HandleBallBroken;
+        }
+
+        private void OnDisable()
+        {
+            SmashBallModule.AnyBroken -= HandleBallBroken;
+            _orb.Stop();
+            _pop.Finish();
+        }
+
         private void Update()
         {
             var s = _settings;
@@ -38,6 +65,7 @@ namespace MS2026.Fortress.Feedback
             }
 
             var local = FeedbackOverlay.LocalPlayer;
+            var orbBusy = _orb.Flying || _pendingCelebrate;
             for (var p = 0; p < 4; p++)
             {
                 var turret = FeedbackTurrets.Find(p);
@@ -53,19 +81,31 @@ namespace MS2026.Fortress.Feedback
                     // 見つけた瞬間（試合の始め・途中参加）は演出しない。
                     _known[p] = true;
                     _ready[p] = ready;
+                    _lastFill[p] = PlayerSkillGauge.Fill01(p);
                     continue;
                 }
 
                 if (ready && !_ready[p])
                 {
-                    Celebrate(turret, p, p == local, s);
+                    if (p == local && p == _orbPlayer && _orb.Flying)
+                    {
+                        // 泡の光の玉が飛んでいる。着いてから褒める。
+                        _pendingCelebrate = true;
+                    }
+                    else
+                    {
+                        Celebrate(turret, p, p == local, s);
+                    }
                 }
 
                 _ready[p] = ready;
+                _lastFill[p] = PlayerSkillGauge.Fill01(p);
             }
 
-            // 自分のが溜まっている間は、ときどき小さな輪で知らせ続ける。
-            if (local >= 0 && local < 4 && _ready[local] && s.pulseInterval > 0f && Time.time >= _nextPulse)
+            TickBallOrb(local, s);
+
+            // 自分のが溜まっている間は、ときどき小さな輪で知らせ続ける（光の玉が着くまでは出さない）。
+            if (!orbBusy && local >= 0 && local < 4 && _ready[local] && s.pulseInterval > 0f && Time.time >= _nextPulse)
             {
                 _nextPulse = Time.time + s.pulseInterval;
                 var turret = FeedbackTurrets.Find(local);
@@ -77,6 +117,110 @@ namespace MS2026.Fortress.Feedback
                 }
             }
         }
+
+        // ───────── 泡（スマッシュボール）の光の玉 ─────────
+
+        private void HandleBallBroken(SmashBallBreakInfo info)
+        {
+            var s = _settings;
+            if (s == null || !s.enabled || !s.ballOrb)
+            {
+                return;
+            }
+
+            var local = FeedbackOverlay.LocalPlayer;
+            var attacker = info.Attacker;
+            var who = attacker.HasPlayer ? attacker.PlayerIndex : (attacker.Turret != null ? attacker.Turret.playerIndex : -1);
+            if (who != local || local < 0 || local >= 4 || !PlayerSkillGauge.HasSkill(local))
+            {
+                return;
+            }
+
+            var turret = FeedbackTurrets.Find(local);
+            if (turret == null)
+            {
+                return;
+            }
+
+            _orbPlayer = local;
+            _pendingCelebrate = false;
+            _celebrateAt = -1f;
+            _fillSoundAt = -1f;
+            _orb.Begin(info.WorldPosition, turret.transform, FortressColors.PlayerColor(local));
+            FeedbackSound.Play(s.orbFlySound, local);
+
+            // 割る前の量で止める（この時点でもう満タンになっていても、前のフレームの量を見せる）。
+            SkillGaugeShow.Hold(local, _lastFill[local], s.orbGatherSeconds + s.orbFlySeconds + 0.6f);
+        }
+
+        private void TickBallOrb(int local, SkillReadySettings s)
+        {
+            var dt = Time.unscaledDeltaTime;
+            _pop.Tick(dt);
+
+            if (_orb.Active && _orb.Tick(dt, s))
+            {
+                Arrive(s);
+            }
+
+            var now = Time.unscaledTime;
+            if (_celebrateAt >= 0f && now >= _celebrateAt)
+            {
+                _celebrateAt = -1f;
+                var turret = FeedbackTurrets.Find(_orbPlayer);
+                if (turret != null)
+                {
+                    Celebrate(turret, _orbPlayer, _orbPlayer == local, s);
+                }
+            }
+
+            if (_fillSoundAt >= 0f && now >= _fillSoundAt)
+            {
+                _fillSoundAt = -1f;
+                FeedbackSound.Play(s.gaugeFillSound, _orbPlayer);
+            }
+
+            // 玉が途中で消えた（砲台が無くなった・シーンが変わった）ときは、すぐに褒めてゲージも戻す。
+            if (!_orb.Flying && _pendingCelebrate)
+            {
+                _pendingCelebrate = false;
+                SkillGaugeShow.Release(_orbPlayer, 0f);
+                var turret = FeedbackTurrets.Find(_orbPlayer);
+                if (turret != null)
+                {
+                    Celebrate(turret, _orbPlayer, _orbPlayer == local, s);
+                }
+            }
+        }
+
+        private void Arrive(SkillReadySettings s)
+        {
+            var player = _orbPlayer;
+            var turret = FeedbackTurrets.Find(player);
+            var celebrate = _pendingCelebrate;
+            _pendingCelebrate = false;
+            SkillGaugeShow.Release(player, s.gaugeFillSeconds);
+            if (turret == null)
+            {
+                return;
+            }
+
+            var t = turret.transform;
+            _pop.Begin(t, s.turretPop, s.turretPopSeconds);
+            var color = FortressColors.PlayerColor(player);
+            color.a = s.ringBrightness;
+            FeedbackRings.Spawn(t.position, t, s.arriveRingRadius, 0.25f, s.ringWidth, color, 0.35f);
+            FeedbackSound.Play(s.orbArriveSound, player);
+
+            var now = Time.unscaledTime;
+            if (celebrate)
+            {
+                _celebrateAt = now + ReadyAfterArrive;
+                _fillSoundAt = now + FillSoundAfterArrive;
+            }
+        }
+
+        // ───────── 褒める ─────────
 
         private void Celebrate(LaserTurret turret, int player, bool mine, SkillReadySettings s)
         {

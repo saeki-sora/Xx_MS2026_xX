@@ -63,6 +63,63 @@ namespace MS2026.Fortress.Feedback
         [Range(0f, 3f)]
         public float pulseBrightness = 0.7f;
 
+        [Header("泡（スマッシュボール）を割ったとき（自分だけ・見本 ④ の B）")]
+        [Tooltip("割れた所から光の玉が自分の砲台へ飛び、着いてから「SKILL READY!」を出し、左下のゲージを伸ばす。OFF で今まで通り（割った瞬間に出す）。")]
+        public bool ballOrb = true;
+
+        [Tooltip("かけらが集まって光の玉になる秒数。")]
+        [Range(0f, 0.5f)]
+        public float orbGatherSeconds = 0.12f;
+
+        [Tooltip("かけらが集まってくる広さ（画面の高さ 1080 のときのピクセル）。")]
+        [Min(0f)]
+        public float orbGatherRadius = 70f;
+
+        [Tooltip("光の玉が砲台まで飛ぶ秒数。")]
+        [Range(0.1f, 1.5f)]
+        public float orbFlySeconds = 0.45f;
+
+        [Tooltip("光の玉の大きさ（画面の高さ 1080 のときのピクセル）。")]
+        [Min(4f)]
+        public float orbSize = 34f;
+
+        [Tooltip("弧のふくらみ（飛ぶ距離に対する割合）。")]
+        [Range(0f, 1f)]
+        public float orbArc = 0.3f;
+
+        [Tooltip("光の尾の粒を1秒に出す数。")]
+        [Range(0f, 120f)]
+        public float orbTrailPerSecond = 60f;
+
+        [Tooltip("光の尾の粒が消えるまでの秒数。")]
+        [Range(0.05f, 1f)]
+        public float orbTrailSeconds = 0.3f;
+
+        [Tooltip("着いた瞬間に砲台がふくらむ量（0.3 で 1.3 倍）。0 でふくらまない。")]
+        [Range(0f, 0.6f)]
+        public float turretPop = 0.3f;
+
+        [Tooltip("砲台のふくらみが戻るまでの秒数。")]
+        [Range(0.05f, 0.8f)]
+        public float turretPopSeconds = 0.25f;
+
+        [Tooltip("着いた瞬間に砲台の床に出す輪の大きさ（半径）。")]
+        [Min(0.2f)]
+        public float arriveRingRadius = 1.4f;
+
+        [Tooltip("左下のゲージが満タンまで伸びる秒数。")]
+        [Range(0f, 1.5f)]
+        public float gaugeFillSeconds = 0.35f;
+
+        [Tooltip("光の玉が飛び立つ音（シュイーン）。")]
+        public FortressEffect orbFlySound = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("光の玉が砲台に着いた音（キラン）。")]
+        public FortressEffect orbArriveSound = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("左下のゲージが満ちる音。")]
+        public FortressEffect gaugeFillSound = new FortressEffect { tintWithPlayerColor = false };
+
         [Header("ほかの人のスキルが溜まった瞬間")]
         [Tooltip("ほかの人の砲台の上に出す文字。")]
         public string otherLabel = "READY!";

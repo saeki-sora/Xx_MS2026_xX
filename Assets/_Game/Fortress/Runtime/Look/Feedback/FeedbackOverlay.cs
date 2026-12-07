@@ -92,6 +92,25 @@ namespace MS2026.Fortress.Feedback
 
         public FeedbackOverlayStyle Style => _style;
 
+        /// <summary>この画面のいちばん外の枠（左下が 0,0。1920×1080 の割合に合わせて伸び縮みする）。演出の絵を自分で置くときの親。</summary>
+        public RectTransform Root => _root;
+
+        /// <summary>世界の位置 → <see cref="Root"/> の中の位置（左下が 0,0）。カメラの後ろなら false。</summary>
+        public bool WorldToRoot(Vector3 world, out Vector2 position)
+        {
+            var cam = ViewCamera;
+            position = Vector2.zero;
+            if (cam == null)
+            {
+                return false;
+            }
+
+            var sp = cam.WorldToScreenPoint(world);
+            var size = _root.rect.size;
+            position = new Vector2(sp.x / Mathf.Max(1f, Screen.width) * size.x, sp.y / Mathf.Max(1f, Screen.height) * size.y);
+            return sp.z > 0f;
+        }
+
         private void Awake()
         {
             if (_instance != null && _instance != this)

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MS2026.Fortress;
 using MS2026.Fortress.Cameras;
+using MS2026.Fortress.Feedback;
 using MS2026.Fortress.Net;
 using Unity.Netcode;
 using UnityEngine;
@@ -148,8 +149,9 @@ namespace MS2026.UI.Game
                     UiValues.Set(FortressUiKeys.LocalCharge, turret.ChargeProgress01);
                     UiValues.Set(FortressUiKeys.LocalThickness, turret.CurrentThickness01);
                     UiValues.Set(FortressUiKeys.LocalGrip, grip);
-                    UiValues.Set(FortressUiKeys.LocalSkillGauge, PlayerSkillGauge.Fill01(p));
-                    UiValues.Set(FortressUiKeys.LocalSkillReady, PlayerSkillGauge.IsReady(p));
+                    // 泡を割った光の玉が砲台に着くまでは、ゲージと「使える」を割る前のまま見せる（見た目だけ。SkillGaugeShow）。
+                    UiValues.Set(FortressUiKeys.LocalSkillGauge, SkillGaugeShow.Shown01(p, PlayerSkillGauge.Fill01(p)));
+                    UiValues.Set(FortressUiKeys.LocalSkillReady, SkillGaugeShow.ShownReady(p, PlayerSkillGauge.IsReady(p)));
                 }
             }
         }
