@@ -129,6 +129,7 @@ namespace MS2026.Fortress
         private float _overheatFreeze;
         private float _chargeTimer;
         private bool _hasChargedThisGrip;
+        private float _lastGrip01; // 回転の速さを決めるための、今の握力（弱く握っている間は速く回る）
 
         private bool _hasReplicaPose;
         private float _replicaTargetAngle;
@@ -321,6 +322,8 @@ namespace MS2026.Fortress
                 grip = 0f;
             }
 
+            _lastGrip01 = grip;
+
             if (!isGripping)
             {
                 Heat = Mathf.Max(0f, Heat - tuning.heatCoolingPerSecond * dt);
@@ -475,7 +478,7 @@ namespace MS2026.Fortress
             switch (State)
             {
                 case TurretState.Firing:
-                    return tuning.EvaluateFiringRotationMultiplier(CurrentThickness01);
+                    return tuning.EvaluateFiringRotationMultiplier(CurrentThickness01, _lastGrip01);
                 case TurretState.Charging:
                     return tuning.chargingRotationMultiplier;
                 case TurretState.Overheated:

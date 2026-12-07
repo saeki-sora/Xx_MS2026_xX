@@ -168,6 +168,9 @@ namespace MS2026.Fortress.EditorTools
         {
             ("rotationSpeedDegPerSec", "通常の回転速度(度/秒)"),
             ("firingRotationMultiplierCurve", "射出中の速度倍率（横=強さ 縦=倍率）"),
+            ("weakGripRotationBoost", "弱く握っている間は速く回す"),
+            ("weakGripThreshold01", "弱く握る境目（握力0-1）"),
+            ("weakGripRotationMultiplier", "弱く握っている間の速度倍率"),
             ("chargingRotationMultiplier", "チャージ中の速度倍率"),
             ("overheatedRotationMultiplier", "オーバーヒート中の速度倍率"),
             ("rotationResponse", "速度変化の追従の速さ")

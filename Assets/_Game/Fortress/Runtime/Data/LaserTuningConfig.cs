@@ -61,6 +61,17 @@ namespace MS2026.Fortress
                  "既定は強く握るほど遅くなり、最大の強さで20%まで落ちる。")]
         public AnimationCurve firingRotationMultiplierCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.2f);
 
+        [Tooltip("ONなら、弱く握って撃っている間（握力が下の「弱く握る境目」より下）は、上のカーブの代わりに「弱く握っている間の速度倍率」で回る（2026-12-07）。")]
+        public bool weakGripRotationBoost = true;
+
+        [Tooltip("これより弱い握力(0-1)で撃っている間を「弱く握っている」とみなす。")]
+        [Range(0f, 1f)]
+        public float weakGripThreshold01 = 0.4f;
+
+        [Tooltip("弱く握って撃っている間の回転速度の倍率（通常の回転速度に掛ける）。1.5なら1.5倍の速さ。")]
+        [Min(0f)]
+        public float weakGripRotationMultiplier = 1.5f;
+
         [Tooltip("チャージ中（最大握力をキープして発射を待っている間）の回転速度の倍率。")]
         [Range(0f, 1f)]
         public float chargingRotationMultiplier = 1f;
@@ -134,6 +145,17 @@ namespace MS2026.Fortress
         public float EvaluateFiringRotationMultiplier(float strength01)
         {
             return Mathf.Max(0f, firingRotationMultiplierCurve.Evaluate(Mathf.Clamp01(strength01)));
+        }
+
+        /// <summary>射出中の回転速度の倍率。弱く握っている間（<see cref="weakGripRotationBoost"/>）は専用の倍率、それ以外は太さのカーブ。</summary>
+        public float EvaluateFiringRotationMultiplier(float strength01, float grip01)
+        {
+            if (weakGripRotationBoost && grip01 < weakGripThreshold01)
+            {
+                return weakGripRotationMultiplier;
+            }
+
+            return EvaluateFiringRotationMultiplier(strength01);
         }
 
         /// <summary>握力(0-1)から太さ(0-1、正規化値)を求める。</summary>
