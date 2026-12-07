@@ -25,13 +25,18 @@ MonoBehaviour:
     holdSeconds: 1.8
     minLaps: 4
     overshootCards: 0.18
-    title: STAGE ROULETTE
-    caption: "\u30B9\u30C6\u30FC\u30B8\u62BD\u9078\u4E2D\u2026"
     decidedText: "\u6C7A\u5B9A\uFF01"
-    accent: {r: 0.35, g: 0.95, b: 1, a: 1}
-    flashColor: {r: 1, g: 0.95, b: 0.55, a: 1}
-    cardFrame: {fileID: 0}
-    stripes: {fileID: 2800000, guid: 2940c2ef56d65bf4ca9491553388945a, type: 3}
+    accent: {r: 1, g: 0.2, b: 0.75, a: 1}
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    background: {fileID: 21300000, guid: ca3c3467362a4fea9bf12f47be50db89, type: 3}
+    cardFrame: {fileID: 21300000, guid: 314313f491904bb48db5b23b8462db28, type: 3}
+    selectorFrame: {fileID: 21300000, guid: 8ded20269ece4f06b4ab8dce521a4341, type: 3}
+    pin: {fileID: 21300000, guid: 8b6c1da6b5de4d6998206521505fb934, type: 3}
+    tipsBase: {fileID: 21300000, guid: 67cf98883c5641818c4b5acbb6a69706, type: 3}
+    font: {fileID: 12800000, guid: 4b5b2613fe2d4dd9a4abfd57907e8acc, type: 3}
+    labelColor: {r: 1, g: 1, b: 1, a: 1}
+    tipsColor: {r: 0.2, g: 0.17, b: 0.33, a: 1}
+    stripes: {fileID: 0}
     sortingOrder: 900
     onStart:
       vfx:

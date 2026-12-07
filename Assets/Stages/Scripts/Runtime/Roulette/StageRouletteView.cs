@@ -8,23 +8,36 @@ namespace MS2026.Stages
 {
     /// <summary>
     /// ステージ抽選のルーレット画面（全員の PC に出る。通信はせず、ホストから届いた「選ばれたステージ」で止まるように各 PC が自分で動かす）。
-    /// ステージのカードが横に流れて、だんだんゆっくりになり、少し行き過ぎて戻って真ん中で止まる → 光って「決定！」。
-    /// 画面の部品はすべてコードで作る（シーンにもプレハブにも置かない）。キャラ選択の歯磨き粉の幕（描く順番 950）より下に描く。
+    /// 見た目はデザイナーの見本（2026-12-07「次の清掃エリアを選定中…」）どおり: 白い画面に見出しと上下の線、ステージのカードが横に流れ、
+    /// 真ん中の枠（上にピン）で止まる。下の「Tips」に真ん中のステージの一言が出る。止まったら光って「決定！」。
+    /// 絵は <see cref="StageRouletteSettings"/> に入れた素材（Assets/Stages/Art/Roulette）。画面の部品はすべてコードで作る（シーンにもプレハブにも置かない）。
+    /// キャラ選択の歯磨き粉の幕（描く順番 950）より下に描く。
     /// </summary>
     public sealed class StageRouletteView : MonoBehaviour
     {
+        // 配置は見本の画像（1920×1080）から測った値。
         private const int VisibleSide = 3;
-        private const float CardWidth = 380f;
-        private const float CardHeight = 270f;
-        private const float CardSpacing = 430f;
+        private const float PanelSize = 451f;          // カードの板の絵の大きさ（真ん中に来たときの大きさ）
+        private const float SideScale = 0.88f;         // 横のカードの大きさ
+        private const float CardSpacing = 464f;        // カードの間隔
+        private const float ReelY = -24f;              // カードの列の高さ（画面の真ん中から）
+        private const float HeaderCenterY = 160.5f;    // 板の上の帯（名前）の高さ（板の真ん中から）
+        private const float HeaderHeight = 78f;
+        private const float ContentCenterY = -39.5f;   // 板の下の四角（ステージの絵）の高さ（板の真ん中から）
+        private static readonly Vector2 ContentSize = new Vector2(398f, 318f);
+        private static readonly Vector2 SelectorSize = new Vector2(490f, 572f);
+        private const float SelectorOffsetY = 39f;     // 枠の絵の真ん中は、中の窓より少し上（上に角があるため）
+        private static readonly Vector2 PinSize = new Vector2(89f, 155f);
+        private const float PinOffsetY = 283f;
+        private static readonly Vector2 TipsPosition = new Vector2(-5f, -407f);
+        private static readonly Vector2 TipsSize = new Vector2(720f, 120f);
+        private const float TipsSwitchSeconds = 0.35f; // 回っている間、Tips の文字を変える間隔の最短
         private const float FadeSeconds = 0.25f;
 
         private static StageRouletteView _current;
-        private static Font _font;
+        private static Font _builtinFont;
         private static Sprite _rounded;
-        private static Sprite _outline;
         private static Sprite _soft;
-        private static Texture2D _stripes;
 
         private readonly List<int> _slots = new List<int>();
         private readonly Card[] _cards = new Card[VisibleSide * 2 + 1];
@@ -32,34 +45,34 @@ namespace MS2026.Stages
         private StageCatalog _catalog;
         private StageRouletteSettings _settings;
         private Func<bool> _keepVisible;
+        private Font _font;
         private int _chosenSlot;
         private float _final;
         private float _time;
         private float _fade;
         private int _lastCenter = -1;
+        private int _tipsSlot = -1;
+        private float _tipsChangedAt = -10f;
         private bool _stopped;
 
         private CanvasGroup _group;
-        private RectTransform _reel;
-        private Image _backdrop;
         private RawImage _stripesImage;
-        private Text _title;
-        private Text _caption;
-        private Image _selector;
+        private RectTransform _reel;
+        private RectTransform _selector;
+        private RectTransform _pin;
+        private Text _tips;
         private Image _flash;
         private Image _burst;
         private Text _stamp;
-        private Text _arrowTop;
-        private Text _arrowBottom;
 
         private sealed class Card
         {
             public RectTransform Root;
-            public Image Frame;
+            public CanvasGroup Group;
+            public Image Panel;
             public Image Picture;
-            public Text Number;
-            public Text Name;
-            public Text Subtitle;
+            public Text Placeholder;
+            public Text Label;
             public int ShownSlot = -1;
         }
 
@@ -117,8 +130,10 @@ namespace MS2026.Stages
             _catalog = catalog;
             _settings = catalog.roulette ?? new StageRouletteSettings();
             _keepVisible = keepVisible;
+            _font = _settings.font != null ? _settings.font : BuiltinFont;
 
             // ルーレットに出すステージの列（選ばれたステージがルーレットに出ない設定でも、列に入れて止める）。
+            // 一覧の順に並ぶので、ステージが2つなら交互に流れる。
             for (var i = 0; i < catalog.Count; i++)
             {
                 if (catalog.IsInRoulette(i) || i == chosenIndex)
@@ -182,6 +197,8 @@ namespace MS2026.Stages
                 OnStopped();
             }
 
+            var since = _time - spin;
+            var pop = _stopped ? EaseOutBack(Mathf.Clamp01(since / 0.35f)) : 0f;
             var frac = position - Mathf.Floor(position);
             for (var i = 0; i < _cards.Length; i++)
             {
@@ -191,93 +208,94 @@ namespace MS2026.Stages
                 var x = (offset - frac) * CardSpacing;
                 card.Root.anchoredPosition = new Vector2(x, 0f);
 
-                // 真ん中に近いほど大きく明るく。止まった後は選ばれたカードがさらに大きく。
+                // 真ん中に近いほど大きく（見本: 横 0.88 倍、真ん中 1 倍）。止まった後は選ばれたカードが少し弾み、ほかは薄くなる。
+                var isCenter = Mathf.Abs(x) < CardSpacing * 0.5f;
                 var closeness = 1f - Mathf.Clamp01(Mathf.Abs(x) / CardSpacing);
-                var scale = 0.82f + 0.2f * closeness;
-                if (_stopped && Mathf.Abs(x) < CardSpacing * 0.5f)
+                var scale = Mathf.Lerp(SideScale, 1f, closeness);
+                if (_stopped && isCenter)
                 {
-                    var t = Mathf.Clamp01((_time - spin) / 0.35f);
-                    scale *= 1f + 0.18f * EaseOutBack(t);
+                    scale *= 1f + 0.05f * pop;
                 }
 
                 card.Root.localScale = new Vector3(scale, scale, 1f);
-                var dim = Mathf.Lerp(0.45f, 1f, closeness);
-                if (_stopped && Mathf.Abs(x) >= CardSpacing * 0.5f)
-                {
-                    dim *= Mathf.Lerp(1f, 0.5f, Mathf.Clamp01((_time - spin) / 0.4f));
-                }
+                card.Group.alpha = _stopped && !isCenter ? Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(since / 0.4f)) : 1f;
+                SetCard(card, slot);
+            }
 
-                SetCard(card, slot, dim);
+            // 下の Tips: 真ん中のカードのステージの一言（回っている間は、ちらつかないよう少し間をあけて変える）。
+            var centerSlot = _stopped ? _chosenSlot : StageRouletteMath.CenterSlot(position, count);
+            if (centerSlot != _tipsSlot && (_stopped || _time - _tipsChangedAt >= TipsSwitchSeconds))
+            {
+                _tipsSlot = centerSlot;
+                _tipsChangedAt = _time;
+                var stage = _catalog.Get(_slots[centerSlot]);
+                _tips.text = stage != null ? stage.subtitle : string.Empty;
             }
         }
 
         private void OnStopped()
         {
             FortressEffectPlayer.PlaySound(_settings.onStop, Vector3.zero);
-            var stage = _catalog.Get(_slots[_chosenSlot]);
-            _caption.text = stage != null ? $"{stage.DisplayName} に決定！" : _settings.decidedText;
             _stamp.text = _settings.decidedText;
         }
 
         private void TickDecoration(float dt)
         {
             var spin = _settings.spinSeconds;
-            var accent = _settings.accent;
+            var since = _time - spin;
 
-            // 見出しは上から降りてくる。
-            var drop = EaseOutBack(Mathf.Clamp01(_time / 0.45f));
-            _title.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Lerp(160f, -70f, drop));
-            if (!_stopped)
-            {
-                var blink = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(_time * 4f));
-                _caption.color = new Color(1f, 1f, 1f, blink);
-            }
-            else
-            {
-                _caption.color = Color.white;
-            }
-
-            // 後ろのしまは流れ続ける（回っている間は速く）。
+            // 後ろの模様はゆっくり流れる（回っている間は速く）。
             if (_stripesImage != null)
             {
-                var speed = _stopped ? 0.05f : Mathf.Lerp(0.6f, 0.05f, Mathf.Clamp01(_time / spin));
+                var speed = _stopped ? 0.03f : Mathf.Lerp(0.3f, 0.03f, Mathf.Clamp01(_time / spin));
                 var rect = _stripesImage.uvRect;
                 rect.x = Mathf.Repeat(rect.x + speed * dt, 1f);
                 _stripesImage.uvRect = rect;
             }
 
-            // 真ん中の枠は脈打つ（止まったら強く光る）。
-            var pulse = 0.75f + 0.25f * Mathf.Sin(_time * (_stopped ? 9f : 5f));
-            var selectorColor = _stopped ? Color.Lerp(accent, _settings.flashColor, 0.6f) : accent;
-            selectorColor.a = pulse;
-            _selector.color = selectorColor;
-            var selectorScale = 1f + (_stopped ? 0.12f * EaseOutBack(Mathf.Clamp01((_time - spin) / 0.35f)) : 0.02f * Mathf.Sin(_time * 5f));
-            _selector.rectTransform.localScale = new Vector3(selectorScale, selectorScale, 1f);
-            var arrowBob = Mathf.Sin(_time * (_stopped ? 2f : 8f)) * 8f;
-            _arrowTop.rectTransform.anchoredPosition = new Vector2(0f, CardHeight * 0.5f + 70f + arrowBob);
-            _arrowBottom.rectTransform.anchoredPosition = new Vector2(0f, -CardHeight * 0.5f - 70f - arrowBob);
+            // 真ん中の枠: 回っている間はかすかに脈打ち、止まったらカードと一緒に弾む。
+            var selectorScale = _stopped ? 1f + 0.05f * EaseOutBack(Mathf.Clamp01(since / 0.35f)) : 1f + 0.01f * Mathf.Sin(_time * 6f);
+            _selector.localScale = new Vector3(selectorScale, selectorScale, 1f);
 
-            // 止まった瞬間: 画面がパッと光り、輪が広がり、「決定！」が弾んで出る。
-            var since = _time - spin;
+            // ピン: 回っている間は小刻みに上下、止まったらピョンと跳ねて刺さる。
+            float pinY;
+            if (!_stopped)
+            {
+                pinY = Mathf.Abs(Mathf.Sin(_time * 7f)) * 10f;
+            }
+            else if (since < 0.45f)
+            {
+                pinY = Mathf.Sin(Mathf.PI * since / 0.45f) * 36f;
+            }
+            else
+            {
+                pinY = Mathf.Sin((since - 0.45f) * 2.2f) * 3f;
+            }
+
+            _pin.anchoredPosition = new Vector2(0f, PinOffsetY + pinY);
+
+            // 止まった瞬間: パッと光り、輪が広がり、「決定！」が弾んで出る。
             if (since >= 0f)
             {
                 var flash = Mathf.Clamp01(1f - since / 0.35f);
                 var flashColor = _settings.flashColor;
-                flashColor.a = flash * 0.55f;
+                flashColor.a = flash * 0.6f;
                 _flash.color = flashColor;
 
                 var ring = Mathf.Clamp01(since / 0.6f);
-                var ringSize = Mathf.Lerp(300f, 1600f, 1f - (1f - ring) * (1f - ring));
+                var ringSize = Mathf.Lerp(380f, 1700f, 1f - (1f - ring) * (1f - ring));
                 _burst.rectTransform.sizeDelta = new Vector2(ringSize, ringSize);
-                var burstColor = _settings.flashColor;
-                burstColor.a = (1f - ring) * 0.8f;
+                var burstColor = _settings.accent;
+                burstColor.a = (1f - ring) * 0.7f;
                 _burst.color = burstColor;
 
                 var stamp = Mathf.Clamp01((since - 0.12f) / 0.3f);
                 _stamp.enabled = since >= 0.12f;
                 var stampScale = Mathf.Lerp(2.4f, 1f, EaseOutBack(stamp));
                 _stamp.rectTransform.localScale = new Vector3(stampScale, stampScale, 1f);
-                _stamp.color = new Color(1f, 1f, 1f, stamp);
+                var stampColor = _stamp.color;
+                stampColor.a = stamp;
+                _stamp.color = stampColor;
             }
             else
             {
@@ -287,31 +305,39 @@ namespace MS2026.Stages
             }
         }
 
-        private void SetCard(Card card, int slot, float brightness)
+        private void SetCard(Card card, int slot)
         {
-            var index = _slots[slot];
-            var stage = _catalog.Get(index);
-            if (card.ShownSlot != slot)
+            if (card.ShownSlot == slot)
             {
-                card.ShownSlot = slot;
-                card.Name.text = stage != null ? stage.DisplayName : "?";
-                card.Subtitle.text = stage != null ? stage.subtitle : string.Empty;
-                card.Number.text = (index + 1).ToString();
-                var hasPicture = stage != null && stage.thumbnail != null;
-                card.Picture.sprite = hasPicture ? stage.thumbnail : RoundedSprite;
-                card.Picture.type = hasPicture ? Image.Type.Simple : Image.Type.Sliced;
-                card.Picture.preserveAspect = hasPicture;
-                card.Number.enabled = !hasPicture;
+                return;
             }
 
-            var theme = stage != null ? stage.themeColor : Color.gray;
-            var hasThumbnail = stage != null && stage.thumbnail != null;
-            card.Picture.color = (hasThumbnail ? Color.white : Color.Lerp(theme, Color.black, 0.25f)) * new Color(brightness, brightness, brightness, 1f);
-            var frame = Color.Lerp(theme, Color.white, 0.35f) * new Color(brightness, brightness, brightness, 1f);
-            frame.a = 1f;
-            card.Frame.color = frame;
-            card.Name.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.5f, 1f, brightness));
-            card.Number.color = new Color(1f, 1f, 1f, 0.9f * brightness);
+            card.ShownSlot = slot;
+            var stage = _catalog.Get(_slots[slot]);
+            var label = stage == null ? "?" : !string.IsNullOrWhiteSpace(stage.cardLabel) ? stage.cardLabel : stage.DisplayName;
+            card.Label.text = label;
+
+            // ステージの絵は下の四角いっぱいに（はみ出す分は切る）。絵が無ければ名前をうっすら大きく出す。
+            var picture = stage != null ? stage.thumbnail : null;
+            card.Picture.enabled = picture != null;
+            card.Placeholder.enabled = picture == null;
+            card.Placeholder.text = label;
+            if (picture != null)
+            {
+                card.Picture.sprite = picture;
+                var aspect = picture.rect.height > 0f ? picture.rect.width / picture.rect.height : 1f;
+                var areaAspect = ContentSize.x / ContentSize.y;
+                card.Picture.rectTransform.sizeDelta = aspect > areaAspect
+                    ? new Vector2(ContentSize.y * aspect, ContentSize.y)
+                    : new Vector2(ContentSize.x, ContentSize.x / aspect);
+            }
+
+            if (_settings.cardFrame == null)
+            {
+                // 絵が無いときの代わり: テーマ色の板。
+                var theme = stage != null ? stage.themeColor : Color.gray;
+                card.Panel.color = Color.Lerp(theme, Color.white, 0.35f);
+            }
         }
 
         // ───────── 作る ─────────
@@ -331,68 +357,75 @@ namespace MS2026.Stages
             _group.interactable = false;
 
             var root = (RectTransform)transform;
-            // 不透明（後ろのキャラ選択の画面は見せない。2026-10-29、ユーザー依頼）。
-            _backdrop = MakeImage("Backdrop", root, null, new Color(0.02f, 0.04f, 0.12f, 1f));
-            Stretch(_backdrop.rectTransform);
+            // 不透明（後ろのキャラ選択の画面は見せない。2026-10-29、ユーザー依頼）。見本どおり白。
+            var backdrop = MakeImage("Backdrop", root, null, Color.white);
+            Stretch(backdrop.rectTransform);
 
-            var stripes = _settings.stripes != null ? _settings.stripes : StripesTexture;
-            _stripesImage = new GameObject("Stripes", typeof(RectTransform)).AddComponent<RawImage>();
-            _stripesImage.transform.SetParent(root, false);
-            _stripesImage.texture = stripes;
-            _stripesImage.color = new Color(_settings.accent.r, _settings.accent.g, _settings.accent.b, 0.08f);
-            _stripesImage.uvRect = new Rect(0f, 0f, 6f, 3.4f);
-            _stripesImage.raycastTarget = false;
-            Stretch(_stripesImage.rectTransform);
+            if (_settings.stripes != null)
+            {
+                _stripesImage = new GameObject("Pattern", typeof(RectTransform)).AddComponent<RawImage>();
+                _stripesImage.transform.SetParent(root, false);
+                _stripesImage.texture = _settings.stripes;
+                _stripesImage.color = new Color(0.55f, 0.5f, 0.95f, 0.07f);
+                _stripesImage.uvRect = new Rect(0f, 0f, 6f, 3.4f);
+                _stripesImage.raycastTarget = false;
+                Stretch(_stripesImage.rectTransform);
+            }
 
-            // カードが流れる帯。
-            var band = MakeImage("Band", root, null, new Color(0f, 0f, 0f, 0.45f));
-            band.rectTransform.sizeDelta = new Vector2(2400f, CardHeight + 110f);
-            var lineTop = MakeImage("LineTop", band.rectTransform, null, _settings.accent);
-            lineTop.rectTransform.anchorMin = new Vector2(0f, 1f);
-            lineTop.rectTransform.anchorMax = new Vector2(1f, 1f);
-            lineTop.rectTransform.sizeDelta = new Vector2(0f, 4f);
-            var lineBottom = MakeImage("LineBottom", band.rectTransform, null, _settings.accent);
-            lineBottom.rectTransform.anchorMin = new Vector2(0f, 0f);
-            lineBottom.rectTransform.anchorMax = new Vector2(1f, 0f);
-            lineBottom.rectTransform.sizeDelta = new Vector2(0f, 4f);
+            // 見出し「次の清掃エリアを選定中…」と上下の線（1枚の絵）。
+            if (_settings.background != null)
+            {
+                var background = MakeImage("Background", root, _settings.background, Color.white);
+                Stretch(background.rectTransform);
+            }
 
             _burst = MakeImage("Burst", root, SoftSprite, Color.clear);
+            _burst.rectTransform.anchoredPosition = new Vector2(0f, ReelY);
 
             _reel = new GameObject("Reel", typeof(RectTransform)).GetComponent<RectTransform>();
             _reel.SetParent(root, false);
+            _reel.anchoredPosition = new Vector2(0f, ReelY);
             for (var i = 0; i < _cards.Length; i++)
             {
                 _cards[i] = MakeCard(i);
             }
 
-            _selector = MakeImage("Selector", root, _settings.cardFrame != null ? _settings.cardFrame : OutlineSprite, _settings.accent);
-            _selector.type = _settings.cardFrame != null ? Image.Type.Simple : Image.Type.Sliced;
-            _selector.rectTransform.sizeDelta = new Vector2(CardWidth * 1.1f + 26f, CardHeight * 1.1f + 26f);
+            // 真ん中の枠とピン（動かない。カードがこの下を流れる）。
+            _selector = new GameObject("Selector", typeof(RectTransform)).GetComponent<RectTransform>();
+            _selector.SetParent(root, false);
+            _selector.anchoredPosition = new Vector2(0f, ReelY);
+            if (_settings.selectorFrame != null)
+            {
+                var frame = MakeImage("Frame", _selector, _settings.selectorFrame, Color.white);
+                frame.rectTransform.anchoredPosition = new Vector2(0f, SelectorOffsetY);
+                frame.rectTransform.sizeDelta = SelectorSize;
+            }
 
-            _arrowTop = MakeText("ArrowTop", root, "▼", 64, _settings.accent, TextAnchor.MiddleCenter);
-            _arrowTop.rectTransform.sizeDelta = new Vector2(120f, 80f);
-            _arrowBottom = MakeText("ArrowBottom", root, "▲", 64, _settings.accent, TextAnchor.MiddleCenter);
-            _arrowBottom.rectTransform.sizeDelta = new Vector2(120f, 80f);
+            var pin = MakeImage("Pin", _selector, _settings.pin, _settings.pin != null ? Color.white : Color.clear);
+            _pin = pin.rectTransform;
+            _pin.sizeDelta = PinSize;
 
-            _title = MakeText("Title", root, _settings.title, 96, _settings.accent, TextAnchor.MiddleCenter);
-            _title.fontStyle = FontStyle.BoldAndItalic;
-            _title.rectTransform.anchorMin = new Vector2(0.5f, 1f);
-            _title.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            _title.rectTransform.sizeDelta = new Vector2(1800f, 140f);
-            AddOutline(_title, new Color(0.02f, 0.05f, 0.18f, 1f), 4f);
+            // 下の Tips。
+            var tipsBase = MakeImage("Tips", root, _settings.tipsBase, _settings.tipsBase != null ? Color.white : Color.clear);
+            tipsBase.rectTransform.anchoredPosition = TipsPosition;
+            tipsBase.rectTransform.sizeDelta = TipsSize;
+            _tips = MakeText("Text", tipsBase.rectTransform, string.Empty, 38, _settings.tipsColor, TextAnchor.MiddleCenter);
+            _tips.rectTransform.anchoredPosition = new Vector2(52f, -4f);
+            _tips.rectTransform.sizeDelta = new Vector2(585f, 72f);
+            _tips.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _tips.verticalOverflow = VerticalWrapMode.Truncate;
+            _tips.resizeTextForBestFit = true;
+            _tips.resizeTextMinSize = 22;
+            _tips.resizeTextMaxSize = 38;
 
-            _caption = MakeText("Caption", root, _settings.caption, 46, Color.white, TextAnchor.MiddleCenter);
-            _caption.fontStyle = FontStyle.Bold;
-            _caption.rectTransform.anchoredPosition = new Vector2(0f, -(CardHeight * 0.5f + 170f));
-            _caption.rectTransform.sizeDelta = new Vector2(1600f, 80f);
-            AddOutline(_caption, new Color(0.02f, 0.05f, 0.18f, 1f), 3f);
-
-            _stamp = MakeText("Stamp", root, _settings.decidedText, 120, Color.white, TextAnchor.MiddleCenter);
-            _stamp.fontStyle = FontStyle.BoldAndItalic;
-            _stamp.rectTransform.anchoredPosition = new Vector2(CardWidth * 0.42f, CardHeight * 0.42f);
+            _stamp = MakeText("Stamp", root, _settings.decidedText, 110, new Color(1f, 0.18f, 0.62f, 1f), TextAnchor.MiddleCenter);
+            _stamp.rectTransform.anchoredPosition = new Vector2(250f, ReelY + 150f);
             _stamp.rectTransform.sizeDelta = new Vector2(520f, 170f);
             _stamp.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 10f);
-            AddOutline(_stamp, new Color(0.85f, 0.15f, 0.35f, 1f), 6f);
+            AddOutline(_stamp, Color.white, 6f);
+            var stampShadow = _stamp.gameObject.AddComponent<Shadow>();
+            stampShadow.effectColor = new Color(0.2f, 0.17f, 0.33f, 0.8f);
+            stampShadow.effectDistance = new Vector2(5f, -7f);
             _stamp.enabled = false;
 
             _flash = MakeImage("Flash", root, null, Color.clear);
@@ -404,43 +437,36 @@ namespace MS2026.Stages
             var card = new Card();
             card.Root = new GameObject("Card" + index, typeof(RectTransform)).GetComponent<RectTransform>();
             card.Root.SetParent(_reel, false);
-            card.Root.sizeDelta = new Vector2(CardWidth, CardHeight);
+            card.Root.sizeDelta = new Vector2(PanelSize, PanelSize);
+            card.Group = card.Root.gameObject.AddComponent<CanvasGroup>();
+            card.Group.blocksRaycasts = false;
+            card.Group.interactable = false;
 
-            var shadow = MakeImage("Shadow", card.Root, RoundedSprite, new Color(0f, 0f, 0f, 0.45f));
-            shadow.type = Image.Type.Sliced;
-            Stretch(shadow.rectTransform, new Vector2(10f, -14f), new Vector2(10f, -14f));
+            var hasPanel = _settings.cardFrame != null;
+            card.Panel = MakeImage("Panel", card.Root, hasPanel ? _settings.cardFrame : RoundedSprite, Color.white);
+            card.Panel.type = hasPanel ? Image.Type.Simple : Image.Type.Sliced;
+            Stretch(card.Panel.rectTransform);
 
-            card.Frame = MakeImage("Frame", card.Root, _settings.cardFrame != null ? _settings.cardFrame : RoundedSprite, Color.white);
-            card.Frame.type = _settings.cardFrame != null ? Image.Type.Simple : Image.Type.Sliced;
-            Stretch(card.Frame.rectTransform);
+            // 下の四角（ステージの絵）。はみ出しを切る。
+            var area = new GameObject("PictureArea", typeof(RectTransform)).GetComponent<RectTransform>();
+            area.SetParent(card.Root, false);
+            area.anchoredPosition = new Vector2(0f, ContentCenterY);
+            area.sizeDelta = ContentSize;
+            area.gameObject.AddComponent<RectMask2D>();
 
-            card.Picture = MakeImage("Picture", card.Root, RoundedSprite, Color.gray);
-            card.Picture.type = Image.Type.Sliced;
-            Stretch(card.Picture.rectTransform, new Vector2(12f, 64f), new Vector2(-12f, -12f));
+            card.Picture = MakeImage("Picture", area, null, Color.white);
+            card.Picture.enabled = false;
 
-            card.Number = MakeText("Number", card.Picture.rectTransform, "1", 150, Color.white, TextAnchor.MiddleCenter);
-            card.Number.fontStyle = FontStyle.BoldAndItalic;
-            Stretch(card.Number.rectTransform);
-            AddOutline(card.Number, new Color(0f, 0f, 0f, 0.5f), 3f);
+            card.Placeholder = MakeText("Placeholder", area, string.Empty, 96, new Color(1f, 1f, 1f, 0.35f), TextAnchor.MiddleCenter);
+            Stretch(card.Placeholder.rectTransform);
 
-            var plate = MakeImage("NamePlate", card.Root, RoundedSprite, new Color(0.03f, 0.06f, 0.16f, 0.92f));
-            plate.type = Image.Type.Sliced;
-            plate.rectTransform.anchorMin = new Vector2(0f, 0f);
-            plate.rectTransform.anchorMax = new Vector2(1f, 0f);
-            plate.rectTransform.pivot = new Vector2(0.5f, 0f);
-            plate.rectTransform.anchoredPosition = new Vector2(0f, 8f);
-            plate.rectTransform.sizeDelta = new Vector2(-16f, 52f);
-
-            card.Name = MakeText("Name", plate.rectTransform, "", 34, Color.white, TextAnchor.MiddleCenter);
-            card.Name.fontStyle = FontStyle.Bold;
-            Stretch(card.Name.rectTransform);
-
-            card.Subtitle = MakeText("Subtitle", card.Root, "", 22, new Color(1f, 1f, 1f, 0.85f), TextAnchor.UpperCenter);
-            card.Subtitle.rectTransform.anchorMin = new Vector2(0f, 0f);
-            card.Subtitle.rectTransform.anchorMax = new Vector2(1f, 0f);
-            card.Subtitle.rectTransform.pivot = new Vector2(0.5f, 1f);
-            card.Subtitle.rectTransform.anchoredPosition = new Vector2(0f, -6f);
-            card.Subtitle.rectTransform.sizeDelta = new Vector2(0f, 36f);
+            // 上の帯（短い名前）。
+            card.Label = MakeText("Label", card.Root, string.Empty, 50, _settings.labelColor, TextAnchor.MiddleCenter);
+            card.Label.rectTransform.anchoredPosition = new Vector2(0f, HeaderCenterY);
+            card.Label.rectTransform.sizeDelta = new Vector2(ContentSize.x, HeaderHeight);
+            var labelShadow = card.Label.gameObject.AddComponent<Shadow>();
+            labelShadow.effectColor = new Color(0.2f, 0.17f, 0.33f, 0.45f);
+            labelShadow.effectDistance = new Vector2(2f, -3f);
             return card;
         }
 
@@ -455,12 +481,12 @@ namespace MS2026.Stages
             return image;
         }
 
-        private static Text MakeText(string objectName, Transform parent, string text, int size, Color color, TextAnchor anchor)
+        private Text MakeText(string objectName, Transform parent, string text, int size, Color color, TextAnchor anchor)
         {
             var go = new GameObject(objectName, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var label = go.AddComponent<Text>();
-            label.font = LegacyFont;
+            label.font = _font;
             label.text = text;
             label.fontSize = size;
             label.color = color;
@@ -493,16 +519,14 @@ namespace MS2026.Stages
             return t * t * ((S + 1f) * t + S) + 1f;
         }
 
-        // ───────── 絵（コードで描く） ─────────
+        // ───────── 絵（素材が無いときの代わり。コードで描く） ─────────
 
-        private static Font LegacyFont => _font != null ? _font : _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        private static Font BuiltinFont => _builtinFont != null ? _builtinFont : _builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         /// <summary>角丸の四角（9 分割で伸ばす）。</summary>
-        private static Sprite RoundedSprite => _rounded != null ? _rounded : _rounded = MakeRounded(64, 18f, false);
+        private static Sprite RoundedSprite => _rounded != null ? _rounded : _rounded = MakeRounded(64, 18f);
 
-        /// <summary>角丸の枠（中が透明。9 分割で伸ばす）。</summary>
-        private static Sprite OutlineSprite => _outline != null ? _outline : _outline = MakeRounded(64, 18f, true);
-
+        /// <summary>止まったときに広がる輪。</summary>
         private static Sprite SoftSprite
         {
             get
@@ -524,40 +548,14 @@ namespace MS2026.Stages
             }
         }
 
-        private static Texture2D StripesTexture
+        private static Sprite MakeRounded(int size, float radius)
         {
-            get
-            {
-                if (_stripes != null)
-                {
-                    return _stripes;
-                }
-
-                _stripes = NewTexture(64, 64, (x, y) =>
-                {
-                    var v = Mathf.Repeat(x + y, 0.5f) / 0.5f;
-                    return new Color(1f, 1f, 1f, v < 0.45f ? 1f : 0f);
-                });
-                _stripes.wrapMode = TextureWrapMode.Repeat;
-                return _stripes;
-            }
-        }
-
-        private static Sprite MakeRounded(int size, float radius, bool outlineOnly)
-        {
-            const float Border = 5f;
             var texture = NewTexture(size, size, (u, v) =>
             {
                 var p = new Vector2(u * size, v * size);
                 var q = new Vector2(Mathf.Abs(p.x - size * 0.5f), Mathf.Abs(p.y - size * 0.5f)) - new Vector2(size * 0.5f - radius, size * 0.5f - radius);
                 var outside = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - radius;
-                var fill = Mathf.Clamp01(0.5f - outside);
-                if (outlineOnly)
-                {
-                    fill *= Mathf.Clamp01(outside + Border + 0.5f);
-                }
-
-                return new Color(1f, 1f, 1f, fill);
+                return new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - outside));
             });
             var sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
                 new Vector4(radius + 2f, radius + 2f, radius + 2f, radius + 2f));

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MS2026.Stages.Runtime::MS2026.Stages.StageDefinition
   stageId: stage1
   displayName: "\u30B9\u30C6\u30FC\u30B81"
+  cardLabel: "センメン"
   subtitle: "\u306F\u3058\u307E\u308A\u306E\u8981\u585E"
   sceneName: Stage1
   thumbnail: {fileID: 0}

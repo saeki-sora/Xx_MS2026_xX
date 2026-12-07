@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MS2026.Stages.Runtime::MS2026.Stages.StageDefinition
   stageId: stage2
   displayName: "\u304A\u98A8\u5442\u5834"
+  cardLabel: "フロ"
   subtitle: "\u6A4B\u304C\u5D29\u308C\u308B\u3068\u30B3\u30A2\u304C\u843D\u3061\u308B"
   sceneName: Stage2_Bath
   thumbnail: {fileID: 0}

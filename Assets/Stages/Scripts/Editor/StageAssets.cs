@@ -13,7 +13,8 @@ namespace MS2026.Stages.EditorTools
         public const string StageSceneFolder = "Assets/Scenes/Stages";
         public const string DataFolder = "Assets/Stages/Data";
         public const string CatalogPath = "Assets/Stages/Resources/StageCatalog.asset";
-        public const string StripesPath = "Assets/CharacterSelect/Art/CS_Stripes.png";
+        public const string RouletteArtFolder = "Assets/Stages/Art/Roulette";
+        public const string RouletteFontPath = "Assets/HowToPlay/Art/Fonts/ZenMaruGothic-Bold.ttf";
 
         public static string StageScenePath(string sceneName) => StageSceneFolder + "/" + sceneName + ".unity";
 
@@ -33,7 +34,7 @@ namespace MS2026.Stages.EditorTools
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
 
-        /// <summary>ステージの一覧（無ければ作る。後ろのしまはキャラ選択の絵を使う）。</summary>
+        /// <summary>ステージの一覧（無ければ作る。ルーレットの絵はデザイナーの素材 Art/Roulette を入れる）。</summary>
         public static StageCatalog LoadOrCreateCatalog()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(CatalogPath);
@@ -44,7 +45,13 @@ namespace MS2026.Stages.EditorTools
 
             EnsureFolder(Path.GetDirectoryName(CatalogPath)?.Replace('\\', '/'));
             catalog = ScriptableObject.CreateInstance<StageCatalog>();
-            catalog.roulette.stripes = AssetDatabase.LoadAssetAtPath<Texture2D>(StripesPath);
+            var roulette = catalog.roulette;
+            roulette.background = AssetDatabase.LoadAssetAtPath<Sprite>(RouletteArtFolder + "/StageSelect_Background.png");
+            roulette.cardFrame = AssetDatabase.LoadAssetAtPath<Sprite>(RouletteArtFolder + "/StageSelect_Panel.png");
+            roulette.selectorFrame = AssetDatabase.LoadAssetAtPath<Sprite>(RouletteArtFolder + "/StageSelect_Frame.png");
+            roulette.pin = AssetDatabase.LoadAssetAtPath<Sprite>(RouletteArtFolder + "/StageSelect_Pin.png");
+            roulette.tipsBase = AssetDatabase.LoadAssetAtPath<Sprite>(RouletteArtFolder + "/StageSelect_TipsBase.png");
+            roulette.font = AssetDatabase.LoadAssetAtPath<Font>(RouletteFontPath);
             AssetDatabase.CreateAsset(catalog, CatalogPath);
             AssetDatabase.SaveAssets();
             return catalog;

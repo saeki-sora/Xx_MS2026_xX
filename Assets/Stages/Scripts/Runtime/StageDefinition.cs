@@ -16,7 +16,10 @@ namespace MS2026.Stages
         [Tooltip("ルーレットのカードなど、画面に出すステージ名。空ならファイル名。")]
         public string displayName = "ステージ1";
 
-        [Tooltip("ルーレットのカードに小さく出す説明（1行くらい）。")]
+        [Tooltip("ルーレットのカードの上の帯に出す短い名前（カタカナ2〜4文字くらい。例: フロ）。空なら上の「画面に出すステージ名」。")]
+        public string cardLabel = "";
+
+        [Tooltip("ルーレットの下の「Tips」に出す一言（1行くらい。例: 橋が崩れるとコアが落ちる）。")]
         public string subtitle = "";
 
         [Tooltip("ステージの中身のシーンの名前（File › Build Profiles のシーン一覧に入っていること）。")]

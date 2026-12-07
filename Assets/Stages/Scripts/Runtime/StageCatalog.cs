@@ -243,25 +243,41 @@ namespace MS2026.Stages
         [Range(0f, 0.6f)]
         public float overshootCards = 0.18f;
 
-        [Tooltip("上の大きな見出し。")]
-        public string title = "STAGE ROULETTE";
-
-        [Tooltip("見出しの下の一言。")]
-        public string caption = "ステージ抽選中…";
-
         [Tooltip("止まったときに出す言葉。")]
         public string decidedText = "決定！";
 
-        [Tooltip("全体の色（光・枠）。")]
-        public Color accent = new Color(0.35f, 0.95f, 1f);
+        [Tooltip("止まったときに広がる輪の色。")]
+        public Color accent = new Color(1f, 0.2f, 0.75f);
 
         [Tooltip("止まったときの光の色。")]
-        public Color flashColor = new Color(1f, 0.95f, 0.55f);
+        public Color flashColor = new Color(1f, 1f, 1f);
 
-        [Tooltip("カードの枠の絵（空なら角丸の枠をコードで描く）。")]
+        [Header("絵（デザイナーの素材。2026-12-07）")]
+        [Tooltip("画面全体の絵（見出し「次の清掃エリアを選定中…」と上下の線。中は透明で、後ろは白）。")]
+        public Sprite background;
+
+        [Tooltip("カードの板の絵（上の帯にステージの短い名前、下の四角にステージの絵が入る）。空なら白い角丸の板をコードで描く。")]
         public Sprite cardFrame;
 
-        [Tooltip("後ろの模様（斜めのしま。空なら無し）。流れて見える。")]
+        [Tooltip("真ん中のカードを囲む枠の絵（上に2つの角）。")]
+        public Sprite selectorFrame;
+
+        [Tooltip("真ん中の枠の上に刺さるピンの絵。")]
+        public Sprite pin;
+
+        [Tooltip("下の「Tips」の台の絵。中に、真ん中のステージの一言（ステージの「説明」）が出る。")]
+        public Sprite tipsBase;
+
+        [Tooltip("文字のフォント（空なら Unity の標準のフォント）。")]
+        public Font font;
+
+        [Tooltip("カードの上の帯の、ステージの短い名前の色。")]
+        public Color labelColor = Color.white;
+
+        [Tooltip("Tips の文字の色。")]
+        public Color tipsColor = new Color(0.2f, 0.17f, 0.33f);
+
+        [Tooltip("後ろの模様（白の上にうっすら出す。空なら無し）。流れて見える。")]
         public Texture stripes;
 
         [Tooltip("描く順番（画面の UI の中で）。キャラ選択の歯磨き粉の幕（950）より小さくすること。")]
