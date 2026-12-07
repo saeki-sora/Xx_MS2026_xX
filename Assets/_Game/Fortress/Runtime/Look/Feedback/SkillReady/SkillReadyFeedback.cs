@@ -8,8 +8,9 @@ namespace MS2026.Fortress.Feedback
     ///   溜まっている間は、ときどき小さな輪で「撃てるよ」と知らせ続ける。
     /// ・ほかの人の砲台: 小さな輪と小さな「READY!」だけ（自分の画面の邪魔をしない）。
     /// 泡（スマッシュボール）を自分が割ったとき（2026-12-07 見本ページ ④ の B）:
-    /// ・割れた所でかけらが光の玉に集まり、自分の砲台へ飛ぶ（<see cref="SkillBallOrb"/>）。着くと砲台がぽんとふくらみ（<see cref="TurretPop"/>）、
-    ///   そこで「SKILL READY!」。左下のゲージは玉が着くまで割る前の量のまま止め、着いたら満タンまで伸ばす（<see cref="SkillGaugeShow"/>）。
+    /// ・割れた所でかけらが光の玉に集まり、左下のスキルゲージの先端へ飛ぶ（<see cref="SkillBallOrb"/>。2026-12-08 行き先を砲台→ゲージに）。
+    ///   ゲージは玉が着くまで割る前の量のまま止め、着いたら満タンまで伸ばし（<see cref="SkillGaugeShow"/>）、砲台の上に「SKILL READY!」。
+    ///   設定で砲台へ飛ばすこともできる（そのときは着くと砲台がぽんとふくらむ: <see cref="TurretPop"/>）。
     ///   本当にスキルが撃てるようになる時は変えない（見た目だけ遅らせる）。
     /// 設定は Resources/Fortress/Feedback/SkillReady。見るのは <see cref="PlayerSkillGauge"/>（ネット対戦では各PCに届く）。
     /// </summary>
@@ -146,11 +147,11 @@ namespace MS2026.Fortress.Feedback
             _pendingCelebrate = false;
             _celebrateAt = -1f;
             _fillSoundAt = -1f;
-            _orb.Begin(info.WorldPosition, turret.transform, FortressColors.PlayerColor(local));
+            _orb.Begin(info.WorldPosition, turret.transform, FortressColors.PlayerColor(local), s.orbToGauge);
             FeedbackSound.Play(s.orbFlySound, local);
 
             // 割る前の量で止める（この時点でもう満タンになっていても、前のフレームの量を見せる）。
-            SkillGaugeShow.Hold(local, _lastFill[local], s.orbGatherSeconds + s.orbFlySeconds + 0.6f);
+            SkillGaugeShow.Hold(local, _lastFill[local], s.orbGatherSeconds + s.orbHoldSeconds + s.orbFlySeconds + 0.6f);
         }
 
         private void TickBallOrb(int local, SkillReadySettings s)
@@ -200,17 +201,21 @@ namespace MS2026.Fortress.Feedback
             var celebrate = _pendingCelebrate;
             _pendingCelebrate = false;
             SkillGaugeShow.Release(player, s.gaugeFillSeconds);
+            FeedbackSound.Play(s.orbArriveSound, player);
             if (turret == null)
             {
                 return;
             }
 
-            var t = turret.transform;
-            _pop.Begin(t, s.turretPop, s.turretPopSeconds);
-            var color = FortressColors.PlayerColor(player);
-            color.a = s.ringBrightness;
-            FeedbackRings.Spawn(t.position, t, s.arriveRingRadius, 0.25f, s.ringWidth, color, 0.35f);
-            FeedbackSound.Play(s.orbArriveSound, player);
+            if (!_orb.AtGauge)
+            {
+                // 砲台へ飛んだとき: 砲台がぽんとふくらみ、床に輪。
+                var t = turret.transform;
+                _pop.Begin(t, s.turretPop, s.turretPopSeconds);
+                var color = FortressColors.PlayerColor(player);
+                color.a = s.ringBrightness;
+                FeedbackRings.Spawn(t.position, t, s.arriveRingRadius, 0.25f, s.ringWidth, color, 0.35f);
+            }
 
             var now = Time.unscaledTime;
             if (celebrate)

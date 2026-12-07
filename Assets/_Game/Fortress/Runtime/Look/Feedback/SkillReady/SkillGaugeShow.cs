@@ -107,11 +107,29 @@ namespace MS2026.Fortress.Feedback
             return Valid(player) && RampSeconds[player] > 0f ? RampStart[player] + RampSeconds[player] : -1f;
         }
 
+        private static Vector2 _tipScreen;
+        private static float _tipTime = -100f;
+
+        /// <summary>HUD が毎フレーム書く、自分のスキルゲージの塗りの先端の画面上の位置（ピクセル、左下が 0,0）。光の玉の行き先。</summary>
+        public static void SetGaugeTipScreen(Vector2 screen)
+        {
+            _tipScreen = screen;
+            _tipTime = Time.unscaledTime;
+        }
+
+        /// <summary>ゲージの先端の画面上の位置。HUD が無い（最近書かれていない）ときは false。</summary>
+        public static bool TryGaugeTipScreen(out Vector2 screen)
+        {
+            screen = _tipScreen;
+            return Time.unscaledTime - _tipTime < 0.25f;
+        }
+
         private static bool Valid(int player) => player >= 0 && player < Count;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            _tipTime = -100f;
             for (var p = 0; p < Count; p++)
             {
                 Held[p] = false;

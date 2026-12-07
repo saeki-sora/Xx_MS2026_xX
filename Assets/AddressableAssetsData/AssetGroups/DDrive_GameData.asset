@@ -140,6 +140,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 96acd6902d354bc4a9d32ae1a4a789ee
+    m_Address: SE_Fortress_FbGaugeFill
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a66cc82d2df1c3243a7a782372490852
     m_Address: SE_Fortress_DestructStage
     m_ReadOnly: 0
@@ -157,6 +162,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: acfbec0f002f01f43976939578c722cb
     m_Address: SE_Fortress_DestructHit
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: af01fcbdc0591ef47b777f02f1b04c6b
+    m_Address: SE_Fortress_FbBallWhoosh
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -192,6 +202,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cf5be94d06b331a418889b9d5c7df3fe
     m_Address: SE_Fortress_FbCoreHurtBig
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d19dc6fbdbccc8147b6f398b79ade1b8
+    m_Address: SE_Fortress_FbBallArrive
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

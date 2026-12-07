@@ -6,8 +6,10 @@ namespace MS2026.Fortress.Feedback
 {
     /// <summary>
     /// 泡（スマッシュボール）を割ったときの光の玉（2026-12-07 見本ページ ④ の B）。自分の画面にだけ出す（通信しない）。
-    /// 割れた所にかけら（自分の色の光の粒）が集まって光の玉になり、弧を描いて自分の砲台へ飛んでいく。後ろに光の尾を引く。
-    /// 絵は <see cref="FeedbackOverlay"/> の上に置く（位置は毎フレーム世界の位置から求めるので、カメラが動いてもずれない）。
+    /// 割れた所にかけら（自分の色の光の粒）が集まって光の玉になり、少しその場で光ってから、弧を描いて左下のスキルゲージの先端へ飛んでいく
+    /// （2026-12-08 ユーザー: 行き先はゲージ。HUD が無いときや設定で切ったときは自分の砲台へ）。後ろに光の尾を引く。
+    /// レーザー（同じ自分の色）の上で割れるので、玉は白い芯＋暗い影で浮かせる。
+    /// 絵は <see cref="FeedbackOverlay"/> の上に置く（位置は毎フレーム求め直すので、カメラが動いてもずれない）。
     /// </summary>
     internal sealed class SkillBallOrb
     {
@@ -28,12 +30,16 @@ namespace MS2026.Fortress.Feedback
         private readonly Stack<Image> _trailPool = new Stack<Image>();
 
         private RectTransform _root;
+        private Image _shade;
         private Image _halo;
         private Image _core;
         private Image _flash;
         private float _flashAge = -1f;
         private Vector3 _from;
         private Transform _target;
+        private bool _toGauge;
+        private bool _atGauge;
+        private Vector2 _lastTo;
         private Color _color;
         private float _age;
         private float _trailAcc;
@@ -42,11 +48,17 @@ namespace MS2026.Fortress.Feedback
         /// <summary>玉か尾のどちらかが画面に出ているか。</summary>
         public bool Active => _flying || _trail.Count > 0 || _flashAge >= 0f;
 
-        /// <summary>玉がまだ砲台に着いていないか。</summary>
+        /// <summary>玉がまだ行き先に着いていないか。</summary>
         public bool Flying => _flying;
 
-        /// <summary>飛ばし始める。<paramref name="from"/> は割れた所、<paramref name="target"/> は自分の砲台。</summary>
-        public void Begin(Vector3 from, Transform target, Color color)
+        /// <summary>最後に着いた（向かっている）のがゲージか（false なら砲台）。</summary>
+        public bool AtGauge => _atGauge;
+
+        /// <summary>
+        /// 飛ばし始める。<paramref name="from"/> は割れた所、<paramref name="target"/> は自分の砲台。
+        /// <paramref name="toGauge"/> なら左下のゲージの先端へ飛ぶ（HUD が見つからない間は砲台へ）。
+        /// </summary>
+        public void Begin(Vector3 from, Transform target, Color color, bool toGauge)
         {
             if (!EnsureImages())
             {
@@ -55,10 +67,11 @@ namespace MS2026.Fortress.Feedback
 
             _from = from;
             _target = target;
+            _toGauge = toGauge;
             _color = color;
             _age = 0f;
             _trailAcc = 0f;
-            _flying = target != null;
+            _flying = target != null || toGauge;
             for (var i = 0; i < GatherMotes; i++)
             {
                 var a = (i + Random.Range(-0.3f, 0.3f)) / GatherMotes * Mathf.PI * 2f;
@@ -66,7 +79,7 @@ namespace MS2026.Fortress.Feedback
             }
         }
 
-        /// <summary>1フレーム進める。玉が砲台に着いたフレームだけ true を返す。</summary>
+        /// <summary>1フレーム進める。玉が行き先に着いたフレームだけ true を返す。</summary>
         public bool Tick(float dt, SkillReadySettings s)
         {
             var arrived = false;
@@ -107,18 +120,40 @@ namespace MS2026.Fortress.Feedback
             _trail.Clear();
         }
 
+        // 行き先（Root の中の位置）。ゲージ → だめなら砲台。
+        private bool TryTarget(FeedbackOverlay overlay, out Vector2 to)
+        {
+            if (_toGauge && SkillGaugeShow.TryGaugeTipScreen(out var screen))
+            {
+                to = overlay.ScreenToRoot(screen);
+                _atGauge = true;
+                return true;
+            }
+
+            _atGauge = false;
+            if (_target != null)
+            {
+                overlay.WorldToRoot(_target.position, out to);
+                return true;
+            }
+
+            to = Vector2.zero;
+            return false;
+        }
+
         private bool TickOrb(float dt, SkillReadySettings s, FeedbackOverlay overlay)
         {
-            if (_target == null)
+            if (!TryTarget(overlay, out var to))
             {
                 Stop();
                 return false;
             }
 
+            _lastTo = to;
             _age += dt;
             overlay.WorldToRoot(_from, out var from);
-            overlay.WorldToRoot(_target.position, out var to);
             var gather = Mathf.Max(0.01f, s.orbGatherSeconds);
+            var hold = Mathf.Max(0f, s.orbHoldSeconds);
             var size = s.orbSize;
             var glow = Color.Lerp(_color, Color.white, 0.35f);
 
@@ -144,14 +179,25 @@ namespace MS2026.Fortress.Feedback
             }
 
             ShowMotes(false);
-            var u = Mathf.Clamp01((_age - gather) / Mathf.Max(0.05f, s.orbFlySeconds));
+            if (_age < gather + hold)
+            {
+                // できた玉が、その場で少しぷるっと光る（「取った」と目で追えるように）。
+                var k = (_age - gather) / Mathf.Max(0.01f, hold);
+                var pulse = 1f + 0.25f * Mathf.Sin(k * Mathf.PI);
+                Place(from, size * pulse, glow, 1f);
+                return false;
+            }
+
+            var u = Mathf.Clamp01((_age - gather - hold) / Mathf.Max(0.05f, s.orbFlySeconds));
+            // 出だしはゆっくり（目で追い始められるように）、最後は吸い込まれるように速く。
             var ease = u * u * (3f - 2f * u);
+            ease = Mathf.Lerp(ease, u * u, 0.5f);
             var delta = to - from;
             var control = (from + to) * 0.5f + Vector2.up * (delta.magnitude * s.orbArc + 60f);
             var a = Vector2.Lerp(from, control, ease);
             var b = Vector2.Lerp(control, to, ease);
             var pos = Vector2.Lerp(a, b, ease);
-            Place(pos, size * Mathf.Lerp(1f, 0.8f, u), glow, 1f);
+            Place(pos, size * Mathf.Lerp(1f, 0.75f, u), glow, 1f);
 
             _trailAcc += dt * s.orbTrailPerSecond;
             while (_trailAcc >= 1f)
@@ -181,14 +227,20 @@ namespace MS2026.Fortress.Feedback
 
             _flashAge += dt;
             var k = _flashAge / FlashSeconds;
-            if (k >= 1f || _target == null)
+            if (k >= 1f)
             {
                 _flashAge = -1f;
                 _flash.enabled = false;
                 return;
             }
 
-            overlay.WorldToRoot(_target.position, out var at);
+            var at = _lastTo;
+            if (TryTarget(overlay, out var now))
+            {
+                at = now;
+                _lastTo = now;
+            }
+
             _flash.enabled = true;
             _flash.transform.SetAsLastSibling();
             _flash.rectTransform.anchoredPosition = at;
@@ -225,6 +277,10 @@ namespace MS2026.Fortress.Feedback
         private void Place(Vector2 position, float size, Color glow, float alpha)
         {
             Show(true);
+            // 暗い影（明るいレーザーの上でも玉の形が分かるように）。
+            _shade.rectTransform.anchoredPosition = position;
+            _shade.rectTransform.sizeDelta = new Vector2(size * 1.7f, size * 1.7f);
+            _shade.color = new Color(0f, 0f, 0f, 0.45f * alpha);
             _halo.rectTransform.anchoredPosition = position;
             _halo.rectTransform.sizeDelta = new Vector2(size * 2.2f, size * 2.2f);
             var h = _color;
@@ -232,7 +288,7 @@ namespace MS2026.Fortress.Feedback
             _halo.color = h;
             _core.rectTransform.anchoredPosition = position;
             _core.rectTransform.sizeDelta = new Vector2(size, size);
-            var c = Color.Lerp(glow, Color.white, 0.6f);
+            var c = Color.Lerp(glow, Color.white, 0.8f);
             c.a = alpha;
             _core.color = c;
         }
@@ -252,7 +308,7 @@ namespace MS2026.Fortress.Feedback
 
             image.enabled = true;
             // 尾は玉の後ろに描く。
-            image.transform.SetSiblingIndex(Mathf.Max(0, _halo.transform.GetSiblingIndex()));
+            image.transform.SetSiblingIndex(Mathf.Max(0, _shade.transform.GetSiblingIndex()));
             _trail.Add(new Trail { Image = image, Position = position, Age = 0f });
         }
 
@@ -271,10 +327,12 @@ namespace MS2026.Fortress.Feedback
         {
             if (_halo != null)
             {
+                _shade.enabled = on;
                 _halo.enabled = on;
                 _core.enabled = on;
                 if (on)
                 {
+                    _shade.transform.SetAsLastSibling();
                     _halo.transform.SetAsLastSibling();
                     _core.transform.SetAsLastSibling();
                 }
@@ -305,7 +363,7 @@ namespace MS2026.Fortress.Feedback
                 return false;
             }
 
-            if (_root == root && _halo != null)
+            if (_root == root && _halo != null && _shade != null)
             {
                 return true;
             }
@@ -320,6 +378,7 @@ namespace MS2026.Fortress.Feedback
                 _motes.Add(NewImage("OrbShard"));
             }
 
+            _shade = NewImage("OrbShade");
             _halo = NewImage("OrbHalo");
             _core = NewImage("OrbCore");
             _flash = NewImage("OrbArriveFlash");

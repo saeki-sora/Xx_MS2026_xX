@@ -46,6 +46,56 @@ MonoBehaviour:
   pulseRadius: 1.6
   pulseSeconds: 0.7
   pulseBrightness: 0.7
+  ballOrb: 1
+  orbToGauge: 1
+  orbGatherSeconds: 0.2
+  orbHoldSeconds: 0.15
+  orbGatherRadius: 90
+  orbFlySeconds: 0.75
+  orbSize: 60
+  orbArc: 0.3
+  orbTrailPerSecond: 60
+  orbTrailSeconds: 0.4
+  turretPop: 0.3
+  turretPopSeconds: 0.25
+  arriveRingRadius: 1.4
+  gaugeFillSeconds: 0.35
+  orbFlySound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 11448449481313811191
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  orbArriveSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 6717423549601452798
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  gaugeFillSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 1654746232501353770
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   otherLabel: READY!
   otherText:
     size: 38

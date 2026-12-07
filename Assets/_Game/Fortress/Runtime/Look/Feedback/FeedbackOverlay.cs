@@ -111,6 +111,13 @@ namespace MS2026.Fortress.Feedback
             return sp.z > 0f;
         }
 
+        /// <summary>画面の位置（ピクセル、左下が 0,0）→ <see cref="Root"/> の中の位置。</summary>
+        public Vector2 ScreenToRoot(Vector2 screen)
+        {
+            var size = _root.rect.size;
+            return new Vector2(screen.x / Mathf.Max(1f, Screen.width) * size.x, screen.y / Mathf.Max(1f, Screen.height) * size.y);
+        }
+
         private void Awake()
         {
             if (_instance != null && _instance != this)

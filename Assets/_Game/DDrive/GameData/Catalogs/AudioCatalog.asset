@@ -69,6 +69,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 1654746232501353770
+    Type: 1
+    Address: SE_Fortress_FbGaugeFill
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 1777448812509017777
     Type: 1
     Address: SE_Fortress_DestructHit
@@ -167,6 +181,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 6717423549601452798
+    Type: 1
+    Address: SE_Fortress_FbBallArrive
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 7371773206052366440
     Type: 1
     Address: SE_Fortress_LaserImpact
@@ -226,6 +254,20 @@ MonoBehaviour:
   - Id: 10195324224963385858
     Type: 1
     Address: SE_Fortress_DestructBreak
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 11448449481313811191
+    Type: 1
+    Address: SE_Fortress_FbBallWhoosh
     Flags:
       Pause: 0
       Load: 1

@@ -11,8 +11,9 @@ namespace MS2026.UI.Game
     /// 自分が敵を倒すと、倒した所から自分の色の光の粒が弧を描いて飛び、左下のスキルゲージの先端に吸い込まれる（見た目だけ。2026-11-04）。
     /// 着いた所でゲージの先端が白く光る。ゲージの量は今まで通り <see cref="PlayerSkillGauge"/> が決める（粒は数えない）。
     /// 今までの「火花が砲台へ飛ぶ」演出はそのまま。通信しない（倒した人は各PCで見えていたビームから決まる）。
-    /// 泡（スマッシュボール）を割って光の玉が砲台に着いた後（2026-12-07 見本ページ ④ の B）は、ゲージが満ちる間は先端が白く光り、
-    /// 満タンになったらゲージ全体がきらっと光る（伸ばす量は <see cref="SkillGaugeShow"/> が決める）。
+    /// 泡（スマッシュボール）を割って光の玉がこのゲージに着いた後（2026-12-07 見本ページ ④ の B、2026-12-08 行き先をゲージに）は、
+    /// ゲージが満ちる間は先端が白く光り、満タンになったらゲージ全体がきらっと光る（伸ばす量は <see cref="SkillGaugeShow"/> が決める）。
+    /// 光の玉の行き先として、ゲージの先端の画面上の位置を毎フレーム <see cref="SkillGaugeShow.SetGaugeTipScreen"/> に書く。
     /// プレハブは作り直さない: ゲーム中に、自分のスキルゲージ（UiBindFill の key が local.skillGauge の画像）を見つけて自動で付ける。
     /// </summary>
     [DisallowMultipleComponent]
@@ -184,6 +185,11 @@ namespace MS2026.UI.Game
         private void LateUpdate()
         {
             _spawnedThisFrame = 0;
+            if (_fill != null)
+            {
+                SkillGaugeShow.SetGaugeTipScreen(GaugeTipScreen());
+            }
+
             if (_layer == null && (!effectEnabled || _fill == null || !EnsureLayer()))
             {
                 return;
@@ -387,6 +393,18 @@ namespace MS2026.UI.Game
             var local = new Vector3(rect.xMin + rect.width * Mathf.Clamp01(amount), rect.center.y, 0f);
             var world = _fill.rectTransform.TransformPoint(local);
             return (Vector2)_layer.InverseTransformPoint(world);
+        }
+
+        // ゲージの塗りの先端の画面上の位置（ピクセル、左下が 0,0）。
+        private Vector2 GaugeTipScreen()
+        {
+            var rect = _fill.rectTransform.rect;
+            var amount = _fill.type == Image.Type.Filled ? _fill.fillAmount : 1f;
+            var local = new Vector3(rect.xMin + rect.width * Mathf.Clamp01(amount), rect.center.y, 0f);
+            var world = _fill.rectTransform.TransformPoint(local);
+            var canvas = _fill.canvas != null ? _fill.canvas.rootCanvas : null;
+            var uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            return RectTransformUtility.WorldToScreenPoint(uiCamera, world);
         }
 
         private Vector2 ScreenToLayer(Vector3 screen)
