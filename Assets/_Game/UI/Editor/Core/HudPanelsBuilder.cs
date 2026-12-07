@@ -12,9 +12,9 @@ namespace MS2026.UI.EditorTools
     /// ゲーム中HUD（画面 Hud）に、チームの絵を使った3つの部品を入れる（2026-10-17、ユーザーの見本画像どおりの配置）。
     /// ・上の中央「CoreBar」: 歯＋バーの枠（1枚の絵 teethBar_frame、2026-11-11 から）＋ ピンク→水色のバー ＋ 歯の中に「100%」。コアの体力（core.hp01）。
     ///   （2026-10-17〜11-11 は、歯のアイコン・紺の枠・バーの中央の「100%」が別々の絵だった。歯だけ揺れていたが、今は歯が枠と1枚なので数字が弾む）
-    /// ・左下「PlayerPanel」: 自分のキャラの絵・「1P」の札・しまのゲージ（自分のスキルのゲージ local.skillGauge。暗いしま＝空、明るいしま＝溜まった分）。
+    /// ・左下「PlayerPanel」: 自分のキャラの絵・「1P」の札・しまのゲージ（自分のスキルのゲージ local.skillGauge。暗い単色＝空、明るいしま＝溜まった分）。
     ///   （2026-12-04: チームの白黒の絵 HP_frame / skill_gage に差し替え。枠・札・しまに、自分のプレイヤーの色を UIOverlayTint＋CharacterColorApplier で乗せる。
-    ///    前はピンクの枠に 1P の赤いキャラが描き込まれた1枚の絵で、誰が遊んでも 1P・ピンクだった。今は札の文字が「自分の札の文字」、札の中の顔が選んだキャラの顔の絵）
+    ///    前はピンクの枠に 1P の赤いキャラが描き込まれた1枚の絵で、誰が遊んでも 1P・ピンクだった。今は札の文字が「自分の札の文字」、札の中の顔が選んだキャラの顔の絵。空の部分は 2026-12-07 から暗い単色）
     ///   （2026-10-31: 前は自分の熱 local.heat だったが、敵を倒して集めた光の粒のゲージに入れ替え。満タンでスキルが使える。ユーザー依頼）
     /// ・その上「OtherPlayers」: ほかの3人の丸いアイコン（other.1〜3。番号の小さい順）。灰色のアイコンの上に、つながっている人だけ番号（その人の色）とオーバーヒートの灯りを出す。
     ///   （2026-10-17: 最初は「アイコン＋熱のバー」の行だったが、バーが邪魔なのでアイコンだけの絵に差し替え。ユーザー依頼）
@@ -44,7 +44,7 @@ namespace MS2026.UI.EditorTools
         private static readonly Vector2 PanelPos = new Vector2(39f, 25f);  // 左下からの位置
         private static readonly Vector2 PanelSize = new Vector2(1240f, 360f); // 白黒の絵 Hud_PlayerFrameGray の大きさ
         private const float PanelScale = 0.5f;                                // 画面の上で 620×180（前のピンクの絵 1000×320×0.615 とほぼ同じ幅）
-        private const float GaugeEmptyBrightness = 0.45f;                     // しまのゲージの空の部分（同じ色を暗く）
+        private const float GaugeEmptyBrightness = 0.3f;                      // しまのゲージの空の部分（しま無しの単色で、自分の色を暗く。2026-12-07 ユーザー依頼）
         private const float OthersLeft = 44f;
         private const float OthersFirstBottom = 408f;                      // 1段目の下端（画面の下から）
         private const float OthersPitch = 90f;
@@ -56,7 +56,7 @@ namespace MS2026.UI.EditorTools
         private static readonly string[] ArtFiles =
         {
             "Hud_CoreBarFrame.png", "Hud_CoreBarFill.png", "Hud_CoreBarTrail.png",
-            "Hud_PlayerFrameGray.png", "Hud_PlayerGaugeGray.png", "Hud_OtherIcon.png"
+            "Hud_PlayerFrameGray.png", "Hud_PlayerGaugeGray.png", "Hud_PlayerGaugeSolid.png", "Hud_OtherIcon.png"
         };
 
         [MenuItem(MenuPath)]
@@ -207,9 +207,10 @@ namespace MS2026.UI.EditorTools
             B.AddMotion(root.gameObject, UiMotionTrigger.OnShow, UiPreset.SlideFadeInLeft, 0.45f);
             var body = H.Body(root, PanelSize, PanelScale);
 
-            // しまのゲージ（枠の穴の後ろ）。スキルのゲージ: 暗いしま＝空、明るいしま＝集めた光の粒（左から伸びる）。どちらも自分の色。
+            // しまのゲージ（枠の穴の後ろ）。スキルのゲージ: 暗い単色＝空、明るいしま＝集めた光の粒（左から伸びる）。どちらも自分の色。
+            // （空の部分は 2026-12-07 から、しま無しの単色。ユーザー依頼「溜まってない所は単色で暗く」）
             // 粒が砲台に吸い込まれるのに合わせて、少しゆっくり伸ばす。
-            var gaugeBack = H.Picture(body, "GaugeBack", "Hud_PlayerGaugeGray.png", Color.white);
+            var gaugeBack = H.Picture(body, "GaugeBack", "Hud_PlayerGaugeSolid.png", Color.white);
             Px(gaugeBack.rectTransform, PanelSize, 349f, 135f, 828f, 149f);
             Tint(gaugeBack, GaugeEmptyBrightness);
             var gaugeFill = H.Picture(body, "GaugeFill", "Hud_PlayerGaugeGray.png", Color.white);

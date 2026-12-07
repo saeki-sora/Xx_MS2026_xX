@@ -5,7 +5,7 @@
 #  - PlayerFrame / PlayerGaugeBack / PlayerGaugeFill / OtherIcon are copied as they are (Hud_ prefix).
 #  - Gray/ (2026-12-04, the team's grayscale pictures, tinted in the game with the player's colour by the MS2026/UI/OverlayTint shader):
 #    HP_frame.png -> Hud_PlayerFrameGray.png (copied; character card and "1P" tag are empty, the HUD puts the face and the text on top),
-#    skill_gage.png -> Hud_PlayerGaugeGray.png (cropped to the stripes). HP_sub_*.png (other players' rows) are kept but not used yet.
+#    skill_gage.png -> Hud_PlayerGaugeGray.png (cropped to the stripes) and Hud_PlayerGaugeSolid.png (same shape, flat grey = empty part). HP_sub_*.png (other players' rows) are kept but not used yet.
 # Replace a picture in HudSource and run this again to reskin (needs Python + Pillow: pip install pillow).
 import os, shutil
 from PIL import Image
@@ -82,7 +82,12 @@ def gray():
     gauge = Image.open(os.path.join(gray_src, "skill_gage.png")).convert("RGBA")
     gauge = gauge.crop(gauge.getchannel("A").getbbox())
     gauge.save(os.path.join(OUT, "Hud_PlayerGaugeGray.png"))
-    print("wrote Hud_PlayerFrameGray.png / Hud_PlayerGaugeGray.png", gauge.size)
+    # the empty part of the gauge (2026-12-07, user: "the not-filled part should be one dark colour"): same shape, flat 50% grey
+    # (50% grey = exactly the tint colour with the overlay shader; the HUD then darkens it with UIOverlayTint.brightness).
+    solid = Image.new("RGBA", gauge.size, (128, 128, 128, 0))
+    solid.putalpha(gauge.getchannel("A"))
+    solid.save(os.path.join(OUT, "Hud_PlayerGaugeSolid.png"))
+    print("wrote Hud_PlayerFrameGray.png / Hud_PlayerGaugeGray.png / Hud_PlayerGaugeSolid.png", gauge.size)
 
 
 if __name__ == "__main__":
