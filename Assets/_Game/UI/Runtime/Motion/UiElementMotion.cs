@@ -68,6 +68,13 @@ namespace MS2026.UI
         /// <summary>きっかけの動きを再生する。onComplete はその動きが全部終わったとき（無ければすぐ）呼ばれる。</summary>
         public void Play(UiMotionTrigger trigger, Action onComplete = null)
         {
+            if (trigger == UiMotionTrigger.OnShow && _waitingHide)
+            {
+                // 消えている途中でまた出す: 消え終わりの知らせ（UiBindVisible なら「透明にする」）は取り消す。
+                _waitingHide = false;
+                _onHideComplete = null;
+            }
+
             var any = false;
             foreach (var entry in entries)
             {
@@ -204,8 +211,71 @@ namespace MS2026.UI
                 return;
             }
 
+            var showHide = IsShowHide(entry.trigger) && Application.isPlaying;
+            if (showHide)
+            {
+                // 前の出る／消える動きが途中なら止め、動き出す前の形に戻してから始める（UiRestPose の説明）。
+                StopShowHide(target, player);
+                RestPoseOf(target).Apply(target);
+            }
+
             var handle = player.Play(entry.motion, target);
             (entry.trigger == UiMotionTrigger.Loop ? _loops : _running).Add(handle);
+            if (showHide)
+            {
+                _showHideHandles.Add((target, handle));
+            }
+        }
+
+        private readonly List<(RectTransform target, Handle<UiTweenMarker> handle)> _showHideHandles = new List<(RectTransform, Handle<UiTweenMarker>)>();
+        private readonly Dictionary<RectTransform, UiRestPose> _showHideRest = new Dictionary<RectTransform, UiRestPose>();
+
+        private static bool IsShowHide(UiMotionTrigger trigger) => trigger == UiMotionTrigger.OnShow || trigger == UiMotionTrigger.OnHide;
+
+        // 最初に出る／消える動きを流す前の形を、その部品の「元の形」として覚える。
+        private UiRestPose RestPoseOf(RectTransform target)
+        {
+            if (!_showHideRest.TryGetValue(target, out var rest))
+            {
+                rest = UiRestPose.Capture(target);
+                _showHideRest[target] = rest;
+            }
+
+            return rest;
+        }
+
+        private void StopShowHide(RectTransform target, IUiMotionPlayer player)
+        {
+            for (var i = _showHideHandles.Count - 1; i >= 0; i--)
+            {
+                var (t, handle) = _showHideHandles[i];
+                if (t == target || !player.IsPlaying(handle))
+                {
+                    if (t == target)
+                    {
+                        player.Stop(handle, false);
+                    }
+
+                    _showHideHandles.RemoveAt(i);
+                }
+            }
+        }
+
+        // 消え終わったら元の形に戻しておく（透明なので見た目は変わらない。次に出すときも元の大きさから始まる）。
+        private void RestoreShowHidePoses()
+        {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
+            foreach (var pair in _showHideRest)
+            {
+                if (pair.Key != null)
+                {
+                    pair.Value.Apply(pair.Key);
+                }
+            }
         }
 
         private void StartLoops()
@@ -317,6 +387,7 @@ namespace MS2026.UI
             }
 
             _waitingHide = false;
+            RestoreShowHidePoses();
             var callback = _onHideComplete;
             _onHideComplete = null;
             callback?.Invoke();

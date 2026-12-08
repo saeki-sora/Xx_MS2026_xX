@@ -75,6 +75,7 @@ namespace MS2026.UI
         private CanvasGroup _group;
         private Action _onDone;
         private int _childrenPending;
+        private UiRestPose? _restPose;
 
         public UiScreenState State { get; private set; } = UiScreenState.Hidden;
 
@@ -123,6 +124,7 @@ namespace MS2026.UI
         public void SetVisibleImmediate(bool visible)
         {
             StopRootMotions();
+            RestoreRestPose();
             gameObject.SetActive(visible);
             Group.alpha = 1f;
             Group.interactable = visible;
@@ -138,6 +140,7 @@ namespace MS2026.UI
         private void PlayAll(UiMotionTrigger trigger, UiMotion rootMotion)
         {
             StopRootMotions();
+            RestoreRestPose();
             var player = UiMotionPlayers.Current;
             if (!rootMotion.IsEmpty && player.CanPlay)
             {
@@ -191,6 +194,7 @@ namespace MS2026.UI
             else if (State == UiScreenState.Hiding)
             {
                 State = UiScreenState.Hidden;
+                RestoreRestPose();
                 Finish();
                 gameObject.SetActive(false);
                 onHidden.Invoke();
@@ -203,6 +207,25 @@ namespace MS2026.UI
             var done = _onDone;
             _onDone = null;
             done?.Invoke();
+        }
+
+        // 出る／消える動きは今の形を元にし、終わった形のまま残る（UiRestPose の説明）。
+        // 最初に覚えた形へ戻してから動かし、消え終わったときも戻しておく（引きながら消える画面が、出すたびに大きくならないように）。
+        private void RestoreRestPose()
+        {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
+            var rect = (RectTransform)transform;
+            if (_restPose == null)
+            {
+                _restPose = UiRestPose.Capture(rect);
+                return;
+            }
+
+            _restPose.Value.Apply(rect);
         }
 
         private void StopRootMotions()
