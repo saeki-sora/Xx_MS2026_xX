@@ -360,7 +360,8 @@ namespace MS2026.Fortress
                 ChargeProgress01 = 1f;
                 if (!HoldForSkill)
                 {
-                    Heat += grip * grip * tuning.heatGainPerSecond * dt;
+                    var power = tuning.EvaluatePower01(grip); // 最大出力の握力（fullPowerGrip01）で熱も最大
+                    Heat += power * power * tuning.heatGainPerSecond * dt;
                 }
 
                 CurrentThickness01 = tuning.EvaluateThickness01(grip);

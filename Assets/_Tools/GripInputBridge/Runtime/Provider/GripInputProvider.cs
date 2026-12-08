@@ -20,8 +20,9 @@ namespace MS2026.GripInputBridge.Provider
         public const int PlayerCount = GripInputBridgeConstants.PlayerCount;
 
         // GripFilterSettingsが未割り当ての場合に使う既定のヒステリシスしきい値。
-        // GripFilterSettingsのデフォルト値(onThreshold=0.12 / offThreshold=0.08)と揃えてある。
-        private const float DefaultOnThreshold = 0.12f;
+        // GripFilterSettingsのデフォルト値(onThreshold=0.132 / offThreshold=0.08)と揃えてある。
+        // 2026-12-08 ハードの都合で ON を 0.12 の 1.1 倍に（レーザーが出始める握りを少し強く）。
+        private const float DefaultOnThreshold = 0.132f;
         private const float DefaultOffThreshold = 0.08f;
 
         private readonly IGripSignalFilter[] _filters = new IGripSignalFilter[PlayerCount];

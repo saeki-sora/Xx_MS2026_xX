@@ -39,6 +39,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  fullPowerGrip01: 0.9
   minThickness: 0.05
   maxThickness: 0.8
   heatGainPerSecond: 1

@@ -72,7 +72,7 @@ namespace MS2026.GripInputBridge.Data
 
         [Tooltip("握り始め(ON)と判定するしきい値。offThresholdより大きくすること(ヒステリシス)。Phase 4のエッジ検出で使用する。")]
         [Range(0f, 1f)]
-        public float onThreshold = 0.12f;
+        public float onThreshold = 0.132f; // 2026-12-08 ハードの都合で 0.12 の 1.1 倍に（レーザーが出始める握りを少し強く）
 
         [Tooltip("離した(OFF)と判定するしきい値。onThresholdより小さくすること(ヒステリシス)。Phase 4のエッジ検出で使用する。")]
         [Range(0f, 1f)]

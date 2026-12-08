@@ -27,6 +27,11 @@ namespace MS2026.Fortress
         [Tooltip("握力(0-1)からレーザーの太さ(0-1)への変換カーブ。左端が握力0、右端が握力1。")]
         public AnimationCurve gripToThicknessCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
+        [Tooltip("この握力(0-1)で最大出力になる。これより強く握っても同じ。太さのカーブと熱は、握力をこの値で割った「出力」で計算する。" +
+                 "1.0 なら握力1.0で最大（2026-12-08 ハードの都合で 0.9 に）。")]
+        [Range(0.1f, 1f)]
+        public float fullPowerGrip01 = 0.9f;
+
         [Tooltip("レーザーの最小の太さ(ワールド単位)。握っていない間は太さ0になる。")]
         [Min(0f)]
         public float minThickness = 0.05f;
@@ -158,10 +163,16 @@ namespace MS2026.Fortress
             return EvaluateFiringRotationMultiplier(strength01);
         }
 
+        /// <summary>握力(0-1)から出力(0-1)を求める。<see cref="fullPowerGrip01"/> 以上で 1。</summary>
+        public float EvaluatePower01(float grip01)
+        {
+            return Mathf.Clamp01(Mathf.Clamp01(grip01) / Mathf.Max(0.1f, fullPowerGrip01));
+        }
+
         /// <summary>握力(0-1)から太さ(0-1、正規化値)を求める。</summary>
         public float EvaluateThickness01(float grip01)
         {
-            return Mathf.Clamp01(gripToThicknessCurve.Evaluate(Mathf.Clamp01(grip01)));
+            return Mathf.Clamp01(gripToThicknessCurve.Evaluate(EvaluatePower01(grip01)));
         }
 
         /// <summary>握力(0-1)からワールド単位の太さを求める。</summary>

@@ -249,10 +249,13 @@ namespace MS2026.Fortress.EditorTools
 
             EditorGUILayout.Space(4);
             EditorGUILayout.LabelField("太さ・熱", EditorStyles.miniBoldLabel);
+            var fullPowerGrip = EditorGUILayout.Slider(
+                new GUIContent("最大出力になる握力", "この握力で太さ・熱が最大になる。これより強く握っても同じ。1.0で握力いっぱいのときだけ最大。"),
+                tuning.fullPowerGrip01, 0.1f, 1f);
             var minThickness = EditorGUILayout.FloatField(
                 new GUIContent("最小の太さ", "握力0のときのレーザーの太さ。"), tuning.minThickness);
             var maxThickness = EditorGUILayout.FloatField(
-                new GUIContent("最大の太さ", "握力1.0のときのレーザーの太さ。"), tuning.maxThickness);
+                new GUIContent("最大の太さ", "「最大出力になる握力」のときのレーザーの太さ。"), tuning.maxThickness);
             var heatGain = EditorGUILayout.FloatField(
                 new GUIContent("熱上昇係数", "熱 = 握力^2 × この値 × 時間、で積分される。"), tuning.heatGainPerSecond);
             var heatCooling = EditorGUILayout.FloatField(
@@ -280,6 +283,7 @@ namespace MS2026.Fortress.EditorTools
                 tuning.chargeToFireEnabled = chargeEnabled;
                 tuning.chargeToFireSeconds = Mathf.Max(0f, chargeSeconds);
                 tuning.chargeGripThreshold01 = Mathf.Clamp01(chargeThreshold);
+                tuning.fullPowerGrip01 = Mathf.Clamp(fullPowerGrip, 0.1f, 1f);
                 tuning.minThickness = Mathf.Max(0f, minThickness);
                 tuning.maxThickness = Mathf.Max(0f, maxThickness);
                 tuning.heatGainPerSecond = Mathf.Max(0f, heatGain);
