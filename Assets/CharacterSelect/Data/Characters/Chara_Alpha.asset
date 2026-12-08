@@ -28,6 +28,8 @@ MonoBehaviour:
   spriteTint: {r: 1, g: 1, b: 1, a: 1}
   spriteScale: 0.95
   spriteOffset: {x: 0, y: 30}
+  hudFace: {x: 0.32, y: 0.2}
+  hudHeadHeight: 0.19
   icon: {fileID: 21300000, guid: fa2e8e67fa5a40c4b858989c9d8d20f7, type: 3}
   buttonOn: {fileID: 21300000, guid: 0bdc398d718a80f429927a8447321806, type: 3}
   buttonOff: {fileID: 21300000, guid: 971173239280eaa41a07242660a3bf7e, type: 3}

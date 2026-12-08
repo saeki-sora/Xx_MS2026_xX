@@ -8,7 +8,7 @@
 #    skill_gage.png -> Hud_PlayerGaugeGray.png (cropped to the stripes) and Hud_PlayerGaugeSolid.png (same shape, flat grey = empty part). HP_sub_*.png (other players' rows) are kept but not used yet.
 # Replace a picture in HudSource and run this again to reskin (needs Python + Pillow: pip install pillow).
 import os, shutil
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "HudSource")
@@ -88,6 +88,91 @@ def gray():
     solid.putalpha(gauge.getchannel("A"))
     solid.save(os.path.join(OUT, "Hud_PlayerGaugeSolid.png"))
     print("wrote Hud_PlayerFrameGray.png / Hud_PlayerGaugeGray.png / Hud_PlayerGaugeSolid.png", gauge.size)
+    portrait_mask()
+
+
+# The player's standing art in the card of HP_frame (2026-12-08, user: "use the standing art for my own icon").
+# Mask = the dark inside of the tilted card + everything above it in the same columns (so the head can pop out above the card,
+# like the old pink panel). HudPanelsBuilder places it at px (0, -MASK_TOP) of the frame, size MASK_W x (MASK_TOP + MASK_BOTTOM).
+CARD_BOX = (28, 38, 269, 284)  # x0, y0, x1, y1 of the dark card in HP_frame (1240x360)
+MASK_TOP = 90                  # extra rows above the frame for the head
+MASK_W = CARD_BOX[2]
+MASK_BOTTOM = CARD_BOX[3]
+
+
+def portrait_mask():
+    frame = Image.open(os.path.join(OUT, "Hud_PlayerFrameGray.png")).convert("RGBA")
+    px = frame.load()
+    x0, y0, x1, y1 = CARD_BOX
+    mask = Image.new("RGBA", (MASK_W, MASK_TOP + MASK_BOTTOM), (255, 255, 255, 0))
+    out = mask.load()
+    for x in range(x0, x1):
+        top = None
+        for y in range(y0, y1):
+            r, g, b, a = px[x, y]
+            if a > 230 and (0.299 * r + 0.587 * g + 0.114 * b) < 51:
+                if top is None:
+                    top = y
+                out[x, MASK_TOP + y] = (255, 255, 255, 255)
+        if top is not None:
+            for y in range(0, MASK_TOP + top):
+                out[x, y] = (255, 255, 255, 255)
+    mask.save(os.path.join(OUT, "Hud_PlayerPortraitMask.png"))
+    print("wrote Hud_PlayerPortraitMask.png", mask.size)
+    flame_shape(mask)
+
+
+# Shape for the rainbow flame when the skill is ready (2026-12-08, user: like the aura around a fighter whose final move is ready).
+# Opaque RGB (no alpha, so the importer does not bleed colours): R = the tilted card with its frames (where the flame starts),
+# G = where the standing art may show (= the portrait mask). The flame shader adds the standing art's own alpha inside G,
+# so the flame hugs the card AND the head popping out. HudPanelsBuilder places it at px FLAME_BOX of the frame.
+FLAME_BOX = (-80, -210, 380, 340)  # x0, y0, x1, y1 in HP_frame px (460 x 550)
+
+
+def flame_shape(mask):
+    frame = Image.open(os.path.join(OUT, "Hud_PlayerFrameGray.png")).convert("RGBA")
+    fx0, fy0, fx1, fy1 = FLAME_BOX
+    w, h = fx1 - fx0, fy1 - fy0
+    # card = dark inside of the card grown a little, but only where the frame art is (borders + thin frames, not the empty air)
+    card = Image.new("L", frame.size, 0)
+    cpx, fpx = card.load(), frame.load()
+    x0, y0, x1, y1 = CARD_BOX
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            r, g, b, a = fpx[x, y]
+            if a > 230 and (0.299 * r + 0.587 * g + 0.114 * b) < 51:
+                cpx[x, y] = 255
+    grown = card.filter(ImageFilter.MaxFilter(41))
+    alpha = frame.getchannel("A").point(lambda v: 255 if v > 128 else 0)
+    alpha = alpha.crop((0, 0, 300, frame.size[1]))
+    alpha_full = Image.new("L", frame.size, 0)
+    alpha_full.paste(alpha, (0, 0))
+    card = ImageChops.lighter(card, ImageChops.multiply(grown, alpha_full))
+    out = Image.new("RGB", (w, h), (0, 0, 0))
+    red = Image.new("L", (w, h), 0)
+    red.paste(card, (-fx0, -fy0))
+    green = Image.new("L", (w, h), 0)
+    green.paste(mask.getchannel("A"), (-fx0, -fy0 - MASK_TOP))
+    out = Image.merge("RGB", (red, green, Image.new("L", (w, h), 0)))
+    out.save(os.path.join(OUT, "Hud_PlayerFlameShape.png"))
+    print("wrote Hud_PlayerFlameShape.png", out.size)
+    other_flame_shape()
+
+
+# Same rainbow flame for the 3 other players' round icons (2026-12-08). R = the round icon, G = everywhere
+# (the face icon is not masked, so the shader adds the whole face's alpha). Placed at px OTHER_FLAME_BOX of the 89x81 row.
+OTHER_FLAME_BOX = (-40, -90, 130, 110)  # x0, y0, x1, y1 (170 x 200)
+
+
+def other_flame_shape():
+    icon = Image.open(os.path.join(OUT, "Hud_OtherIcon.png")).convert("RGBA")
+    x0, y0, x1, y1 = OTHER_FLAME_BOX
+    w, h = x1 - x0, y1 - y0
+    red = Image.new("L", (w, h), 0)
+    red.paste(icon.getchannel("A").point(lambda v: 255 if v > 128 else 0), (-x0, -y0))
+    out = Image.merge("RGB", (red, Image.new("L", (w, h), 255), Image.new("L", (w, h), 0)))
+    out.save(os.path.join(OUT, "Hud_OtherFlameShape.png"))
+    print("wrote Hud_OtherFlameShape.png", out.size)
 
 
 if __name__ == "__main__":

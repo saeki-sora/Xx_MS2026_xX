@@ -57,6 +57,13 @@ namespace MS2026.CharacterSelect
         [Tooltip("立ち絵の位置のずれ（ピクセル。画面は 1920×1080 として）。足元・顔の位置を合わせたいときに使う。")]
         public Vector2 spriteOffset = Vector2.zero;
 
+        [Tooltip("ゲーム中の HUD（左下の自分の札）に立ち絵を出すときの、顔の真ん中の位置（立ち絵の中の割合。x = 左から、y = 上から。0〜1）。")]
+        public Vector2 hudFace = new Vector2(0.5f, 0.15f);
+
+        [Tooltip("ゲーム中の HUD に立ち絵を出すときの、頭（髪の上〜あご）の高さ（立ち絵の高さに対する割合）。小さくすると顔が大きく写る。")]
+        [Range(0.02f, 1f)]
+        public float hudHeadHeight = 0.15f;
+
         [Tooltip("画面の下の丸（1P〜4P）に出す顔の絵（色はかけず絵のまま）。空なら立ち絵（立ち絵の色つき）を使い、それも空なら名前の1文字目。")]
         public Sprite icon;
 

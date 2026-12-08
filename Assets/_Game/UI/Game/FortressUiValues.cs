@@ -275,6 +275,7 @@ namespace MS2026.UI.Game
                 UiValues.Set(FortressUiKeys.OtherHeat(s), _heat[p]);
                 UiValues.Set(FortressUiKeys.OtherOverheated(s), _overheated[p]);
                 UiValues.Set(FortressUiKeys.OtherConnected(s), _connected[p]);
+                UiValues.Set(FortressUiKeys.OtherSkillReady(s), SkillGaugeShow.ShownReady(p, PlayerSkillGauge.IsReady(p)));
             }
         }
 

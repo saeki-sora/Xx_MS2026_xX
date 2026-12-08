@@ -8,7 +8,7 @@ namespace MS2026.CharacterSelect
     /// キャラ選択で選んだキャラの色（<see cref="CharacterDefinition.themeColor"/>）を、ゲーム中のその人の色にする
     /// （レーザー・狙いの線・HUD の番号・リザルトの札など、<see cref="FortressColors.PlayerColor"/> を使う所すべて）。
     /// キャラ選択を通っていない（Game を直接 Play した）ときと、その席の人がいないときは席の色のまま。
-    /// HUD の左下のパネルの札に出す顔の絵（<see cref="CharacterDefinition.icon"/>）も、ここで HUD に渡す（2026-12-04）。
+    /// HUD に出すキャラの絵（ほかの3人の丸の顔の絵 <see cref="CharacterDefinition.icon"/>、左下の自分の札の立ち絵 <see cref="CharacterDefinition.sprite"/>）も、ここで HUD に渡す（2026-12-04、立ち絵は 2026-12-08）。
     /// </summary>
     internal static class CharacterPlayerColors
     {
@@ -16,7 +16,19 @@ namespace MS2026.CharacterSelect
         private static void Register()
         {
             FortressColors.ChosenColor = Chosen;
-            HudLocalPortrait.ChosenIcon = ChosenIcon;
+            HudPlayerPortrait.ChosenIcon = ChosenIcon;
+            HudPlayerPortrait.ChosenStanding = ChosenStanding;
+        }
+
+        private static HudPlayerPortrait.StandingArt? ChosenStanding(int playerIndex)
+        {
+            var character = CharacterSelectionResult.Get(playerIndex);
+            if (character == null || character.sprite == null)
+            {
+                return null;
+            }
+
+            return new HudPlayerPortrait.StandingArt { sprite = character.sprite, face = character.hudFace, headHeight = character.hudHeadHeight };
         }
 
         private static Sprite ChosenIcon(int playerIndex)

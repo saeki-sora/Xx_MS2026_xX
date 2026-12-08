@@ -1920,3 +1920,13 @@ MonoBehaviour:
     sampleText: "\u30B5\u30F3\u30D7\u30EB"
     sampleColor: {r: 1, g: 1, b: 1, a: 1}
     category: "\u30A6\u30A7\u30FC\u30D6"
+  - key: local.seatLabel
+    label: "\u81EA\u5206\u306E\u672D\u306E\u6587\u5B57\uFF081P\u301C4P\uFF09"
+    description: "\u5DE6\u4E0B\u306E\u30D1\u30CD\u30EB\u306E\u77E2\u5370\u306E\u672D\u306B\u51FA\u3059\u3002\u4F8B:
+      1P\u3002"
+    kind: 3
+    range: {x: 0, y: 1}
+    sampleNumber: 0
+    sampleText: 1P
+    sampleColor: {r: 1, g: 1, b: 1, a: 1}
+    category: "\u81EA\u5206"

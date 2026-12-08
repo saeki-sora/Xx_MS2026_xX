@@ -107,6 +107,7 @@ namespace MS2026.UI.Game
         public static string OtherHeat(int slot) => $"other.{slot + 1}.heat";
         public static string OtherOverheated(int slot) => $"other.{slot + 1}.overheated";
         public static string OtherConnected(int slot) => $"other.{slot + 1}.connected";
+        public static string OtherSkillReady(int slot) => $"other.{slot + 1}.skillReady";
 
         /// <summary>自分以外の slot 番目（0〜2）のプレイヤー番号（0〜3）。自分が決まっていないときは P1 を自分とみなす。</summary>
         public static int OtherPlayerIndex(int local, int slot)
@@ -217,6 +218,7 @@ namespace MS2026.UI.Game
                 list.Add((OtherHeat(s), $"{name}の熱（割合）", "0=冷えている、1=オーバーヒート寸前。", UiValueKind.Number, "ほかの人", Vector2.up, 0.3f + 0.25f * s));
                 list.Add((OtherOverheated(s), $"{name}がオーバーヒート中", "撃てない間だけON。", UiValueKind.Bool, "ほかの人", Vector2.up, s == 2 ? 1 : 0));
                 list.Add((OtherConnected(s), $"{name}がつながっている", "その人が参加しているときON（ホストでも参加側でも、ロビーから来たときは正しい）。", UiValueKind.Bool, "ほかの人", Vector2.up, s < 2 ? 1 : 0));
+                list.Add((OtherSkillReady(s), $"{name}のスキルが使える", "その人のゲージが満タン、またはスマッシュボールを割ってスキルが使える間だけON（HUD の丸のまわりの虹色の炎）。", UiValueKind.Bool, "ほかの人", Vector2.up, s == 1 ? 1 : 0));
             }
 
             list.AddRange(DescribeWaves());

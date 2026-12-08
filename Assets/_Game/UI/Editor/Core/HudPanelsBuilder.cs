@@ -14,10 +14,11 @@ namespace MS2026.UI.EditorTools
     ///   （2026-10-17〜11-11 は、歯のアイコン・紺の枠・バーの中央の「100%」が別々の絵だった。歯だけ揺れていたが、今は歯が枠と1枚なので数字が弾む）
     /// ・左下「PlayerPanel」: 自分のキャラの絵・「1P」の札・しまのゲージ（自分のスキルのゲージ local.skillGauge。暗い単色＝空、明るいしま＝溜まった分）。
     ///   （2026-12-04: チームの白黒の絵 HP_frame / skill_gage に差し替え。枠・札・しまに、自分のプレイヤーの色を UIOverlayTint＋CharacterColorApplier で乗せる。
-    ///    前はピンクの枠に 1P の赤いキャラが描き込まれた1枚の絵で、誰が遊んでも 1P・ピンクだった。今は札の文字が「自分の札の文字」、札の中の顔が選んだキャラの顔の絵。空の部分は 2026-12-07 から暗い単色）
+    ///    前はピンクの枠に 1P の赤いキャラが描き込まれた1枚の絵で、誰が遊んでも 1P・ピンクだった。今は札の文字が「自分の札の文字」、札の中が選んだキャラの立ち絵（2026-12-08 から。顔の絵だった）。空の部分は 2026-12-07 から暗い単色）
     ///   （2026-10-31: 前は自分の熱 local.heat だったが、敵を倒して集めた光の粒のゲージに入れ替え。満タンでスキルが使える。ユーザー依頼）
     /// ・その上「OtherPlayers」: ほかの3人の丸いアイコン（other.1〜3。番号の小さい順）。灰色のアイコンの上に、つながっている人だけ番号（その人の色）とオーバーヒートの灯りを出す。
     ///   （2026-10-17: 最初は「アイコン＋熱のバー」の行だったが、バーが邪魔なのでアイコンだけの絵に差し替え。ユーザー依頼）
+    ///   （2026-12-08: 丸にその人の色を乗せ、キャラの顔と番号を常に出すように。スキルが使える人は丸のまわりに虹色の炎。ユーザー依頼）
     /// UIの位置は全プレイヤー共通（ユーザー決定 2026-10-17。カメラの向きは P1〜P4 で違っても、HUD は同じ位置）。
     /// 前の「CoreStatus」（水晶のコアの札）・テンプレートの「Team」（左上の4人の熱）は消さずに隠す（ON にすれば戻る）。何度実行しても作り直すだけ。
     /// 絵は Tools/UIArt/HudSource/（白黒の絵は HudSource/Gray/）の元画像を Tools/UIArt/make_hud_panel_art.py で切り分けた Assets/_Game/UI/Art/Hud/Hud_*.png
@@ -35,6 +36,30 @@ namespace MS2026.UI.EditorTools
         private const string TeamName = "Team";
         private const string HeatName = "LocalHeat";
         private const string DotPath = "Assets/_Game/UI/Art/Session/Session_Dot.png";
+
+        // キャラを選んでいないとき（Game を直接 Play したとき）に出す、席ごとの顔の絵（P1 赤・P2 青・P3 緑・P4 黄 = 席の色の並び）。
+        private static readonly string[] SeatIconPaths =
+        {
+            "Assets/RedSkill/Art/red_sd.png", "Assets/RedSkill/Art/blue_sd.png",
+            "Assets/RedSkill/Art/green_sd.png", "Assets/RedSkill/Art/yellow_sd.png"
+        };
+
+        // 同じく、左下の自分の札に出す席ごとの立ち絵は、キャラのデータ（立ち絵・HUD の顔の位置）から取る（P1 赤・P2 青・P3 緑・P4 黄）。
+        private static readonly string[] SeatCharacterPaths =
+        {
+            "Assets/CharacterSelect/Data/Characters/Chara_Alpha.asset", "Assets/CharacterSelect/Data/Characters/Chara_Beta.asset",
+            "Assets/CharacterSelect/Data/Characters/Chara_Gamma.asset", "Assets/CharacterSelect/Data/Characters/Chara_Delta.asset"
+        };
+
+        // 自分の札の立ち絵（Hud_PlayerFrameGray の px）。マスク Hud_PlayerPortraitMask は札の中＋その上（頭がはみ出せる）。
+        private const float PortraitMaskTop = 90f;                           // make_hud_panel_art.py の MASK_TOP
+        private static readonly Vector2 PortraitMaskSize = new Vector2(269f, 374f);
+        private static readonly Vector2 PortraitFace = new Vector2(148f, 150f); // 顔の真ん中を置く所（札の真ん中より少し上）
+        private const float PortraitHeadSize = 180f;                          // 頭（髪の上〜あご）の高さ（2026-12-08 ユーザー「もうちょい大きめ」で 150 → 180）
+
+        // スキルが溜まったときの虹色の炎（Hud_PlayerFlameShape の置き場所。make_hud_panel_art.py の FLAME_BOX）。
+        private static readonly Rect FlameBox = new Rect(-80f, -210f, 460f, 550f);
+        private static readonly Rect OtherFlameBox = new Rect(-40f, -90f, 170f, 200f); // ほかの3人の丸（Hud_OtherFlameShape。OTHER_FLAME_BOX）
 
         // 見本（1920×1080）から測った置き場所。
         // 絵（576×118、見本と同じ大きさ）の上端。2026-11-11 からは上の中央にウェーブの帯（HudHeaderBuilder）があるので、その下（見本どおり）。前は 26。
@@ -56,7 +81,7 @@ namespace MS2026.UI.EditorTools
         private static readonly string[] ArtFiles =
         {
             "Hud_CoreBarFrame.png", "Hud_CoreBarFill.png", "Hud_CoreBarTrail.png",
-            "Hud_PlayerFrameGray.png", "Hud_PlayerGaugeGray.png", "Hud_PlayerGaugeSolid.png", "Hud_OtherIcon.png"
+            "Hud_PlayerFrameGray.png", "Hud_PlayerGaugeGray.png", "Hud_PlayerGaugeSolid.png", "Hud_PlayerPortraitMask.png", "Hud_PlayerFlameShape.png", "Hud_OtherFlameShape.png", "Hud_OtherIcon.png"
         };
 
         [MenuItem(MenuPath)]
@@ -207,6 +232,14 @@ namespace MS2026.UI.EditorTools
             B.AddMotion(root.gameObject, UiMotionTrigger.OnShow, UiPreset.SlideFadeInLeft, 0.45f);
             var body = H.Body(root, PanelSize, PanelScale);
 
+            // スキルが使えるあいだ、札（立ち絵）のまわりに虹色の炎（一番後ろ。2026-12-08 ユーザー依頼）。立ち絵は下で作ってからつなぐ。
+            var flame = H.Picture(body, "SkillFlame", "Hud_PlayerFlameShape.png", Color.white);
+            Px(flame.rectTransform, PanelSize, FlameBox.x, FlameBox.y, FlameBox.width, FlameBox.height);
+            flame.material = Resources.Load<Material>(HudSkillFlame.MaterialPath);
+            flame.enabled = false;
+            var skillFlame = flame.gameObject.AddComponent<HudSkillFlame>();
+            skillFlame.source = HudPlayerPortrait.Source.Local;
+
             // しまのゲージ（枠の穴の後ろ）。スキルのゲージ: 暗い単色＝空、明るいしま＝集めた光の粒（左から伸びる）。どちらも自分の色。
             // （空の部分は 2026-12-07 から、しま無しの単色。ユーザー依頼「溜まってない所は単色で暗く」）
             // 粒が砲台に吸い込まれるのに合わせて、少しゆっくり伸ばす。
@@ -230,15 +263,27 @@ namespace MS2026.UI.EditorTools
             Tint(frame, 1f);
             B.AddMotion(body.gameObject, UiMotionTrigger.OnValueUp, UiPreset.PunchScale, 0.35f, 0f, FortressUiKeys.LocalSkillReady);
 
-            // キャラの札の中: 選んだキャラの顔の絵（キャラ選択を通っていない・顔の絵が無いときは出さない）。
-            var portraitRect = B.Rect(body, "Portrait");
-            Px(portraitRect, PanelSize, 40f, 50f, 218f, 224f);
-            var portrait = portraitRect.gameObject.AddComponent<Image>();
-            portrait.preserveAspect = true;
-            portrait.raycastTarget = false;
-            portrait.enabled = false;
-            var portraitSource = portraitRect.gameObject.AddComponent<HudLocalPortrait>();
-            portraitSource.target = portrait;
+            // キャラの札の中: 選んだキャラの立ち絵の顔のあたり（キャラ選択を通っていないときは、席ごとの立ち絵）。
+            // 札の形のマスクで下と横を切り、頭は札の上にはみ出せる（前のピンクのパネルの絵と同じ見せ方。2026-12-08 ユーザー依頼「自分のアイコンは立ち絵」）。
+            // 歯みがき粉のチューブは枠の絵の一部で、マスクから外してあるので、立ち絵の上に見える。
+            var maskRect = B.Rect(body, "PortraitMask");
+            Px(maskRect, PanelSize, 0f, -PortraitMaskTop, PortraitMaskSize.x, PortraitMaskSize.y);
+            var maskImage = maskRect.gameObject.AddComponent<Image>();
+            maskImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{H.ArtFolder}/Hud_PlayerPortraitMask.png");
+            maskImage.raycastTarget = false;
+            maskRect.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var standingRect = B.Rect(maskRect, "Portrait");
+            var standing = standingRect.gameObject.AddComponent<Image>();
+            standing.raycastTarget = false;
+            standing.enabled = false;
+            var portrait = maskRect.gameObject.AddComponent<HudPlayerPortrait>();
+            portrait.source = HudPlayerPortrait.Source.Local;
+            portrait.art = HudPlayerPortrait.Art.Standing;
+            portrait.target = standing;
+            portrait.headSize = PortraitHeadSize;
+            portrait.faceAnchor = new Vector2(PortraitFace.x - PortraitMaskSize.x * 0.5f, PortraitMaskSize.y * 0.5f - (PortraitFace.y + PortraitMaskTop));
+            portrait.seatStanding = SeatStanding();
+            skillFlame.portrait = standing;
 
             // 矢印の札の文字（「1P」〜「4P」。前は絵に描き込まれていて、誰が遊んでも 1P だった）。
             var seat = B.Text(body, "SeatLabel", "1P", 56, Color.white, TextAnchor.MiddleCenter, true);
@@ -249,14 +294,62 @@ namespace MS2026.UI.EditorTools
         }
 
         /// <summary>白黒の絵に自分のプレイヤーの色を乗せる（UIOverlayTint＋CharacterColorApplier）。brightness で同じ色を暗くできる。</summary>
-        private static void Tint(Image image, float brightness)
+        private static void Tint(Image image, float brightness, CharacterColorApplier.Source source = CharacterColorApplier.Source.Local)
         {
             var tint = image.gameObject.AddComponent<UIOverlayTint>();
             tint.brightness = brightness;
             image.material = UIOverlayTint.SharedMaterial;
             var applier = image.gameObject.AddComponent<CharacterColorApplier>();
-            applier.source = CharacterColorApplier.Source.Local;
+            applier.source = source;
             applier.tint = tint;
+        }
+
+        /// <summary>席ごとの立ち絵（キャラのデータの sprite・hudFace・hudHeadHeight）。キャラ選択のアセンブリを参照しないよう SerializedObject で読む。</summary>
+        private static HudPlayerPortrait.StandingArt[] SeatStanding()
+        {
+            var arts = new HudPlayerPortrait.StandingArt[SeatCharacterPaths.Length];
+            for (var i = 0; i < SeatCharacterPaths.Length; i++)
+            {
+                var data = AssetDatabase.LoadAssetAtPath<ScriptableObject>(SeatCharacterPaths[i]);
+                if (data == null)
+                {
+                    Debug.LogWarning($"[UIスタジオ] 席ごとの立ち絵のキャラのデータ「{SeatCharacterPaths[i]}」がありません。");
+                    continue;
+                }
+
+                var so = new SerializedObject(data);
+                arts[i] = new HudPlayerPortrait.StandingArt
+                {
+                    sprite = so.FindProperty("sprite")?.objectReferenceValue as Sprite,
+                    face = so.FindProperty("hudFace")?.vector2Value ?? new Vector2(0.5f, 0.15f),
+                    headHeight = so.FindProperty("hudHeadHeight")?.floatValue ?? 0.15f
+                };
+            }
+
+            return arts;
+        }
+
+        /// <summary>その人のキャラの顔の絵（HudPlayerPortrait）を rect に入れる。</summary>
+        private static Image Portrait(RectTransform rect, HudPlayerPortrait.Source source)
+        {
+            var image = rect.gameObject.AddComponent<Image>();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.enabled = false;
+            var portrait = rect.gameObject.AddComponent<HudPlayerPortrait>();
+            portrait.source = source;
+            portrait.target = image;
+            portrait.seatIcons = new Sprite[SeatIconPaths.Length];
+            for (var i = 0; i < SeatIconPaths.Length; i++)
+            {
+                portrait.seatIcons[i] = AssetDatabase.LoadAssetAtPath<Sprite>(SeatIconPaths[i]);
+                if (portrait.seatIcons[i] == null)
+                {
+                    Debug.LogWarning($"[UIスタジオ] 席ごとの顔の絵「{SeatIconPaths[i]}」がありません（スプライトとして読み込まれているか確かめてください）。");
+                }
+            }
+
+            return image;
         }
 
         // ───────── その上: ほかの3人 ─────────
@@ -273,28 +366,43 @@ namespace MS2026.UI.EditorTools
                 B.AddMotion(row.gameObject, UiMotionTrigger.OnShow, UiPreset.SlideFadeInLeft, 0.4f, 0.08f * (s + 1));
                 var body = H.Body(row, RowSize, 1f);
 
+                // 丸（白黒の絵）にその人の色を乗せ、上にその人のキャラの顔。右下に番号（2026-12-08 ユーザー依頼。前は灰色の丸に、つながっている人だけ番号）。
+                // 4人そろって遊ぶ前提なので（CPU の席も含めて）、つながっているかに関係なく出す。
+                var other = (CharacterColorApplier.Source)((int)CharacterColorApplier.Source.Other1 + s);
+                var who = (HudPlayerPortrait.Source)((int)HudPlayerPortrait.Source.Other1 + s);
+
+                // その人のスキルが使えるあいだ、丸と顔のまわりに虹色の炎（一番後ろ。2026-12-08 ユーザー依頼「他3人のアイコンも」）。
+                var flame = H.Picture(body, "SkillFlame", "Hud_OtherFlameShape.png", Color.white);
+                Px(flame.rectTransform, RowSize, OtherFlameBox.x, OtherFlameBox.y, OtherFlameBox.width, OtherFlameBox.height);
+                flame.material = Resources.Load<Material>(HudSkillFlame.MaterialPath);
+                flame.enabled = false;
+                var skillFlame = flame.gameObject.AddComponent<HudSkillFlame>();
+                skillFlame.source = who;
+
                 var back = H.Picture(body, "Back", "Hud_OtherIcon.png", Color.white);
                 B.Stretch(back.rectTransform);
+                Tint(back, 1f, other);
 
-                // つながっている人だけ、番号・オーバーヒートの灯りを出す（いない人は灰色のアイコンのまま）。
+                var face = B.Rect(body, "Face");
+                Px(face, RowSize, -6f, -10f, 92f, 92f);
+                skillFlame.portrait = Portrait(face, who);
+
+                var label = B.Text(body, "Label", $"{s + 2}P", 22, Color.white, TextAnchor.MiddleCenter, true);
+                label.fontStyle = FontStyle.BoldAndItalic;
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                Px(label.rectTransform, RowSize, 52f, 52f, 44f, 30f);
+                var labelLine = label.gameObject.AddComponent<Outline>();
+                labelLine.effectColor = Navy;
+                labelLine.effectDistance = new Vector2(2f, -2f);
+                H.Bind(label, FortressUiKeys.OtherLabel(s), "{0}", 0f);
+
+                // オーバーヒートの灯りは、つながっている人だけ。
                 var live = B.Rect(body, "Live");
                 B.Stretch(live);
                 live.gameObject.AddComponent<CanvasGroup>();
                 var liveVisible = live.gameObject.AddComponent<UiBindVisible>();
                 liveVisible.key = FortressUiKeys.OtherConnected(s);
                 liveVisible.condition = UiVisibleCondition.WhenOn;
-
-                var label = B.Text(live, "Label", $"{s + 2}P", 30, Color.white, TextAnchor.MiddleCenter, true);
-                label.fontStyle = FontStyle.BoldAndItalic;
-                label.horizontalOverflow = HorizontalWrapMode.Overflow;
-                Px(label.rectTransform, RowSize, 2f, 4f, 76f, 72f);
-                var labelLine = label.gameObject.AddComponent<Outline>();
-                labelLine.effectColor = Navy;
-                labelLine.effectDistance = new Vector2(2f, -2f);
-                var labelColor = label.gameObject.AddComponent<UiBindColor>();
-                labelColor.key = FortressUiKeys.OtherColor(s);
-                labelColor.target = label;
-                H.Bind(label, FortressUiKeys.OtherLabel(s), "{0}", 0f);
 
                 // アイコンの右上: オーバーヒート中だけ赤く光る。
                 var lamp = B.Rect(live, "Overheat");
