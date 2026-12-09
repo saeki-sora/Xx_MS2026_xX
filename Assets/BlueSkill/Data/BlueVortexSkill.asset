@@ -288,8 +288,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 17563890337012412224
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
     whileFlying:
@@ -306,8 +306,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 8459854981289034116
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
     whileVortex:

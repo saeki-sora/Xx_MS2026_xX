@@ -38,8 +38,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 905018960395567485
+      type: 1
     tintWithPlayerColor: 1
     colorParam: Color
   onSync:
@@ -56,7 +56,7 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 10936024835898881054
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color

@@ -767,8 +767,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 13916907700143510118
+      type: 1
     tintWithPlayerColor: 1
     colorParam: Color
   onMatchStart:

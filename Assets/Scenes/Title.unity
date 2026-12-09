@@ -166,8 +166,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -269,8 +269,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -635,23 +635,23 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 5597038206205186476
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
     volumeScale: 1
     isVoice: 0
   bgm:
-    value: 16727519594566790126
+    value: 13523012526100748745
     type: 2
   onGripBegin:
     vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 5597038206205186476
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -729,8 +729,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -897,8 +897,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -6929,8 +6929,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 8085046432602437559
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -11940,8 +11940,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6198534985779444685
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0

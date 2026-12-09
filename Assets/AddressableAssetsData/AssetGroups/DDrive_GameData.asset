@@ -25,6 +25,31 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 09eaa30113b1e9547a528051345ebfb9
+    m_Address: SE_Match_S17
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 09efe08397014614f90c7ee023d5c18b
+    m_Address: SE_Result_S36
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0df63abf7c86c314d8f1ee37d465fb09
+    m_Address: SE_Result_S3739
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15a0a656845ceab418a052ab9cba3fd5
+    m_Address: SE_Match_S25
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15dc42b10b5aa6d4b9bdad1bbef88d15
+    m_Address: SE_Result_S42
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1ba33ba9fe78d21448ff62d5dc046842
     m_Address: SE_Other_Sound
     m_ReadOnly: 0
@@ -45,6 +70,26 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2369cb2945af8b940a50b316d1ebc133
+    m_Address: SE_Match_S21
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2b234208c96f77f4bbaf9e348430f473
+    m_Address: SE_Match_S29
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2b8f4d01c7b72ae43abb57fa03e97bd3
+    m_Address: SE_CharacterSelect_S5
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2c1d62b2c7f521f4fbb0274cb6f7e05d
+    m_Address: SE_Title_S1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2f0c6b09b775f7e418f4eac1576c0d55
     m_Address: VFX_Fortress_SwarmHit
     m_ReadOnly: 0
@@ -57,6 +102,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 35a55602cc2bf744aadf82fb87297b3c
     m_Address: SE_Fortress_SmashBreak
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 36d0d3b298649464c9b0f98306fcca14
+    m_Address: SE_HowToPlay_S1
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -75,6 +125,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 50b3dae420f6e5b469a901e197ca44c2
+    m_Address: SE_Match_S22
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5808e12b85d01cc49951a4693f4ec455
     m_Address: SE_Fortress_FbCoreHurt
     m_ReadOnly: 0
@@ -82,6 +137,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 588e4b8fd9710ca4eb92747628e6b6e9
     m_Address: BGM_Fortress_BattleTillDawn
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5fe00f379515c81469c7d266d1f8f6b6
+    m_Address: SE_Title_S12
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -97,6 +157,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6ab8e43b8e9ae284e8f53496138e1b8c
     m_Address: SE_Fortress_Overheat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6b035f1ec0cbbb64d88f0b352d493749
+    m_Address: SE_Match_S34
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -125,6 +190,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7f479d5201f5bc94d9e96a72a95a0d70
+    m_Address: SE_Roulette_S6
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7ff839c1c8d384b478087c10c998ebbe
+    m_Address: SE_Result_S35
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 80c93e05748683944acf6053bc9747f7
     m_Address: SE_Fortress_FbBossReach
     m_ReadOnly: 0
@@ -140,8 +215,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 93dd04e6bade10f45859a04088e4e908
+    m_Address: SE_Match_S16
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 96acd6902d354bc4a9d32ae1a4a789ee
     m_Address: SE_Fortress_FbGaugeFill
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 997e18775c2b1954094b636e0230c3e4
+    m_Address: SE_Title_S5
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -180,6 +265,26 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bd1497c74fa61c84fa2460c97a161764
+    m_Address: BGM_Title_BGM
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bd5118bdf9e83bf498588d02bc4f9470
+    m_Address: SE_StageIntro_S12
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be99a705a912f6345b8bdab685d52854
+    m_Address: SE_Result_S3840
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c18833503cfd7344391eecb7e762ef6e
+    m_Address: SE_CharacterSelect_S2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c1c5ec1a34b4b434f99f55dd5c747b82
     m_Address: SE_Fortress_DestructRegen
     m_ReadOnly: 0
@@ -195,8 +300,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c837ae8133b714644aaffb121a60a67b
+    m_Address: SE_HowToPlay_S10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ca19d77ee7dcd6149960889eb1077b45
     m_Address: SE_Fortress_FbSkillReady
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cd68d91e19d8cc74986ff1ae21516418
+    m_Address: SE_Match_S20
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -220,6 +335,21 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3cda397a93646d42a42b307d24516b9
+    m_Address: SE_HowToPlay_S11
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e510cec39a5806843bd89a21e1a75cb2
+    m_Address: SE_Roulette_S7
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e5aed89767425154cb9c9ff0c3b589ac
+    m_Address: SE_Match_S28
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e657d47322cd20846a2667c3e12de3f9
     m_Address: SE_Fortress_FoamPop
     m_ReadOnly: 0
@@ -232,6 +362,31 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e75dccb303a63184e8b383036e0d11ea
     m_Address: VFX_Fortress_DestructRegen
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eb7fdd92855237d43ba63023a01837fb
+    m_Address: SE_Match_S19
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ed57a4aafcff792479eddabadc871757
+    m_Address: SE_Match_S27
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f1b3611bab80d54469238ab9363ba894
+    m_Address: SE_CharacterSelect_S4
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f28f4fcc77077a949a89a029d2ae281c
+    m_Address: SE_Match_S3233
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f2a71939aae256c4a987bf2c3fa94f58
+    m_Address: SE_Match_S14
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

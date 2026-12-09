@@ -24,6 +24,42 @@ MonoBehaviour:
     cooledHeat01: 0.3
   beamTexture: {fileID: 2800000, guid: 5c90084946c86a340973edf110e3ab67, type: 3}
   sortingOrder: 920
+  onStepDone:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 8085046432602437559
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onLocalDone:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 14166934250691429537
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onOverheat:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 13607420374063632142
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   tipEnabled: 1
   tipMinSeconds: 4
   tipPicture: {fileID: 21300000, guid: fc6d8650dd3413d43b42fa022af450c1, type: 3}

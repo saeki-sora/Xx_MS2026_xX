@@ -43,8 +43,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 13549748366398294765
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
     onTick:
@@ -61,7 +61,7 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 15381593736631937065
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color

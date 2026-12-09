@@ -480,8 +480,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 6346371251426090112
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
     onImpact:

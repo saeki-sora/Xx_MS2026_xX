@@ -426,8 +426,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 15507994683596647505
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
     onJump:
@@ -525,8 +525,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 17734965285564504923
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
   onTimeWarning:
