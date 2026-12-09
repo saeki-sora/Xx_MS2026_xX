@@ -29,7 +29,7 @@ namespace MS2026.UI.Game
         [Tooltip("炎のまわりに付ける絵（自分の札の立ち絵・ほかの人の顔の絵）。空なら形の絵だけに炎が付く。")]
         public Image portrait;
 
-        [Tooltip("炎の強さ（材質の「強さ」に掛ける）。")]
+        [Tooltip("この炎だけの強さ（材質の「強さ」に掛ける。1 = 材質のまま）。")]
         [Range(0f, 2f)]
         public float intensity = 1f;
 
@@ -38,6 +38,7 @@ namespace MS2026.UI.Game
         public float fadeSeconds = 0.2f;
 
         private Image _image;
+        private Material _source;
         private Material _material;
         private float _target;
         private float _shown;
@@ -54,10 +55,10 @@ namespace MS2026.UI.Game
             _image = GetComponent<Image>();
             if (Application.isPlaying && _material == null)
             {
-                var source = Resources.Load<Material>(MaterialPath);
-                if (source != null)
+                _source = Resources.Load<Material>(MaterialPath);
+                if (_source != null)
                 {
-                    _material = new Material(source) { name = source.name + " (HUD)", hideFlags = HideFlags.DontSave };
+                    _material = new Material(_source) { name = _source.name + " (HUD)", hideFlags = HideFlags.DontSave };
                     _image.material = _material;
                 }
             }
@@ -98,6 +99,13 @@ namespace MS2026.UI.Game
                 return;
             }
 
+#if UNITY_EDITOR
+            // Play 中に材質（MAT_RainbowFlame）の数字を変えたら、その場で4人分の炎に写す（調整しやすいように。エディタだけ）。
+            if (_material != null && _source != null)
+            {
+                _material.CopyPropertiesFromMaterial(_source);
+            }
+#endif
             _shown = fadeSeconds <= 0f ? _target : Mathf.MoveTowards(_shown, _target, Time.unscaledDeltaTime / fadeSeconds);
             Refresh();
             if (_shown > 0f)
@@ -127,7 +135,7 @@ namespace MS2026.UI.Game
             }
             if (_material != null)
             {
-                _material.SetFloat(IntensityId, intensity);
+                _material.SetFloat(IntensityId, (_source != null ? _source.GetFloat(IntensityId) : 1f) * intensity);
                 var size = _image.rectTransform.rect.size;
                 _material.SetFloat(AspectId, size.y > 0f ? size.x / size.y : 1f);
             }
