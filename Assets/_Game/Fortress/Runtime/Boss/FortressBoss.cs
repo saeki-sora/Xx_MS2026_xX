@@ -92,6 +92,15 @@ namespace MS2026.Fortress
         /// <summary>ボスを倒した（大爆発）。</summary>
         public static event Action Defeated;
 
+        /// <summary>登場の途中の足音（ズシン。何歩目か 0〜）。全員のPCで（2026-12-09）。</summary>
+        public static event Action<int> EnterStepped;
+
+        /// <summary>ボスが着地した（ドン）。全員のPCで（2026-12-09）。</summary>
+        public static event Action Landed;
+
+        /// <summary>着地の後に吠え始めた。全員のPCで（2026-12-09）。</summary>
+        public static event Action Roared;
+
         /// <summary>
         /// 障害物の置き場・指定が変わったので、並び替えの後なら障害物を新しい行き先へ動かし直してほしい（敵ウェーブ タブのボスのページが Play 中に呼ぶ。2026-12-01）。
         /// 並び替えの前・ボス戦でないときは何もしない（次の並び替えで新しい値が使われる）。このPCだけ（開発用）。
@@ -132,6 +141,12 @@ namespace MS2026.Fortress
 
         internal static void RaiseDefeated() => Defeated?.Invoke();
 
+        internal static void RaiseEnterStepped(int step) => EnterStepped?.Invoke(step);
+
+        internal static void RaiseLanded() => Landed?.Invoke();
+
+        internal static void RaiseRoared() => Roared?.Invoke();
+
         internal static void ResetState()
         {
             Definition = null;
@@ -163,6 +178,9 @@ namespace MS2026.Fortress
             PartBroken = null;
             Reached = null;
             Defeated = null;
+            EnterStepped = null;
+            Landed = null;
+            Roared = null;
             MoveStarted = null;
             TugEnded = null;
             ObstacleReplanRequested = null;

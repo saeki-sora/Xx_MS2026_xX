@@ -68,6 +68,8 @@ namespace MS2026.Fortress
         private int _tugBest = -1;
         private bool _authority;
         private bool _reachDamageDone;
+        private int _enterStepsDone;
+        private bool _roared;
         private EnemyTypeDefinition _minionType;
         private bool _hasRemotePosition;
         private Vector2 _remotePosition;
@@ -254,7 +256,12 @@ namespace MS2026.Fortress
 
         // ───────── 段階（ボスの係から呼ぶ） ─────────
 
-        public void BeginEnter() => SetMode(Mode.Entering);
+        public void BeginEnter()
+        {
+            _enterStepsDone = 0;
+            _roared = false;
+            SetMode(Mode.Entering);
+        }
 
         public void BeginFight(bool authority)
         {
@@ -340,6 +347,9 @@ namespace MS2026.Fortress
                 case Mode.Entering:
                     TickEnter();
                     break;
+                case Mode.Ready:
+                    TickReady();
+                    break;
                 case Mode.Fighting:
                     TickFight(dt);
                     break;
@@ -405,16 +415,62 @@ namespace MS2026.Fortress
         {
             var seconds = Mathf.Max(0.2f, _def.enterSeconds);
             var p = Mathf.Clamp01(_modeTime / seconds);
-            _x = Mathf.Lerp(_layout.bossEntry.x, _layout.bossStop.x, BossFormationMath.EaseOut(p));
+            var steps = Mathf.Max(0, _def.enterSteps);
+            _x = Mathf.Lerp(_layout.bossEntry.x, _layout.bossStop.x, steps > 0 ? StepEase(p, steps) : BossFormationMath.EaseOut(p));
             _y = _layout.bossStop.y;
+
+            // ズシン（最後の1歩は着地のドンなので数えない。2026-12-09 見本ページの D）。
+            while (_enterStepsDone < steps - 1 && p >= (_enterStepsDone + StepMoveShare) / steps)
+            {
+                FortressBoss.RaiseEnterStepped(_enterStepsDone);
+                _enterStepsDone++;
+            }
+
             if (p >= 1f)
             {
                 Shake(_def.enterShake, 1f);
                 Play(_def.onEnter, transform.position);
                 BossPuff.Spawn(new Vector3(_x - Radius * 0.6f, _y, _z), Radius * 0.5f, Radius * 2.2f, 0.5f, new Color(0.85f, 0.6f, 1f, 0.6f));
                 SetMode(Mode.Ready);
+                FortressBoss.RaiseLanded();
             }
         }
+
+        // 1歩の間のうち、動いている割合（残りは止まって踏みしめる）。最後の1歩は止まらずに着地まで動く。
+        private const float StepMoveShare = 0.8f;
+
+        // 歩いて入ってくる動き（p: 0〜1 → 位置 0〜1）。1歩ごとに速く出て、ゆっくり止まる。
+        private static float StepEase(float p, int steps)
+        {
+            var scaled = Mathf.Clamp01(p) * steps;
+            var index = Mathf.Min(steps - 1, Mathf.FloorToInt(scaled));
+            var within = scaled - index;
+            var share = index == steps - 1 ? 1f : StepMoveShare;
+            return (index + BossFormationMath.EaseOut(Mathf.Clamp01(within / share))) / steps;
+        }
+
+        // 着地の後、戦いが始まるまで（咆哮。口を開けて震える）。
+        private void TickReady()
+        {
+            if (_def.roarSeconds <= 0f)
+            {
+                return;
+            }
+
+            if (!_roared && _modeTime >= _def.roarDelaySeconds)
+            {
+                _roared = true;
+                FortressBoss.RaiseRoared();
+            }
+
+            if (IsRoaring)
+            {
+                _mouthOpen = Mathf.Max(_mouthOpen, 0.05f);
+            }
+        }
+
+        private bool IsRoaring => _mode == Mode.Ready && _def.roarSeconds > 0f && _modeTime >= _def.roarDelaySeconds &&
+                                  _modeTime < _def.roarDelaySeconds + _def.roarSeconds;
 
         private void TickFight(float dt)
         {
@@ -959,6 +1015,10 @@ namespace MS2026.Fortress
                 else if (_mode == Mode.Finale)
                 {
                     wobble = Mathf.Sin(_modeTime * 40f) * 2f * Mathf.Clamp01(_modeTime / 0.4f);
+                }
+                else if (IsRoaring)
+                {
+                    wobble = Mathf.Sin(_modeTime * 55f) * 2.5f;
                 }
 
                 _bodyView.Tick(MouthOpen, _alpha, wobble);
