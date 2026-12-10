@@ -13,7 +13,8 @@ namespace MS2026.Title
     /// <summary>
     /// タイトル画面の進行役。
     /// 暗転から明ける（背景が出る）→ オープニング（歯磨き粉をつまむ → ふくらんで噴き出す → 画面が歯磨き粉で塗り替わる）→ ロゴ・キャラが落ちてくる → 「スタート」の文字
-    /// → 入力待ち → スタート演出 → ロビーのシーンへ（ロビーで部屋を作る・参加する → ゲーム）。
+    /// → 入力待ち → スタート演出 → 紙芝居（<see cref="TitleStoryPlayer"/>。握り続けると飛ばせる。裏でロビーを読み込む）
+    /// → ロビーのシーンへ（ロビーで部屋を作る・参加する → ゲーム）。
     /// テスト用の起動（-fortress-… の引数つき。Tools/NetTest の bat）では、タイトルとロビーを飛ばしてすぐゲームのシーンへ進む。
     /// 演出の途中で入力すると演出を飛ばす（もう一度入力でスタート）。
     /// スタートの入力は仮のキー（A）か握力センサー（一定以上の強さで握る。2026-10-12、展示の会場はキーボード無しのため）。
@@ -42,6 +43,12 @@ namespace MS2026.Title
         [Tooltip("一度スタートを数えたら、この強さ（0〜1）より弱くゆるめるまで次を数えない。タイトルが出たときに握っていた人も、一度ゆるめるまで数えない。スタートのしきい値より小さくする。")]
         [Range(0f, 1f)]
         public float gripReleaseThreshold = 0.2f;
+
+        [Header("紙芝居（スタートの後、ロビーの前）")]
+        [Tooltip("ONなら、スタートして暗転した後に紙芝居（物語の絵）を流してからロビーへ進む。握り続ける・A キーなどで飛ばせる。")]
+        public bool playStory = true;
+        [Tooltip("流す紙芝居（絵の順番と動き）。空なら Assets/Title/Resources/TitleStory/TitleStory を使う（それも無ければ同じフォルダの絵を名前の順に流す）。")]
+        public TitleStory story;
 
         [Header("オープニング（歯磨き粉）")]
         [Tooltip("歯磨き粉をつまんで噴き出させ、画面を塗り替える演出。幕が抜け始めた後にロゴ・キャラ・スタートの文字が登場する。空なら最初から登場する。")]
@@ -100,7 +107,7 @@ namespace MS2026.Title
         [Range(0.01f, 1f)]
         public float gripBeginThreshold = 0.1f;
 
-        private enum State { Intro, Ready, Starting }
+        private enum State { Intro, Ready, Starting, Story }
 
         private State state;
         private float time;
@@ -113,6 +120,8 @@ namespace MS2026.Title
         private GripEdgeDetector gripDetector;
         private bool gripArmed;
         private readonly ThresholdTrigger[] gripBegin = new ThresholdTrigger[4];
+        private TitleStoryPlayer storyPlayer;
+        private AsyncOperation preload;
 
         private TitleElementMotion[] AllElements =>
             new[] { background }.Concat(afterOpening ?? System.Array.Empty<TitleElementMotion>()).Where(e => e != null).Distinct().ToArray();
@@ -280,12 +289,14 @@ namespace MS2026.Title
         {
             foreach (var element in AllElements) element.Landed -= OnElementLanded;
             if (opening != null) opening.Finished -= BeginDrop;
+            if (storyPlayer != null) storyPlayer.Finished -= OnStoryFinished;
+            if (preload != null) Application.backgroundLoadingPriority = ThreadPriority.Normal;
         }
 
         private void Update()
         {
             time += Time.deltaTime;
-            if (state != State.Starting)
+            if (state != State.Starting && state != State.Story)
             {
                 CheckGripBegin();
             }
@@ -396,7 +407,7 @@ namespace MS2026.Title
             if (!loadRequested && elapsed >= holdSeconds + fadeOutSeconds)
             {
                 loadRequested = true;
-                LoadGameScene();
+                if (!TryPlayStory()) LoadGameScene();
             }
         }
 
@@ -472,6 +483,40 @@ namespace MS2026.Title
             }
 
             return gripDetector.Update(grip) && gripDetector.IsGripping;
+        }
+
+        /// <summary>今使う紙芝居（Inspector で空なら Resources のもの）。</summary>
+        public TitleStory Story => story != null ? story : TitleStory.LoadOrDefault();
+
+        // 暗転し終わったところで紙芝居を流す。流している間にロビーを裏で読み込んでおき、終わったら切り替える。
+        private bool TryPlayStory()
+        {
+            if (!playStory) return false;
+            storyPlayer = TitleStoryPlayer.Play(Story, gripStartThreshold, gripReleaseThreshold);
+            if (storyPlayer == null) return false;
+
+            state = State.Story;
+            storyPlayer.Finished += OnStoryFinished;
+            if (Application.CanStreamedLevelBeLoaded(gameSceneName))
+            {
+                // 紙芝居の動きが引っかからないよう、裏の読み込みは控えめに。
+                Application.backgroundLoadingPriority = ThreadPriority.Low;
+                preload = SceneManager.LoadSceneAsync(gameSceneName);
+                if (preload != null) preload.allowSceneActivation = false;
+            }
+            return true;
+        }
+
+        private void OnStoryFinished()
+        {
+            if (storyPlayer != null) storyPlayer.Finished -= OnStoryFinished;
+            if (preload != null)
+            {
+                Application.backgroundLoadingPriority = ThreadPriority.Normal;
+                preload.allowSceneActivation = true;
+                return;
+            }
+            LoadGameScene();
         }
 
         private void LoadGameScene()

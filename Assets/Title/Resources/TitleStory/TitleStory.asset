@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3017266cb2e4b56b85ded18febbc74c, type: 3}
+  m_Name: TitleStory
+  m_EditorClassIdentifier: 
+  pages:
+  - label: 1 歯の会社へ
+    sprite: {fileID: 21300000, guid: 047bf6c0a5a94c33b98f2d5aa7c5083d, type: 3}
+    seconds: 3.6
+    transition: 0
+    transitionSeconds: 0
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    zoomFrom: 1.02
+    zoomTo: 1.16
+    panFrom: {x: 0, y: 0}
+    panTo: {x: -0.01, y: 0.025}
+    tiltFrom: 0
+    tiltTo: 0
+    moveEase: 4
+    shakeOnEnter: 0
+    shakeSeconds: 0.45
+    rumble: 0
+  - label: 2 受付
+    sprite: {fileID: 21300000, guid: c21720daa7764f7090a4935c822025ca, type: 3}
+    seconds: 2.8
+    transition: 2
+    transitionSeconds: 0.6
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    zoomFrom: 1.1
+    zoomTo: 1.06
+    panFrom: {x: -0.03, y: 0}
+    panTo: {x: 0.02, y: 0}
+    tiltFrom: 0
+    tiltTo: 0
+    moveEase: 1
+    shakeOnEnter: 0
+    shakeSeconds: 0.45
+    rumble: 0
+  - label: 3 警報
+    sprite: {fileID: 21300000, guid: e4a4b7704bae42e9be84a3ba6d7aaa62, type: 3}
+    seconds: 2.4
+    transition: 3
+    transitionSeconds: 0.3
+    flashColor: {r: 1, g: 0.35, b: 0.5, a: 1}
+    zoomFrom: 1.06
+    zoomTo: 1.12
+    panFrom: {x: 0.02, y: 0}
+    panTo: {x: -0.01, y: 0.01}
+    tiltFrom: 0
+    tiltTo: 0
+    moveEase: 1
+    shakeOnEnter: 0.7
+    shakeSeconds: 0.4
+    rumble: 0.18
+  - label: 4 ばいきん襲来
+    sprite: {fileID: 21300000, guid: bba42e4325ac4838b9ae2428ecfe27e8, type: 3}
+    seconds: 2.4
+    transition: 3
+    transitionSeconds: 0.25
+    flashColor: {r: 1, g: 0.3, b: 0.95, a: 1}
+    zoomFrom: 1.02
+    zoomTo: 1.2
+    panFrom: {x: 0, y: 0}
+    panTo: {x: 0, y: 0.02}
+    tiltFrom: 0
+    tiltTo: 0
+    moveEase: 1
+    shakeOnEnter: 0.8
+    shakeSeconds: 0.5
+    rumble: 0.3
+  - label: 5 赤の子ドーン
+    sprite: {fileID: 21300000, guid: 6c23bbe63dcf411b8d02b132c94fe967, type: 3}
+    seconds: 2.6
+    transition: 4
+    transitionSeconds: 0.28
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    zoomFrom: 1.08
+    zoomTo: 1.12
+    panFrom: {x: 0, y: 0}
+    panTo: {x: 0, y: -0.01}
+    tiltFrom: -4
+    tiltTo: -2
+    moveEase: 1
+    shakeOnEnter: 1
+    shakeSeconds: 0.6
+    rumble: 0
+  - label: 6 連れていく
+    sprite: {fileID: 21300000, guid: 7bcd338243cf479da5f552849fcf8103, type: 3}
+    seconds: 3.6
+    transition: 2
+    transitionSeconds: 0.6
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    zoomFrom: 1.1
+    zoomTo: 1.05
+    panFrom: {x: 0.03, y: 0}
+    panTo: {x: -0.015, y: 0}
+    tiltFrom: 0
+    tiltTo: 0
+    moveEase: 1
+    shakeOnEnter: 0.25
+    shakeSeconds: 0.3
+    rumble: 0
+  fadeInSeconds: 0.7
+  fadeOutSeconds: 0.8
+  shakeScale: 0.025
+  holdToSkipSeconds: 1
+  skipFadeSeconds: 0.35
