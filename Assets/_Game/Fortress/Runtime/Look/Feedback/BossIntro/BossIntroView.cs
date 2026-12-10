@@ -5,7 +5,8 @@ namespace MS2026.Fortress.Feedback
 {
     /// <summary>
     /// 「ボスウェーブ突入」の演出（2026-12-10 見本ページの B）を、ボスウェーブの「WARNING」の間（<see cref="WavePhase.BossWarning"/>）に画面いっぱいに出す。
-    /// 紺色に閉じる → 顔アイコンが組み上がって目が開く → 警告テープが伸びる → 泡で画面が開く → アイコンが右へ飛ぶ（そこからボスが入ってくる）。
+    /// 紺色に閉じる → 顔アイコンが組み上がって目が開く → 警告テープが伸びる → 泡で画面が開く →
+    /// 終わりは見本の A（アイコンが縮んで消え、テープが斜めに抜け、帯が左へ抜ける）→ ボスが右から入ってくる。
     /// 時間割は <see cref="BossIntroTimeline"/>、設定は Resources/Fortress/Feedback/BossIntro。
     /// 各PCが自分で出す（ウェーブの段階と経過秒だけを見るので、通信は増えない）。
     /// </summary>
@@ -15,6 +16,9 @@ namespace MS2026.Fortress.Feedback
         private const int SortingOrder = 240; // HUD より上、ポーズや画面切り替えより下。
         private const string ShaderName = "Hidden/MS2026/Fortress/BossIntroCurtain";
         private const int MaxCircles = 32;
+
+        /// <summary>演出を出すオブジェクトの名前（エディタで残り物を片付けるときにも使う）。</summary>
+        public const string ObjectName = "[Feedback] BossIntro";
 
         private static BossIntroView _instance;
         private static BossIntroSettings _settings;
@@ -74,8 +78,10 @@ namespace MS2026.Fortress.Feedback
                 return;
             }
 
-            var go = new GameObject("[Feedback] BossIntro");
-            go.hideFlags = HideFlags.HideInHierarchy | HideFlags.DontSave;
+            DestroyLeftovers();
+            // DontSave は付けない（付けると再生を止めても消えず、止めた瞬間の絵がエディタの画面に張り付いたままになる。2026-12-10）。
+            var go = new GameObject(ObjectName);
+            go.hideFlags = HideFlags.HideInHierarchy;
             DontDestroyOnLoad(go);
             _instance = go.AddComponent<BossIntroView>();
         }
@@ -167,9 +173,7 @@ namespace MS2026.Fortress.Feedback
         private void UpdateIcon(float t, Vector2 size)
         {
             var visible = BossIntroTimeline.IconVisible(t);
-            var fly = BossIntroTimeline.Fly01(t);
-            var flyX = fly * (size.x * 0.5f + BossIntroTimeline.IconSize);
-            var center = BossIntroTimeline.IconCenter + new Vector2(flyX, 0f);
+            var center = BossIntroTimeline.IconCenter;
 
             _icon.gameObject.SetActive(visible);
             if (visible)
@@ -187,7 +191,10 @@ namespace MS2026.Fortress.Feedback
             if (tape > 0f)
             {
                 var length = tape * size.magnitude * 1.2f;
-                _tape.anchoredPosition = BossIntroTimeline.IconCenter + new Vector2(fly * size.x * 0.8f, 0f);
+                // 終わりは斜めの線に沿って、テープの長さぶん抜けていく（見本の A）。
+                var angle = BossIntroTimeline.TapeAngle * Mathf.Deg2Rad;
+                var exit = BossIntroTimeline.TapeExit01(t) * length;
+                _tape.anchoredPosition = BossIntroTimeline.IconCenter + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * exit;
                 _tape.sizeDelta = new Vector2(length, BossIntroTimeline.TapeHeight);
                 // 横にくり返し、模様だけ流す（見本と同じ速さ）。
                 var tile = TileWidth(_tapeBase.texture);
@@ -208,7 +215,7 @@ namespace MS2026.Fortress.Feedback
             for (var i = 0; i < _sparkles.Length; i++)
             {
                 var sp = BossIntroTimeline.Sparkle(t, i);
-                var on = sp.x > 0.5f && t < BossIntroTimeline.FlyAt + 0.4f;
+                var on = sp.x > 0.5f && t < BossIntroTimeline.OutroAt;
                 _sparkles[i].enabled = on;
                 if (on)
                 {
@@ -251,7 +258,7 @@ namespace MS2026.Fortress.Feedback
             Cross(s.eyesSound, BossIntroTimeline.EyesAt);
             Cross(s.tapeSound, BossIntroTimeline.TapeAt);
             Cross(s.bubbleSound, BossIntroTimeline.BubblesAt);
-            Cross(s.flySound, BossIntroTimeline.FlyAt);
+            Cross(s.outroSound, BossIntroTimeline.OutroAt);
 
             void Cross(FortressEffect effect, float at)
             {
@@ -361,6 +368,49 @@ namespace MS2026.Fortress.Feedback
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>
+        /// 前の版（DontSave を付けていた）で残ってしまった演出の画面を片付ける。再生の始めと、エディタで読み込んだとき（BossIntroSetup）に呼ぶ。
+        /// </summary>
+        public static void DestroyLeftovers()
+        {
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go == null || go.transform.parent != null || !go.name.StartsWith(ObjectName, System.StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (_instance != null && go == _instance.gameObject)
+                {
+                    continue;
+                }
+
+#if UNITY_EDITOR
+                if (UnityEditor.EditorUtility.IsPersistent(go))
+                {
+                    continue;
+                }
+#endif
+                if (Application.isPlaying)
+                {
+                    Destroy(go);
+                }
+                else
+                {
+                    DestroyImmediate(go);
+                }
+            }
+        }
+
+        // 止めたとき・消えるときは、途中の絵を残さない。
+        private void OnDisable()
+        {
+            if (_canvas != null)
+            {
+                _canvas.gameObject.SetActive(false);
+            }
         }
 
         private void OnDestroy()

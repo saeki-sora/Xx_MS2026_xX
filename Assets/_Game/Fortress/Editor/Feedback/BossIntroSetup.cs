@@ -6,7 +6,7 @@ namespace MS2026.Fortress.EditorTools.Feedback
 {
     /// <summary>
     /// 「ボスウェーブ突入」の設定ファイルを無ければ作り、空いている絵の欄にデザイナーさんの素材（Art/Boss/Intro）を、
-    /// 空いている音の欄に今ある音を仮に入れる（アイコン FbSkillReady・目 FbSkillCount・テープと飛ぶ FbBallWhoosh・泡 FoamPopMany）。
+    /// 空いている音の欄に今ある音を仮に入れる（アイコン FbSkillReady・目 FbSkillCount・テープと終わり FbBallWhoosh・泡 FoamPopMany）。
     /// </summary>
     [InitializeOnLoad]
     internal static class BossIntroSetup
@@ -15,6 +15,16 @@ namespace MS2026.Fortress.EditorTools.Feedback
 
         static BossIntroSetup()
         {
+            // 前の版で再生を止めても残ってしまった演出の画面を、読み込み直したときと再生を止めたときに片付ける（2026-12-10）。
+            EditorApplication.delayCall += CleanLeftovers;
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state == PlayModeStateChange.EnteredEditMode)
+                {
+                    CleanLeftovers();
+                }
+            };
+
             FeedbackAssetSetup.Register(() =>
             {
                 var s = FeedbackAssetSetup.Ensure<BossIntroSettings>("BossIntro");
@@ -36,8 +46,16 @@ namespace MS2026.Fortress.EditorTools.Feedback
                 FeedbackAssetSetup.FillSe(s, s.eyesSound, "FbSkillCount");
                 FeedbackAssetSetup.FillSe(s, s.tapeSound, "FbBallWhoosh");
                 FeedbackAssetSetup.FillSe(s, s.bubbleSound, "FoamPopMany");
-                FeedbackAssetSetup.FillSe(s, s.flySound, "FbBallWhoosh");
+                FeedbackAssetSetup.FillSe(s, s.outroSound, "FbBallWhoosh");
             });
+        }
+
+        private static void CleanLeftovers()
+        {
+            if (!EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                BossIntroView.DestroyLeftovers();
+            }
         }
 
         private static bool Fill(ref Sprite slot, string file)

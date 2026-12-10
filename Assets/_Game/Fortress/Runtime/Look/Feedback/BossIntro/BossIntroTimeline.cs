@@ -4,6 +4,7 @@ namespace MS2026.Fortress.Feedback
 {
     /// <summary>
     /// 「ボスウェーブ突入」の演出（見本ページの B）の時間割。見本ページと同じ数字（2.95 秒でボスが入りはじめる）。
+    /// 終わり方は見本の A（2026-12-10 ユーザー決定）: アイコンがその場で縮んで消え、テープが斜めの線に沿って抜け、帯が左へ抜ける。
     /// 位置・大きさは「画面の高さ ＝ 1080」の単位で、画面の真ん中が 0（右・上がプラス）。絵を置くのは <see cref="BossIntroView"/>。
     /// </summary>
     public static class BossIntroTimeline
@@ -12,10 +13,10 @@ namespace MS2026.Fortress.Feedback
         public const float DesignSeconds = 2.95f;
 
         /// <summary>これより後は何も出さない。</summary>
-        public const float EndSeconds = 3.1f;
+        public const float EndSeconds = 2.95f;
 
         /// <summary>音を鳴らす時刻（見本の秒）。</summary>
-        public const float PopAt = 0.4f, EyesAt = 0.8f, TapeAt = 1.0f, BubblesAt = 1.5f, FlyAt = 2.6f;
+        public const float PopAt = 0.4f, EyesAt = 0.8f, TapeAt = 1.0f, BubblesAt = 1.5f, OutroAt = 2.6f;
 
         /// <summary>アイコンの真ん中（見本の高さ 540 のうち上から 250）。</summary>
         public static readonly Vector2 IconCenter = new Vector2(0f, 40f);
@@ -86,12 +87,12 @@ namespace MS2026.Fortress.Feedback
 
         // ---- 顔アイコン ----
 
-        /// <summary>アイコンが右へ飛んでいく進み（0〜1）。</summary>
-        public static float Fly01(float t) => EaseIn(Seg(t, FlyAt, DesignSeconds));
+        /// <summary>終わりにアイコンがその場で縮んで消える進み（0〜1。見本の A）。</summary>
+        public static float IconOut01(float t) => EaseIn(Seg(t, OutroAt, OutroAt + 0.2f));
 
-        public static bool IconVisible(float t) => t > PopAt && t < EndSeconds;
+        public static bool IconVisible(float t) => t > PopAt && t < OutroAt + 0.2f;
 
-        public static float IconScale(float t) => EaseOutBack(Seg(t, PopAt, 0.6f)) * (1f + Fly01(t) * 0.6f);
+        public static float IconScale(float t) => EaseOutBack(Seg(t, PopAt, 0.6f)) * (1f - IconOut01(t));
 
         /// <summary>羽・足の横の広がり（頭の後ろから広がる）。</summary>
         public static float LegsSpread(float t) => Mathf.Lerp(0.2f, 1f, EaseOutBack(Seg(t, 0.55f, 0.75f)));
@@ -118,7 +119,10 @@ namespace MS2026.Fortress.Feedback
         // ---- 警告テープ ----
 
         /// <summary>テープの長さ（画面の対角の何倍か）。</summary>
-        public static float TapeLength01(float t) => t < EndSeconds - 0.1f ? EaseOut(Seg(t, TapeAt, 1.35f)) : 0f;
+        public static float TapeLength01(float t) => TapeExit01(t) < 1f ? EaseOut(Seg(t, TapeAt, 1.35f)) : 0f;
+
+        /// <summary>終わりにテープが斜めの線に沿って抜けていく進み（0〜1。1 でテープの長さぶん動いて画面の外。見本の A）。</summary>
+        public static float TapeExit01(float t) => EaseIn(Seg(t, OutroAt, OutroAt + 0.3f));
 
         // ---- 下の帯「BOSS出現!!」 ----
 
@@ -131,7 +135,8 @@ namespace MS2026.Fortress.Feedback
                 return null;
             }
 
-            return Mathf.Lerp(-width * 1.1f, 0f, enter) - (width + 200f) * EaseIn(Seg(t, 2.8f, 3.05f));
+            var leave = Seg(t, OutroAt, OutroAt + 0.25f);
+            return leave >= 1f ? null : Mathf.Lerp(-width * 1.1f, 0f, enter) - (width + 200f) * EaseIn(leave);
         }
     }
 }

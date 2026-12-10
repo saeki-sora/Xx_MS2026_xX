@@ -159,7 +159,7 @@ namespace MS2026.Fortress
         private void UpdateBanner(WaveSeatRotation settings, float time)
         {
             var end = Mathf.Max(1f, settings.AnticipationTime + 0.55f);
-            var show = settings.showBanner && _moving && time < end;
+            var show = settings.showBanner && _moving && time < end && (!FortressSeats.IsFormationMove || FortressSeats.FormationBannerVisible);
             _banner.gameObject.SetActive(show);
             if (!show)
             {

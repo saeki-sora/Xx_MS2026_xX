@@ -80,6 +80,9 @@ namespace MS2026.Fortress
         /// <summary>並び替えのときの帯の文字（空なら「FINAL WAVE」）。</summary>
         public static string FormationBannerText { get; internal set; } = "";
 
+        /// <summary>並び替えのときに帯を出すか。</summary>
+        public static bool FormationBannerVisible { get; internal set; } = true;
+
         /// <summary>並び替えのときの帯の小さい文字。</summary>
         public static string FormationBannerSubText { get; internal set; } = "";
 
@@ -96,7 +99,7 @@ namespace MS2026.Fortress
         /// 全員の砲台を、席替えと同じ跳び方で指定の場所・向きへ移す（ボス戦の並び替え。各PCが自分で動かす）。
         /// targets・anglesDegrees はプレイヤーの番号順（P1〜P4）。向きは <see cref="LaserTurret.AimAngleDegrees"/> と同じ。始められたら true。
         /// </summary>
-        public static bool BeginFormationMove(Vector3[] targets, float[] anglesDegrees, Vector3 coreTarget, string banner, string subText)
+        public static bool BeginFormationMove(Vector3[] targets, float[] anglesDegrees, Vector3 coreTarget, string banner, string subText, bool showBanner = true)
         {
             if (FormationMoveHandler == null || targets == null || anglesDegrees == null)
             {
@@ -105,6 +108,7 @@ namespace MS2026.Fortress
 
             FormationBannerText = banner ?? "";
             FormationBannerSubText = subText ?? "";
+            FormationBannerVisible = showBanner;
             FormationCoreTarget = coreTarget;
             return FormationMoveHandler(targets, anglesDegrees);
         }

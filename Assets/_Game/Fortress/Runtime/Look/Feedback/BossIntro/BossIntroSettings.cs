@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace MS2026.Fortress.Feedback
 {
     /// <summary>
     /// 「ボスウェーブ突入」の演出の設定（2026-12-10 見本ページの B ＝ 紺色に閉じる → 顔アイコンが組み上がって目が開く →
-    /// 警告テープが伸びる → 歯みがきの泡で画面が開く → アイコンが右へ飛んでボスが入ってくる）。Resources/Fortress/Feedback/BossIntro。
+    /// 警告テープが伸びる → 歯みがきの泡で画面が開く → 終わりは見本の A（アイコンが縮んで消え、テープと帯が抜ける）→ ボスが入ってくる）。Resources/Fortress/Feedback/BossIntro。
     /// 今までの「WARNING」の帯の代わりに出る。長さはボスの設定の「WARNING を見せる秒数」（<see cref="BossDefinition.warningSeconds"/>）に合わせて伸び縮みする。
     /// 素材（デザイナーさんの絵）と仮の音は、Unity を開くと自動で入る。
     /// </summary>
@@ -58,8 +59,9 @@ namespace MS2026.Fortress.Feedback
         [Tooltip("泡がはじけて画面が開くとき。")]
         public FortressEffect bubbleSound = new FortressEffect { tintWithPlayerColor = false };
 
-        [Tooltip("アイコンが右へ飛んでいくとき。")]
-        public FortressEffect flySound = new FortressEffect { tintWithPlayerColor = false };
+        [Tooltip("終わりにアイコン・テープ・帯が抜けるとき。")]
+        [FormerlySerializedAs("flySound")]
+        public FortressEffect outroSound = new FortressEffect { tintWithPlayerColor = false };
 
         /// <summary>演出に要る絵がそろっているか（そろっていなければ今までの帯）。</summary>
         public bool HasArt => iconHead != null && iconEyes != null && iconMouth != null && iconLegs != null &&

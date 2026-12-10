@@ -262,7 +262,7 @@ namespace MS2026.Fortress
             }
 
             var coreTarget = new Vector3(layout.core.x, layout.core.y, core != null ? core.transform.position.z : 0f);
-            var jumped = animate && FortressSeats.BeginFormationMove(targets, angles, coreTarget, def.formationBanner, def.formationSubText);
+            var jumped = animate && FortressSeats.BeginFormationMove(targets, angles, coreTarget, def.formationBanner, def.formationSubText, def.showFormationBanner);
             if (!jumped)
             {
                 foreach (var turret in turrets)

@@ -180,7 +180,10 @@ namespace MS2026.Fortress
         public float bobPeriodSeconds = 9f;
 
         [Header("並び替え（FINAL WAVE）")]
-        [Tooltip("並び替えの帯の文字。")]
+        [Tooltip("並び替えのときに「FINAL WAVE」の帯を出すか（2026-12-10 ユーザー決定: 出さない。ボスウェーブ突入の演出が代わりに知らせる）。")]
+        public bool showFormationBanner;
+
+        [Tooltip("並び替えの帯の文字（帯を出すときだけ）。")]
         public string formationBanner = "FINAL WAVE";
 
         [Tooltip("並び替えの帯の小さい文字。")]

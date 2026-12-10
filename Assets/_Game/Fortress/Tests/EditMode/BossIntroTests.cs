@@ -67,16 +67,20 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
-        public void アイコンはボスが入りはじめるときに飛び終わる()
+        public void 終わりはボスが入る前にアイコンが縮んで消え_テープと帯が抜けきる()
         {
-            Assert.AreEqual(0f, BossIntroTimeline.Fly01(BossIntroTimeline.FlyAt), 1e-4f);
-            Assert.AreEqual(1f, BossIntroTimeline.Fly01(BossIntroTimeline.DesignSeconds), 1e-4f);
+            Assert.AreEqual(1f, BossIntroTimeline.IconScale(BossIntroTimeline.OutroAt), 1e-3f, "終わりまではそのまま");
+            Assert.AreEqual(0f, BossIntroTimeline.IconScale(BossIntroTimeline.OutroAt + 0.2f), 1e-4f);
+            Assert.IsFalse(BossIntroTimeline.IconVisible(BossIntroTimeline.DesignSeconds));
+            Assert.AreEqual(1f, BossIntroTimeline.TapeExit01(BossIntroTimeline.DesignSeconds), 1e-4f);
+            Assert.AreEqual(0f, BossIntroTimeline.TapeLength01(BossIntroTimeline.DesignSeconds), 1e-4f);
+            Assert.IsNull(BossIntroTimeline.BandX(BossIntroTimeline.DesignSeconds, 1920f));
         }
 
         [Test]
         public void 音は順番に_ボスが入る前に鳴る()
         {
-            var times = new[] { BossIntroTimeline.PopAt, BossIntroTimeline.EyesAt, BossIntroTimeline.TapeAt, BossIntroTimeline.BubblesAt, BossIntroTimeline.FlyAt };
+            var times = new[] { BossIntroTimeline.PopAt, BossIntroTimeline.EyesAt, BossIntroTimeline.TapeAt, BossIntroTimeline.BubblesAt, BossIntroTimeline.OutroAt };
             for (var i = 1; i < times.Length; i++)
             {
                 Assert.Less(times[i - 1], times[i]);

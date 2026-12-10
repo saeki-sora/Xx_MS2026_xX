@@ -71,7 +71,7 @@ MonoBehaviour:
     audience: 0
     volumeScale: 1
     isVoice: 0
-  flySound:
+  outroSound:
     vfx:
       value: 0
       type: 0
