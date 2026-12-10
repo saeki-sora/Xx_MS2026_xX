@@ -71,6 +71,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  idleRotationMultiplier: 1.5
   chargingRotationMultiplier: 1
   overheatedRotationMultiplier: 1
   rotationResponse: 8
