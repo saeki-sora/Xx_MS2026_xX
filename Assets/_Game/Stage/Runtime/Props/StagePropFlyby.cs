@@ -29,6 +29,15 @@ namespace MS2026.Stage
     [RequireComponent(typeof(StageProp))]
     public sealed class StagePropFlyby : MonoBehaviour
     {
+        [Header("数")]
+        [Tooltip("同じ物を何体用意するか。Play が始まったときに、この物を複製して数をそろえる（それぞれが別々のタイミングで飛ぶ）。")]
+        [Range(1, 8)]
+        public int copies = 1;
+
+        [Tooltip("画面に同時に出る数の上限（飛ぶ飾り全部の合計。アヒルとクラゲなら両方を合わせた数）。上限に達している間は、出る番が来ても少し待つ。")]
+        [Min(1)]
+        public int maxOnScreen = 4;
+
         [Header("出てくる間隔")]
         [Tooltip("ウェーブが始まってから最初に出るまで、また前に消えてから次に出るまでの秒数（最小〜最大の間でランダム）。ウェーブの外（合間など）は数えない。")]
         public Vector2 intervalRange = new Vector2(8f, 25f);
@@ -101,8 +110,11 @@ namespace MS2026.Stage
         [Range(0f, 0.9f)]
         public float spinJitter = 0.3f;
 
+        private static int s_flyingCount; // 今飛んでいる数（飛ぶ飾り全部の合計）
+
         private StagePropRenderer _renderer;
         private Quaternion _baseRotation;
+        private bool _isCopy; // Play 中に作った複製（さらに複製はしない）
         private Vector3 _centerOffsetLocal; // 根元から見た目の中心まで（根元の向きで見た値）
         private float _flyZ; // 飛ぶときの根元の z
         private float _centerZOffset; // 根元から見た目の中心までの z
@@ -137,8 +149,25 @@ namespace MS2026.Stage
             }
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOnLoad()
+        {
+            s_flyingCount = 0;
+        }
+
         private void Start()
         {
+            // 置いた向き・見た目のまま複製する（隠す前に）。複製はそれぞれ自分の Start で測り直して隠れる。
+            if (!_isCopy)
+            {
+                for (var i = 1; i < copies; i++)
+                {
+                    var copy = Instantiate(gameObject, transform.parent);
+                    copy.name = $"{name} ({i + 1})";
+                    copy.GetComponent<StagePropFlyby>()._isCopy = true;
+                }
+            }
+
             _renderer = GetComponent<StagePropRenderer>();
             _baseRotation = transform.rotation;
 
@@ -175,8 +204,30 @@ namespace MS2026.Stage
             _wait -= dt;
             if (_wait <= 0f)
             {
+                if (s_flyingCount >= maxOnScreen)
+                {
+                    _wait = Random.Range(1f, 4f); // 画面がいっぱい。少し待ってから試し直す
+                    return;
+                }
+
                 TryBeginFlight();
             }
+        }
+
+        private void OnDisable()
+        {
+            EndFlight();
+        }
+
+        private void EndFlight()
+        {
+            if (!_flying)
+            {
+                return;
+            }
+
+            _flying = false;
+            s_flyingCount = Mathf.Max(0, s_flyingCount - 1);
         }
 
         private bool CanStartFlying()
@@ -233,6 +284,7 @@ namespace MS2026.Stage
             _yaw = TargetYaw(first - _lastPoint);
 
             _flying = true;
+            s_flyingCount++;
             Place(first);
             ApplyOpacity();
             SetVisible(true);
@@ -246,7 +298,7 @@ namespace MS2026.Stage
 
             if (_traveled >= _length)
             {
-                _flying = false;
+                EndFlight();
                 SetVisible(false);
                 _wait = NextInterval();
                 return;

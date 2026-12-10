@@ -143866,7 +143866,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7527dda77e7405ebf917b5ecf223584, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MS2026.Stage.Runtime::MS2026.Stage.StagePropFlyby
-  intervalRange: {x: 8, y: 25}
+  copies: 3
+  maxOnScreen: 4
+  intervalRange: {x: 15, y: 40}
   duringBossWave: 1
   flyWithoutWaves: 0
   belowFloor: 1
@@ -144987,7 +144989,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7527dda77e7405ebf917b5ecf223584, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MS2026.Stage.Runtime::MS2026.Stage.StagePropFlyby
-  intervalRange: {x: 8, y: 25}
+  copies: 3
+  maxOnScreen: 4
+  intervalRange: {x: 15, y: 40}
   duringBossWave: 1
   flyWithoutWaves: 0
   belowFloor: 1
