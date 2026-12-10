@@ -143748,6 +143748,7 @@ GameObject:
   - component: {fileID: 202210042}
   - component: {fileID: 202210041}
   - component: {fileID: 202210040}
+  - component: {fileID: 202210045}
   m_Layer: 0
   m_Name: ahiru_02
   m_TagString: Untagged
@@ -143853,6 +143854,36 @@ MonoBehaviour:
   sourceNodePath: 
   footprint: {fileID: 1400957051}
   memo: 
+--- !u!114 &202210045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 202210038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7527dda77e7405ebf917b5ecf223584, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MS2026.Stage.Runtime::MS2026.Stage.StagePropFlyby
+  intervalRange: {x: 8, y: 25}
+  duringBossWave: 1
+  flyWithoutWaves: 0
+  belowFloor: 1
+  floorDepth: 3
+  opacity: 0.5
+  speed: 2.5
+  speedJitter: 0.2
+  crossArea: 0.6
+  sway: 1.2
+  swayFrequency: 0.12
+  offscreenMargin: 2
+  faceTravel: 1
+  frontAxis: 0
+  frontAngleOffset: 0
+  turnSpeed: 90
+  spinSpeed: 0
+  spinJitter: 0.3
 --- !u!1 &256627499
 GameObject:
   m_ObjectHideFlags: 0
@@ -144820,6 +144851,7 @@ GameObject:
   - component: {fileID: 1062504744}
   - component: {fileID: 1062504743}
   - component: {fileID: 1062504742}
+  - component: {fileID: 1062504748}
   m_Layer: 0
   m_Name: kurage01
   m_TagString: Untagged
@@ -144934,7 +144966,7 @@ MonoBehaviour:
     heatScale: 1
     wobble: 1
     wobbleStrength: 1
-    aerial: 0
+    aerial: 1
   visualRoot: {fileID: 1073279350}
   modelRoot: {fileID: 2140322200}
   modelTilt: {x: 90, y: 0}
@@ -144943,6 +144975,36 @@ MonoBehaviour:
   sourceNodePath: 
   footprint: {fileID: 1912742421}
   memo: 
+--- !u!114 &1062504748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062504740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7527dda77e7405ebf917b5ecf223584, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MS2026.Stage.Runtime::MS2026.Stage.StagePropFlyby
+  intervalRange: {x: 8, y: 25}
+  duringBossWave: 1
+  flyWithoutWaves: 0
+  belowFloor: 1
+  floorDepth: 3
+  opacity: 0.5
+  speed: 1.6
+  speedJitter: 0.2
+  crossArea: 0.6
+  sway: 1.8
+  swayFrequency: 0.1
+  offscreenMargin: 2
+  faceTravel: 1
+  frontAxis: 4
+  frontAngleOffset: 0
+  turnSpeed: 60
+  spinSpeed: 0
+  spinJitter: 0.3
 --- !u!1 &1073279349
 GameObject:
   m_ObjectHideFlags: 0

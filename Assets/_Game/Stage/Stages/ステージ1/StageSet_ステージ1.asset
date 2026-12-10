@@ -37,12 +37,12 @@ MonoBehaviour:
     exposure: 0
   aerial:
     color: {r: 0.24, g: 0.13, b: 0.4, a: 1}
-    strength: 0.7
-    desaturate: 0.5
+    strength: 0.85
+    desaturate: 0.7
     center: {x: 0, y: 0}
-    near: 12
+    near: 8
     far: 40
-    floor: 0.5
+    floor: 0.9
     floorHeight: 2.5
   bgm:
     value: 0
