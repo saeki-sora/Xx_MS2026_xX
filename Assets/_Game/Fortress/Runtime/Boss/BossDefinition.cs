@@ -268,6 +268,22 @@ namespace MS2026.Fortress
         [Min(0.2f)]
         public float enterSeconds = 2f;
 
+        [Tooltip("入ってくる間の足音（ズシン）の回数。最後の1歩が着地（ドン）。0 なら前と同じ、なめらかに入ってくる（2026-12-09 見本ページの D）。")]
+        [Range(0, 6)]
+        public int enterSteps = 3;
+
+        [Tooltip("着地（ドン）してから戦いが始まるまでの秒数（咆哮を見せる間。この間は撃ってこない）。")]
+        [Min(0f)]
+        public float landHoldSeconds = 1.6f;
+
+        [Tooltip("着地してから吠え始めるまでの秒数。")]
+        [Min(0f)]
+        public float roarDelaySeconds = 0.6f;
+
+        [Tooltip("吠える（口を開けて震える）秒数。0 なら吠えない。")]
+        [Min(0f)]
+        public float roarSeconds = 0.9f;
+
         [Header("とどめ（全員で握れ！）")]
         [Tooltip("握らなくても、この秒数で4人のゲージが満タンになる（失敗しない。2026-11-25: 遅さは罪なので短め）。")]
         [Min(1f)]
@@ -412,8 +428,8 @@ namespace MS2026.Fortress
         public float FinaleShowSeconds =>
             MergeToHitSeconds + finaleHitStopSeconds + finaleSlowSeconds + finaleReturnSeconds + finaleHoldSeconds;
 
-        /// <summary>ボスウェーブの「WARNING ＋ 登場」の段階の長さ。</summary>
-        public float WarningSeconds => Mathf.Max(0.5f, warningSeconds) + Mathf.Max(0.2f, enterSeconds);
+        /// <summary>ボスウェーブの「WARNING ＋ 登場 ＋ 着地後の咆哮」の段階の長さ。</summary>
+        public float WarningSeconds => Mathf.Max(0.5f, warningSeconds) + Mathf.Max(0.2f, enterSeconds) + Mathf.Max(0f, landHoldSeconds);
 
         /// <summary>並び替えの段階の長さ。</summary>
         public float FormationSeconds => Mathf.Max(1f, formationSeconds);
