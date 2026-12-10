@@ -197,7 +197,7 @@ MonoBehaviour:
   - upDegrees: 41
     downDegrees: 21
   sweepSpeedMultiplier: 1
-  warningSeconds: 2.4
+  warningSeconds: 2.95
   enterSeconds: 2
   gaugeMaxSeconds: 8
   gaugeFullGripSeconds: 2.5
