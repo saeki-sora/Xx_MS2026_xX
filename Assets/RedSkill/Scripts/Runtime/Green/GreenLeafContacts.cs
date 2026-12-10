@@ -37,6 +37,8 @@ namespace MS2026.Skills.Green
         private readonly Vector2[] _leafPositions = new Vector2[GreenLeafRing.MaxLeaves];
         private readonly bool[] _leafTouchable = new bool[GreenLeafRing.MaxLeaves];
 
+        private static readonly List<GreenLeafContacts> ActiveList = new List<GreenLeafContacts>();
+
         private SwarmSystem _swarm;
         private LaserTurret _owner;
         private bool _active;
@@ -69,8 +71,16 @@ namespace MS2026.Skills.Green
             }
 
             _active = active;
-            if (!active)
+            if (active)
             {
+                if (!ActiveList.Contains(this))
+                {
+                    ActiveList.Add(this);
+                }
+            }
+            else
+            {
+                ActiveList.Remove(this);
                 Subscribe(null);
                 _swarmCooldown.Clear();
                 _actorCooldown.Clear();
@@ -183,6 +193,40 @@ namespace MS2026.Skills.Green
 
                 AddHit(position, leaf);
             }
+        }
+
+        /// <summary>
+        /// 今出ている葉のどれかが position（半径 radius の敵）に触れていれば true。当たった演出も出す。
+        /// 群衆・Actor の外にいる敵（研修の「自分だけの敵」）用。当て直しの間隔は呼ぶ側が守る（2026-12-10）。
+        /// </summary>
+        internal static bool TouchAny(Vector2 position, float radius, out int owner, out float damage, out float rehitSeconds)
+        {
+            for (var i = 0; i < ActiveList.Count; i++)
+            {
+                var contacts = ActiveList[i];
+                var settings = contacts.Settings;
+                if (!contacts._active || settings == null || contacts._owner == null || contacts._leafCount == 0)
+                {
+                    continue;
+                }
+
+                var leaf = contacts.TouchingLeaf(position, radius);
+                if (leaf < 0)
+                {
+                    continue;
+                }
+
+                contacts.AddHit(position, leaf);
+                owner = contacts._owner.playerIndex;
+                damage = settings.damage;
+                rehitSeconds = settings.rehitSeconds;
+                return true;
+            }
+
+            owner = -1;
+            damage = 0f;
+            rehitSeconds = 0f;
+            return false;
         }
 
         /// <summary>position（半径 radius の敵）に触れている葉の番号。無ければ -1。</summary>
@@ -339,6 +383,18 @@ namespace MS2026.Skills.Green
             {
                 _actorCooldown.Remove(_expiredActors[i]);
             }
+        }
+    }
+
+    /// <summary>
+    /// 緑のスキルの葉が、群衆・Actor の外にいる敵（研修の「自分だけの敵」）に触れているかを調べる口（2026-12-10）。
+    /// 触れていれば、当たった演出も出す。同じ敵へ当て直すまでの秒数（rehitSeconds）は呼ぶ側が守る。
+    /// </summary>
+    public static class GreenLeafTouch
+    {
+        public static bool TryTouch(Vector2 position, float radius, out int owner, out float damage, out float rehitSeconds)
+        {
+            return GreenLeafContacts.TouchAny(position, radius, out owner, out damage, out rehitSeconds);
         }
     }
 }

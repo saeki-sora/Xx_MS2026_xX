@@ -200,6 +200,9 @@ namespace MS2026.HowToPlay
         /// <summary>練習のシーンで、研修1の間に倒した数（決めた数で止まる）。</summary>
         public int KillsInLesson1 { get; private set; }
 
+        // 「握り続けて倒す」に入ったときの撃破数（最初の「握る」の間に倒した分は数えない・2026-12-10 ユーザー依頼）。-1 = まだ。
+        private int _holdKillBase = -1;
+
         public bool IsDone => Step == PracticeStep.Done;
 
         public bool SkillActive => SkillRemaining > 0f;
@@ -221,6 +224,8 @@ namespace MS2026.HowToPlay
             SkillReady = false;
             SkillRemaining = 0f;
             HoldProgress01 = 0f;
+            KillsInLesson1 = 0;
+            _holdKillBase = -1;
             _silence = 0f;
             _hold = 0f;
             _gripHold = 0f;
@@ -456,16 +461,24 @@ namespace MS2026.HowToPlay
                     {
                         Step = PracticeStep.Hold;
                         _hold = 0f;
+                        _holdKillBase = world.LocalKills;
                     }
 
                     break;
                 case PracticeStep.Hold:
                 {
-                    // 本物の敵を、決めた数倒すまで。
+                    // 本物の敵を、決めた数倒すまで。数えるのは「握り続けて倒す」に入ってから倒した分だけ
+                    // （最初の「握る」の間に3体倒すと、そのまま進んでしまっていた・2026-12-10）。
+                    if (_holdKillBase < 0 || _holdKillBase > world.LocalKills)
+                    {
+                        _holdKillBase = world.LocalKills;
+                    }
+
                     var need = Mathf.Max(1, rules.lesson1Kills);
-                    KillsInLesson1 = Mathf.Min(world.LocalKills, need);
+                    var kills = world.LocalKills - _holdKillBase;
+                    KillsInLesson1 = Mathf.Min(kills, need);
                     HoldProgress01 = KillsInLesson1 / (float)need;
-                    if (world.LocalKills >= need)
+                    if (kills >= need)
                     {
                         Step = PracticeStep.Release;
                     }

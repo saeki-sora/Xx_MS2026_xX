@@ -198,7 +198,7 @@ namespace MS2026.HowToPlay.EditorTools
             var camGo = new GameObject("[Practice] Camera");
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color32(0xb9, 0xb3, 0xdc, 0xff);
+            cam.backgroundColor = new Color32(0x39, 0x2c, 0x4b, 0xff); // 台と同じ濃い紫（2026-12-10、前は薄紫 b9b3dc）
             cam.depth = 50f;
             cam.nearClipPlane = 0.3f;
             cam.farClipPlane = 300f;
@@ -389,7 +389,7 @@ namespace MS2026.HowToPlay.EditorTools
 
             var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
             material = new Material(shader) { name = "PracticeTable" };
-            var color = new Color32(0x5f, 0xd3, 0xa6, 0xff);
+            var color = new Color32(0x39, 0x2c, 0x4b, 0xff); // 2026-12-10 ユーザー案 ty.png の濃い紫（前は緑 5fd3a6）
             if (material.HasProperty("_BaseColor"))
             {
                 material.SetColor("_BaseColor", color);

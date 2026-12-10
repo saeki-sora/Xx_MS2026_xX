@@ -47,22 +47,6 @@ namespace MS2026.HowToPlay
 
         private void BuildRealField()
         {
-            // 枠（中は塗らない）。絵の置き場に枠の絵があれば、それを最後に重ねる（BuildFieldFrameImage）。
-            if (Art == null || Art.fieldFrame == null)
-            {
-                var frame = Shape("Field Frame", _root, P(FieldX + (FieldW * 0.5f), FieldY + (FieldH * 0.5f)), new Vector2(FieldW + 40f, FieldH + 40f));
-                var outer = Chamfer(Vector2.zero, new Vector2(FieldW + 10f, FieldH + 10f), 30f);
-                var shifted = new List<Vector2>();
-                foreach (var p in outer)
-                {
-                    shifted.Add(p + new Vector2(7f, -7f));
-                }
-
-                frame.Stroke(shifted, 6f, Pink, true);
-                frame.Stroke(outer, 10f, Ink, true);
-                frame.Stroke(outer, 3f, Mint, true);
-            }
-
             _field = MakeRect("Field", _root, FieldX, FieldY, FieldW, FieldH);
             _field.gameObject.AddComponent<RectMask2D>();
             _viewHole = MakeRect("Camera Window", _root, FieldX, FieldY, FieldW, FieldH);
@@ -74,27 +58,15 @@ namespace MS2026.HowToPlay
                 _floaters[i] = new Floater { Text = text };
             }
 
-            _holeCover = HowToPlayArt.MakeImage("Cover", _field, null, new Color32(0x1b, 0x23, 0x66, 0xff), Vector2.zero, new Vector2(FieldW, FieldH));
+            _holeCover = HowToPlayArt.MakeImage("Cover", _field, null, FrameFloor, Vector2.zero, new Vector2(FieldW, FieldH));
             _holeText = Heading("Cover Text", _field, Ui.fieldLoading, 36, Vector2.zero, new Vector2(900f, 60f));
             _burnEdge = HowToPlayArt.MakeImage("Burn Edge", _field, Vignette, new Color(Burn.r, Burn.g, Burn.b, 0f), Vector2.zero, new Vector2(FieldW, FieldH));
             _burnEdge.type = Image.Type.Simple;
-            BuildFieldFrameImage();
+            BuildScreenFrame(); // ふち（2026-12-10。前の枠の絵 fieldFrame は、この全画面のレイアウトでは使わない）
         }
 
         /// <summary>絵の置き場（Resources/PracticeArtLibrary）の「絵」。</summary>
         private static PracticeArtLibrary Art => PracticeArtLibrary.Load();
-
-        /// <summary>フィールドの枠の絵（真ん中が透明。「ためしてみてね」の札も絵の中）を、フィールドの真ん中に絵の大きさのまま重ねる。</summary>
-        private void BuildFieldFrameImage()
-        {
-            var tex = Art != null ? Art.fieldFrame : null;
-            if (tex == null)
-            {
-                return;
-            }
-
-            Raw("Field Frame Image", _root, tex, P(FieldX + (FieldW * 0.5f), FieldY + (FieldH * 0.5f)), new Vector2(tex.width, tex.height));
-        }
 
         private void TickRealField(float dt)
         {

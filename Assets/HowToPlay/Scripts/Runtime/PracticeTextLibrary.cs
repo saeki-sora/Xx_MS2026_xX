@@ -96,6 +96,9 @@ namespace MS2026.HowToPlay
         [Tooltip("説明の吹き出しが出ている間（フィールドが止まっている間）、フィールドの上に出す（2026-12-03）。")]
         public string stopping = "ストップ中";
 
+        [Tooltip("画面の左上の札（後ろに「.」が1つずつ増えていく。2026-12-10）。")]
+        public string trainingTag = "研修中";
+
         [Header("絵で描いたフィールド（練習のシーンを使わないとき）")]
         public string fakeBubbleHint = "泡を割れ！";
         public string burnLabel = "オーバーヒート！";

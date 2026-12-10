@@ -100,6 +100,34 @@ namespace MS2026.HowToPlay
         [Tooltip("今の課題のカードに重ねる光るふち（真ん中が透明な絵）。")]
         public Texture taskCardCurrent;
 
+        [Header("全画面のレイアウト（2026-12-10 ユーザー案 ty.png。フィールドが画面いっぱい、上に欄を重ねる）")]
+        [Tooltip("左上の研修の見出しの絵（研修1〜3の順。星と名前が絵の中）。空の研修は、星と研修の名前をコードで書く。")]
+        public Texture[] lessonTitleImages = new Texture[3];
+
+        [Tooltip("左の課題の絵（握る・握り続ける・離す・オーバーヒート・冷ます・泡・スキル の順。左の白い四角に手の絵を重ねる）。空の課題はコードで書く。")]
+        public Texture[] taskTexts = new Texture[7];
+
+        [Tooltip("今の課題の後ろに敷く帯（ピンクのグラデーション）。")]
+        public Texture taskCurrentBase;
+
+        [Tooltip("上の真ん中「一時停止」の札（説明が出ていて止まっている間だけ出す）。")]
+        public Texture pauseChip;
+
+        [Tooltip("右上のメンバーの欄の下地（4人のアイコンを上に並べる）。")]
+        public Texture memberBase;
+
+        [Tooltip("研修を終えた人のアイコンに重ねる「OK」。")]
+        public Texture memberOk;
+
+        [Tooltip("下の名札（灰色の絵。キャラの色に染めて出す: 灰色 → キャラの色、黒 → 暗いキャラの色、白 → 白）。")]
+        public Texture nameplate;
+
+        [Tooltip("下の吹き出しのコマ（順にパラパラ切り替えて動かす）。")]
+        public Texture[] speechFrames = new Texture[2];
+
+        [Min(1f), Tooltip("吹き出しのコマを1秒に何回切り替えるか。")]
+        public float speechFramesPerSecond = 5f;
+
         [Header("いまの研修（右上の欄）")]
         [Tooltip("開いた手（左半分）と握った手（右半分）が並んだ絵。")]
         public Texture hand;
@@ -213,26 +241,68 @@ namespace MS2026.HowToPlay
 
         /// <summary>
         /// キャラ選択より前に研修をするとき（2026-12-03、ユーザー依頼「タイトル → チュートリアル → キャラ選択」）、
-        /// まだ誰もキャラを選んでいないので、研修の間だけ「一覧のその席の番目のキャラ」を選んだことにする
-        /// （画面の絵・色・セリフと、研修のシーンのスキルがそろう）。前の試合で選んだ結果が残っていても上書きする。
+        /// まだ誰もキャラを選んでいないので、研修の間だけ仮のキャラを選んだことにする（決め方は <see cref="SeatCharacters"/>。
+        /// 画面の絵・色・セリフと、研修のシーンのスキルがそろう）。前の試合で選んだ結果が残っていても上書きする。
+        /// seed = ホストが決めて全員へ配った種（ランダムのとき）、localSeat = このPCの席（固定のとき）。
         /// </summary>
-        public static void UseSeatCharacters()
+        public static void UseSeatCharacters(int seed, int localSeat)
         {
             var lib = Load();
             var roster = lib != null ? lib.roster : null;
-            if (roster == null)
+            if (roster == null || roster.Count <= 0)
             {
                 return;
             }
 
+            CharacterSelectionResult.Store(SeatCharacters(roster, HowToPlaySettings.Load(), seed, localSeat));
+            _seatCharactersStored = true;
+        }
+
+        /// <summary>
+        /// 研修の間の、席ごとのキャラ（2026-12-10 ユーザー依頼「操作キャラはランダムに。赤固定にもできるように」）。
+        /// ランダム: 種から一覧を混ぜて、席の順に配る（同じ種なら、どの PC でも同じ並び）。
+        /// 固定: 自分の席に決めたキャラ、ほかの席は残りのキャラを一覧の順に。
+        /// </summary>
+        public static CharacterDefinition[] SeatCharacters(CharacterRoster roster, HowToPlaySettings settings, int seed, int localSeat)
+        {
             var chosen = new CharacterDefinition[4];
-            for (var p = 0; p < chosen.Length; p++)
+            var count = roster != null ? roster.Count : 0;
+            if (count <= 0)
             {
-                chosen[p] = roster.Get(p);
+                return chosen;
             }
 
-            CharacterSelectionResult.Store(chosen);
-            _seatCharactersStored = true;
+            var order = new List<int>();
+            for (var i = 0; i < count; i++)
+            {
+                order.Add(i);
+            }
+
+            var mode = settings != null ? settings.practiceCharacterMode : PracticeCharacterMode.Random;
+            var fixedIndex = settings != null ? roster.IndexOf(settings.practiceFixedCharacterId) : -1;
+            if (mode == PracticeCharacterMode.Fixed && fixedIndex >= 0)
+            {
+                // 自分の席に決めたキャラが来るよう、一覧の順のまま、決めたキャラだけ自分の席の番目へ動かす。
+                var seat = Mathf.Clamp(localSeat, 0, chosen.Length - 1);
+                order.Remove(fixedIndex);
+                order.Insert(Mathf.Min(seat, order.Count), fixedIndex);
+            }
+            else
+            {
+                var rng = new System.Random(seed);
+                for (var i = order.Count - 1; i > 0; i--)
+                {
+                    var j = rng.Next(i + 1);
+                    (order[i], order[j]) = (order[j], order[i]);
+                }
+            }
+
+            for (var p = 0; p < chosen.Length; p++)
+            {
+                chosen[p] = roster.Get(order[p % order.Count]);
+            }
+
+            return chosen;
         }
 
         /// <summary><see cref="UseSeatCharacters"/> で入れた仮のキャラを消す（キャラ選択で本当に選ぶ前に）。</summary>

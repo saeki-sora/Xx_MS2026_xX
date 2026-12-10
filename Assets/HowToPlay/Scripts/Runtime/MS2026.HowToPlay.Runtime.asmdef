@@ -8,6 +8,8 @@
         "UnityEngine.UI",
         "MS2026.CharacterSelect.Data",
         "MS2026.RedSkill.Runtime",
+        "MS2026.BlueSkill.Runtime",
+        "Unity.Mathematics",
         "MS2026.GripInputBridge.Runtime",
         "Unity.Netcode.Runtime",
         "MS2026.ObjectToon.KillFx"

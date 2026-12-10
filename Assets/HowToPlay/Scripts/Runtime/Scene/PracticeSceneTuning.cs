@@ -19,9 +19,9 @@ namespace MS2026.HowToPlay
         [Min(0f)]
         public float secondsToCoolDown = 2f;
 
-        [Tooltip("オーバーヒートしたら撃てない秒数（0 = 本番のまま）。")]
+        [Tooltip("オーバーヒートしたら撃てない秒数（0 = 本番のまま）。この間に熱が 0 まで冷める。")]
         [Min(0f)]
-        public float overheatSilenceSeconds = 1.5f;
+        public float overheatSilenceSeconds = 1.5f; // 2026-12-10 ユーザー依頼: 説明を閉じてから冷めるまで（説明の間は砲台が止まるので、この時間も止まる）。1秒 → 少し長く 1.5秒
 
         [Tooltip("砲台が回る速さの倍率（1 = 本番のまま）。")]
         [Min(0.05f)]
@@ -53,11 +53,11 @@ namespace MS2026.HowToPlay
 
         [Tooltip("自分の敵が同時に出る数の上限。")]
         [Min(1)]
-        public int localEnemyMax = 7;
+        public int localEnemyMax = 9; // 2026-12-10 ユーザー依頼で少し増やした（前は 7）
 
         [Tooltip("自分の敵が1体出てくる間隔（秒）。")]
         [Min(0.2f)]
-        public float localEnemySpawnSeconds = 1.2f;
+        public float localEnemySpawnSeconds = 1.0f; // 2026-12-10 少し短く（前は 1.2）
 
         [Tooltip("敵が出てくる所の、真ん中の歯からの距離（メートル）。")]
         [Min(2f)]

@@ -34,6 +34,27 @@ MonoBehaviour:
   - {fileID: 2800000, guid: dd850c82a51f422c9f1766755ce488ec, type: 3}
   - {fileID: 2800000, guid: bf49eda620744e07835d58b813cb6435, type: 3}
   taskCardCurrent: {fileID: 2800000, guid: 1c72ca8f7e5b486baac433b43b60de51, type: 3}
+  lessonTitleImages:
+  - {fileID: 2800000, guid: 02404f36f1bf430ab3bb6269901ce868, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  taskTexts:
+  - {fileID: 2800000, guid: 534b278362f74867a6d6b187bdd48b80, type: 3}
+  - {fileID: 2800000, guid: f6070638046b40ddbe6dac0fe6c9a6ff, type: 3}
+  - {fileID: 2800000, guid: 001c3d3b632b44e0944c8db653325e5b, type: 3}
+  - {fileID: 2800000, guid: 3d3b9d455b5349a6be5a8034a11bbba4, type: 3}
+  - {fileID: 2800000, guid: 756ec440db13492195835ce71eae4bb1, type: 3}
+  - {fileID: 2800000, guid: 9edca548713948bba9b1ed20e7512bf2, type: 3}
+  - {fileID: 2800000, guid: 0891149d5e104c8584cbab967c31e6b3, type: 3}
+  taskCurrentBase: {fileID: 2800000, guid: dd1aa972d8784163b9e932d2b1315409, type: 3}
+  pauseChip: {fileID: 2800000, guid: af854cbb295247719124827140f29f3c, type: 3}
+  memberBase: {fileID: 2800000, guid: 58375a96ed41453b90e1d932446dc03c, type: 3}
+  memberOk: {fileID: 2800000, guid: 1c3b6dcfca0d4d93ba4cd91759c56c91, type: 3}
+  nameplate: {fileID: 2800000, guid: a60cfbf119e4433cb559ce7322a8eeef, type: 3}
+  speechFrames:
+  - {fileID: 2800000, guid: bfdc883ac1ee4cbb90f1dd16d6d0d04f, type: 3}
+  - {fileID: 2800000, guid: ed1aa106b2ee43aeb52d749552dcf8aa, type: 3}
+  speechFramesPerSecond: 5
   fieldPlate: {fileID: 0}
   core: {fileID: 0}
   beam: {fileID: 0}
@@ -42,7 +63,7 @@ MonoBehaviour:
   enemySheetDirections: 0
   enemy: {fileID: 2800000, guid: 645e5268fc2141a5ba84a296b97a13ff, type: 3}
   bubble: {fileID: 2800000, guid: aef14d670a218334db5ce6d4067874ca, type: 3}
-  background: {fileID: 2800000, guid: 8d1a7e86d51fc11429685a6fd3203c10, type: 3}
+  background: {fileID: 2800000, guid: 020f843581c04acbb903ed8b29a5fc56, type: 3}
   logo: {fileID: 2800000, guid: 2fa0ac58fee84fb4390d44c128de031f, type: 3}
   halftone: {fileID: 2800000, guid: 5eabbaef799075e42a0cea5fb0930845, type: 3}
   stripes: {fileID: 2800000, guid: 2940c2ef56d65bf4ca9491553388945a, type: 3}

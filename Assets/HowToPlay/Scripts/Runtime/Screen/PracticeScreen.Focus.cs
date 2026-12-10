@@ -19,6 +19,7 @@ namespace MS2026.HowToPlay
 
         private PracticeShape _focus;
         private Text _stopLabel;
+        private RawImage _stopImage;
         private float _focusK;
         private Vector2 _holePos;
         private float _holeR;
@@ -29,6 +30,11 @@ namespace MS2026.HowToPlay
             _focus = Shape("Focus", _root, Vector2.zero, new Vector2(1920f, 1080f));
             _stopLabel = Heading("Stop", _focus.transform, string.IsNullOrEmpty(Ui.stopping) ? "ストップ中" : Ui.stopping, 26, StopChipPos + new Vector2(16f, 0f), new Vector2(200f, 40f), TextAnchor.MiddleCenter, Ink);
             _stopLabel.enabled = false;
+
+            // 「一時停止」の札の絵（2026-12-10 ユーザー案 ty.png。一時停止の2本線と文字も絵の中）。無ければコードで描く。
+            var stopTex = Art != null ? Art.pauseChip : null;
+            _stopImage = Raw("Pause", _focus.transform, stopTex, StopChipPos, stopTex != null ? new Vector2(stopTex.width, stopTex.height) : Vector2.zero);
+            _stopImage.enabled = false;
 
             // 並べ直す: 幕 → 立ち絵・吹き出し・名札 → 研修の帯・ハンコ・はじまるよ（あとに並べた物ほど上に描かれる）。
             _focus.transform.SetAsLastSibling();
@@ -42,7 +48,7 @@ namespace MS2026.HowToPlay
             _finaleBig.transform.SetAsLastSibling();
         }
 
-        private static Vector2 StopChipPos => P(FieldX + (FieldW * 0.5f), FieldY + 44f);
+        private static Vector2 StopChipPos => P(FieldX + (FieldW * 0.5f), FieldY + 53f);
 
         private void TickFocus()
         {
@@ -54,7 +60,14 @@ namespace MS2026.HowToPlay
             var on = _explaining != null && !_board.finished;
             _focusK = Mathf.MoveTowards(_focusK, on ? 1f : 0f, Time.unscaledDeltaTime * 8f);
             _focus.Clear();
-            _stopLabel.enabled = _focusK > 0.5f;
+            _stopLabel.enabled = _focusK > 0.5f && (_stopImage == null || _stopImage.texture == null);
+            if (_stopImage != null)
+            {
+                _stopImage.enabled = _stopImage.texture != null && _focusK > 0.001f;
+                _stopImage.color = new Color(1f, 1f, 1f, _focusK);
+                _stopImage.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.8f, 1f, _focusK);
+            }
+
             if (_focusK <= 0.001f)
             {
                 _holeShown = false;
@@ -94,7 +107,12 @@ namespace MS2026.HowToPlay
                 DrawFocusLink(_holePos, r, k);
             }
 
-            // 「ストップ中」の札（紺の角丸に、一時停止の2本線）。
+            // 「一時停止」の札は絵があればそれ（上で出した）。無ければ「ストップ中」の札（紺の角丸に、一時停止の2本線）。
+            if (_stopImage != null && _stopImage.texture != null)
+            {
+                return;
+            }
+
             var chip = StopChipPos;
             var ink = new Color(Ink.r, Ink.g, Ink.b, k);
             var white = new Color(1f, 1f, 1f, k);

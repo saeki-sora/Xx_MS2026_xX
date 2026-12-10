@@ -38,6 +38,8 @@ namespace MS2026.UI.Game
                 return false;
             }
 
+            // 研修で動かすキャラをランダムに配る種（全員の画面で同じキャラになるよう、段階と一緒に配る）。
+            Roster.SetPracticeSeed(UnityEngine.Random.Range(1, int.MaxValue));
             ChangePhase(LobbyPhase.Practice);
             CancelPractice();
             _practiceWait = StartCoroutine(WaitForPractice(settings));
@@ -123,8 +125,9 @@ namespace MS2026.UI.Game
             _practiceNextSend = 0f;
             _practiceRunning = true;
             SyncPracticePresence();
-            // まだキャラを選んでいないので、研修の間は席ごとの仮のキャラ（一覧のその席の番目）を使う。
-            PracticeArtLibrary.UseSeatCharacters();
+            // まだキャラを選んでいないので、研修の間は席ごとの仮のキャラを使う
+            // （あそびかたの設定「研修で動かすキャラ」: ランダム = ホストが決めた種で全員同じに配る、固定 = 自分は決めたキャラ）。
+            PracticeArtLibrary.UseSeatCharacters(Roster.practiceSeed, LocalSeat);
             // 研修が終わってキャラ選択に切り替わるまで出したまま（後ろのキャラ選択の画面は見せない）。中止されたら消える。
             // 幕の下で始まるので、ふわっとは出さない（幕が開いたとき、間にキャラ選択の画面が透けて見えないように）。
             PracticeView.Play(settings, _practice, LocalSeat,
