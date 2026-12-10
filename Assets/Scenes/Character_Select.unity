@@ -2003,11 +2003,11 @@ RectTransform:
   - {fileID: 1798218666}
   m_Father: {fileID: 752440074}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 930, y: -722}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 34, y: -722}
   m_SizeDelta: {x: 1011, y: 281}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 1, y: 1}
 --- !u!114 &419202036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5951,7 +5951,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MS2026.CharacterSelect.Runtime::MS2026.CharacterSelect.CharacterSelectController
   roster: {fileID: 11400000, guid: b1fcac3c3c1c5e94eaa06f25480491bf, type: 2}
   allowSameCharacter: 0
-  longPressSeconds: 0.6
+  longPressSeconds: 1.6
   longPressCancels: 1
   timeLimitSeconds: 50
   finishedHoldSeconds: 1.5

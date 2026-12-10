@@ -785,11 +785,15 @@ namespace MS2026.CharacterSelect.EditorTools
             return row;
         }
 
-        /// <summary>決定のゲージ（R_pushgage_frame 1011×281 を 930,722 に）。</summary>
+        /// <summary>
+        /// 決定のゲージ（R_pushgage_frame 1011×281）。画面の右上を基準に、上から 722 に置く。
+        /// 絵の右に透明な所が 34 あるので、その分だけ画面の外へ出して、見える右の端を画面の右端にそろえる（2026-12-03、ユーザー依頼）。
+        /// </summary>
         private static PushGauge BuildGauge(RectTransform parent)
         {
             var rect = NewRect("PushGauge", parent);
-            PlaceTL(rect, 930f, 722f, 1011f, 281f);
+            var topRight = new Vector2(1f, 1f);
+            Place(rect, topRight, new Vector2(34f, -722f), new Vector2(1011f, 281f), topRight);
             var gauge = rect.gameObject.AddComponent<PushGauge>();
             var body = NewRect("Body", rect);
             Stretch(body);
