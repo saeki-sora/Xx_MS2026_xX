@@ -100,6 +100,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 320f27dccf45cf840befe13df34817d8
+    m_Address: SE_Fortress_FbBossLand
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 35a55602cc2bf744aadf82fb87297b3c
     m_Address: SE_Fortress_SmashBreak
     m_ReadOnly: 0
@@ -245,6 +250,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ac514eeb121cb7844b66c0b6d0850847
+    m_Address: SE_Fortress_FbBossStep
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: acd680cafd0ee8c44af79e8aeb83f0f1
+    m_Address: SE_Fortress_FbBossWrongColor
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: acfbec0f002f01f43976939578c722cb
     m_Address: SE_Fortress_DestructHit
     m_ReadOnly: 0
@@ -347,6 +362,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e5aed89767425154cb9c9ff0c3b589ac
     m_Address: SE_Match_S28
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e61dcb77ac59dae4990c5a7fcb55abea
+    m_Address: SE_Fortress_FbBossRoar
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c87759db63d1417585ac688d3a187ca5, type: 3}
+  m_Name: BossWrongColor
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossWrongColorSettings
+  enabled: 1
+  crossSeconds: 0.6
+  crossSize: 1.25
+  crossThickness: 0.36
+  outlineWidth: 0.12
+  popOvershoot: 1.3
+  popSeconds: 0.16
+  jitter: 0.07
+  label: P{0} ONLY!
+  text:
+    size: 52
+    color: {r: 1, g: 1, b: 1, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 1.6
+    holdSeconds: 0.55
+    fadeSeconds: 0.25
+    rise: 24
+    tilt: -6
+  labelOffset: {x: 0, y: -70}
+  ringFlashSeconds: 0.6
+  ringFlashBrightness: 0.6
+  ringFlashGrow: 0.4
+  sound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 4538279430862434720
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  soundOnlyForShooter: 1
+  soundCooldown: 0.2

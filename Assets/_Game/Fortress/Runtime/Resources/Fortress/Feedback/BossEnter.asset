@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5acae56baad41ddaa90544c7d50e543, type: 3}
+  m_Name: BossEnter
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossEnterSettings
+  enabled: 1
+  stepShake: 0.22
+  stepShakeSeconds: 0.35
+  stepDust: 3
+  stepSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 12551932200160516732
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  landHitStop: 0.13
+  landFlash: 0.7
+  landFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  landShake: 0.75
+  landShakeRoll: 1.6
+  landShakeSeconds: 0.75
+  landRings: 2
+  ringScale: 4
+  ringSeconds: 0.6
+  ringColor: {r: 0.85, g: 0.6, b: 1, a: 1.8}
+  landDust: 6
+  landZoom:
+    zoomAmount: 0.15
+    focusTowardSource: 0.3
+    attackSeconds: 0.08
+    holdSeconds: 0.15
+    releaseSeconds: 0.5
+  landSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 14200051935096704740
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  roarEdgeColor: {r: 0.62, g: 0.18, b: 0.85, a: 1}
+  roarEdge: 0.8
+  roarPulses: 3
+  roarRings: 2
+  roarShake: 0.2
+  roarLabel: FINAL BOSS!!
+  roarText:
+    size: 140
+    color: {r: 1, g: 0.81, b: 0.35, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 2.2
+    holdSeconds: 1
+    fadeSeconds: 0.3
+    rise: 0
+    tilt: -5
+  roarLabelAt: {x: 0.5, y: 0.76}
+  roarLabelDelay: 0.2
+  roarSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 15938832825037416818
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0

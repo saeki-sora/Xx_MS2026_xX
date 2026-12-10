@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ステージ背景スタジオの使い方</title>
+<meta name="claude:search" content="ゲームの3D背景を置くUnityエディタツール「ステージ背景スタジオ」の、デザイナー向けの使い方ガイド。ツール画面の図で全体をつかみ、覚える3つの決まり、はじめての手順、8つのページの要点を読める。細かい設定・やりたいこと逆引き・困ったときのQ&Aは検索して開ける。取扱説明書のような1枚ページ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday: a friendly booklet for the team's designers, in the game's own look (BUG BRUSH)
+   IDEA   the game's menu screens: navy rounded titles with a white sticker outline, pink→violet→cyan frame lines, pastel sky-to-pink grounds with sparkles, the toothpaste-tube line
+   PICTURE the studio window drawn large on the pastel ground, numbered parts; hovering a part shows its help in the bottom bar like the real tool
+   COLOUR  white / pale lavender grounds, navy ink #23265a, pink #ff2a93 (important), violet #6b3cff (UI names), cyan #16c6f0 (tips); colours taken from the team's title, char-select and roulette art
+   TYPE    M PLUS Rounded 1c 800 (close to the logo's rounded katakana) for titles + BIZ UDPGothic for reading
+   LAYOUT  pastel band with title + toothpaste line, then the window drawing full width with its legend; below, sections with the header-line heading (pink tab + gradient rule); phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121330);--alt:light-dark(#f4f3ff,#181a3c);--card:light-dark(#ffffff,#1e2046);--soft:light-dark(#f7f5ff,#23254f);
+--ink:light-dark(#23265a,#eef0ff);--sub:light-dark(#585c8c,#b6b9e6);--line:light-dark(#dedff3,#33356a);
+--pink:#ff2a93;--pinkInk:light-dark(#cc0f72,#ff7cc0);--violet:#6b3cff;--violetInk:light-dark(#5426e6,#b29bff);--cyan:#16c6f0;--cyanInk:light-dark(#0a7fa6,#6fe2ff);
+--pinkBg:light-dark(#fff0f8,#3a1a3e);--cyanBg:light-dark(#eafaff,#112a44);--violetBg:light-dark(#f0ebff,#2a2363);
+--outline:light-dark(#ffffff,#2b2068);--drop:light-dark(#c2b4ff,#ff2a9366);
+--grad:linear-gradient(90deg,#16c6f0,#3d6bff 34%,#8b3cff 66%,#ff2a93);
+--gradV:linear-gradient(180deg,#ff2a93,#4a2bff 50%,#16c6f0);
+--sky:light-dark(linear-gradient(115deg,#c4ecff 0%,#d8dcff 48%,#f6d5f1 100%),linear-gradient(115deg,#18295a 0%,#271f5f 50%,#43204f 100%));
+--win:#1e1f22;--winHead:#2a2b2f;--winLine:#3a3b40;--winInk:#e8e6e3;--winSub:#9a9893}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"M PLUS Rounded 1c","BIZ UDPGothic",sans-serif;font-weight:800;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,56px);word-break:auto-phrase;color:var(--ink);-webkit-text-stroke:9px var(--outline);paint-order:stroke fill;text-shadow:4px 5px 0 var(--drop);letter-spacing:.01em}
+h2{font-size:clamp(24px,3vw,32px);color:var(--ink);position:relative;padding:4px 0 12px 26px;margin-bottom:12px;background:var(--grad) left bottom/100% 3px no-repeat;-webkit-text-stroke:6px var(--outline);paint-order:stroke fill}
+h2::before{content:"";position:absolute;left:0;top:6px;width:16px;height:calc(100% - 22px);min-height:24px;background:var(--pink);clip-path:polygon(40% 0,100% 0,60% 100%,0 100%)}
+h3{font-size:20px}
+p{margin:.4em 0}
+a{color:var(--violetInk)}
+b{font-weight:700}
+kbd{font:700 13px/1 "BIZ UDPGothic",sans-serif;color:var(--ink);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:2px 6px;background:var(--card);white-space:nowrap}
+.mp{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:var(--violetBg);border-radius:4px;padding:1px 6px;font-size:14px}
+.mp i{font-style:normal;color:var(--pinkInk);padding:0 3px;font-weight:700}
+.ui{font-weight:700;color:var(--violetInk)}
+.band{padding:clamp(30px,4.5vw,64px) max(5vw,16px)}
+.alt{background:var(--alt)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--sub);max-width:62ch;margin-bottom:18px}
+/* hero: pastel sky like the title screen, purple double rule on top, blue double rule at the bottom like the roulette screen */
+.hero{position:relative;background:var(--sky);color:var(--ink);border-top:4px solid #9b4fd0;box-shadow:inset 0 10px 0 -4px #d3a6ea;padding-bottom:clamp(30px,4vw,52px)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(#4a9bf0 0 4px,transparent 4px 7px,#a8d4ff 7px 12px)}
+.spark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative}
+.hero .top{display:flex;flex-wrap:wrap;gap:16px 36px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+.tube{display:block;width:min(560px,100%);height:auto;margin:6px 0 2px}
+.hero p.sub{font-size:17px;max-width:44ch;margin:8px 0 0}
+.hero p.sub b{color:var(--pinkInk)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px;flex:1 1 420px;max-width:640px}
+.facts div{background:light-dark(#ffffffd9,#12133099);border:2px solid light-dark(#fff,#3a3c78);border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.5}
+.facts span{display:block;font-size:13px;color:var(--pinkInk);font-weight:700}
+/* window drawing (the real tool's own dark UI and orange selection) */
+.winwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+.win{container-type:inline-size;background:var(--win);color:var(--winInk);border-radius:10px;border:3px solid #fff;box-shadow:6px 7px 0 light-dark(#b9a8ff,#ff2a9355);overflow:hidden;font-size:1.55cqw;line-height:1.35}
+.wt{display:flex;gap:.6em;align-items:center;padding:.5em 1em;background:#111214;color:var(--winSub)}
+.wt i{width:.9em;height:.9em;border-radius:50%;background:#444}
+.wh{display:flex;flex-wrap:nowrap;gap:.6em;align-items:center;padding:.7em 1em;background:var(--winHead);border-bottom:1px solid var(--winLine);overflow:hidden}
+.wh>*{flex:none}.wh>.sp{flex:1}
+@container (max-width:820px){.wh .hide{display:none}}
+.wb{display:grid;grid-template-columns:19% minmax(0,1fr)}
+.wn{background:#191a1d;padding:.6em .4em;display:flex;flex-direction:column;gap:.25em;border-right:1px solid var(--winLine)}
+.wn button{all:unset;cursor:pointer;padding:.45em .6em;border-radius:.4em;color:var(--winInk);white-space:nowrap}
+.wn button:hover,.wn button:focus-visible{background:#33343a;outline:none}
+.wn button.on{background:#ff7a3d33;color:#ffb48c}
+.wc{padding:.8em 1em;display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:.9em}
+.wc h4{grid-column:1/-1;margin:0;font:800 1.5em/1.2 "M PLUS Rounded 1c",sans-serif}
+.gv{position:relative;background:#0e2a2c;border-radius:.4em;aspect-ratio:16/10;overflow:hidden}
+.gv svg{position:absolute;inset:0;width:100%;height:100%}
+.chip{border:1px solid var(--winLine);border-radius:99px;padding:.2em .7em;white-space:nowrap;color:var(--winInk)}
+.chip.ok{border-color:#3fbf7f;color:#7fe0ad}
+.chip.acc{background:#ff7a3d;border-color:#ff7a3d;color:#1f1110;font-weight:700}
+.wbtn{background:#3a3b40;border-radius:.35em;padding:.25em .7em;white-space:nowrap}
+.wbtn.pri{background:#ff7a3d;color:#1f1110;font-weight:700}
+.sp{flex:1}
+.wp{display:flex;flex-direction:column;gap:.45em}
+.wp .row{display:flex;justify-content:space-between;gap:.5em;border-bottom:1px solid var(--winLine);padding-bottom:.3em}
+.wp .row em{font-style:normal;color:#ffb48c}
+.wp .lbl{color:var(--winSub)}
+.ws{padding:.5em 1em;background:#111214;color:#ffcfb3;border-top:1px solid var(--winLine);min-height:2.4em}
+.tipped{position:relative;cursor:help}
+.tipped:hover{outline:2px solid #ff7cc0;outline-offset:2px;border-radius:.3em}
+.badge{display:inline-block;flex:none;width:1.9em;height:1.9em;border-radius:50%;background:var(--pink);color:#fff;font:800 1.05em/1.9em "M PLUS Rounded 1c",sans-serif;text-align:center;box-shadow:0 0 0 .2em #fff;pointer-events:none;vertical-align:middle}
+.badge.abs{position:absolute;z-index:2;right:.6em;top:.6em}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.legend li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;font-size:15px;line-height:1.5}
+.legend b.n{width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;box-shadow:0 0 0 3px #fff;display:grid;place-items:center;font-family:"M PLUS Rounded 1c",sans-serif;margin-top:1px}
+.legend small{display:block;color:var(--sub);font-size:13px}
+/* toc: white bar with the gradient line, like the char-select header */
+.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:3px solid transparent;border-image:var(--grad) 1}
+.toc .in{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto}
+.toc a{flex:none;text-decoration:none;color:var(--ink);padding:9px 12px;border-radius:6px;font-size:15px;font-weight:700}
+.toc a:hover{background:var(--violetBg);color:var(--violetInk)}
+.toc button{flex:none;margin-left:auto}
+@media(max-width:899px){.toc{position:static}}
+button.pill{font:700 14px/1 "BIZ UDPGothic",sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:6px;padding:12px 16px;cursor:pointer;min-height:44px}
+button.pill:hover{border-color:var(--violet)}
+button.pill[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+/* frame = the designers' thin pink-violet-cyan line */
+.frame{border:2px solid transparent;border-image:var(--gradV) 1;background:var(--card)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:6px}
+.rule{padding:18px 18px 16px;position:relative}
+.rule .big{position:absolute;top:-16px;left:14px;width:38px;height:38px;border-radius:50%;background:var(--pink);color:#fff;box-shadow:0 0 0 4px var(--bg);font:800 20px/38px "M PLUS Rounded 1c",sans-serif;text-align:center}
+.rule h3{margin:12px 0 8px}
+.save{display:grid;gap:6px;margin-top:10px}
+.save div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;font-size:14px;line-height:1.5;background:var(--soft);border-radius:4px;padding:8px 10px}
+.save div:first-child{background:var(--pinkBg)}
+.roles{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;margin-top:6px}
+.roles th,.roles td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.roles th{font-weight:700;white-space:nowrap;color:var(--sub)}
+.roles td{white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps li{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:16px 16px 14px;position:relative}
+.steps .n{font:800 15px/1 "M PLUS Rounded 1c",sans-serif;color:#fff;background:var(--violet);border-radius:99px;padding:6px 11px;display:inline-block;margin-bottom:8px;box-shadow:0 0 0 3px var(--violetBg)}
+.steps li:last-child .n{background:var(--pink);box-shadow:0 0 0 3px var(--pinkBg)}
+.steps h3{font-size:18px;margin-bottom:6px}
+.steps p{font-size:15px;line-height:1.65}
+.done{margin-top:16px;background:var(--cyanBg);border-left:5px solid var(--cyan);border-radius:4px;padding:12px 16px}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:6px}
+.tabs button{font:700 15px/1.2 "BIZ UDPGothic",sans-serif;padding:10px 4px;min-height:58px;border-radius:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabs button:hover{border-color:var(--violet)}
+.tabs button i{font-style:normal;font-size:18px;color:var(--violetInk)}
+.tabs button[aria-selected=true]{background:var(--grad);border-color:transparent;color:#fff}
+.tabs button[aria-selected=true] i{color:#fff}
+.pg{display:none;margin-top:12px;padding:clamp(16px,2.5vw,28px)}
+.pg.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px}
+.pg .what{font-size:18px;grid-column:1/-1;margin-bottom:8px}
+.pg .what b:first-child{color:var(--pinkInk)}
+.key{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.key li{padding-left:28px;position:relative;line-height:1.6}
+.key li::before{content:"✦";position:absolute;left:2px;top:-.05em;font-size:18px;color:var(--violet)}
+.pg details{grid-column:1/-1}
+.note{background:var(--pinkBg);border-left:4px solid var(--pink);border-radius:4px;padding:10px 14px;font-size:15px;line-height:1.6;margin-top:6px}
+.note b{color:var(--pinkInk)}
+.tip{background:var(--cyanBg);border-left:4px solid var(--cyan);border-radius:4px;padding:10px 14px;font-size:15px;line-height:1.6}
+details{border-top:1px solid var(--line)}
+details>summary{cursor:pointer;list-style:none;padding:14px 4px 14px 36px;position:relative;font-weight:700;min-height:44px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";position:absolute;left:4px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font-weight:800;line-height:1}
+details[open]>summary::before{content:"−";background:var(--pink)}
+details>summary:hover{color:var(--violetInk)}
+details .body{padding:0 4px 16px 36px;font-size:15px;line-height:1.7}
+details .body ul{margin:.3em 0;padding-left:1.2em}
+details .body li{margin:.2em 0}
+details .body li::marker{color:var(--violet)}
+.more>summary{color:var(--violetInk)}
+.vals{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45;margin:6px 0}
+.vals th,.vals td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.vals th{white-space:nowrap;color:var(--sub)}
+.vals td.num{white-space:nowrap;text-align:right;font-weight:700}
+.scroll{overflow-x:auto}
+.find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
+.find input{flex:1 1 260px;font:16px "BIZ UDPGothic",sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-height:48px}
+.find input:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 4px var(--violetBg)}
+.qa{columns:2 420px;column-gap:32px}
+.qa details{break-inside:avoid}
+.qa .tag{font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.qa .t-do{background:var(--cyanBg);color:var(--cyanInk)}
+.qa .t-help{background:var(--pinkBg);color:var(--pinkInk)}
+.none{display:none;color:var(--sub);padding:16px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.ops{border-collapse:collapse;width:100%;font-size:15px}
+.ops td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.ops td:first-child{white-space:nowrap;width:1%}
+dl.gl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px;margin:0;font-size:15px;line-height:1.6}
+dl.gl dt{font-weight:700;color:var(--violetInk)}
+dl.gl dd{margin:0;color:var(--sub)}
+footer{border-top:3px solid transparent;border-image:var(--grad) 1;color:var(--sub);font-size:14px}
+@media(max-width:980px){.winwrap{grid-template-columns:minmax(0,1fr)}.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.spark{display:none}.rules,.pg.on,.two{grid-template-columns:minmax(0,1fr)}.rules{gap:30px}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.win{font-size:2.2cqw}.wc{grid-template-columns:minmax(0,1fr)}.wp{display:none}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:6px}.save div{grid-template-columns:minmax(0,1fr)}h1{-webkit-text-stroke:7px var(--outline)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <svg class="spark" aria-hidden="true" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><defs><path id="st" d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z" fill="#fff"/></defs><g opacity=".9"><use href="#st" transform="translate(1110 60) scale(1.6)"/><use href="#st" transform="translate(1160 150) scale(.8)"/><use href="#st" transform="translate(1060 210) scale(1.1)"/><use href="#st" transform="translate(30 640) scale(1.2)"/><use href="#st" transform="translate(70 590) scale(.7)"/><use href="#st" transform="translate(1150 640) scale(1.3)"/><use href="#st" transform="translate(860 40) scale(.9)"/></g></svg>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>ステージ背景スタジオの使い方</h1>
+        <svg class="tube" viewBox="0 0 560 40" aria-hidden="true"><rect x="2" y="17" width="466" height="9" rx="4.5" fill="none" stroke="#ff2a93" stroke-width="2.5"/><path d="M400 9h56a6 6 0 0 1 6 6" fill="none" stroke="#ff2a93" stroke-width="2.5" stroke-linecap="round"/><path d="M468 21.5l10-7h12v18h-12z" fill="#ff2a93"/><rect x="490" y="10" width="64" height="26" rx="5" fill="#ff2a93"/><rect x="510" y="15" width="20" height="16" rx="2" fill="#fff"/><rect x="536" y="15" width="12" height="16" rx="2" fill="#ffc6e4"/></svg>
+        <p class="sub">Maya で作った3Dの背景をゲームに置いて、<b>敵の流れ方</b>と<b>見え方</b>を整えるツールです。デザイナー向けに要点だけまとめました。細かい所は「＋」を押すと開きます。</p>
+      </div>
+      <div class="facts">
+        <div><span>開き方</span>Tools › ステージ背景 › ステージ背景スタジオを開く</div>
+        <div><span>その前に</span>Tools › ステージ › 選んだステージを Game と一緒に開く（編集用）</div>
+        <div><span>元に戻す</span>ほとんどの操作は <kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せます</div>
+        <div><span>この資料</span>2026-12-09 のソースで確かめた内容</div>
+      </div>
+    </div>
+
+    <div class="winwrap">
+      <div class="win" id="win" role="img" aria-label="ステージ背景スタジオの画面の図">
+        <div class="wt"><i></i><i></i><i></i>ステージ背景スタジオ</div>
+        <div class="wh">
+          <span class="badge">1</span>
+          <span class="chip tipped" data-tip="編集するステージ。選ぶと「シーンに出す」でシーンの背景が入れ替わります。">ステージ1 ▾</span>
+          <span class="wbtn tipped hide" data-tip="新しい空のステージ（背景のセット）を作り、シーンに出します。">＋ 新しいステージ</span>
+          <span class="chip ok tipped" data-tip="今のシーンの背景の状態です。「未保存の変更あり」なら「ステージに保存」を押します。">シーンに出ています</span>
+          <span class="sp"></span>
+          <span class="chip acc tipped hide" data-tip="シーンビューに、敵が通れない範囲（オレンジ）・遅くなる地帯（水色）を表示します。">輪郭</span>
+          <span class="chip tipped hide" data-tip="シーンビューに、背景どうしのすき間の幅を表示します（赤＝敵が通れない、黄＝敵より狭い、緑＝通れる）。">すき間</span>
+          <span class="wbtn tipped" data-tip="選んでいるステージの背景をシーンに置きます。">シーンに出す</span>
+          <span class="wbtn pri tipped" data-tip="シーンで直した背景を、ステージ（Prefab）へ書き戻します。シーンを保存するだけでは入りません。">ステージに保存</span>
+        </div>
+        <div class="wb">
+          <div class="wn" id="wn">
+            <span class="badge" style="margin:.1em .3em .3em">2</span>
+            <button data-go="start" class="tipped" data-tip="このツールの使い方。初めての人はここから。">★ はじめに</button>
+            <button data-go="import" class="tipped" data-tip="Mayaのモデル（FBX）を、背景オブジェクトとして取り込みます。">⇩ 取り込み</button>
+            <button data-go="layout" class="tipped on" data-tip="ゲームの画面を見ながら、背景をつかんで動かし、向き・大きさ・高さを合わせます。">✥ 配置</button>
+            <button data-go="props" class="tipped" data-tip="背景オブジェクトの役割・通れない範囲・見た目の反応・モデルを調整します。">▤ オブジェクト</button>
+            <button data-go="core" class="tipped" data-tip="全ステージ共通のコアの見た目（3Dモデル・汚れ・ふちの光・ひび）。Game シーンのコアを変えます。">◎ コア</button>
+            <button data-go="view" class="tipped" data-tip="カメラの見え方の切り替えと、手前の物の透け方・隠れた敵の影・熱・揺れの共通設定。">◐ 見え方</button>
+            <button data-go="light" class="tipped" data-tip="ステージごとの光（太陽の向き・色、まわりの明るさ、霧、空気遠近法の霞）。">☀ 光</button>
+            <button data-go="check" class="tipped" data-tip="道が塞がっていないか、砲台にかぶっていないか…などを自動で点検します。">✓ 点検</button>
+          </div>
+          <div class="wc">
+            <h4>配置</h4>
+            <div class="gv tipped" data-tip="ゲームの画面の中で、背景をクリックして選び、そのままドラッグで動かします。ホイールで回す、Shift+ホイールで大きさ、Alt+ホイールで高さ。">
+              <span class="badge abs">3</span>
+              <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <radialGradient id="fl" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#3f8c8f"/><stop offset="1" stop-color="#14403f"/></radialGradient>
+                  <linearGradient id="tb" x1="0" x2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#b9c6d6"/></linearGradient>
+                </defs>
+                <rect width="320" height="200" fill="#0e2a2c"/>
+                <ellipse cx="160" cy="104" rx="140" ry="86" fill="url(#fl)"/>
+                <g fill="#ffffff14"><circle cx="70" cy="60" r="10"/><circle cx="250" cy="150" r="14"/><circle cx="262" cy="56" r="7"/><circle cx="48" cy="140" r="6"/></g>
+                <!-- core tooth -->
+                <ellipse cx="160" cy="114" rx="20" ry="7" fill="#0005"/>
+                <path d="M146 92c4-6 10-6 14-2c4-4 10-4 14 2c3 6 1 14-2 20c-2 5-3 12-6 12c-3 0-3-8-6-8s-3 8-6 8c-3 0-4-7-6-12c-3-6-5-14-2-20z" fill="#fffaf2" stroke="#d9cbb8" stroke-width="1.2"/>
+                <!-- turrets -->
+                <g stroke="#0006" stroke-width="1.5"><circle cx="60" cy="104" r="8" fill="#ff5a4a"/><circle cx="260" cy="104" r="8" fill="#4aa8ff"/><circle cx="160" cy="34" r="8" fill="#ffd23f"/><circle cx="160" cy="174" r="8" fill="#3fe08a"/></g>
+                <!-- cup -->
+                <ellipse cx="96" cy="66" rx="17" ry="7" fill="#0004"/>
+                <path d="M82 40h28l-3 26h-22z" fill="#9fd8ff" stroke="#5aa0c8"/>
+                <ellipse cx="96" cy="40" rx="14" ry="4" fill="#d8f0ff"/>
+                <!-- toothpaste tube (selected) -->
+                <g transform="rotate(-18 222 150)">
+                  <ellipse cx="222" cy="160" rx="34" ry="7" fill="#0004"/>
+                  <rect x="192" y="140" width="52" height="16" rx="6" fill="url(#tb)" stroke="#8fa3ba"/>
+                  <rect x="244" y="144" width="10" height="8" rx="2" fill="#ff7a3d"/>
+                  <rect x="206" y="142" width="18" height="12" rx="2" fill="#4cc9cf"/>
+                  <rect x="186" y="134" width="74" height="28" rx="8" fill="none" stroke="#ff7a3d" stroke-width="2.2"/>
+                  <line x1="222" y1="134" x2="222" y2="116" stroke="#ff6bc7" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <circle cx="222" cy="114" r="4.5" fill="#ff6bc7"/>
+                </g>
+                <text x="196" y="112" fill="#fff" font-size="9" font-family="sans-serif" paint-order="stroke" stroke="#0e2a2c" stroke-width="3">歯みがき粉・0.00m 浮き</text>
+                <!-- soap = slow zone -->
+                <ellipse cx="96" cy="152" rx="26" ry="14" fill="#bff3ff55" stroke="#4cc9cf" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <rect x="6" y="6" width="34" height="14" rx="4" fill="#0008"/><text x="12" y="16" fill="#fff" font-size="9" font-family="sans-serif">P1</text>
+              </svg>
+            </div>
+            <div class="wp">
+              <div class="row tipped" data-tip="選んだ背景の名前と役割。"><b><span class="badge" style="margin-right:.4em">4</span>歯みがき粉</b><em>壁</em></div>
+              <div class="row tipped" data-tip="名前を左右にドラッグすると、値を細かく変えられます。"><span class="lbl">横 X</span><span>4.20</span></div>
+              <div class="row tipped" data-tip="名前を左右にドラッグすると、値を細かく変えられます。"><span class="lbl">縦 Y</span><span>-2.75</span></div>
+              <div class="row tipped" data-tip="床の上での向き。↺90° ↺15° 0° ↻15° ↻90° のボタンもあります。"><span class="lbl">向き</span><span>-18°</span></div>
+              <div class="row tipped" data-tip="ピンクの丸を引くか、Ctrl+矢印でも傾けられます。"><span class="lbl">傾き X / Y</span><span>0° / 0°</span></div>
+              <div class="row tipped" data-tip="見た目の大きさ。−10% −1% +1% +10% のボタンもあります。"><span class="lbl">幅</span><span>2.60</span></div>
+              <div class="row tipped" data-tip="床からの高さ。高く浮かせると、敵が下をくぐれます。"><span class="lbl">床から</span><span>0.00</span></div>
+              <div class="row tipped" data-tip="砲台・コア・湧き位置との距離。近すぎると赤くなります。"><span class="lbl">P1の砲台</span><span>1.8m</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ws" id="ws"><span class="badge" style="margin-right:.6em">5</span><span id="wsText">マウスを項目に乗せると、ここに説明が出ます。</span></div>
+      </div>
+
+      <ol class="legend" aria-label="図の番号の説明">
+        <li><b class="n">1</b><div><b>上の帯</b>：どのステージを触るか・保存<small>右の「ステージに保存」が一番大事なボタン</small></div></li>
+        <li><b class="n">2</b><div><b>左の8ページ</b>：上から順に進めれば1ステージできる<small>図のボタンを押すと下の説明へ飛びます</small></div></li>
+        <li><b class="n">3</b><div><b>ゲームの画面</b>：本番と同じカメラで、背景を直接つかんで動かす</div></li>
+        <li><b class="n">4</b><div><b>右の欄</b>：位置・向き・大きさを数字で細かく</div></li>
+        <li><b class="n">5</b><div><b>下の帯</b>：マウスを乗せた物の説明が出る<small>この図でも試せます</small></div></li>
+      </ol>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目次">
+  <div class="in">
+    <a href="#rules">覚えるのは3つ</a>
+    <a href="#first">はじめての手順</a>
+    <a href="#pages">ページ別</a>
+    <a href="#find">やりたい・困った</a>
+    <a href="#ops">操作の早見表</a>
+    <a href="#words">ことば</a>
+    <button class="pill" id="openAll" aria-pressed="false">くわしくを全部ひらく</button>
+  </div>
+</nav>
+
+<main>
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>覚えるのは3つだけ</h2>
+    <p class="lead">ほかは、困ったときに下で探せば大丈夫です。</p>
+    <div class="rules">
+      <div class="rule frame">
+        <div class="big">1</div>
+        <h3>開くときは Game と一緒に</h3>
+        <p>背景はステージのシーン、コアと砲台は Game のシーンにあります。片方だけだとスタジオが「置き場所がありません」と言います。</p>
+        <p style="font-size:15px">Project で <b>Assets/Scenes/Stages</b> のステージのシーンを選び、<span class="mp">Tools<i>›</i>ステージ<i>›</i>選んだステージを Game と一緒に開く（編集用）</span></p>
+      </div>
+      <div class="rule frame">
+        <div class="big">2</div>
+        <h3>役割で敵の動きが決まる</h3>
+        <p>背景1つ1つに「役割」を付けます。取り込むとき名前から自動で付くので、違うものだけ直します。</p>
+        <div class="scroll"><table class="roles">
+          <tr><th>役割</th><th>敵</th><th>レーザー</th></tr>
+          <tr><td><span class="dot" style="background:#ff8a3d"></span>壁</td><td>通れない</td><td>止まる</td></tr>
+          <tr><td><span class="dot" style="background:#a070ff"></span>壊せる壁</td><td>通れない</td><td>当てると壊れる</td></tr>
+          <tr><td><span class="dot" style="background:#3fc8d8"></span>遅くなる地帯</td><td>遅くなる</td><td>通る</td></tr>
+          <tr><td><span class="dot" style="background:#888"></span>床・飾り</td><td>素通り</td><td>通る</td></tr>
+        </table></div>
+      </div>
+      <div class="rule frame">
+        <div class="big">3</div>
+        <h3>最後は「点検」→「保存」</h3>
+        <p>「点検」ページで赤が出ていなければ遊べます。そのあと保存。保存は直した物によって違います。</p>
+        <div class="save">
+          <div><b>背景を直した</b><span>上の帯の <span class="ui">ステージに保存</span>、続けて <kbd>Ctrl</kbd>+<kbd>S</kbd></span></div>
+          <div><b>コアを直した</b><span>コアのページの <span class="ui">Game シーンを保存</span></span></div>
+          <div><b>光・見え方</b><span><kbd>Ctrl</kbd>+<kbd>S</kbd>（設定ファイルに入るので、Play 中に変えても残ります）</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="first">
+  <div class="wrap">
+    <h2>はじめての手順：背景を1つ足してみる</h2>
+    <p class="lead">Maya の FBX を1つ入れて、置いて、保存するまで。上から順に。</p>
+    <ol class="steps">
+      <li><span class="n">1</span><h3>ステージを開く</h3><p>覚える3つの1のとおり、ステージのシーンを Game と一緒に開きます。次に <span class="mp">Tools<i>›</i>ステージ背景<i>›</i>ステージ背景スタジオを開く</span>。</p></li>
+      <li><span class="n">2</span><h3>上の帯を確かめる</h3><p>ステージ名の横が <span class="ui">シーンに出ています</span> ならOK。違うときは <span class="ui">シーンに出す</span> を押します。</p></li>
+      <li><span class="n">3</span><h3>取り込む</h3><p><b>取り込み</b>ページの枠に FBX をドラッグ。<span class="ui">Mayaの向きを床に合わせる</span> は ON のまま。大きさは下に出る数字を見て、画面の見える範囲（横およそ50×縦28）に収まるか確かめ、<span class="ui">取り込む（N個）</span>。</p></li>
+      <li><span class="n">4</span><h3>置く</h3><p><b>配置</b>ページのゲーム画面で、背景をクリックしてドラッグ。ホイールで回す、<kbd>Shift</kbd>+ホイールで大きさ、<kbd>Alt</kbd>+ホイールで高さ。</p></li>
+      <li><span class="n">5</span><h3>4人の目線で見る</h3><p>上の <span class="ui">視点</span> を P1〜P4 に切り替えるか <span class="ui">4人並べる</span>。4人は違う向きから見るので、どの席でも砲台やコアを隠していないか確かめます。</p></li>
+      <li><span class="n">6</span><h3>点検して保存</h3><p><b>点検</b>ページで赤がないか見て、上の帯の <span class="ui">ステージに保存</span>、<kbd>Ctrl</kbd>+<kbd>S</kbd>。</p></li>
+    </ol>
+    <p class="done"><b>できあがり。</b>Play すると、敵の群れが新しい背景をさらさらと避けて流れます。手前で砲台を隠すと、そこだけ丸く透けます。</p>
+  </div>
+</section>
+
+<section class="band" id="pages">
+  <div class="wrap">
+    <h2>ページ別の要点</h2>
+    <p class="lead">左の8ページを1つずつ。最初は要点3つだけ。「くわしく」に細かい設定があります。</p>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-p="start"><i>★</i>はじめに</button>
+      <button role="tab" data-p="import"><i>⇩</i>取り込み</button>
+      <button role="tab" data-p="layout"><i>✥</i>配置</button>
+      <button role="tab" data-p="props"><i>▤</i>オブジェクト</button>
+      <button role="tab" data-p="core"><i>◎</i>コア</button>
+      <button role="tab" data-p="view"><i>◐</i>見え方</button>
+      <button role="tab" data-p="light"><i>☀</i>光</button>
+      <button role="tab" data-p="check"><i>✓</i>点検</button>
+    </div>
+
+    <div class="pg frame" data-p="start" role="tabpanel">
+      <p class="what"><b>はじめに</b>：作業の5つの手順と、今のステージの名前・メモ。</p>
+      <ul class="key">
+        <li>5つの手順（作る→取り込む→役割→見え方→点検して保存）が、終わると自動でチェックされます。</li>
+        <li><span class="ui">ステージの名前</span>・<span class="ui">メモ</span>・<span class="ui">一覧に出す絵</span> を入れられます。</li>
+      </ul>
+      <ul class="key">
+        <li>Maya で物の名前を決めておくと、取り込むとき役割や位置が自動で付きます（くわしくに一覧）。</li>
+      </ul>
+      <details class="more"><summary>くわしく：Maya で付けておくと楽な名前</summary><div class="body">
+        <div class="scroll"><table class="vals">
+          <tr><th>名前</th><th>どうなる</th></tr>
+          <tr><td>MARK_Core</td><td>コアの位置の目印（空のロケーターでOK）</td></tr>
+          <tr><td>MARK_Turret1〜4（MARK_P1〜P4 も可）</td><td>各プレイヤーの砲台の位置の目印</td></tr>
+          <tr><td>MARK_Spawn…</td><td>敵の湧き位置の目印</td></tr>
+          <tr><td>floor / plate / dish / base / 床 / 地面 / 皿 / 台</td><td>自動で「床」</td></tr>
+          <tr><td>water / puddle / foam / bubble / soap / 水 / 泡</td><td>自動で「遅くなる地帯」</td></tr>
+          <tr><td>break / glass / crack / 壊 / 割</td><td>自動で「壊せる壁」</td></tr>
+          <tr><td>deco / bg / far / sky / 飾り / 背景</td><td>自動で「飾り」</td></tr>
+          <tr><td>それ以外</td><td>「壁」。どれも取り込むときの表で直せます</td></tr>
+        </table></div>
+      </div></details>
+    </div>
+
+    <div class="pg frame" data-p="import" role="tabpanel">
+      <p class="what"><b>取り込み</b>：Maya の FBX を、背景オブジェクトとしてステージに入れる。</p>
+      <ul class="key">
+        <li>FBX を枠に落とすと、中の物（コップ・せっけん…）が一覧になります。<span class="ui">中の物を別々にする</span> が ON なら1つずつ別の背景に。</li>
+        <li>大きさは下に「取り込んだ後の全体の大きさ」が出ます。小さすぎると出たら、Maya の cm のままかもしれません。</li>
+      </ul>
+      <ul class="key">
+        <li>一覧の表で、取り込む物のチェックと役割を直してから <span class="ui">取り込む（N個）</span>。敵が通れない範囲も自動で作られます。</li>
+      </ul>
+      <details class="more"><summary>くわしく：向き・大きさ・そのほかの設定</summary><div class="body">
+        <ul>
+          <li><span class="ui">Mayaの向きを床に合わせる</span>：Maya は上下の向きが違うので、ふつうは ON。</li>
+          <li><span class="ui">床の上での向き</span>：そのまま / 左に90° / 180° / 右に90°。</li>
+          <li><span class="ui">大きさの倍率</span>：直接入れるか、<span class="ui">基準にする物</span>（例: 丸い床）を選び <span class="ui">その幅をこの大きさに</span>（初期値 30）を入れて <span class="ui">大きさを合わせる</span>。画面に見える範囲は横およそ50。</li>
+          <li><span class="ui">全体の真ん中をゲームの中心に</span>：モデル全体の真ん中を、ゲームの中心に置きます。</li>
+          <li><span class="ui">専用シェーダーに切り替える</span>：ON のまま。手前で透ける・レーザーで焦げる・隠れた敵の影は、この専用シェーダーでないと出ません。色やテクスチャは引き継ぎ、元のマテリアルは変わりません。</li>
+          <li>骨で動くモデル（クラゲなど）は、<span class="ui">中の物を別々にする</span> が ON でも分けずに1つで入ります（分けるとアニメで動かなくなるため）。</li>
+        </ul>
+        <p class="note"><b>注意：</b>取り込んだだけでは、まだステージに保存されていません。終わったら上の帯の「ステージに保存」。</p>
+      </div></details>
+    </div>
+
+    <div class="pg frame" data-p="layout" role="tabpanel">
+      <p class="what"><b>配置</b>：本番と同じカメラのゲーム画面で、背景をつかんで置く。</p>
+      <ul class="key">
+        <li>クリックで選んでドラッグ。ホイールで回す、<kbd>Shift</kbd>+ホイールで大きさ、<kbd>Alt</kbd>+ホイールで高さ。</li>
+        <li>上の <span class="ui">視点</span>：全体 / P1〜P4 / <span class="ui">4人並べる</span>。4人の画面で隠れていないか見ます。</li>
+      </ul>
+      <ul class="key">
+        <li>右の欄で数字を直接入れるか、項目名を左右にドラッグして細かく合わせます。<span class="ui">床から</span> を上げると敵が下をくぐれます。</li>
+      </ul>
+      <details class="more"><summary>くわしく：右の欄のボタン・吸着・並べ方</summary><div class="body">
+        <ul>
+          <li><b>位置・向き</b>：<span class="ui">横 X</span> <span class="ui">縦 Y</span> <span class="ui">向き</span>（↺90° ↺15° 0° ↻15° ↻90°）。</li>
+          <li><b>傾き</b>：<span class="ui">傾き X</span> <span class="ui">傾き Y</span>、ボタン X−5° X+5° Y−5° Y+5° <span class="ui">まっすぐ</span>。ゲーム画面のピンクの丸を引くか、<kbd>Ctrl</kbd>+矢印でも傾きます。</li>
+          <li><b>大きさ</b>：<span class="ui">幅</span> <span class="ui">奥行</span> <span class="ui">高さ</span>（−10% −1% +1% +10%）。縦横の比率は変わりません。</li>
+          <li><b>高さ</b>：<span class="ui">床から</span>、▼5cm / <span class="ui">床に下ろす</span> / ▲5cm。</li>
+          <li><b>4人ぶん同じ形に置く</b>：<span class="ui">向かい側にも置く</span>（2つ）/ <span class="ui">4方向に置く</span>（4つ）。コアを中心に回したコピーを作るので、4人に公平な配置になります。</li>
+          <li><b>並べる（2つ以上選んだとき）</b>：左・横の真ん中・右・下・縦の真ん中・上をそろえる、3つ以上なら横・縦に等間隔。</li>
+          <li><b>複製・消す</b>：<span class="ui">複製</span>（<kbd>Ctrl</kbd>+<kbd>D</kbd>）、<span class="ui">消す</span>（<kbd>Delete</kbd>）。</li>
+          <li><b>距離</b>：砲台・コア・湧き位置との距離が出ます。1m より近いと赤。</li>
+          <li><b>上のツールバー</b>：<span class="ui">重ねる</span>（輪郭 / 距離 / 傾ける丸）、<span class="ui">吸着</span>（オン、マス目 0.1〜1m、角度 5〜90°、端）。ドラッグ中に <kbd>Ctrl</kbd> で吸着が逆になります。</li>
+          <li><b>見た目のずれ</b>：斜めのカメラでは、高い物は床とずれた所に見えます。右の欄と、シーンビューの <span class="ui">見た目のずれをシーンビューに出す</span> で確かめられます。</li>
+          <li><b>シーンビュー</b>：<span class="ui">シーンビューをこの目線にする</span> で、シーンビューもゲームのカメラと同じ見え方に。シーンビューでも背景をつかんで動かせます（輪で回す・四角で大きさ・↕で高さ）。</li>
+        </ul>
+      </div></details>
+    </div>
+
+    <div class="pg frame" data-p="props" role="tabpanel">
+      <p class="what"><b>オブジェクト</b>：背景1つ1つの役割・通れない範囲・見た目の反応・モデル。</p>
+      <ul class="key">
+        <li><b>役割</b>：飾り / 床 / 壁 / 壊せる壁 / 遅くなる地帯。これで敵とレーザーの動きが決まります。</li>
+        <li><b>通れない範囲</b>：モデルの形から自動で作る輪郭。シーンビューではオレンジ（遅くなる地帯は水色）の線。</li>
+      </ul>
+      <ul class="key">
+        <li><b>見た目の反応</b>：手前で隠したとき透けるか、レーザーで焦げるか、敵に押されて揺れるか。Play 中に試すボタンがあります。</li>
+      </ul>
+      <details class="more"><summary>くわしく：役割ごとの設定</summary><div class="body">
+        <ul>
+          <li><b>壁</b>：<span class="ui">レーザーは素通り</span> を ON にすると、敵は止めるけどレーザーは通す壁になります。</li>
+          <li><b>遅くなる地帯</b>：<span class="ui">敵の速さの倍率</span>（初期値 0.5）、<span class="ui">敵が避けたがる強さ</span>。</li>
+          <li><b>壊せる壁</b>：<span class="ui">耐久値</span>、<span class="ui">壊れても再生する</span>、効果音・エフェクト、耐久ゲージなど。Play 中に <span class="ui">壊してみる</span> / <span class="ui">直す</span> で試せます。まとめて壊れる・スマッシュボールなどは要塞デザイナーの「破壊可能物」タブ。</li>
+          <li>2つ以上選ぶと <span class="ui">まとめて変える</span> が出て、役割・通れない範囲の作り直し・専用シェーダー・霞を一度に変えられます。</li>
+        </ul>
+      </div></details>
+      <details class="more"><summary>くわしく：通れない範囲の数値</summary><div class="body">
+        <p>値を変えるとすぐ作り直されます（<span class="ui">変えたらすぐ作り直す</span>）。重いときは OFF にして <span class="ui">作り直す</span>。</p>
+        <div class="scroll"><table class="vals">
+          <tr><th>項目</th><th>何が変わる</th><th>初期値</th></tr>
+          <tr><td>壁とみなす高さ</td><td>これより低い部分だけが「通れない」。高く浮いた所の下は敵がくぐれる</td><td class="num">0.6m</td></tr>
+          <tr><td>外側への余白</td><td>輪郭を外へ広げる量</td><td class="num">0.05m</td></tr>
+          <tr><td>狭いすき間を埋める幅</td><td>これより狭いすき間はふさぐ</td><td class="num">0.1m</td></tr>
+          <tr><td>角の丸め</td><td>大きいほど輪郭が単純になる</td><td class="num">0.04</td></tr>
+          <tr><td>調べる細かさ</td><td>小さいほど形に正確（少し重い）</td><td class="num">0.05m</td></tr>
+          <tr><td>内側の穴を埋める</td><td>ドーナツ形の穴をふさぐ</td><td class="num">ON</td></tr>
+          <tr><td>小さな切れ端を捨てる</td><td>この面積より小さい切れ端は無視</td><td class="num">0.02</td></tr>
+        </table></div>
+        <p>形を自分で直したいときは <span class="ui">形を手で直す</span>。すると <span class="ui">手で直した（自動で上書きしない）</span> が ON になり、自動の作り直しは止まります。</p>
+      </div></details>
+      <details class="more"><summary>くわしく：見た目の反応・動き・シール・モデル</summary><div class="body">
+        <ul>
+          <li><span class="ui">砲台・コアを隠したとき</span>：透けない / 重なった所だけ透ける（おすすめ）/ 全体を薄くする。</li>
+          <li><span class="ui">裏に隠れた敵を影で見せる</span>：変えたら「モデル」の <span class="ui">専用シェーダーに切り替え</span> を押し直すと反映されます。</li>
+          <li><span class="ui">レーザーで光る・焦げる</span> / <span class="ui">敵に押されて揺れる</span>：強さも変えられます。Play 中に <span class="ui">熱を当ててみる</span> / <span class="ui">揺らしてみる</span> / <span class="ui">焦げを消す</span>。</li>
+          <li><span class="ui">空気遠近法で霞ませる</span>：遠景の飾り向け。霞の色・強さは「光」ページ。</li>
+          <li><b>動き（アニメ）</b>：アニメ入りのモデル（クラゲのふわふわなど）は <span class="ui">アニメさせる</span> でずっと動きます。骨が入っていないと言われたら <span class="ui">骨ごと入れ直してアニメさせる</span>。通れない範囲は動かない元の形から作られます。</li>
+          <li><b>シール</b>：壁・壊せる壁にだけ貼れます。<span class="ui">絵柄の一覧を開く</span> で PNG を入れ、<span class="ui">シールを貼る</span> で上の面に自動でばらまき。<span class="ui">シーンで直す</span> で1枚ずつ直せます。見え方は絵柄ごとに 紙 / ホログラム / ぷっくり。</li>
+          <li><b>モデル</b>：Maya で直したら <span class="ui">取り込み直す</span>（位置はそのまま）。別のモデルにしたいときは <span class="ui">差し替えるモデル</span> を選んで <span class="ui">差し替える</span>。</li>
+        </ul>
+      </div></details>
+    </div>
+
+    <div class="pg frame" data-p="core" role="tabpanel">
+      <p class="what"><b>コア</b>：守る「歯」の見た目。<b>全ステージ共通</b>で、Game シーンのコアを変えます。</p>
+      <ul class="key">
+        <li><span class="ui">コアにするモデル</span> に FBX を入れて <span class="ui">このモデルをコアにする</span>。向き・大きさ・床の高さは自動で合います。</li>
+        <li>HP が減るほど汚れ、ふちの光が赤く速くなり、ひびが入ります。<span class="ui">HP を試す</span> で見た目だけ試せます。</li>
+      </ul>
+      <ul class="key">
+        <li>変えたら <span class="ui">Game シーンを保存</span>（ステージの保存とは別）。Play 中は変えられません。</li>
+      </ul>
+      <details class="more"><summary>くわしく：置き方・見え方の確かめ方</summary><div class="body">
+        <ul>
+          <li><b>置き方</b>：<span class="ui">幅（m）</span>、<span class="ui">床の上での向き（度）</span>、<span class="ui">床にめり込ませる深さ（m）</span>。</li>
+          <li><b>位置のずれと傾き</b>：見た目だけ動きます。敵が当たる場所は変わりません。<span class="ui">どの席から見ても同じ向き</span> を ON にすると、2P〜4P の画面でも 1P と同じ向きに見えます。</li>
+          <li><b>汚れ・ふちの光・ひび</b>：しみの色、ふちの光の強さ・色、ひびが入り始める HP など。色と脈の速さは要塞デザイナーのコアの宝石の設定と同じ値です。</li>
+          <li><b>見え方を確かめる</b>：1P〜4P を選んで <span class="ui">ゲームと同じ見え方で見る</span>。<span class="ui">▶ この席でプレイ</span> でその席の画面で Play。Game シーンからそのまま Play すると「全体」（真上）の視点になります。</li>
+          <li>影の色・輪郭線などのトゥーンの塗りは <span class="ui">歯の材質を開く</span> から。</li>
+        </ul>
+        <p class="tip">「コアが見つかりません」と出たら、<span class="ui">Game シーンを足して開く</span> を押します。</p>
+      </div></details>
+    </div>
+
+    <div class="pg frame" data-p="view" role="tabpanel">
+      <p class="what"><b>見え方</b>：カメラの見え方を選び、背景が邪魔をしていないかを確かめる。</p>
+      <ul class="key">
+        <li><b>カメラの見え方</b>：要塞デザイナーのカメラタブで作ったプリセット。押すとそのステージの見え方になります。</li>
+        <li><b>隠れチェック</b>：どの視点で、どの背景が砲台・コアを隠しているかの一覧。黄色の「透けない設定です」は直します（クリックでその背景を選べます）。</li>
+      </ul>
+      <ul class="key">
+        <li><b>反応の共通設定</b>：透け・隠れた敵の影・熱・揺れ・光の筋・倒したときの光る泡などの強さと色。</li>
+      </ul>
+      <details class="more"><summary>くわしく：共通設定の中身と、ステージ専用にする方法</summary><div class="body">
+        <p class="note"><b>注意：</b>「全ステージ共通の設定」のときは、ここを変えると<b>すべてのステージ</b>に効きます。このステージだけ変えたいときは <span class="ui">このステージ専用にする</span>。</p>
+        <p>入っているまとまり：</p>
+        <ul>
+          <li>斜めの光の筋 / 画面のふちの靄（Play 中のゲーム画面だけ）</li>
+          <li>透け（透ける丸の大きさ・ぼかし）/ 隠れた敵の影（色と濃さ）</li>
+          <li>倒したときの光る泡（下のボタンで試せる）/ コアが壊れた瞬間のスローモーション</li>
+          <li>熱（レーザーが当たった所）/ 揺れ（敵の群れに押されたとき）/ 壊せる壁 / 敵の質感</li>
+          <li>シール（スキルで光る・焦げる）/ シールの見え方（紙・ぷっくり・ホログラム）</li>
+        </ul>
+        <p><span class="ui">この目線でシーンを編集</span> の 全体 / P1〜P4 で、シーンビューをその席のカメラと同じ見え方にできます。</p>
+      </div></details>
+    </div>
+
+    <div class="pg frame" data-p="light" role="tabpanel">
+      <p class="what"><b>光</b>：ステージごとの太陽・まわりの明るさ・霧・BGM。動かすとシーンにすぐ反映。</p>
+      <ul class="key">
+        <li>まず <span class="ui">おすすめの光</span>：昼（標準）/ ひかえめ / 曇り（やわらか）/ 夕方 / 夜 / くっきり。押すと太陽とまわりの明るさがまとめて入ります。</li>
+        <li>太陽の向きと高さは、丸いパッドの太陽をドラッグ（真ん中＝真上）。</li>
+      </ul>
+      <ul class="key">
+        <li>ほかのステージと同じ光にしたいときは、下の <span class="ui">ほかのステージから光をコピー</span>。</li>
+      </ul>
+      <details class="more"><summary>くわしく：光のページの全項目</summary><div class="body">
+        <ul>
+          <li><span class="ui">光を当てる</span>：OFF にするとシーンの光をそのまま使い、下の値は灰色になります。</li>
+          <li><b>太陽</b>：色、明るさ（初期値 1.2）、照らす向き、高さ、影の濃さ（0.6）。</li>
+          <li><b>まわりの明るさ</b>：上から / 横から / 下から（照り返し）。</li>
+          <li><b>つや</b>：<span class="ui">光の集中度</span>。1＝材質のまま。小さくすると白く光る所が広くやわらかく、大きくすると小さく鋭く。材質は書き換えません。</li>
+          <li><b>霧</b>：霧を出す、色、かすみ始める距離、霧の色に染まりきる距離。</li>
+          <li><b>BGM</b>：<span class="ui">このステージのBGM</span>。</li>
+          <li><b>まぶしさ</b>：<span class="ui">まぶしさを抑える</span>（使わない / 自然 / 映画風）、<span class="ui">全体の明るさ（露出）</span>。使うと少し重くなります。</li>
+          <li><b>空気遠近法</b>：遠い所・床に近い所を霞の色に。霞ませる物はオブジェクトページで1つずつ ON。<span class="ui">背景の色にする</span> で霞の色を背景の絵に合わせられます。</li>
+          <li><b>材質ごとのつや</b>（たたんである）：材質ファイルを直接書き換えるので、同じ材質を使う<b>ほかのステージにも効きます</b>。</li>
+          <li><span class="ui">既定値に戻す</span>：光の設定を全部初めの値に（BGM はそのまま）。</li>
+        </ul>
+        <p class="tip">太陽は「[Stage] Sun」という名前で自動で作られます。シーンに別の Directional Light があると明るすぎるので、そちらは OFF に。</p>
+      </div></details>
+    </div>
+
+    <div class="pg frame" data-p="check" role="tabpanel">
+      <p class="what"><b>点検</b>：ステージを数秒ごとに自動で点検。直すボタン付き。</p>
+      <ul class="key">
+        <li><b style="color:#e0303a">赤</b>は遊べなくなる問題、<b style="color:#c98a00">黄</b>は見た目や遊び心地の問題、<b style="color:var(--cyanInk)">青</b>はお知らせ。</li>
+        <li>カードの直すボタンを押すと直ります。<span class="ui">選ぶ</span> で問題の背景を選べます。</li>
+      </ul>
+      <ul class="key">
+        <li>何も出なければ「このまま遊べます」。最後に「ステージに保存」。</li>
+      </ul>
+      <details class="more"><summary>くわしく：よく出る点検の項目</summary><div class="body">
+        <ul>
+          <li>通れない範囲が砲台・コア・湧き位置にかぶっている</li>
+          <li>背景どうしのすき間が狭すぎて、敵が通れない（<span class="ui">マス目を0.25にする</span> で直ることがあります）</li>
+          <li>湧き位置からコアまでの道がない</li>
+          <li>通れない範囲が空・古い → <span class="ui">作り直す</span></li>
+          <li>専用シェーダーでないマテリアルがある → <span class="ui">切り替える</span></li>
+          <li>根元が傾いている → <span class="ui">根元をまっすぐにする</span>（見た目は変わりません）</li>
+          <li>モデルが入れ物の外にある → <span class="ui">中に入れる</span></li>
+          <li>ステージに保存していない変更がある → <span class="ui">ステージに保存</span></li>
+        </ul>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="find">
+  <div class="wrap">
+    <h2>やりたいこと・困ったとき</h2>
+    <p class="lead">言葉で探せます。例：「保存」「小さい」「透けない」「夕方」</p>
+    <div class="find">
+      <input id="q" type="search" placeholder="探したいことを入れる" aria-label="やりたいこと・困ったことを探す" autocomplete="off">
+      <button class="pill" data-f="all" aria-pressed="true">すべて</button>
+      <button class="pill" data-f="do" aria-pressed="false">やりたい</button>
+      <button class="pill" data-f="help" aria-pressed="false">困った</button>
+    </div>
+    <div class="qa" id="qa">
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>敵に物の下をくぐらせたい</summary><div class="body">配置ページで <span class="ui">床から</span> を上げます。床から「壁とみなす高さ」（初期値 0.6m）より上にある部分は、敵が下を通れます。物全体ではなく上の部分だけくぐらせたいときは、オブジェクト › 通れない範囲 の <span class="ui">壁とみなす高さ</span> を下げます。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>レーザーだけ通す壁にしたい</summary><div class="body">役割を <b>壁</b> にして <span class="ui">レーザーは素通り</span> を ON。敵は止まり、レーザーは通ります。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>水たまりで敵を遅くしたい</summary><div class="body">役割を <b>遅くなる地帯</b> に。<span class="ui">敵の速さの倍率</span>（0.5 で半分の速さ）と <span class="ui">敵が避けたがる強さ</span> で調整します。レーザーは通ります。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>レーザーで壊せる物にしたい</summary><div class="body">役割を <b>壊せる壁</b> に。<span class="ui">耐久値</span> や <span class="ui">壊れても再生する</span> を決め、Play 中に <span class="ui">壊してみる</span> で試します。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>4人に公平に置きたい</summary><div class="body">1つ置いたら、配置ページ右の <span class="ui">4方向に置く</span>（または <span class="ui">向かい側にも置く</span>）。コアを中心に回したコピーができます。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>Maya で直したモデルを入れ直したい</summary><div class="body">FBX を書き出し直してから、オブジェクト › モデル › <span class="ui">取り込み直す</span>。今の位置のまま形だけ入れ替わります（Maya で動かした位置は反映されません）。名前を変えた場合は <span class="ui">差し替えるモデル</span> から選び直します。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>夕方・夜の雰囲気にしたい</summary><div class="body">光 › <span class="ui">おすすめの光</span> の「夕方」「夜」を押し、そこから色や明るさを好みに直します。<kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せます。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>遠くの飾りを霞ませて奥行きを出したい</summary><div class="body">オブジェクト › 見た目の反応 の <span class="ui">空気遠近法で霞ませる</span> を ON（複数選んで <span class="ui">霞ませる</span> でも可）。色と強さは 光 › 空気遠近法 で決めます。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>クラゲなどを動かしたい</summary><div class="body">オブジェクト › 動き（アニメ） の <span class="ui">アニメさせる</span> を ON。「骨が入っていません」と出たら <span class="ui">骨ごと入れ直してアニメさせる</span>。大きく動く物は、通れない範囲を手で直すと安全です。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>壁にシールを貼りたい</summary><div class="body">壁・壊せる壁を選び、オブジェクト › シール。絵柄がなければ <span class="ui">絵柄の一覧を開く</span> に PNG を落とし、<span class="ui">シールを貼る</span>。量は <span class="ui">量</span>、場所を直すなら <span class="ui">シーンで直す</span>（シーンビューで1枚ずつ）。手で直したシールは「ばらまき直す」でも残ります。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>ほかのステージと同じ光にしたい</summary><div class="body">光ページ下の <span class="ui">ほかのステージから光をコピー</span> で <span class="ui">コピー元</span> を選び、<span class="ui">この光をコピー</span>。BGM はコピーされません。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>新しいステージを作りたい</summary><div class="body">Project でもとにするステージのシーンを選び、<span class="mp">Tools<i>›</i>ステージ<i>›</i>新しいステージを作る（選んだステージを写す）</span>。背景・光・カメラの視点も写しもとと別々のコピーになるので、直しても元のステージは変わりません。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>砲台・コアの位置を変えたい</summary><div class="body">位置はステージのシーンの <b>[Stage] Layout</b> の子（Core・Turret_P1〜P4）で決まり、ゲームの始めにそこへ移ります。動かしたら、カメラの視点も合わせて直します（要塞デザイナーのカメラタブ）。</div></details>
+      <details data-k="do"><summary><span class="tag t-do">やりたい</span>つやを抑えたい（白く光りすぎる）</summary><div class="body">光 › <span class="ui">光の集中度</span> を小さく（背景全部に効き、材質は変わりません）。1つの材質だけ変えるなら <span class="ui">材質ごとのつや</span>（ほかのステージにも効きます）。</div></details>
+
+      <details data-k="help"><summary><span class="tag t-help">困った</span>「シーンにステージの置き場所がありません」と出る</summary><div class="body">ステージのシーンを Game と一緒に開いているか確かめます（覚える3つの1）。Prefab の編集画面になっていないかも確認。置き場所が本当にないときは <span class="ui">置き場所を作る</span>。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>「ステージがシーンに出ていません」と出る</summary><div class="body">上の帯でステージを選んで <span class="ui">シーンに出す</span>。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>取り込んだら豆粒みたいに小さい／大きすぎる</summary><div class="body">Maya の cm のまま（1cm＝0.01）のことが多いです。取り込みページの <span class="ui">基準にする物</span> と <span class="ui">その幅をこの大きさに</span> を入れて <span class="ui">大きさを合わせる</span>。取り込んだ後なら、配置ページの −10% / +10% でも直せます。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>立っているはずの物が寝ている</summary><div class="body">取り込むときに <span class="ui">Mayaの向きを床に合わせる</span> を ON にして取り込み直します。少しだけ傾いているなら、配置ページの <span class="ui">まっすぐ</span>。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>敵が物をすり抜ける</summary><div class="body">役割が「飾り」「床」になっていないか見ます。上の帯の <span class="ui">輪郭</span> を ON にしてシーンビューにオレンジの線が出るか確認。線がなければ オブジェクト › 通れない範囲 の <span class="ui">作り直す</span>。物が浮いている（床から が高い）と下をくぐります。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>通れるはずのすき間を敵が通らない</summary><div class="body">上の帯の <span class="ui">すき間</span> を ON。赤＝道のマス目より狭くて通れない、黄＝一番大きい敵より狭い、緑＝通れる。赤なら物を離すか、点検の <span class="ui">マス目を0.25にする</span>。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>手前の物が透けない・焦げない・敵の影が出ない</summary><div class="body">専用シェーダーになっていないマテリアルがあります。オブジェクト › モデル の <span class="ui">専用シェーダーに切り替え</span>。「裏に隠れた敵を影で見せる」を変えた後も押し直します。透け方は 見え方 › 隠れチェック でも確かめられます。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>直したのに、次に開いたら元に戻っていた</summary><div class="body">背景は <span class="ui">ステージに保存</span> を押さないとステージに入りません（シーンの保存だけでは入らない）。コアは <span class="ui">Game シーンを保存</span>。また、Play 中に動かした背景は Play を止めると戻ります。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>上の帯が「未保存の変更あり」のまま</summary><div class="body">シーンの背景に、まだステージへ書き戻していない変更があります。<span class="ui">ステージに保存</span> を押すと「シーンに出ています」に戻ります。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>光の値が灰色で変えられない</summary><div class="body"><span class="ui">光を当てる</span> が OFF です。ON にすると変えられます。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>画面が明るすぎる</summary><div class="body">シーンに「[Stage] Sun」以外の Directional Light があると光が二重になります。そちらを OFF に。白く飛ぶときは 光 › <span class="ui">まぶしさを抑える</span> を「自然」に。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>傾けたら変になった</summary><div class="body">配置ページの <span class="ui">まっすぐ</span> で傾きを0に。点検に「根元が傾いています」と出たら <span class="ui">根元をまっすぐにする</span>（見た目は変わりません）。どれも <kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せます。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>P1 では大丈夫なのに、ほかの席だと砲台にかぶって見える</summary><div class="body">斜めのカメラでは、高い物ほど床とずれた所に見えます（見た目のずれ）。配置ページで <span class="ui">4人並べる</span> にして全員の画面を見るか、右の欄の <span class="ui">見た目のずれ</span> を確かめます。手前で隠すなら <span class="ui">重なった所だけ透ける（おすすめ）</span> にします。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>シールが貼れない</summary><div class="body">シールは役割が「壁」「壊せる壁」の物だけ、モデルが入っている物だけです。絵柄がないときは <span class="ui">絵柄の一覧を開く</span> から PNG を入れます。モデルを変えたら <span class="ui">ばらまき直す</span>。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>コアのページで「コアが見つかりません」</summary><div class="body"><span class="ui">Game シーンを足して開く</span> を押します。Play 中は「Play 中は変えられません」と出るので、止めてから。</div></details>
+      <details data-k="help"><summary><span class="tag t-help">困った</span>Play 中に変えた値は残る？</summary><div class="body">光ページと、見え方の「反応の共通設定」は設定ファイルに直接入るので、Play を止めても残ります。背景の位置・役割・コアなどシーンの物は、止めると元に戻ります。</div></details>
+      <p class="none" id="none">見つかりませんでした。別の言葉で探すか、上の「ページ別の要点」を見てください。</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ops">
+  <div class="wrap">
+    <h2>操作の早見表</h2>
+    <p class="lead">配置ページのゲーム画面で使えます（画面をクリックしてから）。</p>
+    <div class="two">
+      <div class="scroll"><table class="ops">
+        <tr><td>クリック</td><td>選ぶ（<kbd>Shift</kbd> で追加・外す）</td></tr>
+        <tr><td>ドラッグ</td><td>動かす（<kbd>Ctrl</kbd> で吸着が逆）</td></tr>
+        <tr><td>ホイール</td><td>回す</td></tr>
+        <tr><td><kbd>Shift</kbd>+ホイール</td><td>大きさ</td></tr>
+        <tr><td><kbd>Alt</kbd>+ホイール</td><td>高さ</td></tr>
+        <tr><td>ピンクの丸を引く</td><td>傾ける</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>元に戻す</td></tr>
+      </table></div>
+      <div class="scroll"><table class="ops">
+        <tr><td>矢印</td><td>少しずらす（<kbd>Shift</kbd> で細かく）</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+矢印</td><td>その向きへ傾ける</td></tr>
+        <tr><td><kbd>Q</kbd> / <kbd>E</kbd></td><td>回す</td></tr>
+        <tr><td><kbd>-</kbd> / <kbd>+</kbd></td><td>大きさ</td></tr>
+        <tr><td><kbd>PageUp</kbd> / <kbd>PageDown</kbd></td><td>高さ</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Delete</kbd></td><td>複製 / 消す</td></tr>
+        <tr><td><kbd>F</kbd> / <kbd>Esc</kbd></td><td>シーンビューに映す / やめる・選択を外す</td></tr>
+      </table></div>
+    </div>
+    <details class="more" style="margin-top:12px"><summary>シールを1枚ずつ直すとき（シーンビュー）</summary><div class="body">クリック：選ぶ ／ <kbd>Shift</kbd>+クリック：足す ／ ドラッグ：動かす ／ <kbd>Q</kbd>・<kbd>E</kbd>：回す ／ <kbd>[</kbd>・<kbd>]</kbd>：小さく・大きく ／ <kbd>Delete</kbd>：消す ／ <kbd>Esc</kbd>：やめる</div></details>
+  </div>
+</section>
+
+<section class="band alt" id="words">
+  <div class="wrap">
+    <h2>ことば</h2>
+    <p class="lead">画面に出てくる言葉の意味。</p>
+    <dl class="gl">
+      <dt>背景オブジェクト</dt><dd>ステージに置いた3Dの物1つ1つ（コップ、せっけんなど）。</dd>
+      <dt>ステージ</dt><dd>背景のセット＋光＋BGM。ステージごとにシーン（Assets/Scenes/Stages）がある。</dd>
+      <dt>置き場所（[Stage]）</dt><dd>シーンの中で背景を入れておく入れ物。</dd>
+      <dt>シーンに出す / ステージに保存</dt><dd>ステージの背景をシーンに置く / シーンで直した背景をステージへ書き戻す。</dd>
+      <dt>役割</dt><dd>飾り・床・壁・壊せる壁・遅くなる地帯。敵とレーザーへの効き方。</dd>
+      <dt>通れない範囲（輪郭）</dt><dd>敵が入れない床の上の形。モデルから自動で作る。シーンビューではオレンジの線。</dd>
+      <dt>専用シェーダー</dt><dd>透け・焦げ・光り・敵の影が出る、背景用の塗り方。取り込むと自動で切り替わる。</dd>
+      <dt>視点（全体・P1〜P4）</dt><dd>全体は真上から。P1〜P4 は各プレイヤーの席の画面（斜めから）。</dd>
+      <dt>見た目のずれ</dt><dd>斜めのカメラでは、高い物が床とずれた所に見えること。</dd>
+      <dt>吸着</dt><dd>動かすとき、マス目・角度・ほかの物の端にぴたっと合わせる機能。</dd>
+      <dt>空気遠近法</dt><dd>遠くの物ほど空気の色に霞んで見せ、奥行きを出す方法。</dd>
+      <dt>プリセット</dt><dd>あらかじめ用意した設定の組み合わせ（光・カメラの見え方など）。</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>関連：細かい仕様の資料 <a href="StageStudio_ガイド.html">StageStudio_ガイド.html</a>（2026-10 時点で古い所あり）・敵や壊せる物の細かい設定は要塞デザイナー・ステージの切り替えは <a href="Stages_ガイド.html">Stages_ガイド.html</a></p>
+    <p>2026-12-09 時点のソース（Assets/_Game/Stage）で確かめた内容です。画面と違うときは、画面が正しいです。</p>
+  </div>
+</footer>
+
+<script>
+{
+  const tabs=[...document.querySelectorAll('#tabs button')];
+  const pgs=[...document.querySelectorAll('.pg')];
+  const navBtns=[...document.querySelectorAll('#wn button')];
+  const show=(p,scroll)=>{
+    tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.p===p?'true':'false'));
+    pgs.forEach(g=>g.classList.toggle('on',g.dataset.p===p));
+    navBtns.forEach(b=>b.classList.toggle('on',b.dataset.go===p));
+    try{localStorage.setItem('ssd-tab',p)}catch(e){}
+    if(scroll)document.getElementById('pages').scrollIntoView();
+  };
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.p,false)));
+  navBtns.forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+  let start='layout';
+  try{start=localStorage.getItem('ssd-tab')||start}catch(e){}
+  if(!tabs.some(t=>t.dataset.p===start))start='layout';
+  show(start,false);
+
+  const ws=document.getElementById('wsText');
+  const def=ws.textContent;
+  document.querySelectorAll('#win .tipped').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ws.textContent=el.dataset.tip});
+    el.addEventListener('focus',()=>{ws.textContent=el.dataset.tip});
+  });
+  document.getElementById('win').addEventListener('mouseleave',()=>{ws.textContent=def});
+
+  const openAll=document.getElementById('openAll');
+  openAll.addEventListener('click',()=>{
+    const on=openAll.getAttribute('aria-pressed')!=='true';
+    openAll.setAttribute('aria-pressed',on?'true':'false');
+    openAll.textContent=on?'くわしくを全部とじる':'くわしくを全部ひらく';
+    document.querySelectorAll('main details').forEach(d=>{d.open=on});
+  });
+
+  const q=document.getElementById('q');
+  const items=[...document.querySelectorAll('#qa details')];
+  const none=document.getElementById('none');
+  const fbtn=[...document.querySelectorAll('[data-f]')];
+  let filter='all';
+  const run=()=>{
+    const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n=0;
+    items.forEach(d=>{
+      const text=d.textContent.toLowerCase();
+      const hit=(filter==='all'||d.dataset.k===filter)&&words.every(w=>text.includes(w));
+      d.style.display=hit?'':'none';
+      if(hit)n++;
+      if(words.length&&hit&&n<=3)d.open=true;
+    });
+    none.style.display=n?'none':'block';
+  };
+  q.addEventListener('input',run);
+  fbtn.forEach(b=>b.addEventListener('click',()=>{
+    filter=b.dataset.f;
+    fbtn.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    run();
+  }));
+
+  const openHash=()=>{
+    const id=location.hash.slice(1);
+    if(tabs.some(t=>t.dataset.p===id)){show(id,true)}
+  };
+  window.addEventListener('hashchange',openHash);
+  openHash();
+}
+</script>
+</body>
+</html>

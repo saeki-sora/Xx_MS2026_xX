@@ -223,6 +223,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 4538279430862434720
+    Type: 1
+    Address: SE_Fortress_FbBossWrongColor
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 5083634044091886558
     Type: 1
     Address: SE_Title_S5
@@ -573,6 +587,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 12551932200160516732
+    Type: 1
+    Address: SE_Fortress_FbBossStep
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 13135536576304555754
     Type: 1
     Address: SE_Fortress_FbBossReach
@@ -685,6 +713,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 14200051935096704740
+    Type: 1
+    Address: SE_Fortress_FbBossLand
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 14462874383704893570
     Type: 1
     Address: SE_Match_S16
@@ -730,6 +772,20 @@ MonoBehaviour:
   - Id: 15534537489305070377
     Type: 2
     Address: BGM_Fortress_BattleTillDawn
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 15938832825037416818
+    Type: 1
+    Address: SE_Fortress_FbBossRoar
     Flags:
       Pause: 0
       Load: 1
