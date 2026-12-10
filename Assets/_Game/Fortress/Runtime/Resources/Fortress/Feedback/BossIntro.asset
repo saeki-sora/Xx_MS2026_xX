@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e8f1922f6dd4e8d92cbff718f659cdc, type: 3}
+  m_Name: BossIntro
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossIntroSettings
+  enabled: 1
+  curtainColor: {r: 0.114, g: 0.122, b: 0.333, a: 1}
+  bubbleRimColor: {r: 1, g: 1, b: 1, a: 1}
+  iconHead: {fileID: 21300000, guid: e7df1cb168964effa12f921132f5e4c1, type: 3}
+  iconEyes: {fileID: 21300000, guid: 19856a82d7c64a88b7d2e11d052f3ef8, type: 3}
+  iconMouth: {fileID: 21300000, guid: 0122657d6c804753abbce81b8a379ffa, type: 3}
+  iconLegs: {fileID: 21300000, guid: ee9af617ece14eeab343520bfe280e51, type: 3}
+  tapeBase: {fileID: 21300000, guid: 4514997c8eaa497296c29bb1048a3e87, type: 3}
+  tapeDesign: {fileID: 21300000, guid: aaacdb09b6234100938e2e9274211e41, type: 3}
+  band: {fileID: 21300000, guid: 05a6f350cea84421a55ca552710dd8aa, type: 3}
+  bandText: {fileID: 21300000, guid: ddb5debd13d84ad2845d50fa85497e50, type: 3}
+  popSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 7705557831618221292
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  eyesSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 4535798351110189896
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  tapeSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 11448449481313811191
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  bubbleSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 12053507635172124471
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  flySound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 11448449481313811191
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
