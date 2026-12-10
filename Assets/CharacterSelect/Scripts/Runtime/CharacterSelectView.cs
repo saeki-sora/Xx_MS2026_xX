@@ -205,7 +205,7 @@ namespace MS2026.CharacterSelect
             var myCharacter = meActive ? controller.GetCharacter(me.cursor) : null;
             var myConfirmed = meActive && me.confirmed;
             var blocked = meActive && board.IsLockedFor(me.cursor, main);
-            mainPanel?.Show(main, myCharacter, myConfirmed, blocked);
+            mainPanel?.Show(main, myCharacter, myConfirmed, blocked, main == controller.YouSeat);
 
             // 自分が決定したら（全員決まったときも）モニターを開いて、ほかの人の欄を出す。
             var showOthers = myConfirmed || (ready && board.Finished);

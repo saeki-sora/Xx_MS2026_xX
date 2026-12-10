@@ -209,7 +209,8 @@ namespace MS2026.UI.Game
             }
 
             // 部屋が2つできていたら、試合が始まる前に限って片方にまとめる（始まった試合は止めない）。
-            if (Roster.phase != LobbyPhase.CharacterSelect)
+            // 研修はキャラ選択の前にする（2026-12-03）ので、研修中もまとめる（そろったところで一緒に研修からやり直す）。
+            if (Roster.phase != LobbyPhase.CharacterSelect && Roster.phase != LobbyPhase.Practice)
             {
                 return;
             }

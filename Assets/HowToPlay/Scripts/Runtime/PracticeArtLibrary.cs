@@ -209,6 +209,44 @@ namespace MS2026.HowToPlay
             return index >= 0 ? lib.roster.Get(index) : null;
         }
 
+        private static bool _seatCharactersStored;
+
+        /// <summary>
+        /// キャラ選択より前に研修をするとき（2026-12-03、ユーザー依頼「タイトル → チュートリアル → キャラ選択」）、
+        /// まだ誰もキャラを選んでいないので、研修の間だけ「一覧のその席の番目のキャラ」を選んだことにする
+        /// （画面の絵・色・セリフと、研修のシーンのスキルがそろう）。前の試合で選んだ結果が残っていても上書きする。
+        /// </summary>
+        public static void UseSeatCharacters()
+        {
+            var lib = Load();
+            var roster = lib != null ? lib.roster : null;
+            if (roster == null)
+            {
+                return;
+            }
+
+            var chosen = new CharacterDefinition[4];
+            for (var p = 0; p < chosen.Length; p++)
+            {
+                chosen[p] = roster.Get(p);
+            }
+
+            CharacterSelectionResult.Store(chosen);
+            _seatCharactersStored = true;
+        }
+
+        /// <summary><see cref="UseSeatCharacters"/> で入れた仮のキャラを消す（キャラ選択で本当に選ぶ前に）。</summary>
+        public static void ForgetSeatCharacters()
+        {
+            if (!_seatCharactersStored)
+            {
+                return;
+            }
+
+            _seatCharactersStored = false;
+            CharacterSelectionResult.Clear();
+        }
+
         /// <summary>配列の i 番目（無ければ null）。</summary>
         public static Texture At(Texture[] list, int i) => list != null && i >= 0 && i < list.Length ? list[i] : null;
 

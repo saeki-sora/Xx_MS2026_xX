@@ -1,14 +1,15 @@
 using System;
 using System.Collections;
 using MS2026.HowToPlay;
-using MS2026.Stages;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace MS2026.UI.Game
 {
     // あそびかた（2026-10-29、ユーザー決定: 「握って練習」＋「読み込み中のヒント」。設定は Assets/HowToPlay/Resources/HowToPlaySettings）。
-    // ・ホスト: ステージ抽選の後、段階を Practice にする。全員が3つの課題を終えたら（時間制限を付けたときは時間切れでも）少し待ち、幕で隠してゲームへ進む。
+    // ・ホスト: キャラ選択のシーンを読み込んだらすぐ、段階を Practice にする（2026-12-03、ユーザー依頼「タイトル → チュートリアル → キャラ選択」。
+    //   前はステージ抽選の後だった）。研修の画面がキャラ選択の上をおおう。全員が課題を終えたら（時間制限を付けたときは時間切れでも）
+    //   少し待ち、段階を CharacterSelect に戻す（研修の画面が消えて、キャラ選択が始まる）。
     // ・全員: Practice の間は自分の握力（このPCのセンサー＝番号0）で練習を動かし、参加側はホストへ送る。ホストは全員分をまとめて配る。
     //   画面と音は各PCが自分で出す（PracticeView）。
     // ・ゲームへの幕が覆いきったら、歯みがきタイムのヒント（LoadingTipView）を出し、最低秒数たつまで幕を上げない。
@@ -71,7 +72,8 @@ namespace MS2026.UI.Game
             _practiceWait = null;
             if (IsHost && Roster.phase == LobbyPhase.Practice)
             {
-                ProceedToLoadGame();
+                // 研修の画面が消えて、後ろのキャラ選択が始まる。
+                ChangePhase(LobbyPhase.CharacterSelect);
             }
         }
 
@@ -90,24 +92,44 @@ namespace MS2026.UI.Game
         {
             if (after == LobbyPhase.Practice && before != LobbyPhase.Practice)
             {
-                var settings = HowToPlay;
-                _practice.Reset(settings.timeLimitSeconds);
-                _practiceTrainer.Reset();
-                _practiceSentVersion = -1;
-                _practiceSentInput = new PracticeBoard.Seat { grip = byte.MaxValue };
-                _practiceNextSend = 0f;
-                _practiceRunning = true;
-                SyncPracticePresence();
-                // ゲームのシーンが届くまで（歯磨き粉の幕の下で）出したまま。中止されたら消える。
-                // ルーレットから切り替わるときはふわっと出さない（間にキャラ選択の画面が透けて見えないように。練習の方が上に描かれる）。
-                PracticeView.Play(settings, _practice, LocalSeat,
-                    () => IsOnline && !IsGameLoaded && (Roster.phase == LobbyPhase.Practice || Roster.phase == LobbyPhase.Loading),
-                    !StageRouletteView.IsShowing);
+                // 参加側はキャラ選択のシーンがまだ届いていないことがある。そのときは届いてから始める（HandleCharacterSelectLoaded）。
+                // 先に始めると、後から起きたキャラ選択の画面が「選んだキャラ」を消してしまうため。
+                if (IsCharacterSelectLoaded)
+                {
+                    StartPracticeHere();
+                }
             }
             else if (before == LobbyPhase.Practice && after != LobbyPhase.Practice)
             {
                 _practiceRunning = false;
+                // 研修の間だけ入れていた仮のキャラを消す（この後キャラ選択で本当に選ぶ）。
+                PracticeArtLibrary.ForgetSeatCharacters();
             }
+        }
+
+        /// <summary>このPCで研修を始める（画面を出し、研修のシーンを読み込む）。キャラ選択のシーンが読み込まれた後に呼ぶ。</summary>
+        private void StartPracticeHere()
+        {
+            if (_practiceRunning || Roster.phase != LobbyPhase.Practice)
+            {
+                return;
+            }
+
+            var settings = HowToPlay;
+            _practice.Reset(settings.timeLimitSeconds);
+            _practiceTrainer.Reset();
+            _practiceSentVersion = -1;
+            _practiceSentInput = new PracticeBoard.Seat { grip = byte.MaxValue };
+            _practiceNextSend = 0f;
+            _practiceRunning = true;
+            SyncPracticePresence();
+            // まだキャラを選んでいないので、研修の間は席ごとの仮のキャラ（一覧のその席の番目）を使う。
+            PracticeArtLibrary.UseSeatCharacters();
+            // 研修が終わってキャラ選択に切り替わるまで出したまま（後ろのキャラ選択の画面は見せない）。中止されたら消える。
+            // 幕の下で始まるので、ふわっとは出さない（幕が開いたとき、間にキャラ選択の画面が透けて見えないように）。
+            PracticeView.Play(settings, _practice, LocalSeat,
+                () => IsOnline && !IsGameLoaded && Roster.phase == LobbyPhase.Practice,
+                false);
         }
 
         private void TickPractice(float now, float dt)
