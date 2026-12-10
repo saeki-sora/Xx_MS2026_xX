@@ -97,6 +97,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 4423320460477040202
+    Type: 3
+    Address: VFX_Fortress_LaserAFireStart
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 4949327726820022131
     Type: 3
     Address: VFX_Fortress_ToothpasteImpact
@@ -114,6 +128,48 @@ MonoBehaviour:
   - Id: 5465202105630298506
     Type: 3
     Address: VFX_Fortress_Overheat
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 7139150040958708013
+    Type: 3
+    Address: VFX_Fortress_LaserAFireEnd
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 7590835708999074724
+    Type: 3
+    Address: VFX_Fortress_LaserAImpactSparkle
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 8680354049840915750
+    Type: 3
+    Address: VFX_Fortress_LaserAHitSparkle
     Flags:
       Pause: 0
       Load: 1
@@ -156,6 +212,34 @@ MonoBehaviour:
   - Id: 9696497413153645610
     Type: 3
     Address: VFX_Fortress_LaserImpact
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 11518874202245715094
+    Type: 3
+    Address: VFX_Fortress_LaserAHitPaste
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 12125256983137799792
+    Type: 3
+    Address: VFX_Fortress_LaserAImpactPaste
     Flags:
       Pause: 0
       Load: 1

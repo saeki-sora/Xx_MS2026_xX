@@ -79,6 +79,7 @@ MonoBehaviour:
   aimIndicatorLength: 6
   aimIndicatorWidth: 0.06
   aimIndicatorAlpha: 0.35
+  infiniteRange: 1
   range: 20
   maxDamagePerSecond: 20
   pierceEnemies: 1
@@ -211,8 +212,122 @@ MonoBehaviour:
     heatLoopPitchHot: 1.8
     heatLoopVolumeCold: 0.1
     heatLoopVolumeHot: 1
+    heatSparks:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    heatSparkIntervalStart: 0.22
+    heatSparkIntervalEnd: 0.06
+    overheatBurst:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    charEmbers:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    charEmberInterval: 0.35
     steamSecondsPerFireSecond: 1
     maxSteamSeconds: 10
+    impactPaste:
+      vfx:
+        value: 12125256983137799792
+        type: 3
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    impactSparkle:
+      vfx:
+        value: 7590835708999074724
+        type: 3
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 0
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    swarmHitPaste:
+      vfx:
+        value: 11518874202245715094
+        type: 3
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    swarmHitSparkle:
+      vfx:
+        value: 8680354049840915750
+        type: 3
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 0
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    swarmHitExtraPerFrame: 2
+    onFireStart:
+      vfx:
+        value: 4423320460477040202
+        type: 3
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    onFireEnd:
+      vfx:
+        value: 7139150040958708013
+        type: 3
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
+    fireEndSpacing: 1.6
+    fireEndMaxPoints: 8
   look:
     enabled: 1
     flowSpeedWeak: 1.5
@@ -262,6 +377,48 @@ MonoBehaviour:
     ringShowFrom: 0.03
     ringFadeSpeed: 6
     overheatRingColor: {r: 0.42, g: 0.45, b: 0.5, a: 0.95}
+    skinEnabled: 1
+    skinGlowColors:
+      serializedVersion: 2
+      key0: {r: 1, g: 0.32, b: 0.08, a: 1}
+      key1: {r: 1, g: 0.55, b: 0.15, a: 1}
+      key2: {r: 1, g: 0.95, b: 0.8, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 39321
+      ctime2: 65535
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 3
+      m_NumAlphaKeys: 2
+    skinGlowStrength: 0.9
+    skinHaloStrength: 0.6
+    skinHaloRadius: 2.2
+    skinShimmer: 0.15
+    overheatFreezeSeconds: 0.1
+    overheatFlashStrength: 1.2
+    overheatFlashFadeSeconds: 0.25
+    charColor: {r: 0.08, g: 0.06, b: 0.05, a: 1}
+    charStrength: 0.8
+    charEmberColor: {r: 1, g: 0.4, b: 0.1, a: 1}
+    charEmberGlow: 0.8
   beamLight:
     enabled: 1
     floorIntensity: 2.5

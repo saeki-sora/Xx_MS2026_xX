@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4015dd925fd84944a6b81371d5d7807, type: 3}
+  m_Name: VFX_Fortress_LaserAImpactSparkle
+  m_EditorClassIdentifier: DDrive.Runtime::DDrive.Runtime.Vfx.VfxData
+  Id: 7590835708999074724
+  DisplayName: LaserAImpactSparkle
+  Description: 
+  Category: Fortress
+  Tags: []
+  Icon: {fileID: 2800000, guid: 870c9a89adeba7842b39dd917a0f319a, type: 3}
+  Assignee: 
+  SpecUrl: 
+  Version: 3
+  Author: soret
+  UpdatedAt: 2026-12-10T18:09:00
+  ChangeNote: 
+  Flags:
+    Pause: 0
+    Load: 1
+    Pool:
+      Kind: 1
+      InitialCount: 0
+      MaxCount: 8
+    Priority: 0
+    Persistent: 0
+    Domain: 0
+    Net: 0
+  Events: []
+  ImportSourceGuid: 46d9e4e5a1e92cb4d9a359a5e882ca3e
+  SchemaVersion: 1
+  Prefab: {fileID: 2916933366152628046, guid: 46d9e4e5a1e92cb4d9a359a5e882ca3e, type: 3}
+  AnchorId:
+    value: 0
+    type: 0
+  Anchor:
+    Space: 0
+    Path: 
+    LocalOffset: {x: 0, y: 0, z: 0}
+    LocalEuler: {x: 0, y: 0, z: 0}
+    LocalScale: {x: 1, y: 1, z: 1}
+    FollowRotation: 0
+    DetachOnStop: 0
+  LifeMode: 1
+  Duration: 1
+  FadeOutSec: 0.9
+  Render: 0
+  RenderLayer: 0
+  LightLayerMask: 1
+  Params: []
