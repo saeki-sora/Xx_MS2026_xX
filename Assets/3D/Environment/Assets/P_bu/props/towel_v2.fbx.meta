@@ -3,7 +3,12 @@ guid: 0d85d4cb902e6084f941090c3f9d4997
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: towel2
+    second: {fileID: 2100000, guid: 8faac665cf3d2bb478ba43147612d443, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
