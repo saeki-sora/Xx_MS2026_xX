@@ -326,9 +326,35 @@ namespace MS2026.Fortress
             return false;
         }
 
-        public void QueueBeam(Vector2 origin, Vector2 end, float halfWidth, float damagePerSecond, int maxHits, int owner = -1)
+        /// <summary>当たり判定が置かれたことの知らせ。damage = このフレームに与える量（研修の「自分だけの敵」がスキルを受けるのに使う・2026-12-10）。</summary>
+        public delegate void BeamQueuedHandler(Vector2 origin, Vector2 end, float halfWidth, float damage, int maxHits, int owner);
+
+        /// <summary>
+        /// 群衆へ当たり判定が置かれたとき（ダメージがあるものだけ）。群衆の外にいる敵（研修の自分だけの敵）が、スキルの当たり判定を受け取るのに使う。
+        /// 群衆へのダメージは変わらない。
+        /// </summary>
+        public static event BeamQueuedHandler BeamQueued;
+
+        /// <summary>群衆へは置かずに、知らせだけを出す（結果を決めないPCで、群衆へは置かない攻撃のため）。</summary>
+        public static void NotifyBeam(Vector2 origin, Vector2 end, float halfWidth, float damage, int maxHits, int owner)
+        {
+            if (damage > 0f)
+            {
+                BeamQueued?.Invoke(origin, end, halfWidth, damage, maxHits, owner);
+            }
+        }
+
+        /// <param name="notifyOutside">false = <see cref="BeamQueued"/> で知らせない（砲台のふだんのレーザー。研修の敵は自分で当たりを見ているので二重にしない）。</param>
+        public void QueueBeam(Vector2 origin, Vector2 end, float halfWidth, float damagePerSecond, int maxHits, int owner = -1, bool notifyOutside = true)
         {
             if (FortressMatch.EnemiesGatherAtCore) return;
+            if (notifyOutside && BeamQueued != null && damagePerSecond > 0f)
+            {
+                // 群衆は「1秒あたり × そのフレームの秒数（上限あり）」を与えるので、同じ量を知らせる。
+                var frame = _settings != null ? Mathf.Min(Time.deltaTime, _settings.maxFrameDelta) : Time.deltaTime;
+                BeamQueued(origin, end, halfWidth, damagePerSecond * frame, maxHits, owner);
+            }
+
             if (_beamCount >= SwarmLimits.MaxBeams)
             {
                 return;

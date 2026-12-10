@@ -38,8 +38,18 @@ namespace MS2026.UI.Game
                 return;
             }
 
-            _roomId = UnityEngine.Random.Range(1, int.MaxValue);
+            // D-Drive の StartHost は NGO の StartHost が失敗しても true を返す（ポートがまだ使われている等）。
+            // そのまま進むと SceneManager が無くて止まるので、本当に始まったか確かめる（2026-12-10）。
             var manager = NetworkManager.Singleton;
+            if (manager == null || !manager.IsListening || manager.SceneManager == null)
+            {
+                Debug.LogWarning("[Lobby] ホストを始められませんでした（ポートがまだ使われているか、前の通信が残っています）。");
+                network.StopGame();
+                ShowMessage("ホストになれませんでした", "通信の準備ができていないか、前の通信がまだ終わっていません。少し待ってからもう一度押してください。");
+                return;
+            }
+
+            _roomId = UnityEngine.Random.Range(1, int.MaxValue);
             // 参加した人は「すでに読み込んでいるロビーのシーン」をそのまま使い、ゲームのシーンだけを重ねて読み込む。
             manager.SceneManager.SetClientSynchronizationMode(LoadSceneMode.Additive);
             SubscribeNetwork(manager);

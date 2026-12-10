@@ -355,7 +355,8 @@ namespace MS2026.Fortress
                     _turret.CurrentThicknessMeters * 0.5f,
                     tuning.maxDamagePerSecond * _turret.CurrentThickness01,
                     tuning.pierceEnemies ? tuning.maxPierceCount : 1,
-                    _turret.playerIndex);
+                    _turret.playerIndex,
+                    notifyOutside: false); // ふだんのレーザーは研修の敵へ知らせない（研修の係が自分で当てている・2026-12-10）
             }
 
             LastBeamStart = origin;

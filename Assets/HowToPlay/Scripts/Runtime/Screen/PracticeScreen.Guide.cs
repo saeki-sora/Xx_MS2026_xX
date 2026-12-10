@@ -5,10 +5,17 @@ using UnityEngine.UI;
 namespace MS2026.HowToPlay
 {
     // 分かりやすくするための目印（2026-11-13）。
-    // ・フィールドの左上に「ためしてみてね」の札（2026-11-19、レイアウト案に合わせて小さく。研修の名前とやることは右上の欄に出す）
+    // ・画面の左上に「研修中....」の札（2026-12-10 ユーザー案 ty.png。青い斜めの札で、後ろの「.」が1つずつ増えていく。その前は「ためしてみてね」）
     // ・研修1の間、敵（ばい菌）の絵と説明の札を出す。倒すたびに「ばい菌 1/3」と大きく出す
     public sealed partial class PracticeScreen
     {
+        private const float TagX = 64f;
+        private const float TagY = 61f;
+        private const float TagW = 200f;
+        private const float TagH = 45f;
+        private static readonly Color TagLeft = new Color32(0x3f, 0x7b, 0xff, 0xff);
+        private static readonly Color TagRight = new Color32(0x4a, 0x2a, 0xd8, 0xff);
+
         private PracticeShape _nowPlate;
         private Text _nowTag;
         private int _nowLesson = -2;
@@ -21,16 +28,15 @@ namespace MS2026.HowToPlay
 
         private void BuildGuide()
         {
-            // フィールドの左上の札「ためしてみてね」。
-            _nowPlate = Shape("Field Tag", _root, P(FieldX + 121f, FieldY + 41f), new Vector2(240f, 70f));
-            _nowTag = Label("Text", _nowPlate.transform, Ui.fieldTag, 24, Color.white, TextAnchor.MiddleCenter, new Vector2(0f, 1f), new Vector2(200f, 40f));
-            HowToPlayArt.AddOutline(_nowTag, Ink, 1.5f);
+            // 画面の左上の札「研修中....」。
+            _nowPlate = Shape("Field Tag", _root, P(TagX + (TagW * 0.5f), TagY + (TagH * 0.5f)), new Vector2(TagW + 40f, TagH + 30f));
+            _nowTag = Label("Text", _nowPlate.transform, Ui.trainingTag, 30, Color.white, TextAnchor.MiddleCenter, new Vector2(0f, 1f), new Vector2(TagW - 20f, TagH)); // 2026-12-10 中央ぞろえ（札の位置は同じ）
+            var tagShadow = _nowTag.gameObject.AddComponent<Shadow>();
+            tagShadow.effectColor = new Color(0.1f, 0.05f, 0.4f, 0.5f);
+            tagShadow.effectDistance = new Vector2(2f, -2f);
 
-            // 枠の絵を使うときは、札も絵の中にあるので出さない。
-            _nowPlate.gameObject.SetActive(Art == null || Art.fieldFrame == null);
-
-            // 敵（ばい菌）の説明の札。
-            _enemyCard = HowToPlayArt.MakeRect("Enemy Card", _root, P(FieldX + FieldW - 200f, FieldY + 140f), new Vector2(380f, 110f));
+            // 敵（ばい菌）の説明の札（右上のメンバーの欄の下）。
+            _enemyCard = HowToPlayArt.MakeRect("Enemy Card", _root, P(FieldX + FieldW - 230f, 320f), new Vector2(380f, 110f));
             _enemyCardShape = Shape("Body", _enemyCard, Vector2.zero, new Vector2(380f, 110f));
             var icon = Raw("Enemy", _enemyCard, _cfg.enemy, new Vector2(-130f, 0f), new Vector2(86f, 86f));
             icon.raycastTarget = false;
@@ -78,14 +84,17 @@ namespace MS2026.HowToPlay
                 _nowChangedAt = _time;
             }
 
-            // 前の「いまの研修」の札と同じ見た目（紺の斜めの札・白いふち・左にキャラの色の帯、後ろにキャラの色の影）。
-            var accent = lesson >= PracticeSteps.LessonCount ? Ok : info.Color;
+            // 青の斜めの札（左が明るい青 → 右が青紫）。研修を全部終えたら緑。後ろの「.」は 0.4 秒ごとに増えて、4つの次は 1つに戻る。
+            var finished = lesson >= PracticeSteps.LessonCount;
             _nowPlate.Clear();
-            var body = PracticeShape.Parallelogram(Vector2.zero, new Vector2(202f, 46f), 10f);
-            _nowPlate.Fill(PracticeShape.Parallelogram(new Vector2(5f, -5f), new Vector2(202f, 46f), 10f), accent);
-            _nowPlate.Fill(body, new Color(Ink.r * 0.8f, Ink.g * 0.8f, Ink.b * 0.8f, 0.94f));
-            _nowPlate.Stroke(body, 3f, Color.white, true);
-            _nowPlate.Fill(PracticeShape.Parallelogram(new Vector2(-94f, 0f), new Vector2(9f, 46f), 10f), accent);
+            var body = PracticeShape.Parallelogram(Vector2.zero, new Vector2(TagW, TagH), 12f);
+            _nowPlate.Fill(PracticeShape.Parallelogram(new Vector2(4f, -4f), new Vector2(TagW, TagH), 12f), new Color(0.1f, 0.05f, 0.4f, 0.35f));
+            _nowPlate.Fill(body, finished ? Color.Lerp(Ok, Color.white, 0.2f) : TagLeft, finished ? Ok : TagRight, false);
+            var dots = 1 + (Mathf.FloorToInt(_time / 0.4f) % 4);
+            // 中央ぞろえなので、まだ出ていない点も透明で書いておく（点が増えても「研修中」の文字が動かないように）。
+            _nowTag.text = finished
+                ? Ui.listDoneTitle
+                : Ui.trainingTag + new string('.', dots) + (dots < 4 ? "<color=#00000000>" + new string('.', 4 - dots) + "</color>" : string.Empty);
             var pop = EaseOutBack(Mathf.Clamp01((_time - _nowChangedAt) / 0.35f));
             _nowPlate.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.15f, 1f, pop);
 

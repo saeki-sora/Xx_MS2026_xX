@@ -60,6 +60,9 @@ namespace MS2026.UI.Game
         /// <summary>この試合のステージ（ステージの一覧 StageCatalog の番号。決まっていなければ -1）。ホストが決めて全員へ配る。</summary>
         public int stageIndex = -1;
 
+        /// <summary>研修（チュートリアル）で席ごとにキャラをランダムに配るときの種（ホストが決めて全員へ配る。全員の画面で同じキャラになる）。2026-12-10。</summary>
+        public int practiceSeed;
+
         /// <summary>中身が変わるたびに増える（画面の更新や送信の判定に使う）。</summary>
         public int Version { get; private set; }
 
@@ -110,6 +113,7 @@ namespace MS2026.UI.Game
             phase = LobbyPhase.Waiting;
             countdownRemaining = 0f;
             stageIndex = -1;
+            practiceSeed = 0;
             Touch();
         }
 
@@ -214,6 +218,16 @@ namespace MS2026.UI.Game
             }
         }
 
+        /// <summary>研修でキャラを配る種を決める（変わったときだけ全員へ配る対象になる）。</summary>
+        public void SetPracticeSeed(int seed)
+        {
+            if (practiceSeed != seed)
+            {
+                practiceSeed = seed;
+                Touch();
+            }
+        }
+
         /// <summary>その通信相手の席（いなければ -1）。</summary>
         public int SeatOf(ulong clientId)
         {
@@ -235,6 +249,7 @@ namespace MS2026.UI.Game
             phase = other.phase;
             countdownRemaining = other.countdownRemaining;
             stageIndex = other.stageIndex;
+            practiceSeed = other.practiceSeed;
             Touch();
         }
 

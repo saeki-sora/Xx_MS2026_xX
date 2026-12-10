@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MS2026.Fortress;
 using MS2026.Fortress.Billboards;
+using MS2026.CharacterSelect;
 using MS2026.Fortress.Net;
 using MS2026.Skills;
 using UnityEngine;
@@ -503,6 +504,7 @@ namespace MS2026.HowToPlay
 
                 ApplyTuning(p, turret);
                 FreezeWhileListening(p, turret);
+                UpdateSkillLock(turret);
                 if (_localEnemies != null)
                 {
                     // 説明の吹き出しを読んでいる間は、自分のばい菌を止める（ばい菌は自分のPCの中だけなので止められる）。
@@ -582,12 +584,77 @@ namespace MS2026.HowToPlay
                 return;
             }
 
-            if (Listening(playerIndex) || HoldingFire(playerIndex))
+            if (Listening(playerIndex) || HoldingFire(playerIndex) || SkillBlocksGrip(playerIndex))
             {
                 isGripping = false;
                 grip01 = 0f;
             }
         }
+
+        // ───────── スキル中は、ふだんのレーザーを撃てない（2026-12-10 ユーザー依頼「スキル中も緑以外打てないように」） ─────────
+        // スキルが始まってから、スキルが終わって手を離すまで:
+        //  ・赤・黄: 握っていない扱い（ふだんのレーザーが出ない。黄の矢は出した瞬間にスキルが終わるので、握ったままだとすぐ普段のレーザーに戻っていた）
+        //  ・青: 握りはボトルの狙い（強さ・離して投げる）に使うので止めない。ふだんのレーザーはスキル側が隠している
+        //  ・どれも: 熱がたまらない（隠れたレーザーで熱だけたまり、スキル中にオーバーヒートしていた）
+        //  ・緑: 握るとスキルが強くなるので、今までどおり
+        private bool _skillLock;
+        private float _skillLockHeat;
+
+        private string LocalCharacterId()
+        {
+            var def = CharacterSelectionResult.Get(_local);
+            return def != null ? def.id : null;
+        }
+
+        private void UpdateSkillLock(LaserTurret turret)
+        {
+            var slot = PlayerSkillSlot.Find(_local);
+            var active = slot != null && slot.IsActive;
+            var id = LocalCharacterId();
+            if (id == "gamma")
+            {
+                _skillLock = false;
+                return;
+            }
+
+            if (active && !_skillLock)
+            {
+                _skillLock = true;
+                _skillLockHeat = turret.HeatRatio01;
+            }
+            else if (_skillLock && !active)
+            {
+                ReadGrip(_local, out var gripping, out _);
+                if (!gripping)
+                {
+                    _skillLock = false; // スキルが終わって、手を離した
+                }
+            }
+
+            if (_skillLock && turret.State != TurretState.Overheated && turret.HeatRatio01 > _skillLockHeat)
+            {
+                turret.DebugSetHeat01(_skillLockHeat); // 熱を上げない（下がるのはそのまま）
+            }
+            else if (_skillLock)
+            {
+                _skillLockHeat = Mathf.Min(_skillLockHeat, turret.HeatRatio01);
+            }
+        }
+
+        /// <summary>スキル中（赤・黄）に、握っていない扱いにするか。</summary>
+        private bool SkillBlocksGrip(int seat)
+        {
+            if (!_bound || seat != _local || !_skillLock)
+            {
+                return false;
+            }
+
+            var id = LocalCharacterId();
+            return id != "beta" && id != "gamma";
+        }
+
+        /// <summary>ふだんのレーザーがスキルに隠されているか（隠れている間は、研修の敵・泡にも当てない）。</summary>
+        public bool LocalNormalBeamHidden => _skillLock;
 
         /// <summary>自分が、撃つのだけ止める間か（スキルの説明を閉じた手を離すまで。砲台は止めない）。</summary>
         private bool HoldingFire(int seat) => _bound && seat == _local && PracticeTrainer.HoldFire;
@@ -619,7 +686,7 @@ namespace MS2026.HowToPlay
         /// </summary>
         private void ApplyLocalBeamDamage(LaserTurret turret)
         {
-            if (FortressNet.HasSimulationAuthority || turret == null || !turret.IsFiring || turret.tuning == null)
+            if (FortressNet.HasSimulationAuthority || turret == null || !turret.IsFiring || turret.tuning == null || _skillLock)
             {
                 return;
             }

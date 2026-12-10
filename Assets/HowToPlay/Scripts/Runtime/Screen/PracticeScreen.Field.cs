@@ -9,11 +9,11 @@ namespace MS2026.HowToPlay
     // 自分の砲台が上に来るよう、ステージの絵ごと回す（本番のカメラと同じ「全員が赤と同じ向き」）。
     public sealed partial class PracticeScreen
     {
-        private const float FieldX = 40f;
-        // フィールド（2026-11-19、ユーザーのレイアウト案に合わせて 40,40 から 1230×698）。
-        private const float FieldY = 40f;
-        private const float FieldW = 1230f;
-        private const float FieldH = 698f;
+        // フィールド（2026-12-10、ユーザー案 ty.png に合わせて画面いっぱい。まわりに 48 の余白。その前は 40,40 から 1230×698）。
+        private const float FieldX = 48f;
+        private const float FieldY = 48f;
+        private const float FieldW = 1824f;
+        private const float FieldH = 984f;
         private const int EnemyPool = 70;
         private const int ParticlePool = 80;
         private const int FloatPool = 8;
@@ -120,20 +120,9 @@ namespace MS2026.HowToPlay
             var plateInfo = _cfg.FindPlate(_stageScene);
             _turretRadius = (plateInfo != null ? plateInfo.turretRadius : 5.9f) * _ppm;
 
-            // 枠（紺の板にピンクとミントのふち）。枠の絵があれば、それを最後に重ねる（BuildFieldFrameImage）。
-            if (Art == null || Art.fieldFrame == null)
-            {
-                var frame = Shape("Field Frame", _root, P(FieldX + (FieldW * 0.5f), FieldY + (FieldH * 0.5f)), new Vector2(FieldW + 40f, FieldH + 40f));
-                var c = Vector2.zero;
-                frame.Fill(Chamfer(c + new Vector2(8f, -8f), new Vector2(FieldW + 16f, FieldH + 16f), 32f), Pink);
-                var outer = Chamfer(c, new Vector2(FieldW + 16f, FieldH + 16f), 32f);
-                frame.Fill(outer, Ink);
-                frame.Stroke(outer, 4f, Mint, true);
-            }
-
             _field = MakeRect("Field", _root, FieldX, FieldY, FieldW, FieldH);
             _field.gameObject.AddComponent<RectMask2D>();
-            var floor = HowToPlayArt.MakeImage("Floor", _field, null, new Color32(0x1b, 0x23, 0x66, 0xff), Vector2.zero, new Vector2(FieldW, FieldH));
+            var floor = HowToPlayArt.MakeImage("Floor", _field, null, FrameFloor, Vector2.zero, new Vector2(FieldW, FieldH));
             floor.raycastTarget = false;
             if (plateInfo != null && plateInfo.plate != null)
             {
@@ -197,7 +186,7 @@ namespace MS2026.HowToPlay
                 SpawnEnemy(true);
             }
 
-            BuildFieldFrameImage();
+            BuildScreenFrame();
         }
 
         private Image _liveDot;

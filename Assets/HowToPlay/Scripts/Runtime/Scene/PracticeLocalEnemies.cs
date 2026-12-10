@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using MS2026.Fortress;
 using MS2026.ObjectToon.KillFx;
+using MS2026.Skills.Blue;
+using MS2026.Skills.Green;
 using UnityEngine;
 
 namespace MS2026.HowToPlay
@@ -14,6 +16,9 @@ namespace MS2026.HowToPlay
     /// ・見た目は本番の敵と同じ（敵の種類のスプライトシート・大きさ・体力・速さ）。倒すと本番と同じ「やられ」の演出（KillFx）
     /// ・自分の砲台の側から、真ん中の歯に向かって歩いてくる。歯に着いたら消える（練習なので歯は減らない）
     /// 本物の群衆（SwarmSystem）は使わない（群衆のダメージは Host だけが計算するので、1人ずつに分けられないため）。
+    /// ・自分のスキルも当たる（2026-12-10）: 群衆へ置かれた当たり判定の知らせ（<see cref="SwarmSystem.BeamQueued"/>。赤の極太レーザー・黄の矢など）、
+    ///   青の渦（<see cref="BlueVortexArea"/>: 足止め・巻き込み・渦のダメージ・被ダメージ増加）、緑の葉（<see cref="GreenLeafTouch"/>）を、
+    ///   自分の席の物だけ受ける。
     /// </summary>
     public sealed class PracticeLocalEnemies : MonoBehaviour
     {
@@ -30,6 +35,11 @@ namespace MS2026.HowToPlay
             public float Wobble;
             public float GoneAt = -1f;
             public bool Killed;
+            public float DamageMul = 1f;   // 青の渦の中で、受けるダメージの倍率
+            public float Hold;             // 青の渦の足止め（0〜1）
+            public Vector2 SwirlVel;       // 青の渦に巻き込まれる速さ
+            public float SwirlWeight;      // 巻き込みの強さ（0〜1）
+            public float LeafReady;        // 緑の葉にまた当たれる時刻
         }
 
         private readonly List<Enemy> _enemies = new List<Enemy>();
@@ -45,6 +55,9 @@ namespace MS2026.HowToPlay
         private LaserTurret _beamOf;
         private LaserBeamVisual _beam;
         private Texture2D _generated;
+        private int _ownerSeat = -1;
+        private bool _listening;
+        private readonly List<(Enemy enemy, float along)> _skillHits = new List<(Enemy, float)>();
 
         /// <summary>自分が倒した数（練習のシーンを読み込んでから）。</summary>
         public int Kills { get; private set; }
@@ -58,6 +71,11 @@ namespace MS2026.HowToPlay
             _tuning = tuning ?? new PracticeSceneTuning();
             _core = core;
             BuildSprites();
+            if (!_listening)
+            {
+                SwarmSystem.BeamQueued += OnBeamQueued;
+                _listening = true;
+            }
         }
 
         private void BuildSprites()
@@ -105,6 +123,12 @@ namespace MS2026.HowToPlay
 
         private void OnDestroy()
         {
+            if (_listening)
+            {
+                SwarmSystem.BeamQueued -= OnBeamQueued;
+                _listening = false;
+            }
+
             foreach (var e in _enemies)
             {
                 if (e.Go != null)
@@ -145,6 +169,8 @@ namespace MS2026.HowToPlay
                 }
             }
 
+            _ownerSeat = turret != null ? turret.playerIndex : -1;
+            ApplyLeaves();
             ApplyBeam(turret, dt);
             Move(dt);
             Draw(cam, dt);
@@ -203,6 +229,11 @@ namespace MS2026.HowToPlay
                 _beam = turret.GetComponentInChildren<LaserBeamVisual>(true);
             }
 
+            if (_beam != null && !_beam.enabled)
+            {
+                return; // スキル中などで、ふだんのレーザーが隠されている（本番も隠れたレーザーは当たらない・2026-12-10）
+            }
+
             var tuning = turret.tuning;
             Vector2 origin = turret.MuzzlePosition;
             var dir = turret.AimDirection.normalized;
@@ -248,12 +279,178 @@ namespace MS2026.HowToPlay
             var damage = tuning.maxDamagePerSecond * turret.CurrentThickness01 * dt;
             for (var i = 0; i < _hits.Count && i < max; i++)
             {
-                var e = _hits[i].enemy;
-                e.Hp -= damage;
-                e.Hit = 0.1f;
-                if (e.Hp <= 0f)
+                Damage(_hits[i].enemy, damage * _hits[i].enemy.DamageMul, turret.playerIndex);
+            }
+        }
+
+        private void Damage(Enemy e, float amount, int owner)
+        {
+            if (e.GoneAt >= 0f || amount <= 0f)
+            {
+                return;
+            }
+
+            e.Hp -= amount;
+            e.Hit = 0.1f;
+            if (e.Hp <= 0f)
+            {
+                Kill(e, owner);
+            }
+        }
+
+        private float EnemyRadius()
+        {
+            var swarm = _type != null && _type.swarm != null ? _type.swarm : new SwarmEnemySettings();
+            return swarm.hitRadius > 0f ? swarm.hitRadius : swarm.radius;
+        }
+
+        // ───────── 自分のスキル（2026-12-10） ─────────
+
+        /// <summary>群衆へ置かれた当たり判定（線分＋太さ）。自分の席の物だけ、同じ形で当てる。maxHits = 0 なら全員、それ以外は近い順。</summary>
+        private void OnBeamQueued(Vector2 origin, Vector2 end, float halfWidth, float damage, int maxHits, int owner)
+        {
+            if (this == null || _ownerSeat < 0 || owner != _ownerSeat || damage <= 0f || _enemies.Count == 0)
+            {
+                return;
+            }
+
+            var reach = halfWidth + EnemyRadius();
+            var reach2 = reach * reach;
+            var seg = end - origin;
+            var len2 = seg.sqrMagnitude;
+            _skillHits.Clear();
+            foreach (var e in _enemies)
+            {
+                if (e.GoneAt >= 0f)
                 {
-                    Kill(e, turret.playerIndex);
+                    continue;
+                }
+
+                var t = len2 > 1e-6f ? Mathf.Clamp01(Vector2.Dot(e.Pos - origin, seg) / len2) : 0f;
+                var closest = origin + (seg * t);
+                if ((e.Pos - closest).sqrMagnitude <= reach2)
+                {
+                    _skillHits.Add((e, t));
+                }
+            }
+
+            if (_skillHits.Count == 0)
+            {
+                return;
+            }
+
+            if (maxHits > 0 && _skillHits.Count > maxHits)
+            {
+                _skillHits.Sort((a, b) => a.along.CompareTo(b.along));
+            }
+
+            var limit = maxHits > 0 ? maxHits : int.MaxValue;
+            for (var i = 0; i < _skillHits.Count && i < limit; i++)
+            {
+                var e = _skillHits[i].enemy;
+                Damage(e, damage * e.DamageMul, owner);
+            }
+        }
+
+        // 青の渦は、渦のダメージを「そのフレームだけ」出す（BlueVortexArea.Update で決まる）。Update の順番で見落とさないよう、
+        // 全員の Update が終わった後（LateUpdate）に見る。足止め・巻き込みは次のフレームの Move に効く。
+        private void LateUpdate()
+        {
+            if (_type != null)
+            {
+                ApplyVortex();
+            }
+        }
+
+        /// <summary>青の渦: 自分の渦の中の敵を足止め・巻き込みし、渦のダメージと被ダメージ増加をかける（本番の BlueVortexField と同じ考え）。</summary>
+        private void ApplyVortex()
+        {
+            foreach (var e in _enemies)
+            {
+                e.DamageMul = 1f;
+                e.Hold = 0f;
+                e.SwirlWeight = 0f;
+            }
+
+            var areas = BlueVortexArea.Active;
+            if (areas == null || areas.Count == 0 || _ownerSeat < 0)
+            {
+                return;
+            }
+
+            for (var a = 0; a < areas.Count; a++)
+            {
+                var area = areas[a];
+                if (area == null || !area.TryGetZone(out var zone) || zone.owner != _ownerSeat || zone.strength <= 0f)
+                {
+                    continue;
+                }
+
+                var center = new Vector2(zone.center.x, zone.center.y);
+                foreach (var e in _enemies)
+                {
+                    if (e.GoneAt >= 0f)
+                    {
+                        continue;
+                    }
+
+                    var offset = e.Pos - center;
+                    var d = offset.magnitude;
+                    if (d >= zone.radius)
+                    {
+                        continue;
+                    }
+
+                    var edge = zone.softWidth > 0.0001f ? Mathf.Clamp01((zone.radius - d) / zone.softWidth) : 1f;
+                    var w = edge * edge * (3f - (2f * edge)) * zone.strength;
+                    if (w <= 0f)
+                    {
+                        continue;
+                    }
+
+                    e.DamageMul = Mathf.Max(e.DamageMul, 1f + ((zone.damageTakenMultiplier - 1f) * w));
+                    if (w > e.SwirlWeight)
+                    {
+                        var dir = d > 0.0001f ? offset / d : Vector2.right;
+                        var target = new Vector2(-dir.y, dir.x) * zone.direction * zone.swirl;
+                        if (d > zone.pullInner)
+                        {
+                            target -= dir * zone.pull;
+                        }
+
+                        e.SwirlWeight = (zone.swirl > 0f || zone.pull > 0f) ? w : 0f;
+                        e.SwirlVel = target;
+                        e.Hold = Mathf.Clamp01(zone.hold * w);
+                    }
+
+                    if (zone.tickDamage > 0f)
+                    {
+                        Damage(e, zone.tickDamage, zone.owner); // 渦のダメージには倍率をかけない（本番と同じ）
+                    }
+                }
+            }
+        }
+
+        /// <summary>緑の葉: 自分の葉に触れた敵に、決まった間隔でダメージ。</summary>
+        private void ApplyLeaves()
+        {
+            if (_ownerSeat < 0)
+            {
+                return;
+            }
+
+            var radius = EnemyRadius();
+            foreach (var e in _enemies)
+            {
+                if (e.GoneAt >= 0f || _time < e.LeafReady)
+                {
+                    continue;
+                }
+
+                if (GreenLeafTouch.TryTouch(e.Pos, radius, out var owner, out var damage, out var rehit) && owner == _ownerSeat)
+                {
+                    e.LeafReady = _time + Mathf.Max(0.05f, rehit);
+                    Damage(e, damage * e.DamageMul, owner);
                 }
             }
         }
@@ -282,8 +479,13 @@ namespace MS2026.HowToPlay
 
                 e.Wobble += dt * 3f;
                 var side = new Vector2(-e.Dir.y, e.Dir.x) * (Mathf.Sin(e.Wobble) * 0.25f);
-                var step = (e.Dir + side).normalized * e.Speed * dt;
-                e.Pos += step;
+                var vel = (e.Dir + side).normalized * e.Speed * (1f - e.Hold);
+                if (e.SwirlWeight > 0f)
+                {
+                    vel = Vector2.Lerp(vel, e.SwirlVel, e.SwirlWeight); // 青の渦に巻き込まれる
+                }
+
+                e.Pos += vel * dt;
                 e.Anim += dt * (_type.swarm != null ? _type.swarm.animationFps : 12f);
                 var toCore = (Vector2)_core - e.Pos;
                 if (toCore.sqrMagnitude < 1.2f * 1.2f)

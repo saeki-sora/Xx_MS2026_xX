@@ -546,13 +546,19 @@ namespace MS2026.Fortress
 
         private void DamageEnemies(Vector2 from, Vector2 to, float duration)
         {
-            if (!FortressNet.HasSimulationAuthority || _damagePerSecond <= 0f || duration <= 0f)
+            if (_damagePerSecond <= 0f || duration <= 0f)
                 return;
 
             // 本体の長さ・矢じりの幅と、このフレームに進んだ区間をまとめて判定。
             // 反射の前後は別区間として扱い、壁をまたぐ直線を作らない。
             var start = from - _direction * _length;
             var radius = _length * 0.3f;
+            if (!FortressNet.HasSimulationAuthority)
+            {
+                // 結果を決めないPCでは群衆・Actor には当てない。知らせだけ出す（研修の「自分だけの敵」はこのPCの中だけなので当たる・2026-12-10）。
+                SwarmSystem.NotifyBeam(start, to, radius, _damagePerSecond * duration, 0, _attacker != null ? _attacker.playerIndex : -1);
+                return;
+            }
             var segment = to - start;
             var angle = Mathf.Atan2(segment.y, segment.x) * Mathf.Rad2Deg;
             var filter = new ContactFilter2D { useTriggers = true };

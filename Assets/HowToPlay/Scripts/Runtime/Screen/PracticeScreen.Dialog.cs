@@ -5,25 +5,41 @@ using UnityEngine.UI;
 
 namespace MS2026.HowToPlay
 {
-    // 下の会話（自分のキャラの顔の窓・ギザギザの吹き出し・歯磨き粉のチューブ）と、研修の始まり・クリアの帯、最後の「はじまるよ！」。
+    // 下の会話（自分のキャラのアイコン・名札・吹き出し）と、研修の始まり・クリアの帯、最後の「はじまるよ！」。
     public sealed partial class PracticeScreen
     {
-        // 2026-11-19 ユーザーのレイアウト案の配置: 左下に立ち絵（枠なし・画面の下で切れる）、その右に吹き出しと名札。
-        // 吹き出しと名札の見た目は前のまま（ギザギザの吹き出し＋右の歯磨き粉のチューブ、キャラの色の名札）。
-        // チューブが右の「準備中」の欄にかからないよう、吹き出しは 380〜1080 にして、チューブを 1270 くらいまでに収める。
-        private const float PortraitX = 10f;
-        private const float PortraitY = 740f;
-        private const float PortraitW = 450f;
-        private const float PortraitH = 340f;
-        private const float BubbleX = 380f;
-        private const float BubbleY = 838f; // 左上の破片がフィールドの枠にかからない高さ
-        private const float BubbleW = 700f;
+        // 2026-12-10 ユーザー案 ty.png の配置: 下の真ん中に、自分のキャラのアイコン（歯の形の顔）、その右上に名札（キャラの色に染めた絵）、
+        // 右に吹き出し（2コマの絵をパラパラ切り替えて動かす）。
+        private const float PortraitCX = 578f;
+        private const float PortraitCY = 879f;
+        private const float PortraitSize = 210f;
+        private const float NameX = 680f;
+        private const float NameY = 742f;
+        private const float NameW = 468f;
+        private const float NameH = 79f;
+        private const float BubbleX = 681f;
+        private const float BubbleY = 800f;
+        private const float BubbleW = 785f;
         private const float BubbleH = 215f;
 
-        private PracticeShape _portraitFrame;
+        // 吹き出しの絵の中の、文字を書く所（吹き出しの真ん中から）。2コマどちらでも紫の中に収まる四角（902×247 の絵で x 175〜765・y 56〜170）を、
+        // 吹き出しの大きさ（785×215）に縮めた所。入らないセリフは WrapLine が文字を小さくする。
+        private static readonly Vector2 LineCenter = new Vector2(17f, 9f);
+        private static readonly Vector2 LineBox = new Vector2(513f, 99f);
+
+        // 改行を自分で入れた2行のセリフの箱（2026-12-10）。2行なら右下の斜めのふちまで文字が届かないので、右へ広げられる
+        // （902×247 の絵で x 175〜812・y 56〜166。2コマどちらでもこの四角は紫の中）。
+        private static readonly Vector2 LineCenterManual = new Vector2(37f, 11f);
+        private static readonly Vector2 LineBoxManual = new Vector2(554f, 96f);
+
+        private RectTransform _portraitFrame;
         private RawImage _portrait;
-        private PracticeShape _bubble;
-        private PracticeShape _tag;
+        private RectTransform _bubble;
+        private RawImage _bubbleImage;
+        private PracticeShape _bubbleShape;
+        private RectTransform _tag;
+        private RawImage _tagImage;
+        private PracticeShape _tagShape;
         private Text _tagText;
         private Text _line;
         private Text _more;
@@ -38,30 +54,69 @@ namespace MS2026.HowToPlay
         private void BuildDialog()
         {
             var info = _seats[_local];
-            // 立ち絵（枠なし。画面の左下で、下は画面の端で切れる）。
-            _portraitFrame = Shape("Portrait", _root, P(PortraitX + (PortraitW * 0.5f), PortraitY + (PortraitH * 0.5f)), new Vector2(PortraitW, PortraitH));
-            var mask = HowToPlayArt.MakeRect("Mask", _portraitFrame.transform, Vector2.zero, new Vector2(PortraitW, PortraitH));
-            mask.gameObject.AddComponent<RectMask2D>();
-            _portrait = Raw("Stand", mask, info.Stand, Vector2.zero, new Vector2(PortraitW, PortraitH));
-            _portrait.uvRect = PortraitUv(info, PortraitW, PortraitH);
-            _portrait.enabled = info.Stand != null;
 
-            // 吹き出し（前のまま: ギザギザの紺の吹き出し、左上の破片、右の歯磨き粉のチューブ）と名札。
-            _bubble = Shape("Speech", _root, P(BubbleX + (BubbleW * 0.5f), BubbleY + (BubbleH * 0.5f)), new Vector2(BubbleW + 400f, BubbleH + 200f));
-            _tag = Shape("Name Tag", _root, P(BubbleX + 220f, BubbleY - 10f), new Vector2(340f, 60f));
-            _tagText = Heading("Name", _tag.transform, $"{_local + 1}P {info.Name}", 24, Vector2.zero, new Vector2(320f, 40f), TextAnchor.MiddleCenter, Ink);
-            _line = Label("Line", _bubble.transform, string.Empty, 38, Color.white, TextAnchor.UpperLeft, new Vector2(-10f, -4f), new Vector2(BubbleW - 140f, BubbleH - 40f));
+            // 自分のキャラのアイコン（光る絵。無ければ立ち絵）。
+            _portraitFrame = HowToPlayArt.MakeRect("Portrait", _root, P(PortraitCX, PortraitCY), new Vector2(PortraitSize, PortraitSize));
+            var icon = info.IconOn != null ? info.IconOn : info.Stand;
+            var iconUv = info.IconOn != null ? info.IconOnUv : info.StandUv;
+            var aspect = icon != null && iconUv.height > 0f ? (iconUv.width * icon.width) / (iconUv.height * icon.height) : 1f;
+            _portrait = Raw("Icon", _portraitFrame, icon, Vector2.zero, aspect >= 1f ? new Vector2(PortraitSize, PortraitSize / aspect) : new Vector2(PortraitSize * aspect, PortraitSize));
+            _portrait.uvRect = iconUv;
+            _portrait.enabled = icon != null;
+
+            // 吹き出し（2コマの絵。無ければコードで描く角ばった吹き出し）。
+            _bubble = MakeRect("Speech", _root, BubbleX, BubbleY, BubbleW, BubbleH);
+            _bubbleShape = Shape("Shape", _bubble, Vector2.zero, new Vector2(BubbleW + 40f, BubbleH + 40f));
+            _bubbleImage = Raw("Frame", _bubble, SpeechFrame(0), Vector2.zero, new Vector2(BubbleW, BubbleH));
+            _bubbleImage.enabled = _bubbleImage.texture != null;
+
+            // 名札（灰色の絵をキャラの色に染める。無ければキャラの色の斜めの札）。名前だけ（「1P」は付けない）。
+            _tag = MakeRect("Name Tag", _root, NameX, NameY, NameW, NameH);
+            _tagShape = Shape("Shape", _tag, Vector2.zero, new Vector2(NameW, NameH + 20f));
+            var plateColor = info.Look != null && info.Look.nameplateColor.a > 0f ? info.Look.nameplateColor : info.Color; // 名札だけの色があればそれ
+            _tagImage = Raw("Plate", _tag, TintGray(Art != null ? Art.nameplate : null, plateColor), Vector2.zero, new Vector2(NameW, NameH));
+            _tagImage.enabled = _tagImage.texture != null;
+            _tagText = Label("Name", _tag, info.Name, 28, Color.white, TextAnchor.MiddleCenter, _tagImage.enabled ? new Vector2(-19f, 1f) : Vector2.zero, new Vector2(240f, 40f));
+            var nameShadow = _tagText.gameObject.AddComponent<Shadow>();
+            nameShadow.effectColor = new Color(info.Dark.r, info.Dark.g, info.Dark.b, 0.8f);
+            nameShadow.effectDistance = new Vector2(2f, -2f);
+
+            _line = Label("Line", _bubble, string.Empty, LineMaxSize, Color.white, TextAnchor.UpperLeft, LineCenter, LineBox);
             _line.horizontalOverflow = HorizontalWrapMode.Wrap;
             _line.verticalOverflow = VerticalWrapMode.Overflow;
             _line.resizeTextForBestFit = false; // 1 文字ずつ出る間に大きさが変わらないよう、大きさは WrapLine で決める
             _line.supportRichText = true;
             _line.lineSpacing = 1.05f;
-            _more = Label("More", _bubble.transform, "▼", 22, info.Color, TextAnchor.MiddleCenter, new Vector2((BubbleW * 0.5f) - 60f, -(BubbleH * 0.5f) + 34f), new Vector2(40f, 30f));
+            var lineShadow = _line.gameObject.AddComponent<Shadow>();
+            lineShadow.effectColor = new Color(0.1f, 0.05f, 0.25f, 0.5f);
+            lineShadow.effectDistance = new Vector2(2f, -2f);
+            _more = Label("More", _bubble, "▼", 22, info.Light, TextAnchor.MiddleCenter, new Vector2(247f, -50f), new Vector2(40f, 30f)); // 紫の右下の中（文字の箱の下・2026-12-10 少し下げた）
             // 説明を待っている間だけ、吹き出しの右上の外に「握って次へ」（白い字に紺のふち。キャラの色の影）。
-            _nextHint = Heading("Next Hint", _bubble.transform, string.IsNullOrEmpty(Ui.gripToNext) ? "握って次へ" : Ui.gripToNext, 26, new Vector2((BubbleW * 0.5f) - 120f, (BubbleH * 0.5f) + 26f), new Vector2(260f, 40f), TextAnchor.MiddleRight, info.Color);
+            _nextHint = Heading("Next Hint", _bubble, string.IsNullOrEmpty(Ui.gripToNext) ? "握って次へ" : Ui.gripToNext, 26, new Vector2((BubbleW * 0.5f) - 140f, (BubbleH * 0.5f) + 24f), new Vector2(260f, 40f), TextAnchor.MiddleRight, info.Color);
             _nextHint.enabled = false;
             _bubbleStart = _time;
             BeginExplanations();
+        }
+
+        /// <summary>吹き出しの i コマ目の絵（無ければ null）。</summary>
+        private static Texture SpeechFrame(int i)
+        {
+            var frames = Art != null ? Art.speechFrames : null;
+            if (frames == null || frames.Length == 0)
+            {
+                return null;
+            }
+
+            for (var k = 0; k < frames.Length; k++)
+            {
+                var t = frames[(i + k) % frames.Length];
+                if (t != null)
+                {
+                    return t;
+                }
+            }
+
+            return null;
         }
 
         // ───────── 説明の吹き出し（握って次へ・2026-12-03 ユーザー決定） ─────────
@@ -96,6 +151,8 @@ namespace MS2026.HowToPlay
             PracticeTrainer.Explaining = false;
         }
 
+        private string OverheatLine() => PracticeScreenSettings.Line(_seats[_local].Look?.overheatLine, _cfg.overheatLine);
+
         /// <summary>その課題の説明（キャラのセリフがあればそれ）。</summary>
         // セリフが変わったときの音（自分のキャラが話す。サウンドスタジオ A2）。空のセリフでは鳴らさない。
         private void PlayLineSound(string line)
@@ -129,10 +186,10 @@ namespace MS2026.HowToPlay
             _explainRevealed = false;
             if (_explaining == null)
             {
-                // 最後の説明を閉じた: すぐ動き出す（握り続けていれば、そのまま撃てる）。
-                // ただしスキルの課題だけは、閉じた手を一度離すまで撃てない（握り続けるとそのままスキルが出てしまうため・2026-12-03）。
+                // 最後の説明を閉じた: すぐ動き出すが、閉じた手を一度離すまで撃てない（2026-12-10 ユーザー依頼。
+                // 前は握り続けていればそのまま撃てたので、長押しで説明を閉じるとレーザーが出て「止まっているのに撃てる」ように見えた）。
                 // このときも砲台・ばい菌は動く（撃つのだけ止める）。
-                _explainWaitRelease = _explainStep == PracticeStep.Skill;
+                _explainWaitRelease = true;
             }
         }
 
@@ -159,10 +216,18 @@ namespace MS2026.HowToPlay
 
             if (!_explainStarted || step != _explainStep)
             {
+                // 研修2でオーバーヒートして「冷ます」へ進んだ: すぐ画面を止め、「オーバーヒートね」→「手を離して冷ます」の順で言う。
+                // 閉じたら動き出し、砲台はオーバーヒートで止まっている間（overheatSilenceSeconds = 1.5秒。説明の間は砲台ごと止まるので、閉じてから1.5秒かけて冷める）（2026-12-10 ユーザー依頼）。
+                var afterOverheat = _explainStarted && step == PracticeStep.Cool;
                 _explainQueue.Clear();
                 if (!_explainStarted && step == PracticeStep.Grip)
                 {
                     Explain(PracticeScreenSettings.Line(_seats[_local].Look?.introLine, _cfg.introLine), true);
+                }
+
+                if (afterOverheat)
+                {
+                    Explain(OverheatLine()); // 先に「オーバーヒートね、冷めるまで撃てない」、次に「手を離して冷ます」
                 }
 
                 Explain(StepLine(step));
@@ -252,10 +317,11 @@ namespace MS2026.HowToPlay
                 return PracticeScreenSettings.Line(look?.doneLine, _cfg.doneLine);
             }
 
-            if (LocalOverheated)
+            // 「冷ます」の課題では、オーバーヒートのセリフは説明で先に言ったので繰り返さない。
+            if (LocalOverheated && step != PracticeStep.Cool)
             {
                 mood = Mood.Alert;
-                return PracticeScreenSettings.Line(look?.overheatLine, _cfg.overheatLine);
+                return OverheatLine();
             }
 
             if (skillActive)
@@ -340,37 +406,62 @@ namespace MS2026.HowToPlay
             var tText = _time - _lineStart;
             var tIn = _time - _bubbleStart;
 
-            // 吹き出しの形（1秒に12回、ふちがガタガタ動く）。
+            // 吹き出し: 出るときはポンと大きくなり、セリフが替わると少し弾む。絵は2コマをパラパラ切り替える。
             var appear = Mathf.Clamp01(tIn / 0.3f);
             var sx = tIn < 0.3f ? EaseOutBack(appear) : 1f;
             var sy = tIn < 0.3f ? Mathf.Lerp(0.4f, 1f, EaseOutBack(appear)) : 1f;
             if (tIn > 0.45f && tText < 0.24f)
             {
                 var b = Mathf.Sin(tText / 0.24f * Mathf.PI);
-                sx *= 1f + (0.04f * b);
-                sy *= 1f + (0.08f * b);
+                sx *= 1f + (0.03f * b);
+                sy *= 1f + (0.06f * b);
             }
 
+            // オーバーヒート・スキルの間は、吹き出しの絵をパラパラ切り替え、吹き出しも揺らす（2026-12-10 ユーザー依頼）。
+            var source = Source;
+            var overheatNow = mood == Mood.Alert || LocalOverheated;
+            var lively = overheatNow || (source != null && source.SkillActive);
             var shake = Vector2.zero;
-            if (mood == Mood.Alert)
+            if (lively)
             {
-                var s2 = Mathf.Floor(_time * 24f);
-                shake = new Vector2(Hash(s2 * 1.3f) * 6f, Hash((s2 * 2.7f) + 9f) * 4f);
+                // オーバーヒートは強めに細かく、スキルは少し弱め。
+                var rate = overheatNow ? 24f : 20f;
+                var amount = overheatNow ? new Vector2(6f, 4f) : new Vector2(4f, 3f);
+                var s2 = Mathf.Floor(_time * rate);
+                shake = new Vector2(Hash(s2 * 1.3f) * amount.x, Hash((s2 * 2.7f) + 9f) * amount.y);
             }
 
-            _bubble.rectTransform.anchoredPosition = P(BubbleX + (BubbleW * 0.5f), BubbleY + (BubbleH * 0.5f)) + shake;
-            _bubble.rectTransform.localScale = new Vector3(sx, sy, 1f);
-            _bubble.rectTransform.localEulerAngles = new Vector3(0f, 0f, 1.4f);
-            DrawJag(info, mood, tIn, tText);
+            _bubble.anchoredPosition = P(BubbleX + (BubbleW * 0.5f), BubbleY + (BubbleH * 0.5f)) + shake;
+            _bubble.localScale = new Vector3(sx, sy, 1f);
+            var fps = Art != null ? Mathf.Max(1f, Art.speechFramesPerSecond) : 5f;
+            // 2026-12-10 ユーザー依頼「もっと早く」: オーバーヒートは1秒に約16コマ、スキル中は約12コマで切り替える（ふだんは1枚目のまま）。
+            // 2026-12-10 ユーザー依頼: ふだんは1枚目だけ。オーバーヒートとスキルが出ている間だけ、2枚をパラパラ切り替える。
+            var frameFps = fps * (overheatNow ? 3.2f : 2.4f);
+            var frameIndex = lively ? Mathf.FloorToInt(_time * frameFps) : 0;
+            var frame = SpeechFrame(frameIndex);
+            _bubbleImage.enabled = frame != null;
+            _bubbleImage.texture = frame;
+            _bubbleShape.Clear();
+            if (frame == null)
+            {
+                DrawBubbleFallback(info, frameIndex % 2);
+            }
 
-            // 名札。
-            _tag.Clear();
-            var accent = info.Color; // 吹き出しまわりの色は、いつもキャラの色
-            var tagBody = PracticeShape.Parallelogram(Vector2.zero, new Vector2(300f, 42f), 14f);
-            _tag.Fill(PracticeShape.Parallelogram(new Vector2(5f, -5f), new Vector2(300f, 42f), 14f), Ink);
-            _tag.FillStroke(tagBody, accent, Ink, 3f);
-            _tag.rectTransform.localScale = Vector3.one * EaseOutBack(Mathf.Clamp01((tIn - 0.06f) / 0.25f));
-            _tag.rectTransform.anchoredPosition = P(BubbleX + 220f, BubbleY - 12f) + shake;
+            // 名札（左から滑ってくる）。
+            var tagIn = EaseOutBack(Mathf.Clamp01((tIn - 0.06f) / 0.3f));
+            _tag.anchoredPosition = P(NameX + (NameW * 0.5f), NameY + (NameH * 0.5f)) + new Vector2((1f - tagIn) * -80f, 0f) + shake;
+            _tag.localScale = new Vector3(Mathf.Lerp(0.6f, 1f, tagIn), Mathf.Lerp(0.6f, 1f, tagIn), 1f);
+            _tagShape.Clear();
+            if (!_tagImage.enabled)
+            {
+                _tagShape.FillStroke(PracticeShape.Parallelogram(Vector2.zero, new Vector2(300f, 42f), 14f), info.Color, Ink, 3f);
+            }
+
+            // アイコン（ポンと出て、ゆっくり上下。話し始めは少し弾む）。
+            var pIn = EaseOutBack(Mathf.Clamp01(tIn / 0.35f));
+            var talk = tIn > 0.45f && tText < 0.3f ? Mathf.Sin(tText / 0.3f * Mathf.PI) : 0f;
+            _portraitFrame.anchoredPosition = P(PortraitCX, PortraitCY) + new Vector2(0f, 4f * Mathf.Sin(_time * 2f)) + shake;
+            _portraitFrame.localScale = new Vector3(pIn * (1f - (0.03f * talk)), pIn * (1f + (0.05f * talk)), 1f);
 
             // 文字（1文字ずつ出る。説明の途中で握ったら全部出す）。
             var visible = _explaining != null && _explainRevealed ? int.MaxValue : Mathf.FloorToInt(tText * Mathf.Max(1f, _cfg.lineCharsPerSecond));
@@ -380,13 +471,28 @@ namespace MS2026.HowToPlay
             // ▼と「握って次へ」は、説明が全部出て握るのを待っている間だけ（様子のセリフでは出さない）。
             var waiting = _explaining != null && tIn > 0.2f && Plain(line).Length <= visible;
             _more.enabled = waiting && Mathf.Repeat(_time * 1.2f, 1f) < 0.5f;
-            _more.color = accent;
             _nextHint.enabled = waiting;
             if (waiting)
             {
                 var pulse = 1f + (0.06f * Mathf.Sin(_time * 6f));
                 _nextHint.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
             }
+        }
+
+        /// <summary>吹き出しの絵が無いとき: 左にとがった所がある、紫の角ばった吹き出し（コマで少し形が変わる）。</summary>
+        private void DrawBubbleFallback(SeatInfo info, int frame)
+        {
+            var w = BubbleW * 0.5f;
+            var h = BubbleH * 0.5f;
+            var j = frame == 0 ? 0f : 6f;
+            var pts = new List<Vector2>
+            {
+                new Vector2(-w, h - 40f), new Vector2(w - 10f + j, h - 4f), new Vector2(w, -h + 50f - j), new Vector2(w - 160f, -h + 8f),
+                new Vector2(-w + 90f, -h + 30f + j), new Vector2(-w + 100f, h - 90f), new Vector2(-w + 40f, h - 50f)
+            };
+            _bubbleShape.Stroke(pts, 18f, Color.white, true);
+            _bubbleShape.Fill(pts, new Color32(0x45, 0x37, 0x8a, 0xff), new Color32(0x7a, 0x3e, 0x96, 0xff));
+            _bubbleShape.Stroke(pts, 5f, info.Color, true);
         }
 
         // ───────── 吹き出しの改行（2026-11-19） ─────────
@@ -399,12 +505,15 @@ namespace MS2026.HowToPlay
         private const string NoLineEnd = "（「『【〔";
         private const string BreakAfter = "、。！？!?…」』）";
 
-        // セリフの文字のいちばん大きい大きさ・いちばん小さい大きさ。
-        private const int LineMaxSize = 38;
-        private const int LineMinSize = 26;
+        // セリフの文字のいちばん大きい大きさ・いちばん小さい大きさ（2026-12-10 ユーザー依頼「できるだけ文字を大きく」: 上限 36 → 48）。
+        // 大きい方から試して、紫の中の文字の箱に入るいちばん大きい大きさにする。
+        private const int LineMaxSize = 48;
+        private const int LineMinSize = 22;
 
         /// <summary>
-        /// セリフを改行し、吹き出しの文字の箱（高さ）に入る大きさにする（38 から 2 ずつ小さくして、入ったらそれ）。
+        /// セリフを改行し、紫の中に入るいちばん大きい文字にする（48 から 2 ずつ小さくして、入ったらそれ）。
+        /// 2行までに収まるときは、右へ広い箱（LineBoxManual。2行なら右下の斜めのふちに届かない）を使う。
+        /// どちらの箱も吹き出しの2コマどちらでも紫の中なので、パラパラ切り替えても揺れても（吹き出しごと動く）はみ出さない。
         /// フォントが変わって行の高さが変わっても、はみ出さない。
         /// </summary>
         private string WrapLine(string marked)
@@ -414,23 +523,44 @@ namespace MS2026.HowToPlay
                 return marked;
             }
 
-            var height = _line.rectTransform.rect.height;
+            var rect = _line.rectTransform;
+            var ppu = Mathf.Max(0.0001f, _line.pixelsPerUnit);
             string wrapped = marked;
             for (var size = LineMaxSize; size >= LineMinSize; size -= 2)
             {
                 _line.fontSize = size;
+
+                // まず広い箱で、2行までに入るか。
+                rect.anchoredPosition = LineCenterManual;
+                rect.sizeDelta = LineBoxManual;
                 wrapped = WrapAtCurrentSize(marked);
-                var settings = _line.GetGenerationSettings(new Vector2(_line.rectTransform.rect.width, 0f));
-                settings.resizeTextForBestFit = false;
-                settings.richText = false;
-                var h = _line.cachedTextGeneratorForLayout.GetPreferredHeight(Plain(wrapped), settings) / Mathf.Max(0.0001f, _line.pixelsPerUnit);
-                if (h <= height)
+                var twoLines = MeasureHeight("あ\nあ", rect.sizeDelta.x, ppu);
+                var h = MeasureHeight(Plain(wrapped), rect.sizeDelta.x, ppu);
+                if (h <= LineBoxManual.y && h <= twoLines + 0.5f)
                 {
-                    break;
+                    return wrapped;
+                }
+
+                // 3行以上はふつうの箱で。
+                rect.anchoredPosition = LineCenter;
+                rect.sizeDelta = LineBox;
+                wrapped = WrapAtCurrentSize(marked);
+                if (MeasureHeight(Plain(wrapped), rect.sizeDelta.x, ppu) <= LineBox.y)
+                {
+                    return wrapped;
                 }
             }
 
             return wrapped;
+        }
+
+        /// <summary>今の文字の大きさで、幅 width の箱に text を書いたときの高さ。</summary>
+        private float MeasureHeight(string text, float width, float ppu)
+        {
+            var settings = _line.GetGenerationSettings(new Vector2(width, 0f));
+            settings.resizeTextForBestFit = false;
+            settings.richText = false;
+            return _line.cachedTextGeneratorForLayout.GetPreferredHeight(text, settings) / ppu;
         }
 
         private string WrapAtCurrentSize(string marked)
@@ -681,151 +811,6 @@ namespace MS2026.HowToPlay
             return ((n - Mathf.Floor(n)) * 2f) - 1f;
         }
 
-        private void DrawJag(SeatInfo info, Mood mood, float tIn, float tText)
-        {
-            var w = BubbleW;
-            var h = BubbleH;
-            var step = Mathf.Floor(_time * 12f);
-            var amp = mood == Mood.Alert ? 6f : 3.2f;
-            var seed = _local * 100f;
-            Vector2 J(float x, float y, int i) => new Vector2(x + (Hash(seed + (i * 13.7f) + (step * 7.1f)) * amp), y + (Hash(seed + (i * 29.3f) + (step * 3.7f) + 50f) * amp));
-
-            // 左上が原点（上が +y なので、下へは -y）。真ん中に寄せる。
-            var o = new Vector2(-w * 0.5f, h * 0.5f);
-            Vector2 L(float x, float y) => o + new Vector2(x, -y);
-            var pts = new List<Vector2>
-            {
-                J(L(0.035f * w, 0.10f * h).x, L(0.035f * w, 0.10f * h).y, 0),
-                J(L(w, 0f).x, L(w, 0f).y, 1),
-                J(L(0.975f * w, h).x, L(0.975f * w, h).y, 2),
-                J(L(0.06f * w, 0.88f * h).x, L(0.06f * w, 0.88f * h).y, 3),
-                J(L(-0.035f * w, 0.80f * h).x, L(-0.035f * w, 0.80f * h).y, 4),
-                J(L(0f, 0.68f * h).x, L(0f, 0.68f * h).y, 5),
-                J(L(-0.05f * w, 0.54f * h).x, L(-0.05f * w, 0.54f * h).y, 6),
-                J(L(-0.005f * w, 0.42f * h).x, L(-0.005f * w, 0.42f * h).y, 7),
-                J(L(-0.03f * w, 0.26f * h).x, L(-0.03f * w, 0.26f * h).y, 8)
-            };
-
-            // 色はいつもキャラの色（オーバーヒートでも赤くしない・2026-11-19。揺れとギザギザだけで知らせる）。
-            var accent = info.Color;
-            var fillTop = new Color32(0x15, 0x1a, 0x4f, 0xff);
-            var fillBottom = new Color32(0x0b, 0x0f, 0x33, 0xff);
-            _bubble.Clear();
-            var shadow = new List<Vector2>();
-            foreach (var p in pts)
-            {
-                shadow.Add(p + new Vector2(14f, -13f));
-            }
-
-            _bubble.Fill(shadow, accent);
-            _bubble.Stroke(pts, 20f, Ink, true);
-            _bubble.Stroke(pts, 9f, Color.white, true);
-            _bubble.Fill(pts, fillTop, fillBottom);
-
-            // 左上の破片（白＋キャラの色）。
-            var sk = Mathf.Clamp01((tIn - 0.1f) / 0.28f);
-            if (sk > 0f)
-            {
-                var e = EaseOutBack(sk);
-                var off = new Vector2(Mathf.Lerp(-60f, 0f, e), Mathf.Lerp(-30f, 0f, e));
-                var s1 = new List<Vector2> { L(w * 0.03f, h * 0.02f) + off, L((w * 0.21f) + (Hash(step + 3f) * 4f), -h * 0.42f) + off, L(w * 0.235f, -h * 0.30f) + off, L(w * 0.07f, h * 0.12f) + off };
-                var s1Shadow = new List<Vector2>();
-                foreach (var p in s1)
-                {
-                    s1Shadow.Add(p + new Vector2(10f, 6f));
-                }
-
-                _bubble.FillStroke(s1Shadow, accent, Ink, 5f);
-                _bubble.FillStroke(s1, Color.white, Ink, 5f);
-                var s1b = new List<Vector2> { L(0f, h * 0.18f) + off, L(w * 0.05f, -h * 0.06f) + off, L(w * 0.075f, 0f) + off, L(w * 0.03f, h * 0.22f) + off };
-                _bubble.FillStroke(s1b, info.Light, Ink, 4f);
-            }
-
-            // 右: 歯磨き粉のチューブ（キャラの色・角ばった細いチューブ）。セリフが変わると押されて、口から少し出る。
-            DrawTube(info, tIn, tText, L(w * 0.95f, h * 0.66f));
-        }
-
-        private void DrawTube(SeatInfo info, float tIn, float tText, Vector2 anchor)
-        {
-            var ap = Mathf.Clamp01((tIn - 0.1f) / 0.34f);
-            if (ap <= 0f)
-            {
-                return;
-            }
-
-            var e = EaseOutBack(ap);
-            var h = BubbleH;
-            // 右の「準備中」の欄にかからない長さ・太さまで（吹き出しの高さ 190 のときと同じくらい）。
-            var len = Mathf.Min(h * 1.2f, 200f);
-            var rad = Mathf.Min(h * 0.17f, 33f);
-            var sqx = 1f;
-            var sqy = 1f;
-            var puff = -1f;
-            if (tIn > 0.45f && tText >= 0f && tText < 0.32f)
-            {
-                var b = Mathf.Sin(Mathf.Min(1f, tText / 0.16f) * Mathf.PI);
-                sqx = 1f - (0.14f * b);
-                sqy = 1f + (0.16f * b);
-                puff = tText / 0.32f;
-            }
-
-            var angle = (28f - (Mathf.Lerp(50f, 0f, e))) * Mathf.Deg2Rad + (0.035f * Mathf.Sin(_time * 2.2f));
-            var basePos = anchor + new Vector2(Mathf.Lerp(140f, 0f, e), Mathf.Lerp(40f, 0f, e));
-            var ax = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            var ay = new Vector2(-ax.y, ax.x);
-            var scale = e;
-            var step = Mathf.Floor(_time * 12f);
-            Vector2 T(float x, float y, int i) => basePos + (((ax * x * sqx) + (ay * y * sqy)) * scale) + new Vector2(Hash(step * 4.7f + (i * 31f)) * 2.2f, Hash(step * 4.7f + (i * 31f) + 50f) * 2.2f);
-
-            var body = new List<Vector2> { T(len * 0.13f, rad, 1), T(len * 0.72f, rad * 0.9f, 2), T(len * 0.86f, rad * 0.42f, 3), T(len * 0.86f, -rad * 0.42f, 4), T(len * 0.72f, -rad * 0.9f, 5), T(len * 0.13f, -rad, 6) };
-            var shadow = new List<Vector2>();
-            foreach (var p in body)
-            {
-                shadow.Add(p + new Vector2(6f, -8f));
-            }
-
-            _bubble.Fill(shadow, new Color(Ink.r, Ink.g, Ink.b, 0.35f));
-
-            // ふた。
-            var cx0 = len * 0.85f;
-            var cw = len * 0.16f;
-            var ch = rad * 0.52f;
-            var cap = new List<Vector2> { T(cx0, ch, 10), T(cx0 + cw, ch, 11), T(cx0 + cw, -ch, 12), T(cx0, -ch, 13) };
-            _bubble.FillStroke(cap, info.Dark, Ink, 5f);
-
-            _bubble.Fill(body, Color.white);
-            var band = new List<Vector2> { T(len * 0.13f, rad * 0.55f, 20), T(len * 0.74f, rad * 0.5f, 21), T(len * 0.76f, -rad * 0.08f, 22), T(len * 0.13f, -rad * 0.1f, 23) };
-            _bubble.Fill(band, info.Color);
-            var light = new List<Vector2> { T(len * 0.13f, -rad * 0.25f, 24), T(len * 0.76f, -rad * 0.22f, 25), T(len * 0.75f, -rad * 0.42f, 26), T(len * 0.13f, -rad * 0.45f, 27) };
-            _bubble.Fill(light, info.Light);
-            _bubble.Stroke(body, 5f, Ink, true);
-
-            // ギザギザの口（左のしぼった所）。
-            var crimp = new List<Vector2> { T(-len * 0.02f, rad * 1.06f, 30), T(len * 0.14f, rad * 1.04f, 31), T(len * 0.14f, -rad * 1.04f, 32), T(-len * 0.02f, -rad * 1.06f, 33) };
-            for (var i = 1; i <= 7; i++)
-            {
-                var y = Mathf.Lerp(-rad * 1.06f, rad * 1.06f, i / 8f);
-                crimp.Add(T((i % 2 == 1 ? -len * 0.06f : -len * 0.02f), y, 40 + i));
-            }
-
-            _bubble.FillStroke(crimp, info.Color, Ink, 5f);
-
-            if (puff >= 0f)
-            {
-                var px = cx0 + cw + Mathf.Lerp(0f, rad * 1.4f, puff);
-                var pr = rad * 0.38f * (1f - (puff * 0.5f));
-                var blob = new List<Vector2>();
-                for (var i = 0; i < 16; i++)
-                {
-                    var a = i / 16f * Mathf.PI * 2f;
-                    blob.Add(T(px + (Mathf.Cos(a) * pr), Mathf.Sin(a) * pr, 60 + i));
-                }
-
-                var alpha = 1f - puff;
-                _bubble.FillStroke(blob, new Color(1f, 1f, 1f, alpha), new Color(Ink.r, Ink.g, Ink.b, alpha), 3f);
-            }
-        }
-
         // ───────── 研修の帯・クリア・はじまるよ ─────────
 
         private PracticeShape _banner;
@@ -845,7 +830,7 @@ namespace MS2026.HowToPlay
 
         private void BuildOverlay()
         {
-            var center = P(FieldX + (FieldW * 0.5f), FieldY + 200f);
+            var center = P(FieldX + (FieldW * 0.5f), FieldY + 330f);
             _banner = Shape("Lesson Banner", _root, center, new Vector2(1100f, 200f));
             _bannerSmall = Heading("Small", _banner.transform, string.Empty, 32, new Vector2(0f, 26f), new Vector2(800f, 44f), TextAnchor.MiddleCenter, Ink);
             _bannerBig = Heading("Big", _banner.transform, string.Empty, 60, new Vector2(0f, -28f), new Vector2(900f, 80f), TextAnchor.MiddleCenter, Ink);
@@ -895,7 +880,7 @@ namespace MS2026.HowToPlay
                 _banner.Fill(PracticeShape.Parallelogram(new Vector2(10f, -10f), new Vector2(1000f, 150f), 50f), new Color(Ink.r, Ink.g, Ink.b, k));
                 _banner.Fill(body, new Color(Pink.r, Pink.g, Pink.b, k), new Color(Mint.r, Mint.g, Mint.b, k), false);
                 _banner.Stroke(body, 5f, new Color(Ink.r, Ink.g, Ink.b, k), true);
-                _banner.rectTransform.anchoredPosition = P(FieldX + (FieldW * 0.5f), FieldY + 200f) + new Vector2((1f - k) * -160f, 0f);
+                _banner.rectTransform.anchoredPosition = P(FieldX + (FieldW * 0.5f), FieldY + 330f) + new Vector2((1f - k) * -160f, 0f);
                 _bannerSmall.text = PracticeUiTexts.Format(Ui.bannerFormat, _bannerLesson + 1);
                 _bannerBig.text = PracticeScreenSettings.Pick(_cfg.lessonTitles, _bannerLesson);
                 var c = new Color(1f, 1f, 1f, k);

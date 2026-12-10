@@ -27,6 +27,14 @@ namespace MS2026.HowToPlay
         [Min(0f)]
         public float finishDelaySeconds = 1.2f;
 
+        [Header("研修で動かすキャラ（キャラ選択の前なので仮のキャラ・2026-12-10）")]
+        [Tooltip("ランダム = 研修のたびに4人へランダムに配る（ホストが決めて全員にそろえる）。" +
+                 "固定 = 自分は下の「固定のキャラ」、ほかの席は残りのキャラを一覧の順に（このときは PC ごとに見え方が違う）。")]
+        public PracticeCharacterMode practiceCharacterMode = PracticeCharacterMode.Random;
+
+        [Tooltip("「固定」のときの自分のキャラの id（alpha = 赤星レイザ・beta = 青波雫・delta = パチ・gamma = 緑谷ミラ）。")]
+        public string practiceFixedCharacterId = "alpha";
+
         public PracticeRules rules = new PracticeRules();
 
         [Header("練習のシーンの調整（本物の砲台・泡・敵。このシーンの中だけ。2026-11-13）")]
@@ -146,5 +154,15 @@ namespace MS2026.HowToPlay
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _loaded = null;
+    }
+
+    /// <summary>研修で動かすキャラの決め方（2026-12-10）。</summary>
+    public enum PracticeCharacterMode
+    {
+        [InspectorName("ランダム")]
+        Random,
+
+        [InspectorName("固定")]
+        Fixed
     }
 }
