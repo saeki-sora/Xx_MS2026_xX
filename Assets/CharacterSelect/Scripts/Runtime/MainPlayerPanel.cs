@@ -40,6 +40,10 @@ namespace MS2026.CharacterSelect
         [Tooltip("左上の「1P」などの文字。")]
         public Text seatLabel;
 
+        [Tooltip("このPCのプレイヤーのとき、左上の「1P」などの文字の代わりに出す「あなた」の絵（2026-12-03、ユーザー依頼）。\n" +
+                 "空なら Resources/CharacterSelect_YouBadge を使う。それも無ければ文字のまま。")]
+        public Sprite youLabel;
+
         [Header("立ち絵")]
         [Tooltip("立ち絵を動かす枠（ふわふわ・跳ねる）。")]
         public RectTransform portraitRoot;
@@ -94,6 +98,9 @@ namespace MS2026.CharacterSelect
         private CharacterDefinition _shown;
         private bool _hasShown;
         private int _shownSeat = -1;
+        private bool _shownYou;
+        private bool _youLoaded;
+        private Image _youImage;
         private Sprite _defaultBase;
         private Vector2 _portraitBase;
         private bool _hasBase;
@@ -127,12 +134,17 @@ namespace MS2026.CharacterSelect
         }
 
         /// <summary>状態を表示する（毎フレーム呼ばれる）。</summary>
-        public void Show(int seat, CharacterDefinition character, bool confirmed, bool blocked)
+        public void Show(int seat, CharacterDefinition character, bool confirmed, bool blocked) => Show(seat, character, confirmed, blocked, false);
+
+        /// <summary>状態を表示する（毎フレーム呼ばれる）。isYou なら左上の札を「あなた」の絵にする。</summary>
+        public void Show(int seat, CharacterDefinition character, bool confirmed, bool blocked, bool isYou)
         {
-            if (seat != _shownSeat)
+            if (seat != _shownSeat || isYou != _shownYou)
             {
                 _shownSeat = seat;
+                _shownYou = isYou;
                 SetText(seatLabel, seat >= 0 && seat < SeatLabels.Length ? SeatLabels[seat] : string.Empty);
+                ShowYouLabel(isYou);
                 if (decidedStampText != null)
                 {
                     decidedStampText.color = FortressColors.SeatColor(seat);
@@ -275,6 +287,48 @@ namespace MS2026.CharacterSelect
             {
                 var bob = Mathf.Sin(time * bobSpeed * Mathf.PI * 2f) * bobPixels;
                 portraitRoot.anchoredPosition = _portraitBase + new Vector2(0f, bob + Mathf.Sin(_pop * Mathf.PI) * 30f);
+            }
+        }
+
+        /// <summary>左上の札を「あなた」の絵にする／文字（1P など）に戻す。絵は文字と同じ場所に、初めて使うときに作る。</summary>
+        private void ShowYouLabel(bool isYou)
+        {
+            if (!_youLoaded)
+            {
+                _youLoaded = true;
+                if (youLabel == null)
+                {
+                    youLabel = Resources.Load<Sprite>(CharacterButtonRow.YouBadgeResource);
+                }
+            }
+
+            var useImage = isYou && youLabel != null && seatLabel != null;
+            if (useImage && _youImage == null)
+            {
+                var label = seatLabel.rectTransform;
+                var go = new GameObject("YouLabel", typeof(RectTransform));
+                var rect = (RectTransform)go.transform;
+                rect.SetParent(label.parent, false);
+                rect.SetSiblingIndex(label.GetSiblingIndex() + 1);
+                rect.anchorMin = label.anchorMin;
+                rect.anchorMax = label.anchorMax;
+                rect.pivot = label.pivot;
+                rect.anchoredPosition = label.anchoredPosition;
+                rect.sizeDelta = label.sizeDelta;
+                _youImage = go.AddComponent<Image>();
+                _youImage.sprite = youLabel;
+                _youImage.preserveAspect = true;
+                _youImage.raycastTarget = false;
+            }
+
+            if (_youImage != null)
+            {
+                _youImage.enabled = useImage;
+            }
+
+            if (seatLabel != null)
+            {
+                seatLabel.enabled = !useImage;
             }
         }
 

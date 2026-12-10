@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 namespace MS2026.UI.Game
 {
     // キャラクター選択: ホストの「ゲーム開始」→（3・2・1 はしない）→ 全員でキャラクター選択のシーンを重ねて読み込む →
+    // 研修（あそびかた。キャラ選択の上をおおう。GameSession.Practice.cs）→ 研修が終わったらキャラを選ぶ →
     // 全員が決めたら、選択画面（Assets/CharacterSelect/ の CharacterSelectController）が ProceedToGame を呼ぶ →
     // 幕で隠して選択のシーンを外し、ゲームのシーンを読み込む（ここから先は今までの「ゲームを読み込む」流れと同じ）。
     // このクラスが知っているのはシーンの名前だけ（選択画面の中身は知らない）。
@@ -90,7 +91,7 @@ namespace MS2026.UI.Game
 
         private void BeginCharacterSelect()
         {
-            if (!IsHost || Roster.phase == LobbyPhase.CharacterSelect)
+            if (!IsHost || Roster.phase == LobbyPhase.CharacterSelect || Roster.phase == LobbyPhase.Practice)
             {
                 return;
             }
@@ -133,17 +134,11 @@ namespace MS2026.UI.Game
             ProceedAfterRoulette();
         }
 
-        /// <summary>ホスト: ルーレットの後（または見せないとき）、あそびかたの練習へ（使わない設定なら、すぐゲームへ）。</summary>
+        /// <summary>ホスト: ルーレットの後（または見せないとき）、ゲームへ（研修はキャラ選択の前に済ませている。2026-12-03）。</summary>
         private void ProceedAfterRoulette()
         {
             if (!IsHost || !IsCharacterSelectLoaded)
             {
-                return;
-            }
-
-            if (TryBeginPractice())
-            {
-                // 練習が終わったら ProceedToLoadGame が呼ばれる（GameSession.Practice.cs）。
                 return;
             }
 
@@ -270,6 +265,18 @@ namespace MS2026.UI.Game
 
             // 試合中と同じ扱い（Esc の一時メニューで「全員でロビーに戻る」「抜ける」「タイトルへ」が使える）。
             SetState(SessionState.InGame);
+
+            // キャラを選ぶ前に、研修（あそびかた）をする（2026-12-03、ユーザー依頼「タイトル → チュートリアル → キャラ選択」）。
+            // ホストは段階を Practice にする（研修を使わない設定なら、そのままキャラ選択）。
+            // 参加側は、シーンが届く前に Practice が来ていたら、ここで始める。
+            if (IsHost && Roster.phase == LobbyPhase.CharacterSelect)
+            {
+                TryBeginPractice();
+            }
+            else if (Roster.phase == LobbyPhase.Practice)
+            {
+                StartPracticeHere();
+            }
         }
 
         private void OnCharacterSelectPhase(LobbyPhase before, LobbyPhase after)

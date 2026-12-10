@@ -43,10 +43,30 @@ namespace MS2026.CharacterSelect
         [Tooltip("ほかの人が決定したキャラのボタンにかける色。")]
         public Color lockedTint = new Color(0.55f, 0.55f, 0.6f, 1f);
 
+        [Header("「あなた」の札（2026-12-03、ユーザー依頼）")]
+        [Tooltip("このPCのプレイヤーの札を「1P」などの代わりにこの絵にする（どれが自分か分かるように）。\n" +
+                 "空なら Resources/CharacterSelect_YouBadge を使う。それも無ければ今まで通り 1P〜4P のまま。")]
+        public Sprite youBadge;
+
+        [Tooltip("「あなた」の札の高さ（ピクセル）。幅は絵の縦横の比のまま。")]
+        public float youBadgeHeight = 40f;
+
+        /// <summary>「あなた」の絵（Resources の中の名前）。自分の区画の左上の札にも使う。</summary>
+        public const string YouBadgeResource = "CharacterSelect_YouBadge";
+
         private readonly bool[] _placed = new bool[CharacterSelectBoard.SeatCount];
         private bool _arrowPlaced;
-        private int[] _stack = System.Array.Empty<int>();
+        private float[] _stack = System.Array.Empty<float>();
         private readonly float[] _badgePop = new float[CharacterSelectBoard.SeatCount];
+
+        // 札の元の絵と大きさ（「あなた」から元に戻すため）。
+        private bool _badgesCaptured;
+        private readonly Image[] _badgeIcons = new Image[CharacterSelectBoard.SeatCount];
+        private readonly Sprite[] _badgeSprites = new Sprite[CharacterSelectBoard.SeatCount];
+        private readonly Vector2[] _badgeSizes = new Vector2[CharacterSelectBoard.SeatCount];
+        private readonly Vector2[] _glowSizes = new Vector2[CharacterSelectBoard.SeatCount];
+        private int _youSeat = -1;
+        private bool _youLoaded;
 
         /// <summary>状態を表示する（毎フレーム呼ばれる）。</summary>
         public void Show(CharacterSelectController controller, int mainSeat)
@@ -68,10 +88,13 @@ namespace MS2026.CharacterSelect
                 button.Show(controller.GetCharacter(i), i == mainCursor, locked ? lockedTint : Color.white);
             }
 
-            // 札: 同じボタンにいる人を、席の順に横に並べる。
+            // このPCのプレイヤーの札だけ「あなた」の絵にする。
+            ApplyYouBadge(controller.YouSeat);
+
+            // 札: 同じボタンにいる人を、席の順に横に並べる（「あなた」の札は横に長いので、その分ずらす）。
             if (_stack.Length != buttons.Length)
             {
-                _stack = new int[buttons.Length];
+                _stack = new float[buttons.Length];
             }
 
             System.Array.Clear(_stack, 0, _stack.Length);
@@ -97,8 +120,11 @@ namespace MS2026.CharacterSelect
                     continue;
                 }
 
-                var target = buttons[s.cursor].TopLeft + badgeOffset + new Vector2(stack[s.cursor] * badgeSpacing, 0f);
-                stack[s.cursor]++;
+                // badgeOffset・badgeSpacing はふつうの札（元の大きさ）の真ん中で決めてある。幅の違う札は左の端をそろえる。
+                var baseWidth = _badgesCaptured ? _badgeSizes[seat].x : badge.sizeDelta.x;
+                var width = badge.sizeDelta.x;
+                var target = buttons[s.cursor].TopLeft + badgeOffset + new Vector2(stack[s.cursor] + ((width - baseWidth) * 0.5f), 0f);
+                stack[s.cursor] += width + (badgeSpacing - baseWidth);
                 badge.anchoredPosition = _placed[seat] ? Vector2.Lerp(badge.anchoredPosition, target, 1f - Mathf.Exp(-followSpeed * dt)) : target;
                 _placed[seat] = true;
 
@@ -138,6 +164,102 @@ namespace MS2026.CharacterSelect
         }
 
         private Vector2 _arrowPosition;
+
+        /// <summary>その席の札を「あなた」の絵にし、ほかの席は元の絵（1P〜4P）に戻す。</summary>
+        private void ApplyYouBadge(int youSeat)
+        {
+            if (!_youLoaded)
+            {
+                _youLoaded = true;
+                if (youBadge == null)
+                {
+                    youBadge = Resources.Load<Sprite>(YouBadgeResource);
+                }
+            }
+
+            if (youBadge == null || youSeat == _youSeat)
+            {
+                return;
+            }
+
+            CaptureBadges();
+            for (var seat = 0; seat < CharacterSelectBoard.SeatCount && seat < badges.Length; seat++)
+            {
+                var badge = badges[seat];
+                var icon = _badgeIcons[seat];
+                if (badge == null || icon == null)
+                {
+                    continue;
+                }
+
+                var glow = seat < badgeGlows.Length ? badgeGlows[seat] : null;
+                if (seat == youSeat)
+                {
+                    var rect = youBadge.rect;
+                    var height = youBadgeHeight > 0f ? youBadgeHeight : _badgeSizes[seat].y;
+                    var size = new Vector2(rect.height > 0f ? height * rect.width / rect.height : height, height);
+                    icon.sprite = youBadge;
+                    icon.preserveAspect = true;
+                    badge.sizeDelta = size;
+                    if (glow != null)
+                    {
+                        // 光る物も札の形に合わせて広げる（元の札との差の分だけ大きく）。
+                        glow.rectTransform.sizeDelta = size + (_glowSizes[seat] - _badgeSizes[seat]);
+                    }
+                }
+                else
+                {
+                    icon.sprite = _badgeSprites[seat];
+                    badge.sizeDelta = _badgeSizes[seat];
+                    if (glow != null)
+                    {
+                        glow.rectTransform.sizeDelta = _glowSizes[seat];
+                    }
+                }
+            }
+
+            _youSeat = youSeat;
+        }
+
+        private void CaptureBadges()
+        {
+            if (_badgesCaptured)
+            {
+                return;
+            }
+
+            _badgesCaptured = true;
+            for (var seat = 0; seat < CharacterSelectBoard.SeatCount && seat < badges.Length; seat++)
+            {
+                var badge = badges[seat];
+                if (badge == null)
+                {
+                    continue;
+                }
+
+                var glow = seat < badgeGlows.Length ? badgeGlows[seat] : null;
+                _badgeSizes[seat] = badge.sizeDelta;
+                _glowSizes[seat] = glow != null ? glow.rectTransform.sizeDelta : badge.sizeDelta;
+
+                // 札の絵（シーンを組み立てる係が作る「Icon」。無ければ光る物以外の最初の絵）。
+                var iconTransform = badge.Find("Icon");
+                var icon = iconTransform != null ? iconTransform.GetComponent<Image>() : null;
+                if (icon == null)
+                {
+                    foreach (var image in badge.GetComponentsInChildren<Image>(true))
+                    {
+                        if (image != glow)
+                        {
+                            icon = image;
+                            break;
+                        }
+                    }
+                }
+
+                _badgeIcons[seat] = icon;
+                _badgeSprites[seat] = icon != null ? icon.sprite : null;
+            }
+        }
 
         /// <summary>そのキャラのボタンを跳ねさせる（カーソルが来たとき）。</summary>
         public void Punch(int character)

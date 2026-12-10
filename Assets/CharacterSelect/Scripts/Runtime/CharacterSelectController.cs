@@ -33,8 +33,8 @@ namespace MS2026.CharacterSelect
         public bool allowSameCharacter;
 
         [Tooltip("この秒数まで握り続けると「決定（READY）」。それより前に離すと「次のキャラ」。")]
-        [Range(0.2f, 2f)]
-        public float longPressSeconds = 0.6f;
+        [Range(0.2f, 3f)]
+        public float longPressSeconds = 1.6f;
 
         [Tooltip("ONなら、決定した後にもう一度長く握ると決定を取り消せる。")]
         public bool longPressCancels = true;
@@ -204,9 +204,12 @@ namespace MS2026.CharacterSelect
             if (IsAuthority)
             {
                 _hasState = true;
-                TickRules(dt);
+                if (!IsTutorialRunning)
+                {
+                    TickRules(dt);
+                }
             }
-            else
+            else if (!IsTutorialRunning)
             {
                 Board.Tick(dt);
             }
@@ -257,6 +260,23 @@ namespace MS2026.CharacterSelect
                 }
 
                 return 0;
+            }
+        }
+
+        /// <summary>
+        /// 「1P」などの代わりに「あなた」と出す席（2026-12-03、ユーザー依頼「どれが自分かわからない」）。
+        /// ネット対戦ならこのPCの席、1台で1人だけ試すときは 1P、1台で何人も試すときは無し（-1）。
+        /// </summary>
+        public int YouSeat
+        {
+            get
+            {
+                if (IsOnline)
+                {
+                    return CharacterSelectBoard.IsValidSeat(_session.LocalSeat) ? _session.LocalSeat : -1;
+                }
+
+                return IsStandalone && offlinePlayers == 1 ? 0 : -1;
             }
         }
 
@@ -372,7 +392,7 @@ namespace MS2026.CharacterSelect
 
         private void TickInput(float dt)
         {
-            var blocked = !_hasState || Board.Finished || IsMenuOpen();
+            var blocked = !_hasState || Board.Finished || IsMenuOpen() || IsTutorialRunning;
             for (var seat = 0; seat < CharacterSelectBoard.SeatCount; seat++)
             {
                 var detector = _detectors[seat];
@@ -483,6 +503,12 @@ namespace MS2026.CharacterSelect
             _keys.Add(created);
             return created;
         }
+
+        /// <summary>
+        /// キャラを選ぶ前の研修（あそびかた）が、この画面の上をおおっている間（2026-12-03、「タイトル → チュートリアル → キャラ選択」）。
+        /// その間は握っても選ばず、残り時間も減らさない（研修の最後に握ったままでも、一度離すまでは数えない）。
+        /// </summary>
+        public bool IsTutorialRunning => IsOnline && _session.Roster.phase == LobbyPhase.Practice;
 
         /// <summary>ロビーの一時メニュー・お知らせが開いている間は操作しない。</summary>
         private bool IsMenuOpen()
