@@ -25,6 +25,8 @@ namespace MS2026.Fortress
         private Transform _impactPoint;
         private Handle<VfxMarker> _muzzleVfx = Handle<VfxMarker>.Invalid;
         private Handle<VfxMarker> _impactVfx = Handle<VfxMarker>.Invalid;
+        private Handle<VfxMarker> _impactPasteVfx = Handle<VfxMarker>.Invalid;
+        private Handle<VfxMarker> _impactSparkleVfx = Handle<VfxMarker>.Invalid;
         private Handle<VfxMarker> _steamVfx = Handle<VfxMarker>.Invalid;
         private float _steamRemaining;
         private bool _steamActive;
@@ -81,8 +83,7 @@ namespace MS2026.Fortress
         private void LateUpdate()
         {
             // 群衆の「当たった瞬間」は、演出が設定されているときだけ受け取る（誰も受け取らなければ群衆側は記録自体をしない）。
-            var swarmHit = Settings?.swarmHit;
-            var wanted = swarmHit != null && !swarmHit.IsEmpty ? SwarmSystem.Current : null;
+            var wanted = WantsSwarmHits(Settings) ? SwarmSystem.Current : null;
             if (_swarm != wanted)
             {
                 SetSwarm(wanted);
@@ -180,6 +181,18 @@ namespace MS2026.Fortress
         private void HandleStateChanged(TurretState state)
         {
             var settings = Settings;
+            if (settings != null && state == TurretState.Firing && _lastState != TurretState.Firing && !IsEmpty(settings.onFireStart))
+            {
+                // 上方向(Y+)を撃つ向きにそろえる（はじけがビームの先へ飛ぶ）。
+                FortressEffectPlayer.PlayOnce(settings.onFireStart, _turret.MuzzlePosition,
+                    FortressEffectPlayer.RotationFacing(_turret.AimDirection), _turret.playerIndex);
+            }
+
+            if (settings != null && _lastState == TurretState.Firing && state != TurretState.Firing)
+            {
+                PlayAlongLastBeam(settings);
+            }
+
             if (settings != null && state == TurretState.Charging && _lastState != TurretState.Charging)
             {
                 PlayAtTurret(settings.onChargeStart);
@@ -395,8 +408,9 @@ namespace MS2026.Fortress
 
         private void UpdateImpact()
         {
-            var effect = Settings?.impact;
-            var hasImpact = effect != null && !effect.IsEmpty && _beam != null && _turret.IsFiring && _beam.HasImpact;
+            var settings = Settings;
+            var anyEffect = settings != null && (!IsEmpty(settings.impact) || !IsEmpty(settings.impactPaste) || !IsEmpty(settings.impactSparkle));
+            var hasImpact = anyEffect && _beam != null && _turret.IsFiring && _beam.HasImpact;
             if (!hasImpact)
             {
                 StopImpact();
@@ -412,8 +426,18 @@ namespace MS2026.Fortress
             }
 
             _impactActive = true;
-            _impactVfx = FortressEffectPlayer.StartFollowing(effect, point, _turret.playerIndex);
-            FortressEffectPlayer.PlaySound(effect, point.position, _turret.playerIndex);
+            _impactVfx = StartImpactLayer(settings.impact, point);
+            _impactPasteVfx = StartImpactLayer(settings.impactPaste, point);
+            _impactSparkleVfx = StartImpactLayer(settings.impactSparkle, point);
+            if (!IsEmpty(settings.impact))
+            {
+                FortressEffectPlayer.PlaySound(settings.impact, point.position, _turret.playerIndex);
+            }
+        }
+
+        private Handle<VfxMarker> StartImpactLayer(FortressEffect effect, Transform point)
+        {
+            return IsEmpty(effect) ? Handle<VfxMarker>.Invalid : FortressEffectPlayer.StartFollowing(effect, point, _turret.playerIndex);
         }
 
         private void StopImpact()
@@ -425,6 +449,50 @@ namespace MS2026.Fortress
 
             _impactActive = false;
             FortressEffectPlayer.Stop(ref _impactVfx);
+            FortressEffectPlayer.Stop(ref _impactPasteVfx);
+            FortressEffectPlayer.Stop(ref _impactSparkleVfx);
+        }
+
+        private static bool IsEmpty(FortressEffect effect)
+        {
+            return effect == null || effect.IsEmpty;
+        }
+
+        private static bool WantsSwarmHits(LaserEffectSettings settings)
+        {
+            return settings != null
+                   && (!IsEmpty(settings.swarmHit) || !IsEmpty(settings.swarmHitPaste) || !IsEmpty(settings.swarmHitSparkle));
+        }
+
+        /// <summary>
+        /// 撃ち終わった瞬間、最後のビームに沿って間隔ごとに「撃ち終わり」の粒を1回ずつ出す（案A）。
+        /// ビームの線はどのPCでも同じように求まるので、通信は増やさない。
+        /// </summary>
+        private void PlayAlongLastBeam(LaserEffectSettings settings)
+        {
+            var effect = settings.onFireEnd;
+            if (IsEmpty(effect) || _beam == null)
+            {
+                return;
+            }
+
+            var start = _beam.LastBeamStart;
+            var end = _beam.LastBeamEnd;
+            var delta = end - start;
+            var length = delta.magnitude;
+            if (length < 0.05f)
+            {
+                return;
+            }
+
+            var count = Mathf.Clamp(Mathf.CeilToInt(length / Mathf.Max(0.2f, settings.fireEndSpacing)), 1, Mathf.Max(1, settings.fireEndMaxPoints));
+            var rotation = FortressEffectPlayer.RotationFacing(new Vector2(-delta.y, delta.x));
+            for (var i = 0; i < count; i++)
+            {
+                // 根元は砲台に隠れるので、少し先から先端までに均等に置く。
+                var t = (i + 0.5f) / count;
+                FortressEffectPlayer.PlayOnce(effect, start + delta * t, rotation, _turret.playerIndex);
+            }
         }
 
         private Transform EnsureImpactPoint()
@@ -455,12 +523,14 @@ namespace MS2026.Fortress
 
         private void HandleSwarmHits(IReadOnlyList<SwarmBeamHit> hits)
         {
-            var effect = Settings?.swarmHit;
-            if (effect == null || effect.IsEmpty)
+            var settings = Settings;
+            if (!WantsSwarmHits(settings))
             {
                 return;
             }
 
+            var effect = settings.swarmHit;
+            var extras = 0;
             var origin = _turret.MuzzlePosition;
             for (var i = 0; i < hits.Count; i++)
             {
@@ -473,7 +543,25 @@ namespace MS2026.Fortress
                 var position = new Vector3(hit.position.x, hit.position.y, origin.z);
                 // エフェクトの上方向(Y+)を砲台の方へ向ける（火花が撃たれた側へ散る向き）。
                 var rotation = FortressEffectPlayer.RotationFacing((Vector2)(origin - position));
-                FortressEffectPlayer.PlayOnce(effect, position, rotation, _turret.playerIndex);
+                if (!IsEmpty(effect))
+                {
+                    FortressEffectPlayer.PlayOnce(effect, position, rotation, _turret.playerIndex);
+                }
+
+                // 案Aの粒は数を絞って重ねる（群れをなぎ払ったときに粒だらけにしない）。
+                if (extras < settings.swarmHitExtraPerFrame)
+                {
+                    extras++;
+                    if (!IsEmpty(settings.swarmHitPaste))
+                    {
+                        FortressEffectPlayer.PlayOnce(settings.swarmHitPaste, position, rotation, _turret.playerIndex);
+                    }
+
+                    if (!IsEmpty(settings.swarmHitSparkle))
+                    {
+                        FortressEffectPlayer.PlayOnce(settings.swarmHitSparkle, position, rotation, _turret.playerIndex);
+                    }
+                }
             }
         }
     }

@@ -94,5 +94,36 @@ namespace MS2026.Fortress
 
         [Min(0f), Tooltip("湯気が出続ける時間の上限（秒）。長く撃ち続けても、これ以上は増えない。")]
         public float maxSteamSeconds = 10f;
+
+        // ───── 2026-12-10 案A「光るジェル」で足した演出（上の「着弾点」「群衆の敵に当たった瞬間」に重ねて出す） ─────
+
+        [Tooltip("着弾点に重ねて出し続ける、キャラ色のペーストの粒と、壁に少し残るペーストの跡（案A）。" +
+                 "上の「着弾点」と同じ場所・同じ間だけ出る。音は上の欄で鳴るので、ここは空のままでよい。")]
+        public FortressEffect impactPaste = new FortressEffect();
+
+        [Tooltip("着弾点に重ねて出し続ける、白い泡・火花・4点のきらめき（案A。キャラ色は付けない）。")]
+        public FortressEffect impactSparkle = new FortressEffect();
+
+        [Tooltip("群衆の敵に当たった瞬間に重ねて出す、キャラ色のペーストの粒（案A）。")]
+        public FortressEffect swarmHitPaste = new FortressEffect();
+
+        [Tooltip("群衆の敵に当たった瞬間に重ねて出す、白い泡ときらめき（案A。キャラ色は付けない）。")]
+        public FortressEffect swarmHitSparkle = new FortressEffect();
+
+        [Min(0), Tooltip("上の2つ（群衆に重ねる粒）を、1つの砲台が1フレームに出す数の上限。敵の群れをなぎ払ったときに粒だらけにならないようにする。")]
+        public int swarmHitExtraPerFrame = 2;
+
+        [Tooltip("撃ち始めた瞬間に発射口で1回出す、キャラ色のペーストのはじけ（案A）。")]
+        public FortressEffect onFireStart = new FortressEffect();
+
+        [Tooltip("撃ち終わった瞬間（オーバーヒートで止まったときも）に、最後のビームに沿って1回出す、しずくと火の粉（案A）。" +
+                 "下の間隔ごとに置くので、長いビームほど多く出る。")]
+        public FortressEffect onFireEnd = new FortressEffect();
+
+        [Min(0.2f), Tooltip("「撃ち終わり」の粒を、ビームに沿って置く間隔（メートル）。")]
+        public float fireEndSpacing = 1.6f;
+
+        [Range(1, 16), Tooltip("「撃ち終わり」の粒を、1本のビームに置く数の上限。")]
+        public int fireEndMaxPoints = 8;
     }
 }

@@ -37,6 +37,7 @@ namespace MS2026.Fortress.EditorTools
             DrawSlot("effects.onOverheat", "オーバーヒートした瞬間");
             DrawSlot("effects.onDryFire", "オーバーヒート中に握った（空撃ち）");
             DrawSlot("effects.heatLoop", "撃っている間の熱の音（熱いほど高く）");
+            DrawLightGelSlots();
             _tuningSerialized.ApplyModifiedProperties();
 
             DrawSwarmBudget();
@@ -47,6 +48,33 @@ namespace MS2026.Fortress.EditorTools
                 PlayerLabels);
 
             DrawTips();
+        }
+
+        private static bool _showLightGel;
+
+        /// <summary>案A「光るジェル」で上の欄に重ねて出す粒（ふだんは閉じておく）。</summary>
+        private static void DrawLightGelSlots()
+        {
+            _showLightGel = EditorGUILayout.Foldout(_showLightGel,
+                new GUIContent("光るジェル（案A）で重ねる粒",
+                    "着弾点・群衆に当たった瞬間に重ねる粒と、撃ち始め・撃ち終わりの粒。" +
+                    "空なら Tools › 要塞 › 演出素材 › 通常レーザーA の粒を作る を実行すると入ります。"), true);
+            if (!_showLightGel)
+            {
+                return;
+            }
+
+            EditorGUI.indentLevel++;
+            DrawSlot("effects.impactPaste", "着弾点：ペーストの粒と壁の跡");
+            DrawSlot("effects.impactSparkle", "着弾点：白い泡・火花・きらめき");
+            DrawSlot("effects.swarmHitPaste", "群衆に当たった瞬間：ペーストの粒");
+            DrawSlot("effects.swarmHitSparkle", "群衆に当たった瞬間：白い泡ときらめき");
+            DrawSlot("effects.swarmHitExtraPerFrame", "↑2つを1フレームに出す上限");
+            DrawSlot("effects.onFireStart", "撃ち始めた瞬間（発射口）");
+            DrawSlot("effects.onFireEnd", "撃ち終わった瞬間（ビームに沿って）");
+            DrawSlot("effects.fireEndSpacing", "↑を置く間隔（m）");
+            DrawSlot("effects.fireEndMaxPoints", "↑を置く数の上限");
+            EditorGUI.indentLevel--;
         }
 
         private static void DrawSlot(string path, string label)

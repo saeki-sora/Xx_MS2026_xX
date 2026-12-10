@@ -87,6 +87,12 @@ namespace MS2026.Fortress
         /// <summary>当たっている当たり判定（<see cref="HasImpact"/> のときだけ意味がある）。全PCで同じように求まる。</summary>
         public Collider2D ImpactCollider { get; private set; }
 
+        /// <summary>最後に撃っていたフレームのビームの根元（撃ち終わりの演出がビームに沿って粒を置くのに使う）。</summary>
+        public Vector3 LastBeamStart { get; private set; }
+
+        /// <summary>最後に撃っていたフレームのビームの先（何かに当たっていればその場所）。</summary>
+        public Vector3 LastBeamEnd { get; private set; }
+
         private void OnEnable()
         {
             ActiveList.Add(this);
@@ -351,6 +357,9 @@ namespace MS2026.Fortress
                     tuning.pierceEnemies ? tuning.maxPierceCount : 1,
                     _turret.playerIndex);
             }
+
+            LastBeamStart = origin;
+            LastBeamEnd = endPoint;
 
             lineRenderer.enabled = true;
             if (wobbleAmplitude > 0f)
