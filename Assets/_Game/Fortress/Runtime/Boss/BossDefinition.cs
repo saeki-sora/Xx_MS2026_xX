@@ -260,9 +260,9 @@ namespace MS2026.Fortress
         }
 
         [Header("WARNING・登場")]
-        [Tooltip("「WARNING」を見せる秒数（この後ボスが入ってくる）。")]
+        [Tooltip("「WARNING」を見せる秒数（この後ボスが入ってくる）。ボスウェーブ突入の演出（見本ページの B）は、この秒数に合わせて伸び縮みする（見本と同じ速さは 2.95 秒）。")]
         [Min(0.5f)]
-        public float warningSeconds = 2.4f;
+        public float warningSeconds = 2.95f;
 
         [Tooltip("ボスが右から入ってきて止まるまでの秒数。")]
         [Min(0.2f)]

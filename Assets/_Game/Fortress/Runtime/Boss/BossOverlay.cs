@@ -76,7 +76,8 @@ namespace MS2026.Fortress
         private void UpdateWarning(WavePhase phase, BossDefinition def, float elapsed)
         {
             var seconds = def != null ? def.warningSeconds : 2.4f;
-            var show = phase == WavePhase.BossWarning && elapsed < seconds;
+            // 2026-12-10 見本ページの B（ボスウェーブ突入の演出）が出るときは、この帯は出さない。
+            var show = phase == WavePhase.BossWarning && elapsed < seconds && !Feedback.BossIntroView.ReplacesWarning;
             _warning.gameObject.SetActive(show);
             if (!show)
             {
