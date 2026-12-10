@@ -15,6 +15,15 @@ MonoBehaviour:
   sceneName: Character_Select
   entries:
   - Type: 1
+    Id: 1777064168800573115
+    DisplayName: S2
+  - Type: 1
+    Id: 1879846079764452099
+    DisplayName: S5
+  - Type: 1
+    Id: 6171970044876594013
+    DisplayName: S4
+  - Type: 1
     Id: 9819440828055015967
     DisplayName: "\u548C\u592A\u9F13\u3067\u30C9\u30F3"
   - Type: 2

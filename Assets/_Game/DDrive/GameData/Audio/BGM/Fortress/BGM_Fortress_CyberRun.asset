@@ -20,9 +20,9 @@ MonoBehaviour:
   Icon: {fileID: 0}
   Assignee: 
   SpecUrl: 
-  Version: 6
-  Author: xxxak
-  UpdatedAt: 2026-10-08T15:19:33
+  Version: 9
+  Author: soret
+  UpdatedAt: 2026-12-10T18:05:32
   ChangeNote: 
   Flags:
     Pause: 0
@@ -43,7 +43,7 @@ MonoBehaviour:
   LoopStartSec: 0
   LoopEndSec: 0
   Mixer: {fileID: 0}
-  Volume: 0.6
+  Volume: 1
   FadeIn:
     Mode: 1
     Constant: 0

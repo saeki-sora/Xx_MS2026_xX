@@ -27,17 +27,35 @@ MonoBehaviour:
     Id: 2842824340120649094
     DisplayName: DestructStage
   - Type: 1
-    Id: 6116545328458876446
-    DisplayName: SmashBreak
+    Id: 5267362751407350298
+    DisplayName: S36
+  - Type: 1
+    Id: 5633459265241541854
+    DisplayName: S3840
+  - Type: 1
+    Id: 6129321861339469022
+    DisplayName: S42
+  - Type: 1
+    Id: 8644236137358320864
+    DisplayName: S12
   - Type: 3
     Id: 9076089593357038298
     DisplayName: SmashBreak
   - Type: 1
     Id: 9819440828055015967
     DisplayName: "\u548C\u592A\u9F13\u3067\u30C9\u30F3"
+  - Type: 1
+    Id: 11024829961736024289
+    DisplayName: S35
   - Type: 3
     Id: 12177394001233572784
     DisplayName: DestructRegen
+  - Type: 1
+    Id: 12483270310180564457
+    DisplayName: S3739
+  - Type: 1
+    Id: 14462874383704893570
+    DisplayName: S16
   - Type: 3
     Id: 16382477502686203062
     DisplayName: DestructStage
