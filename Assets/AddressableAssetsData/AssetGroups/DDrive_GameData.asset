@@ -215,11 +215,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8bd4aa8847bb2724e815a8cb0b415fdf
-    m_Address: VFX_Fortress_LaserAFireStart
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8fd95e775fb640b48be92332f2b138f2
     m_Address: BGM_Fortress_BattleTillDawn2
     m_ReadOnly: 0
@@ -285,11 +280,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b590c676a6f421b4586431aef6c3c8f3
-    m_Address: VFX_Fortress_LaserAImpactSparkle
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bd1497c74fa61c84fa2460c97a161764
     m_Address: BGM_Title_BGM
     m_ReadOnly: 0
@@ -350,21 +340,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d2505581dba182f4e8411725eceaae03
-    m_Address: VFX_Fortress_LaserAFireEnd
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d56624a79f3c9ab4a8d88611f406f844
-    m_Address: VFX_Fortress_LaserAHitPaste
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d8de1980f0b3a11448be9d00af565f65
-    m_Address: VFX_Fortress_LaserAImpactPaste
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dc64863c04f7f0a4bbc648896d675c47
     m_Address: VFX_Fortress_LaserMuzzle
     m_ReadOnly: 0
@@ -377,11 +352,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e3cda397a93646d42a42b307d24516b9
     m_Address: SE_HowToPlay_S11
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e3e5d6748f993264f941b8a485038273
-    m_Address: VFX_Fortress_LaserAHitSparkle
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -52,9 +52,6 @@ namespace MS2026.Fortress
         private float _tipRound = 1f;
         private bool _applied;
 
-        /// <summary>表面が先へ流れた距離（まわりの光の層も同じ流れに乗せる）。</summary>
-        public float Flow => _flow;
-
         public BeamGelDriver(LaserBeamVisual beam)
         {
             _beam = beam;

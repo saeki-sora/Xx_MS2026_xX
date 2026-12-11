@@ -38,19 +38,9 @@ Shader "MS2026/Fortress/ToothpasteBeam"
 
         [Header(Core Light)]
         _CoreAmount ("芯の白い光（0で出さない）", Range(0, 1)) = 0.7
-        _CoreWidthWeak ("芯の太さ（弱く握ったとき・幅に対する割合）", Range(0.02, 1)) = 0.22
+        _CoreWidthWeak ("芯の太さ（弱く握ったとき・幅に対する割合）", Range(0.02, 1)) = 0.16
         _CoreWidthStrong ("芯の太さ（強く握ったとき）", Range(0.02, 1)) = 0.42
         _CoreGlow ("芯の明るさ（強く握ったとき。大きいほど光がにじむ）", Range(0, 3)) = 0.9
-
-        // 2026-12-10 案A「光るジェル」: ジェルの中で白い芯が燃える。0 にすると前の見た目に戻る。
-        [Header(Light Gel A)]
-        _DeepRim ("濃い色のふち（明るい床でも読める。0で前と同じ）", Range(0, 1)) = 0.85
-        _DeepRimWidth ("濃い色のふちの太さ（幅に対する割合）", Range(0.05, 0.6)) = 0.3
-        _CorePulse ("芯がこぶに合わせて脈打つ強さ", Range(0, 1)) = 0.5
-        _CoreBloom ("芯の光のにじみ（弱く握ったときは控えめ）", Range(0, 3)) = 1.6
-        _StarAmount ("流れる4点のきらめき（0で出さない）", Range(0, 2)) = 1
-        _StarSpacing ("きらめきの間隔（メートル）", Range(0.2, 3)) = 0.55
-        _StarSize ("きらめきの大きさ（太さに対する割合）", Range(0.1, 1)) = 0.45
 
         [HideInInspector] _BeamLength ("Beam Length", Float) = 10
         [HideInInspector] _BeamWidth ("Beam Width", Float) = 0.3
@@ -117,13 +107,6 @@ Shader "MS2026/Fortress/ToothpasteBeam"
                 half _CoreWidthWeak;
                 half _CoreWidthStrong;
                 half _CoreGlow;
-                half _DeepRim;
-                half _DeepRimWidth;
-                half _CorePulse;
-                half _CoreBloom;
-                half _StarAmount;
-                float _StarSpacing;
-                half _StarSize;
                 float _BeamLength;
                 float _BeamWidth;
                 float _BeamFlow;
@@ -211,7 +194,6 @@ Shader "MS2026/Fortress/ToothpasteBeam"
                 float along = u * _BeamLength;   // 発射口からの距離（メートル）
                 float s = along - _BeamFlow;     // 表面と一緒に先へ流れる座標
                 float x = v * 2.0 - 1.0;         // 幅方向 -1〜1
-                float x0 = x;                    // 先の丸め・こぶで変える前の幅方向（きらめきの位置に使う）
                 half alpha = 1.0;
 
                 // 届く距離の先（何にも当たっていないとき）: 先端を丸くして、絞り出した歯磨き粉の先のように終わらせる。
@@ -244,9 +226,7 @@ Shader "MS2026/Fortress/ToothpasteBeam"
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, float2(u, vShape) * _BaseMap_ST.xy + _BaseMap_ST.zw);
                 half3 color = tex.rgb * _BaseColor.rgb * input.color.rgb;
                 alpha *= tex.a * _BaseColor.a * input.color.a;
-                // 濃い色のふちがあるときは、ふちが透けて消えないよう縁の透けを細くする。
-                half edgeSoftness = lerp(_EdgeSoftness, min(_EdgeSoftness, 0.07), _DeepRim);
-                alpha *= smoothstep(1.0, 1.0 - max(edgeSoftness, 0.001), ax);
+                alpha *= smoothstep(1.0, 1.0 - max(_EdgeSoftness, 0.001), ax);
 
                 // 押し出しのすじ（先へ流れる）
                 float rib = sin(s / max(_RibSpacing, 0.01) * 6.2832 + ValueNoise(float2(s * 1.7, 3.1)) * 3.0);
@@ -255,10 +235,6 @@ Shader "MS2026/Fortress/ToothpasteBeam"
                 // ジェルの透け: ふちは明るく薄く、芯はほんのり明るい
                 color = lerp(color, color * 1.08 + 0.06, (1.0 - nz) * _Translucency);
                 color *= 1.0 + _Translucency * 0.15 * nz;
-
-                // 濃い色のふち（案A）: 縁をキャラ色の濃い色にして、明るい床でも形が読めるようにする（光のすぐそばに暗い所）。
-                half deepMask = smoothstep(1.0 - _DeepRimWidth, 1.0 - _DeepRimWidth * 0.3, ax) * _DeepRim;
-                color = lerp(color, _BaseColor.rgb * input.color.rgb * 0.42, deepMask);
 
                 // つや: 丸いチューブとして、ステージの太陽の向きで光る。カメラ側からの照りも少し足して、どの向きでもつやが見えるようにする。
                 float3 normalWS = normalize(across * x + viewDir * nz);
@@ -300,7 +276,7 @@ Shader "MS2026/Fortress/ToothpasteBeam"
                     alpha *= 1.0 - body * 0.25;
                 }
 
-                half rim = pow(1.0 - nz, 3.0) * _RimStrength * (1.0 - _DeepRim);
+                half rim = pow(1.0 - nz, 3.0) * _RimStrength;
                 color += specColor * spec + glint + rim;
 
                 // 芯の白い光（2026-11-09 見た目強化）: 真ん中の帯を白く、強く握るほど帯が太く・明るく（1より明るいと光のにじみが付く）。
@@ -312,37 +288,7 @@ Shader "MS2026/Fortress/ToothpasteBeam"
                     half core = (1.0 - smoothstep(coreWidth * 0.55, coreWidth, ax)) * _CoreAmount * saturate(_CoreHeatScale);
                     half3 coreTarget = lerp(max(color, 1.0), _CoreTint.rgb * 1.15, saturate(_CoreTint.a));
                     color = lerp(color, coreTarget, core);
-
-                    // 案A: 芯の光をにじませ（弱く握ったときは控えめ）、流れるこぶに合わせて脈打たせる。
-                    half pulse3 = lump * lump * lump;
-                    half beat = 1.0 - 0.35 * _CorePulse + 0.7 * _CorePulse * pulse3;
-                    half bloom = _CoreGlow * saturate(_BeamPower) + _CoreBloom * saturate(0.35 + 0.65 * _BeamPower);
-                    color *= 1.0 + core * bloom * beat;
-                }
-
-                // 流れる4点のきらめき（案A）: ジェルの中を表面と一緒に流れ、ちかちか瞬く。
-                if (_StarAmount > 0.001 && _BeamWidth > 0.0001)
-                {
-                    float spacing = max(_StarSpacing, 0.05);
-                    float halfWidth = _BeamWidth * 0.5;
-                    float cellId = floor(s / spacing);
-                    half star = 0.0;
-                    [unroll]
-                    for (int k = -1; k <= 1; k++)
-                    {
-                        float id = cellId + k;
-                        float2 h = Hash22(float2(id, 17.3));
-                        float starAlong = (id + 0.2 + 0.6 * h.x) * spacing;
-                        float starAcross = (h.y - 0.5) * 1.3;
-                        float arm = max(_StarSize * halfWidth * (0.6 + 0.4 * Hash11(id * 3.7 + 1.3)), 1e-4);
-                        float thin = arm * 0.09;
-                        float dx = abs(s - starAlong);
-                        float dy = abs(x0 - starAcross) * halfWidth;
-                        half twinkle = saturate(sin(_Time.y * 9.0 + id * 2.3));
-                        star += (exp(-dy / thin - dx / (arm * 0.33)) + exp(-dx / thin - dy / (arm * 0.33))) * twinkle;
-                    }
-
-                    color += star * _StarAmount * (0.6 + 0.6 * _BeamPower) * smoothstep(0.0, 0.35, nz);
+                    color *= 1.0 + core * _CoreGlow * saturate(_BeamPower);
                 }
 
                 return half4(color, saturate(alpha));

@@ -47,61 +47,9 @@ namespace MS2026.Fortress.EditorTools
                 }
             }
 
-            DrawAura();
             _serialized.ApplyModifiedProperties();
 
             DrawBeamMaterial(turrets);
-        }
-
-        private const string AuraFoldoutKey = "Fortress.LaserLook.Aura";
-
-        private static readonly (string path, string label)[] AuraMainFields =
-        {
-            ("aura.enabled", "まわりの光・稲妻・火花を出す"),
-            ("aura.glow", "光のにじみ"),
-            ("aura.lightning", "稲妻の量"),
-            ("aura.sparks", "火花の量"),
-        };
-
-        private static readonly (string path, string label)[] AuraDetailFields =
-        {
-            ("aura.flare", "発射口・着弾点の光"),
-            ("aura.lightningRate", "稲妻のパチパチの速さ（回/秒）"),
-            ("aura.shade", "光の外側の薄い影"),
-            ("aura.widthScale", "光の層の太さ（ビームの何倍か）"),
-            ("aura.minWidth", "光の層の最小の太さ（メートル）"),
-            ("aura.material", "光の層のマテリアル"),
-        };
-
-        /// <summary>ビームのまわりの派手な光（<see cref="LaserTuningConfig.aura"/>）。よく触る4つだけ出し、残りはたたむ。</summary>
-        private static void DrawAura()
-        {
-            EditorGUILayout.Space(6);
-            EditorGUILayout.LabelField("ビームのまわりの光（派手さ）", EditorStyles.miniBoldLabel);
-            DrawFields(AuraMainFields);
-
-            var open = SessionState.GetBool(AuraFoldoutKey, false);
-            open = EditorGUILayout.Foldout(open, "細かい調整", true);
-            SessionState.SetBool(AuraFoldoutKey, open);
-            if (open)
-            {
-                using (new EditorGUI.IndentLevelScope())
-                {
-                    DrawFields(AuraDetailFields);
-                }
-            }
-        }
-
-        private static void DrawFields((string path, string label)[] fields)
-        {
-            foreach (var field in fields)
-            {
-                var property = _serialized.FindProperty(field.path);
-                if (property != null)
-                {
-                    EditorGUILayout.PropertyField(property, new GUIContent(field.label, property.tooltip));
-                }
-            }
         }
 
         private static void DrawBeamMaterial(LaserTurret[] turrets)
