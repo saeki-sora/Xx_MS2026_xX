@@ -585,7 +585,13 @@ namespace MS2026.Fortress
                 case BossMovePhase.MirrorWarn:
                     BossBullet.PopAll();
                     Play(_def.onMirrorAppear, transform.position);
+                    // 鏡は口から飛び出す（2026-12-11 見本ページの B）。飛んでいる間は口を開ける。
+                    _mouthOpen = Mathf.Max(_mouthOpen, (_def.moves?.mirror?.flySeconds ?? 0.7f) + 0.15f);
                     FortressBoss.RaiseMoveStarted(BossMove.Mirror, _moves.IsFirstTime);
+                    break;
+                case BossMovePhase.MirrorEnd:
+                    // 鏡は口に吸い込まれて戻る。
+                    _mouthOpen = Mathf.Max(_mouthOpen, (_def.moves?.mirror?.endSeconds ?? 0.8f) + 0.1f);
                     break;
                 case BossMovePhase.TugWarn:
                     BossBullet.PopAll();

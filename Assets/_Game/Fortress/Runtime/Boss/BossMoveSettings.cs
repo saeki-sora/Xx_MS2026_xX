@@ -120,6 +120,32 @@ namespace MS2026.Fortress
         [Range(0f, 1f)]
         public float bossBobScale = 0.35f;
 
+        [Header("見た目（2026-12-11 見本ページの B「魔王の姿見」）")]
+        [Tooltip("鏡の枠の幅（体の半径を 1 とした値）。当たり判定の幅もこの 8 割（鏡の太さより細くはならない）。")]
+        [Range(0.1f, 0.8f)]
+        public float frameWidth = 0.32f;
+
+        [Tooltip("枠の色（濃い紫）。")]
+        public Color frameColor = new Color(0.17f, 0.08f, 0.32f, 1f);
+
+        [Tooltip("内側の縁の光の色（ピンク）。はね返りの光にも混ざる。")]
+        public Color rimColor = new Color(1f, 0.16f, 0.58f, 1f);
+
+        [Tooltip("鏡の面で回る渦の色（a = 濃さ）。")]
+        public Color swirlColor = new Color(1f, 0.35f, 0.8f, 0.45f);
+
+        [Tooltip("口から飛び出して並ぶまでの秒数（前触れの秒数より長くはならない）。終わりは「引っこむ秒数」で口へ戻る。")]
+        [Min(0.1f)]
+        public float flySeconds = 0.7f;
+
+        [Tooltip("はね返りの光が波打つ大きさ（体の半径を 1 とした値。0 = まっすぐ）。")]
+        [Range(0f, 0.5f)]
+        public float reflectWave = 0.1f;
+
+        [Tooltip("はね返りの光に混ぜる縁の光の色の割合（0 = 撃った人の色のまま、1 = ピンク）。")]
+        [Range(0f, 1f)]
+        public float reflectBossColorMix = 0.35f;
+
         public float TotalSeconds => warnSeconds + activeSeconds + endSeconds;
     }
 
