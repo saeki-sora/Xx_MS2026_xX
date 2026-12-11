@@ -27,6 +27,12 @@ namespace MS2026.Fortress
         private SpriteRenderer _aura;
         private float _auraScale;
 
+        // 体と足を一色に光らせる重ね絵（2026-12-11 目玉ブレイク: 爆発のたびに白く・怒って赤く）。出す時だけ有効にする。
+        private const string FlashShaderPath = "Fortress/BossFlashSprite";
+        private static Material _flashMaterial;
+        private readonly List<(SpriteRenderer source, SpriteRenderer overlay)> _flashes = new List<(SpriteRenderer, SpriteRenderer)>();
+        private Color _flash;
+
         public static BossBodyView Create(Transform parent, BossArtSettings art, float radius)
         {
             var go = new GameObject("BodyArt");
@@ -85,7 +91,75 @@ namespace MS2026.Fortress
                 _auraScale = WidthScale(art.aura.sprite, art.aura.width * radius);
             }
 
+            AddFlash(_body);
+            foreach (var leg in _legs)
+            {
+                AddFlash(leg.renderer);
+            }
+
             Tick(false, 1f, 0f);
+        }
+
+        /// <summary>体と足を <paramref name="color"/> の色で光らせる（a = 濃さ。0 で消す）。毎フレーム入れ直す。</summary>
+        public void SetFlash(Color color)
+        {
+            _flash = color;
+        }
+
+        private void AddFlash(SpriteRenderer source)
+        {
+            if (source == null)
+            {
+                return;
+            }
+
+            if (_flashMaterial == null)
+            {
+                var shader = Resources.Load<Shader>(FlashShaderPath);
+                if (shader == null)
+                {
+                    return;
+                }
+
+                _flashMaterial = new Material(shader) { name = "BossFlashSprite (runtime)", hideFlags = HideFlags.DontSave };
+            }
+
+            var go = new GameObject("Flash");
+            go.transform.SetParent(source.transform, false);
+            go.transform.localPosition = new Vector3(0f, 0f, -0.002f); // 同じ並び順の中で、元の絵より手前
+            go.layer = source.gameObject.layer;
+            var overlay = go.AddComponent<SpriteRenderer>();
+            overlay.sharedMaterial = _flashMaterial;
+            overlay.sortingOrder = source.sortingOrder;
+            overlay.enabled = false;
+            _flashes.Add((source, overlay));
+        }
+
+        private void LateUpdate()
+        {
+            var on = _flash.a > 0.01f;
+            foreach (var (source, overlay) in _flashes)
+            {
+                if (overlay == null)
+                {
+                    continue;
+                }
+
+                overlay.enabled = on && source.enabled;
+                if (!on)
+                {
+                    continue;
+                }
+
+                if (overlay.sprite != source.sprite)
+                {
+                    overlay.sprite = source.sprite;
+                }
+
+                var c = _flash;
+                c.a *= source.color.a;
+                overlay.color = c;
+            }
         }
 
         /// <summary>毎フレーム: 口の絵・息をするふくらみ・足の揺れ・まわりのエフェクトの脈・透明度・ふるえ（度）。</summary>

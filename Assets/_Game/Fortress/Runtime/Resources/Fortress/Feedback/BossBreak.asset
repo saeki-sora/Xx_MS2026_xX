@@ -13,20 +13,60 @@ MonoBehaviour:
   m_Name: BossBreak
   m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossBreakSettings
   enabled: 1
+  stopSeconds: 0.15
+  flashStrength: 0.8
   label: BREAK!
-  text:
-    size: 96
+  breakText:
+    size: 150
     color: {r: 1, g: 1, b: 1, a: 1}
     outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
-    punch: 1.7
+    punch: 2.3
     holdSeconds: 0.9
     fadeSeconds: 0.35
-    rise: 50
+    rise: 40
     tilt: -8
-  ringScale: 2.6
-  ringSeconds: 0.5
-  ringBrightness: 1.8
-  hitStop: 0.06
+  shardCount: 16
+  gooCount: 10
+  burstSpeed: 3.9
+  ringColor: {r: 0.7, g: 0.42, b: 1, a: 1.8}
+  shake: 0.6
+  shakeRoll: 1.6
+  shakeSeconds: 0.7
+  zoom:
+    zoomAmount: 0.14
+    focusTowardSource: 0.35
+    attackSeconds: 0.06
+    holdSeconds: 0.12
+    releaseSeconds: 0.5
+  flinchDistance: 0.23
+  flinchSeconds: 0.9
+  mouthSeconds: 1.2
+  winceSeconds: 0.6
+  edgeColor: {r: 0.61, g: 0.21, b: 0.88, a: 1}
+  edgePulses: 2
+  chainCount: 6
+  chainDelay: 0.15
+  chainInterval: 0.1
+  chainBlink: 0.8
+  chainShake: 0.15
+  rageDelay: 0.8
+  rageSeconds: 1.3
+  rageColor: {r: 1, g: 0.13, b: 0.25, a: 0.45}
+  rageEdgeColor: {r: 1, g: 0.19, b: 0.38, a: 1}
+  rageLabel: "\u30B0\u30AA\u30A9\u30A9!!"
+  rageText:
+    size: 90
+    color: {r: 1, g: 0.23, b: 0.36, a: 1}
+    outline: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+    punch: 1.8
+    holdSeconds: 0.9
+    fadeSeconds: 0.3
+    rise: 18
+    tilt: 6
+  steam: 1
+  lastLabel: ALL BREAK!!
+  lastExtraStop: 0.08
+  lastScale: 1.3
   sound:
     vfx:
       value: 0
@@ -39,9 +79,27 @@ MonoBehaviour:
     audience: 0
     volumeScale: 1
     isVoice: 0
-  ownHitStop: 0.11
-  ownFlash: 0.55
-  ownTextScale: 1.3
-  ownShake: 0.2
-  lastLabel: ALL BREAK!!
-  lastExtraHitStop: 0.05
+  chainSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 10195324224963385858
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  roarSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 15938832825037416818
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0

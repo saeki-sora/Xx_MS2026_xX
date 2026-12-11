@@ -26,6 +26,9 @@ namespace MS2026.Fortress
         private float _spriteScale = 1f;
         private Color _glowColor;
         private float _glowSize;
+        private Sprite _aliveSprite;
+        private Sprite _winceSprite;
+        private float _wince;
 
         public BossActor Owner { get; private set; }
 
@@ -74,6 +77,7 @@ namespace MS2026.Fortress
             _renderer = _visual.gameObject.AddComponent<SpriteRenderer>();
             _renderer.sprite = sprite;
             _renderer.sortingOrder = 5;
+            _aliveSprite = sprite;
             FitVisual(sprite, WorldRadius * _spriteScale);
 
             if (definition.kind == BossPartKind.Eye && art != null && art.eyeGlowSize > 0f)
@@ -190,10 +194,32 @@ namespace MS2026.Fortress
             _hitFlash = HitFlashSeconds;
         }
 
+        /// <summary>生きている目玉を <paramref name="seconds"/> 秒だけ閉じた絵にする（仲間の目玉が壊れて、ぎゅっとつぶる。見た目だけ）。</summary>
+        internal void Wince(Sprite closed, float seconds)
+        {
+            if (!Alive || closed == null || seconds <= 0f)
+            {
+                return;
+            }
+
+            _winceSprite = closed;
+            _wince = Mathf.Max(_wince, seconds);
+        }
+
         private void LateUpdate()
         {
             _hitFlash = Mathf.Max(0f, _hitFlash - Time.deltaTime);
+            _wince = Mathf.Max(0f, _wince - Time.deltaTime);
             var alpha = Owner != null ? Owner.Alpha : 1f;
+            if (_renderer != null && Alive && _aliveSprite != null)
+            {
+                var want = _wince > 0f && _winceSprite != null ? _winceSprite : _aliveSprite;
+                if (_renderer.sprite != want)
+                {
+                    _renderer.sprite = want;
+                    FitVisual(want, WorldRadius * _spriteScale);
+                }
+            }
             if (_renderer != null && Alive)
             {
                 var c = _hitFlash > 0f ? new Color(1f, 0.55f, 0.6f, 1f) : Color.white;

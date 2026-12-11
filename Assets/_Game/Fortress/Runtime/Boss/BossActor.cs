@@ -121,6 +121,15 @@ namespace MS2026.Fortress
 
         public Vector2 Position => new Vector2(_x, _y);
 
+        /// <summary>デザイナーの絵の体（無ければ null）。演出の係が体を光らせるのに使う。</summary>
+        internal BossBodyView BodyView => _bodyView;
+
+        /// <summary>演出の係用: 口を <paramref name="seconds"/> 秒だけ開けておく（見た目だけ。のけぞる・吠える時）。</summary>
+        internal void HoldMouthOpen(float seconds)
+        {
+            _mouthOpen = Mathf.Max(_mouthOpen, seconds);
+        }
+
         public float Radius => _layout.bossRadius;
 
         public static BossActor Create(BossDefinition def, BossFormationLayout layout, float z, float bulletZ, int layer, EnemyTypeDefinition minionType)
