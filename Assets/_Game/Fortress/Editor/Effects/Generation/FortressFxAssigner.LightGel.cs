@@ -12,7 +12,7 @@ namespace MS2026.Fortress.EditorTools
     /// </summary>
     public static partial class FortressFxAssigner
     {
-        private static readonly string[] TintedLightGel = { "LaserAImpactPaste", "LaserAHitPaste", "LaserAFireStart", "LaserAFireEnd" };
+        private static readonly string[] TintedLightGel = { "LaserAImpactPaste", "LaserAHitPaste", "LaserAFireStart", "LaserAFireEnd", "LaserAMuzzleFlare" };
 
         [MenuItem("Tools/要塞/演出素材/通常レーザーA の粒を演出欄へ割り当て", priority = 111)]
         public static void AssignLightGelMenu()
@@ -63,7 +63,8 @@ namespace MS2026.Fortress.EditorTools
                          + Assign(e.swarmHitPaste, ids, "LaserAHitPaste", tint: true)
                          + Assign(e.swarmHitSparkle, ids, "LaserAHitSparkle", tint: false)
                          + Assign(e.onFireStart, ids, "LaserAFireStart", tint: true)
-                         + Assign(e.onFireEnd, ids, "LaserAFireEnd", tint: true);
+                         + Assign(e.onFireEnd, ids, "LaserAFireEnd", tint: true)
+                         + Assign(e.muzzle, ids, "LaserAMuzzleFlare", tint: true);
                 EditorUtility.SetDirty(cfg);
             }
 
@@ -94,11 +95,11 @@ namespace MS2026.Fortress.EditorTools
             if (data == null) return;
 
             var so = new SerializedObject(data);
-            var loop = n == "LaserAImpactPaste" || n == "LaserAImpactSparkle";
+            var loop = n == "LaserAImpactPaste" || n == "LaserAImpactSparkle" || n == "LaserAMuzzleFlare";
             SetEnum(so, "LifeMode", loop ? "Loop" : "OneShot", n);
 
             // 止めたあと、出た粒が消えるまで待ってから返す（壁の跡は2秒ほど残る）。
-            SetFloatIfPresent(so, "FadeOutSec", n == "LaserAImpactPaste" ? 2.4f : (loop ? 0.9f : 0f));
+            SetFloatIfPresent(so, "FadeOutSec", n == "LaserAImpactPaste" ? 2.4f : (n == "LaserAMuzzleFlare" ? 0.3f : (loop ? 0.9f : 0f)));
             SetEnum(so, "Flags.Pool.Kind", "Pooled", n);
             SetInt(so, "Flags.Pool.MaxCount", loop ? 8 : (n == "LaserAFireEnd" ? 40 : (n.Contains("Hit") ? 24 : 8)), n);
             SetEnum(so, "Flags.Net", "Local", n);

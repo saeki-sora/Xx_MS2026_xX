@@ -131,6 +131,10 @@ namespace MS2026.Fortress
                  "ビームの色・つや・こぶ・泡は、ビームのマテリアル（MS2026/Fortress/ToothpasteBeam）の方で調整する。")]
         public LaserLookSettings look = new LaserLookSettings();
 
+        [Header("ビームのまわりの派手な光（光のにじみ・稲妻・火花）")]
+        [Tooltip("ビームのまわりにキャラ色の光・稲妻・火花を出す（2026-12-11）。見た目だけで、当たり判定・ダメージには影響しない。")]
+        public LaserAuraSettings aura = new LaserAuraSettings();
+
         [Header("熱の見せ方（芯の色・砲台の輪・点滅）")]
         [Tooltip("熱をビームの芯の色と砲台のまわりの輪で見せる（2026-11-27 案A）。見た目だけで、熱の計算は変えない。")]
         public LaserHeatLookSettings heatLook = new LaserHeatLookSettings();

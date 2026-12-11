@@ -16,6 +16,7 @@ namespace MS2026.Fortress
     {
         private LaserTurret _turret;
         private BeamGelDriver _beam;
+        private BeamAuraDriver _aura;
         private TurretHeatRing _ring;
         private TurretHeatSkin _skin;
         private float _blinkPhase;
@@ -25,7 +26,9 @@ namespace MS2026.Fortress
         private void Awake()
         {
             _turret = GetComponent<LaserTurret>();
-            _beam = new BeamGelDriver(GetComponent<LaserBeamVisual>());
+            var beamVisual = GetComponent<LaserBeamVisual>();
+            _beam = new BeamGelDriver(beamVisual);
+            _aura = new BeamAuraDriver(beamVisual, transform);
             _ring = new TurretHeatRing(transform);
             _skin = new TurretHeatSkin(transform);
         }
@@ -34,6 +37,7 @@ namespace MS2026.Fortress
         {
             _ring?.Hide();
             _skin?.Hide();
+            _aura?.Hide();
         }
 
         private void OnDestroy()
@@ -42,6 +46,8 @@ namespace MS2026.Fortress
             _ring = null;
             _skin?.Destroy();
             _skin = null;
+            _aura?.Destroy();
+            _aura = null;
         }
 
         private void LateUpdate()
@@ -54,11 +60,15 @@ namespace MS2026.Fortress
             if (look == null || !look.enabled)
             {
                 _beam.Clear();
-                return;
+            }
+            else
+            {
+                // LaserBeamVisual(Update)がこのフレームの線を作った後に読む。
+                _beam.Update(look, _turret, dt, heatLook);
             }
 
-            // LaserBeamVisual(Update)がこのフレームの線を作った後に読む。
-            _beam.Update(look, _turret, dt, heatLook);
+            // まわりの派手な光（2026-12-11）。ビームの線と流れに合わせる。
+            _aura.Update(tuning != null ? tuning.aura : null, _turret, _beam.Flow, dt);
         }
 
         private BeamHeatLook UpdateHeat(LaserTuningConfig tuning, float dt)

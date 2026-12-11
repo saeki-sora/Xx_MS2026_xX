@@ -17,6 +17,7 @@ namespace MS2026.Fortress.EditorTools
         public static readonly string[] LightGelVfxNames =
         {
             "LaserAImpactPaste", "LaserAImpactSparkle", "LaserAHitPaste", "LaserAHitSparkle", "LaserAFireStart", "LaserAFireEnd",
+            "LaserAMuzzleFlare",
         };
 
         [MenuItem("Tools/要塞/演出素材/通常レーザーA の粒を作る", priority = 110)]
@@ -40,6 +41,7 @@ namespace MS2026.Fortress.EditorTools
             var blob = MakeMaterial("Fx_PasteBlob", "Fx_PasteBlob", additive: false);
             var splat = MakeMaterial("Fx_PasteSplat", "Fx_PasteSplat", additive: false);
             BuildLightGelPrefabs(m, blob, splat);
+            BuildMuzzleFlare(m);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -57,8 +59,12 @@ namespace MS2026.Fortress.EditorTools
             {
                 var root = Root("LaserAImpactPaste");
                 Drag(Layer(root.transform, new Spec { name = "Blob", mat = blob, loop = true, duration = 1f, life = new Vector2(0.45f, 0.8f),
-                    speed = new Vector2(2.5f, 5.5f), size = new Vector2(0.12f, 0.28f), rate = 16f, c0 = tint, c1 = new Color(0.9f, 0.9f, 0.9f, 1f),
-                    shape = Shape.Cone, facingUp = true, angle = 55f, radius = 0.08f, shrink = true, maxParticles = 30 }), 3f);
+                    speed = new Vector2(2.5f, 6.5f), size = new Vector2(0.12f, 0.3f), rate = 26f, c0 = tint, c1 = new Color(0.9f, 0.9f, 0.9f, 1f),
+                    shape = Shape.Cone, facingUp = true, angle = 60f, radius = 0.08f, shrink = true, maxParticles = 40 }), 3f);
+                // 2026-12-11 派手さ: キャラ色の大きな光のかたまりが、ちらちら脈打つ（短い命の光を重ねる）。
+                Layer(root.transform, new Spec { name = "Flare", mat = m.glow, loop = true, duration = 1f, life = new Vector2(0.1f, 0.2f),
+                    speed = Vector2.zero, size = new Vector2(1.1f, 1.8f), rate = 16f, c0 = tint, c1 = new Color(1f, 1f, 1f, 0.7f),
+                    radius = 0.03f, shrink = true, maxParticles = 6 });
                 var stain = Layer(root.transform, new Spec { name = "Stain", mat = splat, loop = true, duration = 1f, life = new Vector2(2f, 2.4f),
                     speed = Vector2.zero, size = new Vector2(0.35f, 0.6f), rate = 3f, c0 = tint, c1 = tint, radius = 0.05f,
                     offset = new Vector3(0f, 0.04f, 0f), maxParticles = 12 });
@@ -72,9 +78,13 @@ namespace MS2026.Fortress.EditorTools
                 Drag(Layer(root.transform, new Spec { name = "Bubble", mat = m.bubble, loop = true, duration = 1f, life = new Vector2(0.5f, 0.9f),
                     speed = new Vector2(0.6f, 1.8f), size = new Vector2(0.08f, 0.2f), rate = 7f, c0 = White, c1 = new Color(0.9f, 1f, 1f, 0.9f),
                     shape = Shape.Cone, facingUp = true, angle = 70f, radius = 0.1f, maxParticles = 16 }), 2f);
-                Layer(root.transform, new Spec { name = "Spark", mat = m.streak, loop = true, duration = 1f, life = new Vector2(0.12f, 0.25f),
-                    speed = new Vector2(6f, 10f), size = new Vector2(0.05f, 0.09f), rate = 10f, c0 = White, c1 = new Color(1f, 0.95f, 0.85f, 1f),
-                    shape = Shape.Cone, facingUp = true, angle = 45f, radius = 0.05f, stretch = true, stretchLen = 2.5f, randRot = false, maxParticles = 12 });
+                Layer(root.transform, new Spec { name = "Spark", mat = m.streak, loop = true, duration = 1f, life = new Vector2(0.12f, 0.3f),
+                    speed = new Vector2(7f, 14f), size = new Vector2(0.05f, 0.1f), rate = 30f, c0 = White, c1 = new Color(1f, 0.95f, 0.85f, 1f),
+                    shape = Shape.Cone, facingUp = true, angle = 65f, radius = 0.05f, stretch = true, stretchLen = 3f, randRot = false, maxParticles = 30 });
+                // 2026-12-11 派手さ: 当たっている所の白く光る芯（ちらちら）。
+                Layer(root.transform, new Spec { name = "Core", mat = m.glow, loop = true, duration = 1f, life = new Vector2(0.06f, 0.12f),
+                    speed = Vector2.zero, size = new Vector2(0.5f, 0.85f), rate = 22f, c0 = White, c1 = White,
+                    radius = 0.02f, shrink = true, maxParticles = 6 });
                 Layer(root.transform, new Spec { name = "Star", mat = m.star, loop = true, duration = 1f, life = new Vector2(0.2f, 0.4f),
                     speed = new Vector2(0.5f, 2.5f), size = new Vector2(0.12f, 0.24f), rate = 5f, c0 = White, c1 = White,
                     shape = Shape.Cone, facingUp = true, angle = 70f, radius = 0.1f, spin = 120f, shrink = true, maxParticles = 10 });
@@ -108,6 +118,12 @@ namespace MS2026.Fortress.EditorTools
                 Drag(Layer(root.transform, new Spec { name = "Blob", mat = blob, duration = 0.6f, life = new Vector2(0.3f, 0.45f),
                     speed = new Vector2(3f, 6f), size = new Vector2(0.1f, 0.18f), burst = 6, c0 = tint, c1 = new Color(0.9f, 0.9f, 0.9f, 1f),
                     shape = Shape.Cone, facingUp = true, angle = 25f, radius = 0.05f, shrink = true, maxParticles = 8 }), 4f);
+                // 2026-12-11 派手さ: 撃ち始めの一瞬の光と、前へ飛ぶ火花。
+                Layer(root.transform, new Spec { name = "Flash", mat = m.glow, duration = 0.6f, life = new Vector2(0.14f, 0.18f),
+                    speed = Vector2.zero, size = new Vector2(1.6f, 1.9f), burst = 1, c0 = tint, c1 = tint, radius = 0.01f, shrink = true, maxParticles = 1 });
+                Layer(root.transform, new Spec { name = "Spark", mat = m.streak, duration = 0.6f, life = new Vector2(0.12f, 0.25f),
+                    speed = new Vector2(6f, 12f), size = new Vector2(0.05f, 0.09f), burst = 10, c0 = tint, c1 = White,
+                    shape = Shape.Cone, facingUp = true, angle = 30f, radius = 0.05f, stretch = true, stretchLen = 3f, randRot = false, maxParticles = 10 });
                 Save(root, "LaserAFireStart");
             }
 
@@ -122,6 +138,23 @@ namespace MS2026.Fortress.EditorTools
                     radius = 0.2f, spin = 90f, shrink = true, maxParticles = 2 });
                 Save(root, "LaserAFireEnd");
             }
+        }
+
+        /// <summary>
+        /// 2026-12-11 派手さ: 撃っている間の発射口の光（キャラ色）。砲台の向きに関係なく見えるよう、光は丸く・火花はまわりへ散らす。
+        /// 発射口の演出欄（muzzle）が空いていれば、そこへ割り当てる。
+        /// </summary>
+        private static void BuildMuzzleFlare(Mats m)
+        {
+            var tint = Color.white;
+            var root = Root("LaserAMuzzleFlare");
+            Layer(root.transform, new Spec { name = "Flare", mat = m.glow, loop = true, duration = 1f, life = new Vector2(0.08f, 0.16f),
+                speed = Vector2.zero, size = new Vector2(0.8f, 1.2f), rate = 18f, c0 = tint, c1 = new Color(1f, 1f, 1f, 0.8f),
+                radius = 0.02f, shrink = true, maxParticles = 6 });
+            Layer(root.transform, new Spec { name = "Spark", mat = m.streak, loop = true, duration = 1f, life = new Vector2(0.08f, 0.18f),
+                speed = new Vector2(3f, 6f), size = new Vector2(0.04f, 0.07f), rate = 16f, c0 = tint, c1 = White,
+                shape = Shape.Sphere, radius = 0.08f, stretch = true, stretchLen = 2.5f, randRot = false, maxParticles = 10 });
+            Save(root, "LaserAMuzzleFlare");
         }
 
         /// <summary>空気の抵抗（だんだん遅くなって止まる）。2Dの画面なので重力の代わりに使う。</summary>

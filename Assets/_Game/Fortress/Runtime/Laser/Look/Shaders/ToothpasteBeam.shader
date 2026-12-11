@@ -38,7 +38,7 @@ Shader "MS2026/Fortress/ToothpasteBeam"
 
         [Header(Core Light)]
         _CoreAmount ("芯の白い光（0で出さない）", Range(0, 1)) = 0.7
-        _CoreWidthWeak ("芯の太さ（弱く握ったとき・幅に対する割合）", Range(0.02, 1)) = 0.16
+        _CoreWidthWeak ("芯の太さ（弱く握ったとき・幅に対する割合）", Range(0.02, 1)) = 0.22
         _CoreWidthStrong ("芯の太さ（強く握ったとき）", Range(0.02, 1)) = 0.42
         _CoreGlow ("芯の明るさ（強く握ったとき。大きいほど光がにじむ）", Range(0, 3)) = 0.9
 
@@ -47,7 +47,7 @@ Shader "MS2026/Fortress/ToothpasteBeam"
         _DeepRim ("濃い色のふち（明るい床でも読める。0で前と同じ）", Range(0, 1)) = 0.85
         _DeepRimWidth ("濃い色のふちの太さ（幅に対する割合）", Range(0.05, 0.6)) = 0.3
         _CorePulse ("芯がこぶに合わせて脈打つ強さ", Range(0, 1)) = 0.5
-        _CoreBloom ("芯の光のにじみ（弱く握ったときは控えめ）", Range(0, 3)) = 0.8
+        _CoreBloom ("芯の光のにじみ（弱く握ったときは控えめ）", Range(0, 3)) = 1.6
         _StarAmount ("流れる4点のきらめき（0で出さない）", Range(0, 2)) = 1
         _StarSpacing ("きらめきの間隔（メートル）", Range(0.2, 3)) = 0.55
         _StarSize ("きらめきの大きさ（太さに対する割合）", Range(0.1, 1)) = 0.45
