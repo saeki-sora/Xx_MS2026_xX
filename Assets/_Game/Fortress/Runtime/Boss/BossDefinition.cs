@@ -163,6 +163,10 @@ namespace MS2026.Fortress
         public BossMoveSettings moves = new BossMoveSettings();
 
         [Header("動き")]
+        [Tooltip("戦いの間、コアへ少しずつ近づくか（2026-12-11 ユーザー決定: 近づかない。登場して止まった場所から動かない）。" +
+                 "切っている間は近づく秒数・押し戻しは使わない（上下のゆれだけ残る）。")]
+        public bool approachCore;
+
         [Tooltip("止まる場所からコアに届くまでの秒数（押し戻さなかったとき）。大きいほどゆっくり近づく。")]
         [Min(5f)]
         public float approachSeconds = 75f;

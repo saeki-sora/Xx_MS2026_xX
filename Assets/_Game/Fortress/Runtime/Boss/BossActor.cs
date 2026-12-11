@@ -506,7 +506,13 @@ namespace MS2026.Fortress
                 _tongue?.ConsumeGripSeconds();
             }
 
-            if (_moves.Approaches && _stun <= 0f)
+            if (!_def.approachCore)
+            {
+                // 近づかない（2026-12-11 ユーザー決定）: 登場して止まった場所から横には動かない。押し戻しも捨てる。
+                _push = 0f;
+                _x = _layout.bossStop.x;
+            }
+            else if (_moves.Approaches && _stun <= 0f)
             {
                 _x -= _speed * dt;
             }
