@@ -144,7 +144,7 @@ MonoBehaviour:
       panelBob: 0.26
       panelBobPeriodSeconds: 4.6
       panelTiltDegrees: 7
-      reflectCoreDamage01PerSecond: 0.008
+      reflectCoreDamage01PerSecond: 0.03
       bossBobScale: 0.35
     tug:
       title: "\u820C\u3067\u7DB1\u5F15\u304D"

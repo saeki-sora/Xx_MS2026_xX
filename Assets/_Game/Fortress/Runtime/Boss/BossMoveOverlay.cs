@@ -7,7 +7,8 @@ namespace MS2026.Fortress
     /// ボスの大技の画面の表示（仮。HUD の段階で UIスタジオの部品に置き換える。2026-11-27）。各PCが自分で描く（通信なし）。
     /// ・大技が始まったときの帯（「鏡のすきま / すきまを ねらえ！」。その大技の1回目だけ「NEW」の札）
     /// ・綱引きのゲージ（左がみんな・右がボス。白い玉が左の端まで行けば舌がちぎれる）と残り秒数
-    /// ・ほめる札（「P2 ナイス！ 目玉をこわした」「P3 いちばん握った！」）と、綱引きに負けたときの「コア −10%」
+    /// ・ほめる札（「P3 いちばん握った！」）と、綱引きに負けたときの「コア −10%」
+    ///   （目玉を壊したときの「P2 ナイス！ 目玉をこわした」は 2026-12-11 ユーザー決定で出さない。目玉ブレイクの演出が知らせる）
     /// 見本ページ（むしば大王の大技見本）の帯・ゲージ・札と同じ並び。画面に出す物は大技の間だけ（T2: 開いた瞬間に見える物は少なく）。
     /// </summary>
     [AddComponentMenu("")]
@@ -50,14 +51,12 @@ namespace MS2026.Fortress
         {
             FortressBoss.MoveStarted += OnMoveStarted;
             FortressBoss.TugEnded += OnTugEnded;
-            FortressBoss.PartBroken += OnPartBroken;
         }
 
         private void OnDisable()
         {
             FortressBoss.MoveStarted -= OnMoveStarted;
             FortressBoss.TugEnded -= OnTugEnded;
-            FortressBoss.PartBroken -= OnPartBroken;
         }
 
         private void LateUpdate()
@@ -101,16 +100,6 @@ namespace MS2026.Fortress
             // 「NEW」の札は題の左に置く。
             var width = _bannerTitle.preferredWidth;
             _newBadge.anchoredPosition = new Vector2(-width * 0.5f - 90f, 30f);
-        }
-
-        private void OnPartBroken(int index, int player)
-        {
-            if (player < 0)
-            {
-                return;
-            }
-
-            ShowPraise($"P{player + 1} ナイス！", "目玉をこわした", FortressColors.PlayerColor(player));
         }
 
         private void OnTugEnded(BossTugResult result, int best)

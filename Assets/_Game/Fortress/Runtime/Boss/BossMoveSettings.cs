@@ -111,10 +111,10 @@ namespace MS2026.Fortress
         [Range(0f, 30f)]
         public float panelTiltDegrees = 7f;
 
-        [Tooltip("鏡に一番太いレーザーを1秒当て続けたときに減るコアの体力（最大の体力に対する割合。0.008 なら 0.8%）。" +
-                 "4人が鏡の間ずっと握りっぱなしでも、コアが 15% ほど減るくらい（2026-11-30 Unity で確かめて 3% から下げた。3% だと鏡1回でコアが無くなった）。")]
+        [Tooltip("鏡に一番太いレーザーを1秒当て続けたときに減るコアの体力（最大の体力に対する割合。0.03 なら 3%）。" +
+                 "2026-12-11 ユーザー決定で 0.8% → 3%。4人が鏡の間（既定6秒）ずっと鏡に当て続けると、最大で約 72% 減る。")]
         [Range(0f, 0.3f)]
-        public float reflectCoreDamage01PerSecond = 0.008f;
+        public float reflectCoreDamage01PerSecond = 0.03f;
 
         [Tooltip("鏡の間のボスの上下のゆれ（ふだんのゆれに対する倍率）。")]
         [Range(0f, 1f)]
