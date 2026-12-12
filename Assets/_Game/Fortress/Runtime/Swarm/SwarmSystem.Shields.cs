@@ -140,6 +140,7 @@ namespace MS2026.Fortress
             {
                 var p = _typeParams[t];
                 p.followsShield = _escortTypes[t] ? 1 : 0;
+                p.shieldBearer = _bearerTypes[t] ? 1 : 0;
                 _typeParams[t] = p;
             }
         }

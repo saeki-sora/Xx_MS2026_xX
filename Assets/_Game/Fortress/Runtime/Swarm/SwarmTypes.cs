@@ -59,6 +59,9 @@ namespace MS2026.Fortress
         /// <summary>1 なら盾持ちのお供（<see cref="EnemyShieldSettings.escortType"/>）。行き先が渡されている間は盾持ちのまわりの場所へ向かう。</summary>
         public int followsShield;
 
+        /// <summary>1 なら盾持ち（<see cref="EnemyShieldSettings.hasShield"/>）。お供（<see cref="followsShield"/>）からは押し戻されない（<see cref="SwarmSeparationJob"/>）。</summary>
+        public int shieldBearer;
+
         // 螺旋で進む敵（EnemySpiralSettings）。spiralRadius=0 の種類はまっすぐ進む。
         /// <summary>回る輪の半径。0 なら回らない。</summary>
         public float spiralRadius;

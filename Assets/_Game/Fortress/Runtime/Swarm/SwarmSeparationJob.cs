@@ -80,9 +80,17 @@ namespace MS2026.Fortress
 
                         budget--;
 
+                        var other = types[typeIdx[j]];
+
+                        // 盾持ちは自分のお供からは押し戻されない（お供だけがよける）。お供が壁と盾持ちの間に挟まると、
+                        // お供は壁で動けないので盾持ちが押し返され、輪ごと壁に張り付いて回り込めなくなるため（2026-12-12）。
+                        if (tp.shieldBearer != 0 && other.followsShield != 0)
+                        {
+                            continue;
+                        }
+
                         var diff = p - predIn[j];
                         var distSq = math.lengthsq(diff);
-                        var other = types[typeIdx[j]];
                         var minDist = (tp.radius + other.radius) * personalSpace;
                         if (distSq >= minDist * minDist)
                         {
