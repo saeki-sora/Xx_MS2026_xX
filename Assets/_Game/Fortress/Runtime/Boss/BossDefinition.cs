@@ -156,6 +156,11 @@ namespace MS2026.Fortress
         [Min(0f)]
         public float skillDamageMultiplier = 1f;
 
+        [Tooltip("目玉が1つ壊れてから、残りの目玉がダメージを受けない秒数（0 = すぐ受ける。2026-12-11 ユーザー決定で 3 秒）。" +
+                 "大技のごほうびで削れる分はこの間も減る。")]
+        [Range(0f, 10f)]
+        public float partBreakGuardSeconds = 3f;
+
         [Header("口（休みの間に雑魚と色つき菌を吐く）")]
         public BossMouthSettings mouth = new BossMouthSettings();
 

@@ -68,6 +68,7 @@ namespace MS2026.Fortress
         private int _tugBest = -1;
         private bool _authority;
         private bool _reachDamageDone;
+        private float _partGuardUntil;
         private int _enterStepsDone;
         private bool _roared;
         private EnemyTypeDefinition _minionType;
@@ -282,6 +283,7 @@ namespace MS2026.Fortress
             }
 
             _moves.Begin(_parts.Count, CountBroken());
+            _partGuardUntil = 0f;
             SetupColorGermLanes();
             SetMode(Mode.Fighting);
         }
@@ -894,6 +896,12 @@ namespace MS2026.Fortress
                 return;
             }
 
+            // 目玉が1つ壊れた直後は、残りの目玉はしばらくダメージを受けない（Host だけで判定。Client へは HP として届く）。
+            if (Time.time < _partGuardUntil)
+            {
+                return;
+            }
+
             part.Health -= amount;
             part.FlashHit();
             if (part.Health <= 0f)
@@ -997,6 +1005,7 @@ namespace MS2026.Fortress
         {
             part.BrokenBy = player;
             part.Break(BrokenSprite(part));
+            _partGuardUntil = Time.time + Mathf.Max(0f, _def.partBreakGuardSeconds);
             FortressBoss.AliveMask &= ~(1 << part.Index);
             FortressBoss.PartsLeft = Mathf.Max(0, FortressBoss.PartsLeft - 1);
             _push += _speed * _def.pushBackSeconds;
