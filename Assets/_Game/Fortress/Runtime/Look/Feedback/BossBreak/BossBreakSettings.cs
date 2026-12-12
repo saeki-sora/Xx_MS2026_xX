@@ -119,8 +119,8 @@ namespace MS2026.Fortress.Feedback
         [Tooltip("怒っている間、画面の縁が脈打つ色。")]
         public Color rageEdgeColor = new Color(1f, 0.19f, 0.38f, 1f);
 
-        [Tooltip("吠える文字（空なら出さない）。")]
-        public string rageLabel = "グオォォ!!";
+        [Tooltip("吠える文字（空なら出さない。2026-12-11 ユーザー決定で出さない）。")]
+        public string rageLabel = "";
 
         [Tooltip("吠える文字の見た目。")]
         public FeedbackPopupLook rageText = new FeedbackPopupLook { size = 90, color = new Color(1f, 0.23f, 0.36f, 1f), punch = 1.8f, holdSeconds = 0.9f, fadeSeconds = 0.3f, rise = 18f, tilt = 6f };
