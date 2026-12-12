@@ -555,6 +555,11 @@ namespace MS2026.Fortress
                 TickParts(dt);
                 TickMouth(dt);
             }
+            else if (_moves.Phase == BossMovePhase.Mirror && _def.mouth != null && _def.mouth.spitDuringMirror)
+            {
+                // 鏡が働いている間も、口は雑魚と色つき菌を吐く（目玉は弾を撃たない）。
+                TickMouth(dt);
+            }
 
             if (_x <= _layout.reachCenterX && !FortressBoss.ReachedCore)
             {
@@ -599,6 +604,12 @@ namespace MS2026.Fortress
                     // 鏡は口から飛び出す（2026-12-11 見本ページの B）。飛んでいる間は口を開ける。
                     _mouthOpen = Mathf.Max(_mouthOpen, (_def.moves?.mirror?.flySeconds ?? 0.7f) + 0.15f);
                     FortressBoss.RaiseMoveStarted(BossMove.Mirror, _moves.IsFirstTime);
+                    // 鏡の間も吐くとき: 鏡が働き出してから少し待ってから吐く（大技の帯と色つき菌の表示が重ならないように）。
+                    if (_def.mouth != null && _def.mouth.spitDuringMirror)
+                    {
+                        _mouthCooldown = Mathf.Max(_mouthCooldown, _def.mouth.mirrorFirstDelaySeconds);
+                    }
+
                     break;
                 case BossMovePhase.MirrorEnd:
                     // 鏡は口に吸い込まれて戻る。

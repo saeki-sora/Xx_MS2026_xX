@@ -9,8 +9,16 @@ namespace MS2026.Fortress
     [Serializable]
     public sealed class BossMouthSettings
     {
-        [Tooltip("ON: 口から雑魚を吐く（休みの間だけ）。")]
+        [Tooltip("ON: 口から雑魚を吐く（休みの間。下の「鏡の間も吐く」が ON なら鏡の大技の間も）。")]
         public bool enabled = true;
+
+        [Tooltip("ON: 鏡の大技（鏡が並んで働いている間）にも、休みと同じように雑魚と色つき菌を吐く（2026-12-12 ユーザー決定）。" +
+                 "鏡が出てくる間・引っこむ間と、綱引きの間は吐かない。")]
+        public bool spitDuringMirror = true;
+
+        [Tooltip("鏡が働き出してから最初に吐くまでの最短の秒数（大技の帯と色つき菌の表示が重ならないように）。")]
+        [Min(0f)]
+        public float mirrorFirstDelaySeconds = 1f;
 
         [Tooltip("戦いが始まってから最初に吐くまでの秒数。")]
         [Min(0f)]
