@@ -8,29 +8,24 @@ using UnityEngine;
 namespace MS2026.Fortress
 {
     /// <summary>
-    /// 盾の向きの通信（名前つきメッセージ <see cref="MessageName"/>）。盾の向きと「にらむ相手」は Host が決め、1秒に15回配る。
-    /// 1枚あたり5バイト（敵の番号2・向き2・相手1）。盾持ちの位置は群衆の写真で届くので送らない。
+    /// 盾の向きの通信（名前つきメッセージ <see cref="MessageName"/>）。盾の向き（盾持ちの進む向き）は Host が決め、1秒に15回配る。
+    /// 1枚あたり4バイト（敵の番号2・向き2）。盾持ちの位置は群衆の写真で届くので送らない。
     /// Client は届いた向きへ回す（<see cref="EnemyShieldDirector"/>）。
     /// </summary>
     internal sealed class EnemyShieldNet
     {
         public const string MessageName = "MS2026.Fortress.Shields";
         private const float SendInterval = 1f / 15f;
-        private const int BytesPerShield = 5;
+        private const int BytesPerShield = 4;
 
-        public struct State
-        {
-            public float angleDegrees;
-            public int focus;
-        }
-
-        private readonly Dictionary<int, State> _received = new Dictionary<int, State>();
+        /// <summary>敵の番号 → 届いた向き（度）。</summary>
+        private readonly Dictionary<int, float> _received = new Dictionary<int, float>();
         private NetworkManager _registered;
         private float _nextSend;
 
-        public bool TryGet(int netId, out State state)
+        public bool TryGet(int netId, out float angleDegrees)
         {
-            return _received.TryGetValue(netId, out state);
+            return _received.TryGetValue(netId, out angleDegrees);
         }
 
         public void Forget(int netId)
@@ -63,7 +58,6 @@ namespace MS2026.Fortress
                 var view = views[i];
                 writer.WriteValueSafe((ushort)view.NetId);
                 writer.WriteValueSafe((ushort)Mathf.RoundToInt(Mathf.Repeat(view.AngleDegrees, 360f) / 360f * 65535f));
-                writer.WriteValueSafe((sbyte)Mathf.Clamp(view.Focus, -1, 3));
             }
 
             manager.CustomMessagingManager.SendNamedMessageToAll(MessageName, writer, NetworkDelivery.UnreliableSequenced);
@@ -126,8 +120,7 @@ namespace MS2026.Fortress
             {
                 reader.ReadValueSafe(out ushort id);
                 reader.ReadValueSafe(out ushort angle);
-                reader.ReadValueSafe(out sbyte focus);
-                _received[id] = new State { angleDegrees = angle / 65535f * 360f, focus = focus };
+                _received[id] = angle / 65535f * 360f;
             }
         }
     }

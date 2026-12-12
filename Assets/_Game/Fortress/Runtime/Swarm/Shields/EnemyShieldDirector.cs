@@ -7,8 +7,9 @@ namespace MS2026.Fortress
     /// <summary>
     /// 盾持ちの盾（<see cref="EnemyShieldSettings"/>）を出す（<see cref="SwarmSystem"/> が Play 開始時に自動で付ける）。
     /// ・盾持ち（<see cref="SwarmSystem.ShieldBearers"/>）ごとに <see cref="EnemyShieldView"/> を置き、毎フレーム位置を合わせる（全PC）
-    /// ・Host・オフライン: 最近いちばん当ててきている人（いなければ一番近い砲台）を選び、その砲台の方へゆっくり回す。向きは <see cref="EnemyShieldNet"/> で配る
-    /// ・Client: 届いた向きへ回す
+    /// ・Host・オフライン: 盾はいつも盾持ちの進む向き（<see cref="SwarmShieldBearer.TravelAngle"/>）を向く（2026-12-12、ユーザー決定。
+    ///   それまでの「いちばん当ててきた人をにらむ」仕組みと、にらむ相手の色の印はやめた）。向きは <see cref="EnemyShieldNet"/> で配る
+    /// ・Client: 届いた向きへ回す（届く前は湧いた時の向き）
     /// ・盾持ちが倒されたら盾が割れる演出（<see cref="EnemyShieldSettings.onBreak"/>、空なら仮の破片）。コアに着いて消えたときは何も出さない
     /// 群衆の計算の後（実行順 110）に動くので、ビームの判定に使われるのは次のフレーム（1フレーム遅れ）。
     /// </summary>
@@ -17,8 +18,8 @@ namespace MS2026.Fortress
     [RequireComponent(typeof(SwarmSystem))]
     public sealed class EnemyShieldDirector : MonoBehaviour
     {
-        private const float TurretScanInterval = 1f;
-        private const float ClientCatchUp = 2f;
+        /// <summary>Client で、届いた向きへ回す速さ（度/秒）。Host の進む向きは最大およそ 230 度/秒で回るので、それより少し速くする。</summary>
+        private const float ClientTurnDegreesPerSecond = 360f;
         private const float DeathMatchDistance = 1.5f;
 
         private struct Death
@@ -32,11 +33,9 @@ namespace MS2026.Fortress
         private readonly Stack<EnemyShieldView> _pool = new Stack<EnemyShieldView>();
         private readonly HashSet<int> _seen = new HashSet<int>();
         private readonly List<Death> _deaths = new List<Death>();
-        private readonly List<LaserTurret> _turrets = new List<LaserTurret>();
         private readonly EnemyShieldNet _net = new EnemyShieldNet();
         private SwarmSystem _swarm;
         private Transform _root;
-        private float _nextTurretScan;
 
         private void Awake()
         {
@@ -81,43 +80,23 @@ namespace MS2026.Fortress
 
             var dt = Time.deltaTime;
             var authority = FortressNet.HasSimulationAuthority;
-            RefreshTurrets();
             _seen.Clear();
             for (var b = 0; b < bearers.Count; b++)
             {
                 var bearer = bearers[b];
-                var shield = bearer.Type.shield;
                 _seen.Add(bearer.NetId);
                 var view = GetView(bearer.NetId);
-                view.Bind(shield);
+                view.Bind(bearer.Type.shield);
 
-                var focus = view.Focus;
-                var angle = view.AngleDegrees;
-                if (authority)
+                var travel = bearer.TravelAngle * Mathf.Rad2Deg;
+                var angle = travel;
+                if (!authority)
                 {
-                    var fallback = NearestTurret(bearer.Position);
-                    focus = EnemyShieldMath.ChooseFocus(bearer.Threat, view.Initialized ? view.Focus : -1, shield.switchRatio, fallback);
-                    var aim = AimAt(bearer.Position, focus);
-                    angle = view.Initialized ? EnemyShieldMath.TurnToward(angle, aim, shield.turnDegreesPerSecond * dt) : aim;
-                }
-                else if (_net.TryGet(bearer.NetId, out var state))
-                {
-                    focus = state.focus;
-                    angle = view.Initialized
-                        ? EnemyShieldMath.TurnToward(angle, state.angleDegrees, shield.turnDegreesPerSecond * ClientCatchUp * dt)
-                        : state.angleDegrees;
-                }
-                else if (!view.Initialized)
-                {
-                    angle = Mathf.Atan2(-bearer.Position.y, -bearer.Position.x) * Mathf.Rad2Deg;
+                    var target = _net.TryGet(bearer.NetId, out var received) ? received : travel;
+                    angle = view.Initialized ? EnemyShieldMath.TurnToward(view.AngleDegrees, target, ClientTurnDegreesPerSecond * dt) : target;
                 }
 
-                if (view.Initialized && focus != view.Focus && focus >= 0 && !shield.onFocusChanged.IsEmpty)
-                {
-                    FortressEffectPlayer.PlayOnce(shield.onFocusChanged, bearer.Position, Quaternion.identity, focus);
-                }
-
-                view.Apply(bearer.Position, angle, focus);
+                view.Apply(bearer.Position, angle);
                 view.Initialized = true;
             }
 
@@ -143,7 +122,6 @@ namespace MS2026.Fortress
             view.gameObject.SetActive(true);
             view.NetId = netId;
             view.Initialized = false;
-            view.Focus = -1;
             view.name = "[Shield] " + netId;
             _byId.Add(netId, view);
             _active.Add(view);
@@ -236,58 +214,6 @@ namespace MS2026.Fortress
                     _deaths.Add(new Death { position = death.position, owner = death.owner });
                 }
             }
-        }
-
-        private void RefreshTurrets()
-        {
-            if (Time.unscaledTime < _nextTurretScan && _turrets.Count > 0)
-            {
-                return;
-            }
-
-            _nextTurretScan = Time.unscaledTime + TurretScanInterval;
-            _turrets.Clear();
-            _turrets.AddRange(FindObjectsByType<LaserTurret>(FindObjectsSortMode.None));
-        }
-
-        /// <summary>一番近い砲台のプレイヤー番号（砲台が無ければ -1）。</summary>
-        private int NearestTurret(Vector2 position)
-        {
-            var best = -1;
-            var bestDistance = float.MaxValue;
-            foreach (var turret in _turrets)
-            {
-                if (turret == null)
-                {
-                    continue;
-                }
-
-                var d = ((Vector2)turret.transform.position - position).sqrMagnitude;
-                if (d < bestDistance)
-                {
-                    bestDistance = d;
-                    best = turret.playerIndex;
-                }
-            }
-
-            return best;
-        }
-
-        /// <summary>その人の砲台への向き（度）。分からなければコアの方（原点）。</summary>
-        private float AimAt(Vector2 from, int player)
-        {
-            Vector2 target = Vector2.zero;
-            foreach (var turret in _turrets)
-            {
-                if (turret != null && turret.playerIndex == player)
-                {
-                    target = turret.transform.position;
-                    break;
-                }
-            }
-
-            var direction = target - from;
-            return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         }
     }
 }

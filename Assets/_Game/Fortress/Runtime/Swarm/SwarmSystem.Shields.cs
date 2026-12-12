@@ -13,11 +13,8 @@ namespace MS2026.Fortress
         public Vector2 Position;
         public Vector2 Velocity;
 
-        /// <summary>進む向き（ラジアン、なめらかにしたもの）。お供はこの向きを基準に並ぶ。Host・オフラインのみ。</summary>
+        /// <summary>進む向き（ラジアン、なめらかにしたもの）。盾はこの向きを向き、お供はこの向きを基準に並ぶ。Host・オフラインで毎フレーム更新（Client では湧いた時の向きのまま）。</summary>
         public float TravelAngle;
-
-        /// <summary>プレイヤーごとの「最近当ててきた量」（秒ぶん。時間で薄れる）。Host・オフラインのみ。</summary>
-        public readonly float[] Threat = new float[4];
 
         internal int SeenFrame;
     }
@@ -26,7 +23,7 @@ namespace MS2026.Fortress
     /// 盾持ちの敵（<see cref="EnemyShieldSettings"/>、2026-10-29）の群衆側。
     /// ・湧かせるとき、お供も一緒に湧かせる（<see cref="Spawn"/>）
     /// ・毎フレーム、盾持ちを探して <see cref="ShieldBearers"/> にまとめる（全PC）
-    /// ・Host: 盾持ちの近くを通ったビーム（スキル含む。<see cref="QueueBeam"/> に積まれた物）を撃った人ごとに数える（にらむ相手を決める元）
+    /// ・Host: 盾持ちの進む向き（<see cref="SwarmShieldBearer.TravelAngle"/>）をなめらかに追う。盾はいつもこの向きを向く（2026-12-12、にらむ仕組みはやめた）
     /// ・Host: お供の行き先（盾持ちのまわりの決まった場所）を決め、進む向きの計算（<see cref="SwarmSteerJob"/>）に渡す
     /// 盾そのもの（当たり判定・見た目・向き・通信）は <see cref="EnemyShieldDirector"/>。
     /// </summary>
@@ -47,7 +44,6 @@ namespace MS2026.Fortress
         private readonly List<EscortRef> _escortGroup = new List<EscortRef>();
         private readonly bool[] _bearerTypes = new bool[SwarmLimits.MaxTypes];
         private readonly bool[] _escortTypes = new bool[SwarmLimits.MaxTypes];
-        private readonly bool[] _beamTouched = new bool[4];
         private NativeHashMap<int, float2> _follow;
         private bool _anyBearerType;
         private int _shieldFrame;
@@ -146,7 +142,7 @@ namespace MS2026.Fortress
         }
 
         /// <summary>
-        /// ジョブが止まっている間（<see cref="StorageReadable"/> の直前）に呼ぶ。盾持ちを集め、Host ではビームの記録とお供の行き先を決める。
+        /// ジョブが止まっている間（<see cref="StorageReadable"/> の直前）に呼ぶ。盾持ちを集め、Host では進む向きとお供の行き先を決める。
         /// </summary>
         private void UpdateShields(float dt)
         {
@@ -179,7 +175,6 @@ namespace MS2026.Fortress
                     {
                         bearer = _bearerPool.Count > 0 ? _bearerPool.Pop() : new SwarmShieldBearer();
                         bearer.NetId = id;
-                        System.Array.Clear(bearer.Threat, 0, bearer.Threat.Length);
                         var forward = NearestGoalDirection(pos[i]);
                         bearer.TravelAngle = Mathf.Atan2(forward.y, forward.x);
                         _bearerById.Add(id, bearer);
@@ -216,46 +211,15 @@ namespace MS2026.Fortress
             for (var b = 0; b < _bearers.Count; b++)
             {
                 var bearer = _bearers[b];
-                var shield = bearer.Type.shield;
                 if (bearer.Velocity.sqrMagnitude > 0.0025f)
                 {
                     var target = Mathf.Atan2(bearer.Velocity.y, bearer.Velocity.x);
                     var step = 4f * dt;
                     bearer.TravelAngle += Mathf.Clamp(Mathf.DeltaAngle(bearer.TravelAngle * Mathf.Rad2Deg, target * Mathf.Rad2Deg) * Mathf.Deg2Rad, -step, step);
                 }
-
-                EnemyShieldMath.Decay(bearer.Threat, dt, shield.threatMemorySeconds);
-                RecordThreat(bearer, shield.threatRadius, dt);
             }
 
             AssignEscorts();
-        }
-
-        /// <summary>このフレームに積まれたビームのうち、盾持ちの近くを通った物を撃った人ごとに1回だけ数える（赤の極太レーザーは何本にも分けて積むため）。</summary>
-        private void RecordThreat(SwarmShieldBearer bearer, float radius, float dt)
-        {
-            for (var p = 0; p < _beamTouched.Length; p++)
-            {
-                _beamTouched[p] = false;
-            }
-
-            float2 center = bearer.Position;
-            for (var i = 0; i < _beamCount; i++)
-            {
-                var beam = _beamQueue[i];
-                var owner = beam.owner;
-                if (owner < 0 || owner >= _beamTouched.Length || _beamTouched[owner] || beam.damagePerSecond <= 0f)
-                {
-                    continue;
-                }
-
-                var reach = radius + beam.halfWidth;
-                if (EnemyShieldMath.SegmentDistanceSq(center, beam.origin, beam.end) <= reach * reach)
-                {
-                    _beamTouched[owner] = true;
-                    bearer.Threat[owner] += dt;
-                }
-            }
         }
 
         /// <summary>お供をいちばん近い盾持ち（そのお供の種類を連れている物）に割り当て、番号の順に輪の場所を配る。</summary>

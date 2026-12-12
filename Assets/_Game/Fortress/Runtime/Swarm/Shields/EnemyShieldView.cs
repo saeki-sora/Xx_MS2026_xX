@@ -8,8 +8,7 @@ namespace MS2026.Fortress
     /// ・コの字の板3枚の当たり判定（BoxCollider2D）: ビームの判定（Physics2D のレイ）がここで止まる。群衆の押し合い・経路には関係しない
     /// ・殻の絵（前の殻＝敵より上、後ろの殻＝敵より下。2026-11-15）か、仮の見た目（板を立てた形のメッシュ）か、差し替え用の Prefab
     /// ・殻の絵があり <see cref="EnemyShieldSettings.collisionFromShellArt"/> が ON なら、当たり判定は前の殻の絵の輪郭（PolygonCollider2D）
-    /// ・にらんでいる人の色の印
-    /// +X が正面（にらんでいる向き）。
+    /// +X が正面（盾持ちの進む向き）。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyShieldView : MonoBehaviour
@@ -19,7 +18,6 @@ namespace MS2026.Fortress
 
         private static Material s_material;
         private static Material s_backShellMaterial;
-        private static Sprite s_dot;
         private static readonly System.Collections.Generic.List<Vector2> s_points = new System.Collections.Generic.List<Vector2>(256);
 
         private readonly ShieldBox[] _boxes = new ShieldBox[3];
@@ -28,13 +26,7 @@ namespace MS2026.Fortress
         private EnemyShieldSettings _settings;
         private GameObject _visual;
         private Mesh _mesh;
-        private SpriteRenderer _marker;
-        private SpriteRenderer _pupil;
-        private int _focus = int.MinValue;
         private int _signature;
-
-        /// <summary>今にらんでいる人（-1 は誰も）。</summary>
-        public int Focus { get; set; } = -1;
 
         /// <summary>向き（度。0 = +X）。</summary>
         public float AngleDegrees { get; set; }
@@ -49,7 +41,7 @@ namespace MS2026.Fortress
         {
             var go = new GameObject("[Shield]");
             go.transform.SetParent(parent, false);
-            // 板の見た目は地面に立てたメッシュ、印は地面に寝かせる。ビルボードで立たせない。
+            // 板の見た目は地面に立てたメッシュ。ビルボードで立たせない。
             go.AddComponent<BillboardIgnore>();
             var view = go.AddComponent<EnemyShieldView>();
             for (var i = 0; i < view._colliders.Length; i++)
@@ -112,9 +104,6 @@ namespace MS2026.Fortress
             {
                 _artCollider.enabled = artCollision;
             }
-
-            BuildMarker();
-            _focus = int.MinValue;
         }
 
         /// <summary>
@@ -199,49 +188,11 @@ namespace MS2026.Fortress
             part.sortingOrder = order;
         }
 
-        /// <summary>位置・向き・印の色を反映する。</summary>
-        public void Apply(Vector2 position, float angleDegrees, int focus)
+        /// <summary>位置・向きを反映する。</summary>
+        public void Apply(Vector2 position, float angleDegrees)
         {
             AngleDegrees = angleDegrees;
-            Focus = focus;
             transform.SetPositionAndRotation(new Vector3(position.x, position.y, 0f), Quaternion.Euler(0f, 0f, angleDegrees));
-            if (_focus == focus)
-            {
-                return;
-            }
-
-            _focus = focus;
-            var show = _settings.showFocusMarker && focus >= 0;
-            _marker.enabled = show;
-            _pupil.enabled = show;
-            if (show)
-            {
-                _marker.color = FortressColors.PlayerColor(focus);
-            }
-        }
-
-        private void BuildMarker()
-        {
-            if (_marker == null)
-            {
-                _marker = new GameObject("FocusMarker").AddComponent<SpriteRenderer>();
-                _marker.transform.SetParent(transform, false);
-                _marker.sprite = Dot;
-                _pupil = new GameObject("Pupil").AddComponent<SpriteRenderer>();
-                _pupil.transform.SetParent(_marker.transform, false);
-                _pupil.sprite = Dot;
-                _pupil.color = new Color(0.08f, 0.08f, 0.1f, 1f);
-                _pupil.transform.localScale = Vector3.one * 0.45f;
-                _pupil.transform.localPosition = new Vector3(0.12f, 0f, -0.005f);
-                _pupil.sortingOrder = 1;
-            }
-
-            var s = _settings;
-            _marker.transform.localPosition = new Vector3(s.frontDistance + s.thickness * 0.5f + 0.3f, 0f, -s.wallHeight - 0.02f);
-            _marker.transform.localScale = Vector3.one * 0.42f;
-            // 殻の絵（並び順 0）より手前に出す。
-            _marker.sortingOrder = 2;
-            _pupil.sortingOrder = 3;
         }
 
         /// <summary>板3枚を、地面（z=0）から上（-Z）へ立てた箱にする。上の面を明るく、横の面を暗くして形を見やすくする。</summary>
@@ -363,36 +314,6 @@ namespace MS2026.Fortress
                 }
 
                 return s_backShellMaterial;
-            }
-        }
-
-        private static Sprite Dot
-        {
-            get
-            {
-                if (s_dot == null)
-                {
-                    const int size = 64;
-                    var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "ShieldDot", hideFlags = HideFlags.DontSave };
-                    var pixels = new Color32[size * size];
-                    for (var y = 0; y < size; y++)
-                    {
-                        for (var x = 0; x < size; x++)
-                        {
-                            var dx = (x + 0.5f) / size * 2f - 1f;
-                            var dy = (y + 0.5f) / size * 2f - 1f;
-                            var alpha = Mathf.Clamp01((1f - Mathf.Sqrt(dx * dx + dy * dy)) * size * 0.5f);
-                            pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
-                        }
-                    }
-
-                    texture.SetPixels32(pixels);
-                    texture.Apply();
-                    s_dot = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-                    s_dot.hideFlags = HideFlags.DontSave;
-                }
-
-                return s_dot;
             }
         }
     }

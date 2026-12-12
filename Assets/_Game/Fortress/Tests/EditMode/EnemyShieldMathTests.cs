@@ -39,49 +39,11 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
-        public void FocusIsWhoeverHitTheMost()
-        {
-            var threat = new[] { 0f, 0.5f, 0.2f, 0f };
-            Assert.AreEqual(1, EnemyShieldMath.ChooseFocus(threat, -1, 1.3f, 3));
-        }
-
-        [Test]
-        public void FocusFallsBackToTheNearestTurretWhenNobodyHits()
-        {
-            var threat = new float[4];
-            Assert.AreEqual(2, EnemyShieldMath.ChooseFocus(threat, -1, 1.3f, 2));
-        }
-
-        [Test]
-        public void FocusOnlySwitchesWhenTheOtherIsClearlyAhead()
-        {
-            var threat = new[] { 1f, 1.2f, 0f, 0f };
-            Assert.AreEqual(0, EnemyShieldMath.ChooseFocus(threat, 0, 1.3f, 3), "少し上回っただけでは向きを変えない");
-            threat[1] = 1.4f;
-            Assert.AreEqual(1, EnemyShieldMath.ChooseFocus(threat, 0, 1.3f, 3));
-        }
-
-        [Test]
-        public void DecayHalvesAfterTheMemoryTimesLnTwo()
-        {
-            var threat = new[] { 1f, 0f, 0f, 0f };
-            EnemyShieldMath.Decay(threat, 2f * Mathf.Log(2f), 2f);
-            Assert.AreEqual(0.5f, threat[0], 1e-4f);
-        }
-
-        [Test]
         public void TurnTowardTakesTheShortWayAndStopsAtTheTarget()
         {
             Assert.AreEqual(180f, EnemyShieldMath.TurnToward(170f, -170f, 10f), 1e-3f, "170°→-170° は +方向へ（近い方へ）回る");
             Assert.AreEqual(30f, EnemyShieldMath.TurnToward(0f, 30f, 90f), 1e-3f, "行き過ぎない");
             Assert.AreEqual(-5f, EnemyShieldMath.TurnToward(0f, -90f, 5f), 1e-3f);
-        }
-
-        [Test]
-        public void SegmentDistanceUsesTheClosestPoint()
-        {
-            Assert.AreEqual(1f, EnemyShieldMath.SegmentDistanceSq(new float2(0f, 1f), new float2(-2f, 0f), new float2(2f, 0f)), 1e-5f);
-            Assert.AreEqual(4f, EnemyShieldMath.SegmentDistanceSq(new float2(4f, 0f), new float2(-2f, 0f), new float2(2f, 0f)), 1e-5f, "端より先は端までの距離");
         }
     }
 }
