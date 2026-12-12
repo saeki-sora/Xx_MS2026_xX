@@ -207,6 +207,16 @@ namespace MS2026.Fortress.Feedback
                 }
             }
 
+            // 最後以外: カメラがボスへ少し寄る（この瞬間にフィールドの敵は全部消える。次の大技の帯が見やすいように）。
+            if (!_last && _s.bossFocus != null && Mathf.Abs(_s.bossFocus.zoomAmount) > 0.001f && _boss != null)
+            {
+                var rig = FortressCameraRig.Active;
+                if (rig != null)
+                {
+                    rig.AddModifier(new ZoomPunchModifier(_s.bossFocus, (Vector2)_boss.transform.position, 1f));
+                }
+            }
+
             if (_hurt != null)
             {
                 _hurt.Flinch(r * _s.flinchDistance * k, _s.flinchSeconds);

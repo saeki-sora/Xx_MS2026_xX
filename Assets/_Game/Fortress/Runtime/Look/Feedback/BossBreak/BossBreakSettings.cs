@@ -140,6 +140,11 @@ namespace MS2026.Fortress.Feedback
         [Range(1f, 2f)]
         public float lastScale = 1.3f;
 
+        [Header("⑦ ボスへ寄る（最後以外の目玉。次の大技の前）")]
+        [Tooltip("弾けた時に、カメラがボスへ少し寄ってから戻る（寄る量 0 = 寄らない）。最後の目玉はフィールドのフィナーレに任せるので寄らない。" +
+                 "この瞬間にフィールドの敵は全部消える（ボスの設定の「部位」の clearEnemiesOnPartBreak）。")]
+        public ZoomPunchSettings bossFocus = new ZoomPunchSettings { zoomAmount = 0.12f, focusTowardSource = 0.45f, attackSeconds = 0.35f, holdSeconds = 0.9f, releaseSeconds = 0.8f };
+
         [Header("音")]
         [Tooltip("弾ける音（バキーン）。")]
         public FortressEffect sound = new FortressEffect { tintWithPlayerColor = false };

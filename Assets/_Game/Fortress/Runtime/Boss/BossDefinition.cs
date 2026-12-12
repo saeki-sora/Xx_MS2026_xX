@@ -161,6 +161,10 @@ namespace MS2026.Fortress
         [Range(0f, 10f)]
         public float partBreakGuardSeconds = 3f;
 
+        [Tooltip("ON: 最後以外の目玉が壊れた瞬間に、フィールドの敵とボスの弾を全部消す（撃破数には入らない）。口は次の大技が始まるまで吐かない。" +
+                 "大技の帯と、色つき菌を撃った時の表示が重ならないように（2026-12-11 ユーザー決定）。")]
+        public bool clearEnemiesOnPartBreak = true;
+
         [Header("口（休みの間に雑魚と色つき菌を吐く）")]
         public BossMouthSettings mouth = new BossMouthSettings();
 

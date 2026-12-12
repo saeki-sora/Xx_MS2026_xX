@@ -1014,6 +1014,11 @@ namespace MS2026.Fortress
                 _moves.NotifyPartBroken(CountBroken());
             }
 
+            if (_def.clearEnemiesOnPartBreak && FortressBoss.PartsLeft > 0)
+            {
+                ClearField();
+            }
+
             Shake(_def.partBreakShake, 1f);
             if (_def.onPartBreak != null && !_def.onPartBreak.IsEmpty)
             {
@@ -1027,6 +1032,31 @@ namespace MS2026.Fortress
             }
 
             FortressBoss.RaisePartBroken(part.Index, player);
+        }
+
+        // 目玉が壊れた瞬間に場を片付ける（次の大技の帯と、色つき菌を撃った時の表示が重ならないように）。
+        // 弾は全員のPCではじけて消える。敵は Host が消し（撃破数には入らない）、Client へは群衆の写真で届く。
+        private void ClearField()
+        {
+            BossBullet.PopAll();
+            if (!FortressNet.HasSimulationAuthority)
+            {
+                return;
+            }
+
+            SwarmSystem.Current?.ClearAll();
+            for (var i = EnemyController.Active.Count - 1; i >= 0; i--)
+            {
+                var enemy = EnemyController.Active[i];
+                if (enemy != null && !enemy.IsReplica)
+                {
+                    Destroy(enemy.gameObject);
+                }
+            }
+
+            // 次の大技が始まるまで、口は雑魚と色つき菌を吐かない。
+            var delay = _def.moves != null ? _def.moves.newMoveDelaySeconds : 2.4f;
+            _mouthCooldown = Mathf.Max(_mouthCooldown, delay + 0.5f);
         }
 
         // ───────── そのほか ─────────
