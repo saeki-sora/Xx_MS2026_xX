@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d19619663bb4c508a4f21dc1dd783a7, type: 3}
+  m_Name: BossMoveLook
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossMoveLookSettings
+  font: {fileID: 12800000, guid: b67d035a5f3b48d2a0e0d13566baf750, type: 3}
+  tapeBase: {fileID: 21300000, guid: 4514997c8eaa497296c29bb1048a3e87, type: 3}
+  tapeDesign: {fileID: 21300000, guid: aaacdb09b6234100938e2e9274211e41, type: 3}
+  band: {fileID: 21300000, guid: 81a5e2d146c54b498b686c2e168ed79a, type: 3}
+  mirrorColor: {r: 0.48, g: 0.27, b: 1, a: 1}
+  tugColor: {r: 1, g: 0.17, b: 0.32, a: 1}
+  mirrorIcon: {fileID: 21300000, guid: 76a85540cb3344058fdde9dfd99d94a4, type: 3}
+  tongueIcon: {fileID: 21300000, guid: 18005fcf3e14415788fc793b60ee54bb, type: 3}
+  newBadge: {fileID: 21300000, guid: 6f4d90a9170542d8b1b1237bba5bff9b, type: 3}
+  newBurst: {fileID: 21300000, guid: 3a1f27a457e911443b7036a821722703, type: 3}
+  gripFrame: {fileID: 21300000, guid: 734138398f08414a9b05d78f521b1375, type: 3}
+  gripText: "\u306B\u304E\u3063\u3066 \u3061\u304E\u308C!!"
+  sparkle: {fileID: 21300000, guid: 4d01274c576603b4cae90f93a9c609e8, type: 3}
+  bossHead: {fileID: 21300000, guid: e7df1cb168964effa12f921132f5e4c1, type: 3}
+  bossEyes: {fileID: 21300000, guid: 19856a82d7c64a88b7d2e11d052f3ef8, type: 3}
+  bossMouth: {fileID: 21300000, guid: 0122657d6c804753abbce81b8a379ffa, type: 3}
+  bossLegs: {fileID: 21300000, guid: ee9af617ece14eeab343520bfe280e51, type: 3}
