@@ -16,6 +16,8 @@ namespace MS2026.Fortress.Tests.EditMode
             def.finaleSlowScale = 0.25f;
             def.finaleReturnSeconds = 0.7f;
             def.finaleHoldSeconds = 1.4f;
+            def.finaleAfterBurstSeconds = 1f;
+            def.finaleChainInterval = 0.16f;
             return def;
         }
 
@@ -28,6 +30,14 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
+        public void GaugeDoesNotFillWithoutGripWhenAutoFillIsOff()
+        {
+            Assert.AreEqual(0f, BossFinaleMath.GaugeRate(0f, 8f, 2.5f, false), 1e-5f, "握らなければ溜まらない（2026-12-13）");
+            Assert.AreEqual(1f / 2.5f, BossFinaleMath.GaugeRate(1f, 8f, 2.5f, false), 1e-5f, "いちばん強く握ると 2.5 秒で満タン");
+            Assert.Greater(BossFinaleMath.GaugeRate(0.5f, 8f, 2.5f, false), BossFinaleMath.GaugeRate(0.2f, 8f, 2.5f, false), "強く握るほど速い");
+        }
+
+        [Test]
         public void StagesFollowTheDecidedOrder()
         {
             var def = Def();
@@ -36,8 +46,9 @@ namespace MS2026.Fortress.Tests.EditMode
             Assert.AreEqual(BossFinaleStage.Merge, BossFinaleMath.StageAt(0.1f, def));
             Assert.AreEqual(BossFinaleStage.Stop, BossFinaleMath.StageAt(hit + 0.1f, def));
             Assert.AreEqual(BossFinaleStage.Slow, BossFinaleMath.StageAt(hit + 0.5f, def));
-            Assert.AreEqual(BossFinaleStage.Return, BossFinaleMath.StageAt(hit + 0.35f + 0.9f + 0.1f, def));
-            Assert.AreEqual(BossFinaleStage.Hold, BossFinaleMath.StageAt(hit + 0.35f + 0.9f + 0.7f + 0.1f, def));
+            Assert.AreEqual(BossFinaleStage.Slow, BossFinaleMath.StageAt(hit + 0.35f + 0.9f + 0.5f, def), "大爆発の後、泡を見せている間もスローの段階のまま");
+            Assert.AreEqual(BossFinaleStage.Return, BossFinaleMath.StageAt(hit + 0.35f + 0.9f + 1f + 0.1f, def));
+            Assert.AreEqual(BossFinaleStage.Hold, BossFinaleMath.StageAt(hit + 0.35f + 0.9f + 1f + 0.7f + 0.1f, def));
             Assert.AreEqual(BossFinaleStage.Done, BossFinaleMath.StageAt(def.FinaleShowSeconds + 0.01f, def));
         }
 
@@ -47,6 +58,8 @@ namespace MS2026.Fortress.Tests.EditMode
             var def = Def();
             var hit = BossDefinition.MergeToHitSeconds;
             Assert.AreEqual(1f, BossFinaleMath.TimeScaleAt(0.5f, def), 1e-5f, "合体の間はふつう");
+            Assert.AreEqual(0f, BossFinaleMath.TimeScaleAt((BossFinaleMath.ChargeEnd + BossFinaleMath.BangTime) * 0.5f, def), 1e-5f, "溜め終わりの一瞬は止まる");
+            Assert.AreEqual(1f, BossFinaleMath.TimeScaleAt(BossFinaleMath.BangTime + 0.01f, def), 1e-5f, "撃ったら動き出す");
             Assert.AreEqual(0f, BossFinaleMath.TimeScaleAt(hit + 0.1f, def), 1e-5f, "当たった瞬間は止め");
             Assert.AreEqual(0.25f, BossFinaleMath.TimeScaleAt(hit + 0.6f, def), 1e-5f, "その後スロー");
             Assert.AreEqual(1f, BossFinaleMath.TimeScaleAt(hit + 0.35f + 0.9f + 0.31f, def), 1e-5f, "なめらかに元へ");
@@ -64,9 +77,22 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
+        public void ChargeThenBangThenHitInOrder()
+        {
+            var def = Def();
+            Assert.Less(BossFinaleMath.ConvergeSeconds, BossFinaleMath.ChargeEnd);
+            Assert.Less(BossFinaleMath.ChargeEnd, BossFinaleMath.BangTime, "溜め → 止まる → 撃つ");
+            Assert.Less(BossFinaleMath.BangTime, BossDefinition.MergeToHitSeconds, "撃ってから当たる");
+            Assert.Greater(BossFinaleMath.ChargeDimAt(1.2f), 0.3f, "溜めている間は暗い");
+            Assert.AreEqual(0f, BossFinaleMath.ChargeDimAt(BossFinaleMath.BangTime + 0.5f), 1e-5f, "撃ったら明るく戻る");
+            Assert.AreEqual(0.35f + 0.9f, BossFinaleMath.BurstAfterHit(def), 1e-5f, "大爆発はスローが終わる時");
+            Assert.Less(BossFinaleMath.ChainAfterHit(def, 0), BossFinaleMath.ChainAfterHit(def, 1), "小さな爆発は順番に");
+        }
+
+        [Test]
         public void ZoomStartsBeforeTheHit()
         {
-            Assert.Less(BossFinaleMath.ZoomInStart, BossDefinition.MergeToHitSeconds, "ビームが伸びている間から、ゆっくり寄り始める");
+            Assert.Less(BossFinaleMath.ZoomInStart, BossDefinition.MergeToHitSeconds, "撃った瞬間（当たる前）に寄り始める");
             Assert.Greater(BossFinaleMath.ZoomInStart + BossFinaleMath.ZoomInSeconds, BossDefinition.MergeToHitSeconds, "当たった後に寄り終わる");
         }
     }

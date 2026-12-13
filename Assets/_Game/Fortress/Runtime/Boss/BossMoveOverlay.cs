@@ -12,8 +12,10 @@ namespace MS2026.Fortress
     /// ・綱引きのゲージ（2026-12-11 見本ページの 2「握りゲージ」にユーザー決定）:
     ///   キャラ選択の握りゲージの枠。左の丸に残り秒数、握るほど左から4人の色がたまり、いっぱい（右の端）で舌がちぎれる。
     ///   押されるとボスの紫が右から食い込み、右の端のボスの顔が赤く光る。
-    /// ・ほめる札（「P3 いちばん握った！」）と、綱引きに負けたときの「コア −10%」
-    ///   （目玉を壊したときの「P2 ナイス！ 目玉をこわした」は 2026-12-11 ユーザー決定で出さない。目玉ブレイクの演出が知らせる）
+    /// ・綱引きに負けたときの「コア −10%」の札（勝ったときの札は 2026-12-13、目玉を壊したときの札は 2026-12-11 のユーザー決定で出さない）
+    /// ・困ったときの吹き出し（2026-12-13 見本ページの ③ C+B にユーザー決定）: 始まるときの帯は出さず（<see cref="BossMirrorSettings.bannerAtStart"/>）、
+    ///   鏡はだれもすきまを通せないまま、綱引きは押されたまま少したったら、いちばん上の砲台のキャラが左上の吹き出しで「すきまを ねらって！」などと言う。
+    ///   いちばん上の砲台が P1（赤）とは限らないので、その時いちばん上にいる砲台の人のキャラにする。1回の大技で1回だけ。
     /// 見た目の素材とフォントは <see cref="BossMoveLookSettings"/>（Resources/Fortress/Feedback/BossMoveLook）。画面に出す物は大技の間だけ。
     /// </summary>
     [AddComponentMenu("")]
@@ -93,6 +95,25 @@ namespace MS2026.Fortress
         private Text _praiseSub;
         private float _praiseAt = -10f;
 
+        // 困ったときの吹き出し（1920×1080 の単位。2026-12-13 ユーザーの絵の赤い枠: 左上、いちばん上の砲台の左）
+        private const float HintWidth = 280f;
+        private const float HintHeight = 240f;
+        private const float HintFace = 112f;
+        private const float HintTail = 30f;
+        private const float HintGap = 72f; // 砲台の真ん中から吹き出しのしっぽの先まで
+
+        private RectTransform _hint;
+        private Image _hintFaceBg;
+        private Image _hintPicture;
+        private Text _hintFallback;
+        private Text _hintTag;
+        private Text _hintText;
+        private float _hintAt = -10f;
+        private float _hintUntil = -10f;
+        private bool _hintShown;
+        private int _hintSpeaker;
+        private float _tugTrouble;
+
         private static Sprite _rounded;
         private static Texture2D _stripes;
         private static Texture2D _quarters;
@@ -127,6 +148,7 @@ namespace MS2026.Fortress
             UpdateBanner();
             UpdateGauge();
             UpdatePraise();
+            UpdateHint();
         }
 
         // ───────── 知らせ ─────────
@@ -141,6 +163,15 @@ namespace MS2026.Fortress
 
             EnsureCanvas();
             var mirror = move == BossMove.Mirror;
+            _hintShown = false;
+            _tugTrouble = 0f;
+            _hintUntil = Mathf.Min(_hintUntil, Time.unscaledTime);
+            if (!(mirror ? def.moves.mirror.bannerAtStart : def.moves.tug.bannerAtStart))
+            {
+                _bannerUntil = 0f; // 2026-12-13 ユーザー決定: 始まるときの帯は出さない（困ったときだけ吹き出し）
+                return;
+            }
+
             _bannerTitle.text = mirror ? def.moves.mirror.title : def.moves.tug.title;
             _bannerSub.text = mirror ? def.moves.mirror.subText : def.moves.tug.subText;
             _bandBg.color = mirror ? _look.mirrorColor : _look.tugColor;
@@ -167,7 +198,7 @@ namespace MS2026.Fortress
             switch (result)
             {
                 case BossTugResult.Win:
-                    ShowPraise(best >= 0 ? $"P{best + 1} いちばん握った！" : "引っぱり返した！", "舌をちぎった", best >= 0 ? FortressColors.PlayerColor(best) : TugBand);
+                    // 2026-12-13 ユーザー決定: 勝ったときの「P2 いちばん握った！／舌をちぎった」の札は出さない（舌がちぎれる演出だけ）。
                     break;
                 case BossTugResult.Lose:
                     var def = FortressBoss.Definition;
@@ -293,6 +324,151 @@ namespace MS2026.Fortress
             _face.localScale = Vector3.one * (1f + 0.05f * press * Mathf.Sin(t * 30f));
         }
 
+        // 困ったときの吹き出し: 困っているかを見て1回だけ出し、出ている間は、しっぽをいちばん上の砲台に向けて左上に置く。
+        private void UpdateHint()
+        {
+            var now = Time.unscaledTime;
+            var def = FortressBoss.Definition;
+            var phase = FortressBoss.MovePhase;
+            var inMirror = phase == BossMovePhase.Mirror;
+            var inTug = phase == BossMovePhase.Tug;
+            if (!_hintShown && def != null && def.moves != null)
+            {
+                if (inMirror && def.moves.mirror.hintAfterSeconds > 0f)
+                {
+                    // 鏡が並んで働き出してから（または最後にすきまを通せてから）の秒数。
+                    var since = now - Mathf.Max(now - FortressBoss.MovePhaseTime, BossMirror.LastGapPassTime);
+                    if (since >= def.moves.mirror.hintAfterSeconds)
+                    {
+                        ShowHint(def.moves.mirror.hintText);
+                    }
+                }
+                else if (inTug && def.moves.tug.hintAfterSeconds > 0f)
+                {
+                    var dt = Time.unscaledDeltaTime;
+                    _tugTrouble = FortressBoss.TugGauge < 0f ? _tugTrouble + dt : Mathf.Max(0f, _tugTrouble - dt);
+                    if (_tugTrouble >= def.moves.tug.hintAfterSeconds)
+                    {
+                        ShowHint(def.moves.tug.hintText);
+                    }
+                }
+            }
+
+            // 大技が終わったら、残りを待たずに引っこめる。
+            var moveGoing = phase == BossMovePhase.MirrorWarn || inMirror || phase == BossMovePhase.TugShoot || inTug;
+            if (!moveGoing && _hintUntil > now + 0.25f)
+            {
+                _hintUntil = now + 0.25f;
+            }
+
+            var turret = Vector2.zero;
+            var show = now < _hintUntil && TurretCanvasPoint(_hintSpeaker, out turret);
+            _hint.gameObject.SetActive(show);
+            if (!show)
+            {
+                return;
+            }
+
+            // しっぽの先は砲台の左。吹き出しは画面の外へはみ出さない。
+            var half = _canvasRect.rect.size * 0.5f;
+            var tip = turret + new Vector2(-HintGap, 0f);
+            tip.x = Mathf.Max(tip.x, -half.x + 24f + HintWidth + HintTail);
+            tip.y = Mathf.Clamp(tip.y, -half.y + 24f + HintHeight * 0.5f, half.y - 24f - HintHeight * 0.5f);
+            var u = now - _hintAt;
+            var left = _hintUntil - now;
+            var scale = EaseBack(u / 0.28f) * (1f - EaseIn(1f - left / 0.25f));
+            _hint.anchoredPosition = tip + new Vector2(0f, Mathf.Sin(u * 5f) * 4f);
+            _hint.localScale = Vector3.one * scale;
+            _hint.localEulerAngles = new Vector3(0f, 0f, 2f * Mathf.Sin(u * 3f));
+            _hintText.rectTransform.localScale = Vector3.one * EaseBack((u - 0.12f) / 0.25f);
+        }
+
+        private void ShowHint(string text)
+        {
+            EnsureCanvas();
+            _hintShown = true;
+            _hintSpeaker = TopPlayer();
+            _hintAt = Time.unscaledTime;
+            _hintUntil = _hintAt + Mathf.Max(0.5f, _look.hintSeconds);
+            _hintText.text = text;
+            _hintTag.text = $"P{_hintSpeaker + 1}";
+            var color = FortressColors.PlayerColor(_hintSpeaker);
+            _hintFaceBg.color = color;
+            _hintTag.GetComponent<FeedbackTextFx>().outlineColor = color * 0.6f + DeepInk * 0.4f;
+            _hintFallback.text = $"P{_hintSpeaker + 1}";
+            ApplyHintPicture(_hintSpeaker);
+            var turret = TurretOf(_hintSpeaker);
+            if (_look.hintSound != null && !_look.hintSound.IsEmpty)
+            {
+                FortressEffectPlayer.PlayOnce(_look.hintSound, turret != null ? turret.transform.position : Vector3.zero, Quaternion.identity, _hintSpeaker);
+            }
+        }
+
+        // その人のキャラの絵を、顔が窓の真ん中に来るように置く（無ければ「P1」などの文字だけ）。
+        private void ApplyHintPicture(int player)
+        {
+            var picture = BossFinaleArt.ForPlayer != null ? BossFinaleArt.ForPlayer(player) : null;
+            var has = picture.HasValue && picture.Value.sprite != null;
+            _hintPicture.enabled = has;
+            _hintFallback.enabled = !has;
+            if (!has)
+            {
+                return;
+            }
+
+            var p = picture.Value;
+            var rt = _hintPicture.rectTransform;
+            _hintPicture.sprite = p.sprite;
+            var aspect = p.sprite.rect.height > 0f ? p.sprite.rect.width / p.sprite.rect.height : 1f;
+            var height = HintFace * 2.6f * Mathf.Max(0.2f, p.faceScale / 0.55f);
+            rt.sizeDelta = new Vector2(height * aspect, height);
+            rt.pivot = new Vector2(Mathf.Clamp01(p.face.x), 1f - Mathf.Clamp01(p.face.y));
+            rt.anchoredPosition = new Vector2(0f, -HintFace * 0.04f);
+        }
+
+        // いちばん上（画面の上）にいる砲台の人。砲台が見つからなければ P1。
+        private static int TopPlayer()
+        {
+            var best = 0;
+            var bestY = float.NegativeInfinity;
+            foreach (var turret in Object.FindObjectsByType<LaserTurret>(FindObjectsSortMode.None))
+            {
+                if (turret != null && turret.playerIndex >= 0 && turret.playerIndex < 4 && turret.transform.position.y > bestY)
+                {
+                    bestY = turret.transform.position.y;
+                    best = turret.playerIndex;
+                }
+            }
+
+            return best;
+        }
+
+        private static LaserTurret TurretOf(int player)
+        {
+            foreach (var turret in Object.FindObjectsByType<LaserTurret>(FindObjectsSortMode.None))
+            {
+                if (turret != null && turret.playerIndex == player)
+                {
+                    return turret;
+                }
+            }
+
+            return null;
+        }
+
+        private LaserTurret _speakerTurret;
+
+        private bool TurretCanvasPoint(int player, out Vector2 point)
+        {
+            if (_speakerTurret == null || _speakerTurret.playerIndex != player)
+            {
+                _speakerTurret = TurretOf(player);
+            }
+
+            point = Vector2.zero;
+            return _speakerTurret != null && BossOverlay.WorldToCanvas(_canvasRect, _speakerTurret.transform.position, out point);
+        }
+
         private void UpdatePraise()
         {
             var since = Time.unscaledTime - _praiseAt;
@@ -336,6 +512,7 @@ namespace MS2026.Fortress
 
             BuildBanner();
             BuildGauge();
+            BuildHint();
 
             // ほめる札（下の真ん中より少し右）。
             _praise = BossOverlay.NewRect("Praise", _canvasRect);
@@ -348,6 +525,78 @@ namespace MS2026.Fortress
             _praiseTitle = BossOverlay.NewText("Title", _praise, "", 58, Color.white, new Vector2(0f, 18f));
             _praiseSub = BossOverlay.NewText("Sub", _praise, "", 30, Color.white, new Vector2(0f, -38f));
             _praise.gameObject.SetActive(false);
+        }
+
+        // 困ったときの吹き出し（紺の吹き出しに白いふち。右のしっぽが砲台を指す。上に顔の窓、下に言葉）。
+        // 根っこの基準点はしっぽの先なので、大きさを変えると砲台から飛び出すように見える。
+        private void BuildHint()
+        {
+            _hint = BossOverlay.NewRect("Hint", _canvasRect);
+            _hint.anchorMin = _hint.anchorMax = new Vector2(0.5f, 0.5f);
+            _hint.pivot = new Vector2(1f, 0.5f);
+            _hint.sizeDelta = new Vector2(HintWidth + HintTail, HintHeight);
+
+            var body = BossOverlay.NewRect("Body", _hint);
+            body.anchorMin = body.anchorMax = new Vector2(0f, 0.5f);
+            body.pivot = new Vector2(0f, 0.5f);
+            body.anchoredPosition = Vector2.zero;
+            body.sizeDelta = new Vector2(HintWidth, HintHeight);
+
+            var border = BossOverlay.NewImage("Border", body, RoundedSprite, Color.white);
+            border.type = Image.Type.Sliced;
+            BossOverlay.Stretch(border.rectTransform);
+            border.rectTransform.offsetMin = new Vector2(-7f, -7f);
+            border.rectTransform.offsetMax = new Vector2(7f, 7f);
+            var tailBorder = BossOverlay.NewImage("TailBorder", body, BossArt.White, Color.white);
+            PlaceTail(tailBorder.rectTransform, 52f);
+            var fill = BossOverlay.NewImage("Fill", body, RoundedSprite, Ink);
+            fill.type = Image.Type.Sliced;
+            BossOverlay.Stretch(fill.rectTransform);
+            var tailFill = BossOverlay.NewImage("TailFill", body, BossArt.White, Ink);
+            PlaceTail(tailFill.rectTransform, 38f);
+
+            // 顔の窓（その人の色の角丸。中で絵を切り抜く）
+            var face = BossOverlay.NewRect("Face", body);
+            face.anchorMin = face.anchorMax = new Vector2(0.5f, 1f);
+            face.pivot = new Vector2(0.5f, 1f);
+            face.anchoredPosition = new Vector2(0f, -18f);
+            face.sizeDelta = new Vector2(HintFace, HintFace);
+            var faceBorder = BossOverlay.NewImage("Border", face, RoundedSprite, Color.white);
+            faceBorder.type = Image.Type.Sliced;
+            BossOverlay.Stretch(faceBorder.rectTransform);
+            faceBorder.rectTransform.offsetMin = new Vector2(-5f, -5f);
+            faceBorder.rectTransform.offsetMax = new Vector2(5f, 5f);
+            _hintFaceBg = BossOverlay.NewImage("Mask", face, RoundedSprite, Color.white);
+            _hintFaceBg.type = Image.Type.Sliced;
+            BossOverlay.Stretch(_hintFaceBg.rectTransform);
+            _hintFaceBg.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            _hintPicture = BossOverlay.NewImage("Picture", _hintFaceBg.rectTransform, null, Color.white);
+            _hintPicture.preserveAspect = true;
+            _hintPicture.rectTransform.anchorMin = _hintPicture.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            _hintFallback = NewFancyText("Fallback", _hintFaceBg.rectTransform, 56, Color.white, DeepInk, 0.12f);
+            _hintTag = NewFancyText("Tag", face, 26, Color.white, DeepInk, 0.18f);
+            _hintTag.rectTransform.anchoredPosition = new Vector2(-HintFace * 0.5f + 22f, -HintFace * 0.5f + 6f);
+
+            // 言葉（顔の下に2行まで。空白で折り返す）
+            _hintText = NewFancyText("Text", body, 31, Color.white, DeepInk, 0.1f);
+            _hintText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _hintText.lineSpacing = 0.95f;
+            var textRt = _hintText.rectTransform;
+            textRt.anchorMin = textRt.anchorMax = new Vector2(0.5f, 0f);
+            textRt.pivot = new Vector2(0.5f, 0f);
+            textRt.sizeDelta = new Vector2(HintWidth - 20f, HintHeight - HintFace - 18f - 20f);
+            textRt.anchoredPosition = new Vector2(0f, 12f);
+            _hint.gameObject.SetActive(false);
+        }
+
+        // しっぽ: 吹き出しの右のへりの真ん中に、45 度回した四角を半分だけ出す。
+        private static void PlaceTail(RectTransform rt, float size)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = new Vector2(-size * 0.12f, 0f);
+            rt.localEulerAngles = new Vector3(0f, 0f, 45f);
         }
 
         // 帯 A「警告テープ」。
@@ -582,7 +831,7 @@ namespace MS2026.Fortress
         }
 
         // 角の丸い白（9分割。下の札とゲージの中の切り抜きに使う）。
-        private static Sprite RoundedSprite
+        internal static Sprite RoundedSprite
         {
             get
             {

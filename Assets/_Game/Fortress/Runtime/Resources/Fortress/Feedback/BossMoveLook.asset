@@ -29,3 +29,8 @@ MonoBehaviour:
   bossEyes: {fileID: 21300000, guid: 19856a82d7c64a88b7d2e11d052f3ef8, type: 3}
   bossMouth: {fileID: 21300000, guid: 0122657d6c804753abbce81b8a379ffa, type: 3}
   bossLegs: {fileID: 21300000, guid: ee9af617ece14eeab343520bfe280e51, type: 3}
+  finaleGaugeBase: {fileID: 21300000, guid: cc92f591adc5ce4469f98f5b336bfff4, type: 3}
+  finaleGaugeFrame: {fileID: 21300000, guid: 6891771c91956394b9ccc0f4bcc7d2b5, type: 3}
+  finaleCallColor: {r: 1, g: 0.25, b: 0.6, a: 1}
+  finaleGoColor: {r: 0.1, g: 0.78, b: 0.95, a: 1}
+  finaleLogoOutline: {r: 0.45, g: 0.3, b: 0.85, a: 1}

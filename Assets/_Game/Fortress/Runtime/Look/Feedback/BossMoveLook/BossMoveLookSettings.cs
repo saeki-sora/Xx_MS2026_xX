@@ -62,5 +62,29 @@ namespace MS2026.Fortress.Feedback
 
         [Tooltip("ボスの顔: 羽（bar_icon_leg）。")]
         public Sprite bossLegs;
+
+        [Header("とどめ（2026-12-13 見本ページの ① A・④ C）")]
+        [Tooltip("（2026-12-13 から使っていない。ゲージは砲台から伸びる光の線になった）砲台の横の小さい握りゲージの下地。")]
+        public Sprite finaleGaugeBase;
+
+        [Tooltip("（2026-12-13 から使っていない）小さい握りゲージの枠。")]
+        public Sprite finaleGaugeFrame;
+
+        [Tooltip("「全員で にぎれ!!」の帯の色。")]
+        public Color finaleCallColor = new Color(1f, 0.25f, 0.6f, 1f);
+
+        [Tooltip("（2026-12-13 から使っていない。「いくぞ!!」は出さない）全員そろった時の帯の色。")]
+        public Color finaleGoColor = new Color(0.1f, 0.78f, 0.95f, 1f);
+
+        [Tooltip("「撃破!」のロゴの文字のふちの色。")]
+        public Color finaleLogoOutline = new Color(0.45f, 0.3f, 0.85f, 1f);
+
+        [Header("困ったときの吹き出し（2026-12-13 見本ページの ③ C+B）")]
+        [Tooltip("吹き出しが出るときの音（キャラの声など）。空なら鳴らさない。")]
+        public FortressEffect hintSound;
+
+        [Tooltip("吹き出しを見せる秒数。")]
+        [Min(0.5f)]
+        public float hintSeconds = 2.6f;
     }
 }

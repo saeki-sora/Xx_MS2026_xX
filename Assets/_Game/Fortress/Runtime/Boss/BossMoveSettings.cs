@@ -75,6 +75,16 @@ namespace MS2026.Fortress
         [Tooltip("帯の小さい文字。")]
         public string subText = "すきまを ねらえ！";
 
+        [Tooltip("始まるときに帯（警告テープ）を出すか。2026-12-13 ユーザー決定で出さない（鏡が来る所が隠れるため。困ったときだけ下の吹き出しで教える）。")]
+        public bool bannerAtStart;
+
+        [Tooltip("困ったときの吹き出しの言葉（いちばん上の砲台のキャラが言う）。")]
+        public string hintText = "すきまを ねらって！";
+
+        [Tooltip("鏡が並んでから、だれも鏡のすきまを通せないまま、この秒数たったら吹き出しを出す。0 で出さない。")]
+        [Min(0f)]
+        public float hintAfterSeconds = 2f;
+
         [Tooltip("鏡が飛び出してから鏡が働き出すまでの秒数（前触れ）。")]
         [Min(0.2f)]
         public float warnSeconds = 1.2f;
@@ -170,6 +180,16 @@ namespace MS2026.Fortress
 
         [Tooltip("帯の小さい文字。")]
         public string subText = "握りつづけて 引っぱり返せ！";
+
+        [Tooltip("始まるときに帯（警告テープ）を出すか。2026-12-13 ユーザー決定で出さない（鏡と同じ。困ったときだけ下の吹き出しで教える）。")]
+        public bool bannerAtStart;
+
+        [Tooltip("困ったときの吹き出しの言葉（いちばん上の砲台のキャラが言う）。")]
+        public string hintText = "にぎって 引っぱり返して！";
+
+        [Tooltip("綱引きで押されている（ゲージが真ん中より負け側）時間がこの秒数たまったら吹き出しを出す。0 で出さない。")]
+        [Min(0f)]
+        public float hintAfterSeconds = 1.5f;
 
         [Tooltip("口を大きく開けてから舌を伸ばすまでの秒数（前触れ）。")]
         [Min(0.2f)]

@@ -72,6 +72,13 @@ namespace MS2026.Fortress
         private MaterialPropertyBlock _block;
         private bool _shown;
         private float _clock;
+        private float _lineX;
+
+        /// <summary>
+        /// だれかのレーザーが鏡のすきまを通って奥（ボス）に当たった最後の時刻（実時間）。各PCが自分の画面のレーザーで決める。
+        /// 困ったときの吹き出し（<see cref="BossMoveOverlay"/>）が「しばらく通せていない」を見るのに使う。
+        /// </summary>
+        internal static float LastGapPassTime { get; private set; } = -10f;
 
         public static BossMirror Create(Transform parent, BossDefinition def, float radius, int layer, CoreCrystalController core)
         {
@@ -143,6 +150,7 @@ namespace MS2026.Fortress
             var hw = FrameHalfWidth;
             var hh = length * 0.5f + hw * 0.15f;
             var mouth = bossPosition + MouthOffset;
+            _lineX = bossPosition.x - r * (front + s.panelAhead);
             var count = _panels.Count;
             for (var k = 0; k < count; k++)
             {
@@ -178,11 +186,11 @@ namespace MS2026.Fortress
                 panel.Renderer.SetPropertyBlock(_block);
             }
 
-            UpdateReflections(z);
+            UpdateReflections(z, phase == BossMovePhase.Mirror);
         }
 
         // 鏡に当たっているレーザーの、はね返りの光（当たった所 → コア）と、鏡の面の波紋を描く。各PCが自分で描く。
-        private void UpdateReflections(float z)
+        private void UpdateReflections(float z, bool working)
         {
             if (_beams.Count == 0)
             {
@@ -208,6 +216,11 @@ namespace MS2026.Fortress
                 var beam = pair.Key;
                 var (turret, line) = pair.Value;
                 var panel = beam != null && beam.HasImpact && beam.ImpactCollider != null ? PanelOf(beam.ImpactCollider) : null;
+                if (working && panel == null && beam != null && beam.HasImpact && beam.ImpactPoint.x > _lineX)
+                {
+                    LastGapPassTime = Time.unscaledTime; // 鏡より奥に当たった = すきまを通せた
+                }
+
                 if (panel == null || _core == null)
                 {
                     if (line.enabled)

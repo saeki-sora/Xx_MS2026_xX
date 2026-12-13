@@ -94,7 +94,9 @@ namespace MS2026.Fortress
 
         private void UpdatePlate(WavePhase phase, BossDefinition def)
         {
-            var show = def != null && FortressBoss.IsVisible && (phase == WavePhase.BossWarning || phase == WavePhase.BossCombat || phase == WavePhase.BossFinale);
+            // 2026-12-13: 最後の目玉が壊れたら（ALL BREAK と同時に）隠す。とどめの演出に集中できるように。
+            var show = def != null && FortressBoss.IsVisible && FortressBoss.PartsLeft != 0 &&
+                       (phase == WavePhase.BossWarning || phase == WavePhase.BossCombat || phase == WavePhase.BossFinale);
             _plate.gameObject.SetActive(show);
             if (!show)
             {
@@ -144,7 +146,8 @@ namespace MS2026.Fortress
         private void UpdateBigText(WavePhase phase, float elapsed)
         {
             var stage = FortressBoss.FinaleStage;
-            var show = stage == BossFinaleStage.Return || stage == BossFinaleStage.Hold || stage == BossFinaleStage.Done;
+            // 2026-12-13: 見本ページの ④ C（<see cref="BossFinaleOverlay"/>）がある間は、こちらの「撃破！」は出さない。
+            var show = !BossFinaleOverlay.ReplacesOld && (stage == BossFinaleStage.Return || stage == BossFinaleStage.Hold || stage == BossFinaleStage.Done);
             if (show)
             {
                 if (!_bigText.gameObject.activeSelf)
@@ -167,7 +170,8 @@ namespace MS2026.Fortress
         private void UpdateGauges()
         {
             var stage = FortressBoss.FinaleStage;
-            var showing = stage == BossFinaleStage.Gauges;
+            // 2026-12-13: 見本ページの ① A（<see cref="BossFinaleOverlay"/>）がある間は、こちらの4本のゲージは出さない。
+            var showing = stage == BossFinaleStage.Gauges && !BossFinaleOverlay.ReplacesOld;
             if (showing)
             {
                 _gaugeAlpha = Mathf.MoveTowards(_gaugeAlpha, 1f, Time.unscaledDeltaTime / 0.25f);
@@ -393,6 +397,21 @@ namespace MS2026.Fortress
             rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>ゲームの場所（ワールド）が、画面いっぱいのキャンバスのどこに映るか（キャンバスの真ん中が 0,0）。</summary>
+        internal static bool WorldToCanvas(RectTransform canvas, Vector3 world, out Vector2 point)
+        {
+            point = Vector2.zero;
+            var rig = Cameras.FortressCameraRig.Active;
+            var camera = rig != null && rig.targetCamera != null ? rig.targetCamera : Camera.main;
+            if (camera == null || canvas == null)
+            {
+                return false;
+            }
+
+            var screen = camera.WorldToScreenPoint(world);
+            return screen.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screen, null, out point);
         }
     }
 }

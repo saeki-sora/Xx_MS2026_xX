@@ -133,6 +133,9 @@ MonoBehaviour:
     mirror:
       title: "\u93E1\u306E\u3059\u304D\u307E"
       subText: "\u3059\u304D\u307E\u3092 \u306D\u3089\u3048\uFF01"
+      bannerAtStart: 0
+      hintText: "\u3059\u304D\u307E\u3092 \u306D\u3089\u3063\u3066\uFF01"
+      hintAfterSeconds: 2
       warnSeconds: 1.2
       activeSeconds: 6
       endSeconds: 0.8
@@ -149,6 +152,9 @@ MonoBehaviour:
     tug:
       title: "\u820C\u3067\u7DB1\u5F15\u304D"
       subText: "\u63E1\u308A\u3064\u3065\u3051\u3066 \u5F15\u3063\u3071\u308A\u8FD4\u305B\uFF01"
+      bannerAtStart: 0
+      hintText: "\u306B\u304E\u3063\u3066 \u5F15\u3063\u3071\u308A\u8FD4\u3057\u3066\uFF01"
+      hintAfterSeconds: 1.5
       warnSeconds: 1
       shootSeconds: 0.35
       maxSeconds: 8
@@ -199,16 +205,24 @@ MonoBehaviour:
   sweepSpeedMultiplier: 1
   warningSeconds: 2.95
   enterSeconds: 2
+  finaleCallDelay: 1.5
+  gaugeAutoFill: 0
   gaugeMaxSeconds: 8
   gaugeFullGripSeconds: 2.5
+  gaugeGiveUpSeconds: 18
   mergePoint01: 0.3
   finaleZoom: 1.5
-  finaleHitStopSeconds: 0.35
-  finaleSlowSeconds: 0.9
-  finaleSlowScale: 0.25
+  finaleChargeZoom: 1.22
+  finaleHitStopSeconds: 0.3
+  finaleSlowSeconds: 1.38
+  finaleSlowScale: 0.35
+  finaleChainCount: 7
+  finaleChainInterval: 0.16
+  finaleInflate: 0.18
+  finaleAfterBurstSeconds: 1
   finaleReturnSeconds: 0.7
-  finalePlayersZoom: 1.3
-  finaleHoldSeconds: 1.4
+  finalePlayersZoom: 1.1
+  finaleHoldSeconds: 2.4
   finaleFlashStrength: 0.75
   finaleShakeStrength: 1
   finaleMaxSeconds: 30

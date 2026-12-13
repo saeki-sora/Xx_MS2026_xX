@@ -58,6 +58,10 @@ namespace MS2026.Fortress
         private float _bobTime;
         private float _speed;
         private float _scale = 1f;
+        private float _deathStart;
+        private int _deathChains;
+        private float _deathShake;
+        private Vector2 _deathJitter;
         private float _alpha = 1f;
         private float _orbitDegrees;
         private float _mouthCooldown;
@@ -116,6 +120,10 @@ namespace MS2026.Fortress
 
         /// <summary>戦っている最中（Host が位置を決めている間）。</summary>
         public bool IsFighting => _mode == Mode.Fighting;
+
+        // とどめの間に、ボスが真ん中の高さへ戻る速さ（SmoothDamp の秒数。ゆっくり、目立たないように）。
+        private const float CenterSmoothSeconds = 0.6f;
+        private float _centerVelocity;
 
         /// <summary>Host が様子を配る間（画面に出てから、爆発・退場するまで）。</summary>
         public bool SendsState => _mode == Mode.Ready || _mode == Mode.Fighting || _mode == Mode.Finale || _mode == Mode.Reached;
@@ -291,6 +299,7 @@ namespace MS2026.Fortress
         public void BeginFinale(bool authority)
         {
             _authority = authority;
+            _centerVelocity = 0f;
             BossBullet.PopAll();
             EndMoves();
             SetMode(Mode.Finale);
@@ -805,8 +814,11 @@ namespace MS2026.Fortress
         }
 
         // 「全員で握れ！」の間: 目を回して、ふるえて待つ（爆発はとどめの係が呼ぶ）。
+        // 2026-12-13 ユーザー決定: 上下のゆれで真ん中からずれていたら、ゆっくり真ん中（ゆれの中心）の高さへ戻る（しれっと。全員のPCで同じ計算）。
         private void TickFinale()
         {
+            _y = Mathf.SmoothDamp(_y, _layout.bossStop.y, ref _centerVelocity, CenterSmoothSeconds, Mathf.Infinity, Time.deltaTime);
+
             if (_bodyView == null)
             {
                 _visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_modeTime * 40f) * 3f * Mathf.Clamp01(_modeTime / 0.4f));
@@ -814,8 +826,10 @@ namespace MS2026.Fortress
         }
 
         /// <summary>
-        /// 合体ビームが当たった瞬間の大爆発（とどめの係が全員のPCで呼ぶ）。閃光 → 爆炎 → 黒煙 → 収まる（桜井さんの原則: 爆発は段階を踏む）。
-        /// 止め・スローの間はゲームの時間で動くので、一緒に止まる・ゆっくりになる。
+        /// 合体ビームが当たった瞬間から、ボスが消えるまで（とどめの係が全員のPCで呼ぶ。2026-12-13 見本ページの ③ A「連鎖爆発 → 光る泡になって消える」）。
+        /// 止め: 体が真っ白に光って止まる → スロー: 体のあちこちで小さな爆発が続き、震えながらふくらむ → 最後に一気にふくらんで真っ白 →
+        /// 大爆発: 閃光・衝撃の輪・4人の色まじりの光る泡（<see cref="BossFoamBurst"/>）になって消える（桜井さんの原則: 爆発は段階を踏む）。
+        /// 時間は実時間で数える（止めの間はゲームの時間が止まるので）。いつ何が起きるかは <see cref="BossFinaleMath"/> と同じ。
         /// </summary>
         public void Explode(float shakeStrength)
         {
@@ -824,45 +838,90 @@ namespace MS2026.Fortress
                 return;
             }
 
+            _deathStart = Time.unscaledTime;
+            _deathChains = 0;
+            _deathShake = shakeStrength;
             if (shakeStrength > 0f)
             {
-                Shake(_def.defeatShake, shakeStrength);
+                Shake(_def.defeatShake, 0.5f * shakeStrength);
             }
 
-            Play(_def.onDefeat, transform.position);
-            var r = Radius;
-            // 閃光
-            BossPuff.Spawn(new Vector3(_x, _y, _z), r * 0.5f, r * 5f, 0.9f, new Color(1f, 1f, 1f, 0.95f));
-            // 爆炎（4人の色も混ぜる）
-            for (var i = 0; i < 16; i++)
-            {
-                var offset = Random.insideUnitCircle * r;
-                var color = i % 3 == 0 ? new Color(1f, 0.85f, 0.45f, 0.95f) : i % 3 == 1 ? new Color(1f, 0.55f, 0.25f, 0.9f) : FortressColors.PlayerColor(i % 4);
-                BossPuff.Spawn(new Vector3(_x + offset.x, _y + offset.y, _z), r * 0.2f, r * Random.Range(0.8f, 1.8f), Random.Range(0.4f, 0.9f), color, offset * 1.5f);
-            }
-
-            // 黒煙（少し遅れて湧き、ふくらみながら薄くなって収まる）
-            for (var i = 0; i < 20; i++)
-            {
-                var offset = Random.insideUnitCircle * r * 0.9f;
-                var drift = offset.normalized * Random.Range(0.3f, 1.2f) * r * 0.4f + Vector2.up * r * 0.1f;
-                BossPuff.Smoke(new Vector3(_x + offset.x, _y + offset.y, _z), r * 0.25f, r * Random.Range(0.5f, 0.9f), Random.Range(1.2f, 1.9f), new Color(0.17f, 0.14f, 0.19f, 0.6f), drift, 0.12f);
-            }
-
-            FortressBoss.RaiseDefeated();
+            BossHurtView.For(this)?.Hold(Color.white, 0.85f);
             SetMode(Mode.Dying);
         }
 
         private void TickDying()
         {
-            var p = Mathf.Clamp01(_modeTime / 0.6f);
-            _scale = 1f - p;
-            _alpha = 1f - p;
-            if (p >= 1f)
+            var u = Time.unscaledTime - _deathStart;
+            var stop = Mathf.Max(0f, _def.finaleHitStopSeconds);
+            var burst = BossFinaleMath.BurstAfterHit(_def);
+            var r = Radius;
+            var hurt = BossHurtView.For(this);
+
+            // 小さな爆発（体のあちこちで、順番に）
+            while (_deathChains < _def.finaleChainCount && u >= BossFinaleMath.ChainAfterHit(_def, _deathChains) && BossFinaleMath.ChainAfterHit(_def, _deathChains) < burst - 0.05f)
             {
-                SetMode(Mode.Gone);
-                gameObject.SetActive(false);
+                var spot = Random.insideUnitCircle * r * 0.75f;
+                var at = new Vector3(_x + spot.x, _y + spot.y, _z - 0.05f);
+                BossPuff.Spawn(at, r * 0.08f, r * 0.55f, 0.35f, new Color(1f, 1f, 1f, 0.95f));
+                for (var i = 0; i < 4; i++)
+                {
+                    var o = Random.insideUnitCircle * r * 0.18f;
+                    var color = i % 2 == 0 ? new Color(1f, 0.85f, 0.45f, 0.95f) : FortressColors.PlayerColor((_deathChains + i) % 4);
+                    BossPuff.Spawn(at + (Vector3)o, r * 0.06f, r * Random.Range(0.25f, 0.45f), Random.Range(0.25f, 0.45f), color, o * 3f);
+                }
+
+                Play(_def.onFinaleChain, at);
+                Shake(_def.partBreakShake, 0.45f);
+                hurt?.Blink(Color.white, 1f, 0.06f);
+                _deathChains++;
             }
+
+            // 体: 止めの間は真っ白、スローの間は震えながら少しずつふくらみ、最後の 0.18 秒で一気にふくらんで真っ白
+            var swell = Mathf.Clamp01((u - (burst - 0.18f)) / 0.18f);
+            var shakeK = Mathf.Clamp01((u - stop) / Mathf.Max(0.1f, burst - stop));
+            _scale = 1f + 0.55f * _def.finaleInflate * shakeK + 0.45f * _def.finaleInflate * swell;
+            var jitter = r * (0.015f + 0.035f * shakeK + 0.04f * swell);
+            _deathJitter = new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * jitter;
+            hurt?.Hold(Color.white, u < stop ? 0.85f : Mathf.Max(0.15f * shakeK, swell));
+
+            if (u < burst)
+            {
+                return;
+            }
+
+            // 大爆発 → 光る泡
+            var center = new Vector3(_x, _y, _z);
+            if (_deathShake > 0f)
+            {
+                Shake(_def.defeatShake, _deathShake);
+            }
+
+            Play(_def.onDefeat, center);
+            for (var i = 0; i < 12; i++)
+            {
+                var offset = Random.insideUnitCircle * r * 0.8f;
+                var color = i % 3 == 0 ? new Color(1f, 0.9f, 0.6f, 0.9f) : FortressColors.PlayerColor(i % 4);
+                BossPuff.Spawn(new Vector3(_x + offset.x, _y + offset.y, _z), r * 0.2f, r * Random.Range(0.6f, 1.2f), Random.Range(0.3f, 0.55f), color, offset * 2f);
+            }
+
+            // 煙は少なく、うすい紫（泡が主役）
+            for (var i = 0; i < 8; i++)
+            {
+                var offset = Random.insideUnitCircle * r * 0.7f;
+                var drift = offset.normalized * r * 0.3f + Vector2.up * r * 0.15f;
+                BossPuff.Smoke(new Vector3(_x + offset.x, _y + offset.y, _z), r * 0.25f, r * Random.Range(0.5f, 0.8f), Random.Range(1f, 1.5f), new Color(0.55f, 0.48f, 0.7f, 0.4f), drift, 0.1f);
+            }
+
+            BossFoamBurst.Spawn(center, r, 48);
+            hurt?.Hold(Color.white, 0f);
+            _deathJitter = Vector2.zero;
+            _scale = 1f;
+            // クリアの始まりのカメラが、最後に倒した雑魚ではなくボスのいた所へ寄るように。
+            FortressMatch.RecordDefeatedPosition(center);
+            FortressBoss.RaiseDefeated();
+            SetMode(Mode.Gone);
+            gameObject.SetActive(false);
         }
 
         private void TickReached(float dt)
@@ -1074,7 +1133,7 @@ namespace MS2026.Fortress
 
         private void ApplyTransform()
         {
-            transform.position = new Vector3(_x, _y, _z);
+            transform.position = new Vector3(_x + _deathJitter.x, _y + _deathJitter.y, _z);
             transform.localScale = Vector3.one * Mathf.Max(0.001f, _scale);
             if (_bodyView != null)
             {
@@ -1086,6 +1145,10 @@ namespace MS2026.Fortress
                 else if (_mode == Mode.Finale)
                 {
                     wobble = Mathf.Sin(_modeTime * 40f) * 2f * Mathf.Clamp01(_modeTime / 0.4f);
+                }
+                else if (_mode == Mode.Dying)
+                {
+                    wobble = Mathf.Sin(Time.unscaledTime * 70f) * 3f;
                 }
                 else if (IsRoaring)
                 {

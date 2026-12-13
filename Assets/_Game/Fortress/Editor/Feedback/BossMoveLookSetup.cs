@@ -13,6 +13,7 @@ namespace MS2026.Fortress.EditorTools.Feedback
         private const string Intro = "Assets/_Game/Fortress/Art/Boss/Intro/";
         private const string Moves = "Assets/_Game/Fortress/Art/Boss/Moves/";
         private const string Hud = "Assets/_Game/UI/Art/Hud/";
+        private const string CharaUi = "Assets/CharacterSelect/Art/UI/R_player/";
         private const string FontPath = "Assets/_Game/Fortress/Runtime/Look/Feedback/Fonts/DelaGothicOne-Regular.ttf";
 
         static BossMoveLookSetup()
@@ -45,6 +46,8 @@ namespace MS2026.Fortress.EditorTools.Feedback
                 changed |= Fill(ref s.bossEyes, Intro + "bar_icon_eyes");
                 changed |= Fill(ref s.bossMouth, Intro + "bar_icon_mouse");
                 changed |= Fill(ref s.bossLegs, Intro + "bar_icon_leg");
+                changed |= Fill(ref s.finaleGaugeBase, CharaUi + "sub_gage_base");
+                changed |= Fill(ref s.finaleGaugeFrame, CharaUi + "sub_gage_frame");
                 if (changed)
                 {
                     EditorUtility.SetDirty(s);

@@ -301,9 +301,22 @@ namespace MS2026.Fortress
         public float roarSeconds = 0.9f;
 
         [Header("とどめ（全員で握れ！）")]
-        [Tooltip("握らなくても、この秒数で4人のゲージが満タンになる（失敗しない。2026-11-25: 遅さは罪なので短め）。")]
+        [Tooltip("最後の目玉が壊れてから、「全員で にぎれ!!」の号令と4人のゲージが出るまでの秒数。" +
+                 "目玉ブレイクの「ALL BREAK!!」の文字が消えるのを待つ（文字の出ている時間 ≒ 止め＋見せる＋消える秒数）。この間はゲージも溜まらない。")]
+        [Range(0f, 3f)]
+        public float finaleCallDelay = 1.5f;
+
+        [Tooltip("握らなくてもゲージが少しずつ溜まるか（2026-12-13 ユーザー決定: 溜まらない。握った人だけ溜まる）。")]
+        public bool gaugeAutoFill;
+
+        [Tooltip("「握らなくても溜まる」がオンのとき、握らずに満タンになる秒数。")]
         [Min(1f)]
         public float gaugeMaxSeconds = 8f;
+
+        [Tooltip("保険: ゲージが出てからこの秒数たっても全員そろわなければ、残りを満タンにしてとどめへ進む（席を離れた人がいても止まらないように）。0 = 保険なし。" +
+                 "「とどめの最長の秒数」より短くすること（長いと、とどめの演出を見せずに試合が終わる）。")]
+        [Min(0f)]
+        public float gaugeGiveUpSeconds = 18f;
 
         [Tooltip("いちばん強く握り続けたときに、ゲージが満タンになる秒数。")]
         [Min(0.3f)]
@@ -313,21 +326,41 @@ namespace MS2026.Fortress
         [Range(0.1f, 0.8f)]
         public float mergePoint01 = 0.3f;
 
-        [Tooltip("カメラがボスへ寄る大きさ（2 なら半分の広さを映す）。ビームが伸びている間から、ゆっくり寄る（見本 E）。")]
+        [Tooltip("カメラがボスへ寄る大きさ（2 なら半分の広さを映す）。撃った瞬間（止めが終わった時）に一気に寄る（2026-12-13 見本ページの ② B）。")]
         [Range(1f, 3f)]
         public float finaleZoom = 1.5f;
 
+        [Tooltip("光の玉が溜まっている間に、カメラが玉とボスの間へゆっくり寄る大きさ（1 なら寄らない）。")]
+        [Range(1f, 2f)]
+        public float finaleChargeZoom = 1.22f;
+
         [Tooltip("当たった瞬間に止まる秒数（ヒットストップ）。")]
         [Range(0f, 1f)]
-        public float finaleHitStopSeconds = 0.35f;
+        public float finaleHitStopSeconds = 0.3f;
 
-        [Tooltip("止めの後のスローの秒数。")]
-        [Range(0f, 3f)]
-        public float finaleSlowSeconds = 0.9f;
+        [Tooltip("止めの後のスローの秒数。この間にボスの体で小さな爆発が続き、終わった瞬間に大爆発して光る泡になる（2026-12-13 見本ページの ③ A）。")]
+        [Range(0.3f, 3f)]
+        public float finaleSlowSeconds = 1.38f;
 
         [Tooltip("スローの間のゲームの速さ（0.25 なら 4 分の 1）。")]
         [Range(0.05f, 1f)]
-        public float finaleSlowScale = 0.25f;
+        public float finaleSlowScale = 0.35f;
+
+        [Tooltip("スローの間に、ボスの体で続く小さな爆発の数。")]
+        [Range(0, 16)]
+        public int finaleChainCount = 7;
+
+        [Tooltip("小さな爆発の間隔（実際の秒）。")]
+        [Range(0.05f, 0.5f)]
+        public float finaleChainInterval = 0.16f;
+
+        [Tooltip("大爆発の前にボスがふくらむ量（0.18 なら 18% 大きく）。")]
+        [Range(0f, 0.5f)]
+        public float finaleInflate = 0.18f;
+
+        [Tooltip("大爆発の後、カメラをボスに寄せたまま光る泡を見せる秒数（この後、4人の方へ戻る）。")]
+        [Range(0f, 3f)]
+        public float finaleAfterBurstSeconds = 1f;
 
         [Tooltip("爆発の後、4人とコアを映す絵へカメラが戻る秒数。")]
         [Range(0.1f, 3f)]
@@ -335,11 +368,11 @@ namespace MS2026.Fortress
 
         [Tooltip("4人とコアを映す絵の寄り具合（1 なら引きの画面のまま）。")]
         [Range(1f, 2f)]
-        public float finalePlayersZoom = 1.3f;
+        public float finalePlayersZoom = 1.1f;
 
-        [Tooltip("4人とコアを映したまま止まって見せる秒数（この後、試合が終わって結果へ）。")]
+        [Tooltip("4人とコアを映したまま止まって見せる秒数（4人の顔の窓と「撃破!」のロゴを出す間。この後、試合が終わって結果へ）。")]
         [Range(0f, 5f)]
-        public float finaleHoldSeconds = 1.4f;
+        public float finaleHoldSeconds = 2.4f;
 
         [Tooltip("当たった瞬間の光（白→暗→白の点滅）の強さ。0 で光らない。")]
         [Range(0f, 1f)]
@@ -434,15 +467,21 @@ namespace MS2026.Fortress
         [Tooltip("4人のレーザーが1点に集まり始めたとき。")]
         public FortressEffect onMerge = new FortressEffect { tintWithPlayerColor = false };
 
+        [Tooltip("溜めた光の玉から、極太のビームを撃った瞬間（ドン！）。")]
+        public FortressEffect onFinaleBang = new FortressEffect { tintWithPlayerColor = false };
+
         [Tooltip("合体ビームがボスに当たった瞬間（止め）。")]
         public FortressEffect onFinaleHit = new FortressEffect { tintWithPlayerColor = false };
 
-        /// <summary>合体ビームの、集まり始めてからボスに当たるまでの秒数（見本 E の流れ）。</summary>
-        public const float MergeToHitSeconds = 1.15f;
+        [Tooltip("スローの間の小さな爆発（1回ごと。ボスの体の場所）。")]
+        public FortressEffect onFinaleChain = new FortressEffect { tintWithPlayerColor = false };
+
+        /// <summary>合体ビームの、集まり始めてからボスに当たるまでの秒数（2026-12-13 見本ページの ② B「溜めて、ドン」）。</summary>
+        public const float MergeToHitSeconds = 1.85f;
 
         /// <summary>ゲージが満タンになってから試合が終わるまでの秒数。</summary>
         public float FinaleShowSeconds =>
-            MergeToHitSeconds + finaleHitStopSeconds + finaleSlowSeconds + finaleReturnSeconds + finaleHoldSeconds;
+            MergeToHitSeconds + finaleHitStopSeconds + finaleSlowSeconds + finaleAfterBurstSeconds + finaleReturnSeconds + finaleHoldSeconds;
 
         /// <summary>ボスウェーブの「WARNING ＋ 登場 ＋ 着地後の咆哮」の段階の長さ。</summary>
         public float WarningSeconds => Mathf.Max(0.5f, warningSeconds) + Mathf.Max(0.2f, enterSeconds) + Mathf.Max(0f, landHoldSeconds);

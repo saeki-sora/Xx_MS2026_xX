@@ -17,7 +17,7 @@ namespace MS2026.Fortress
         /// <summary>当たった瞬間の止め（ヒットストップ・光の点滅）。</summary>
         Stop = 3,
 
-        /// <summary>スローで爆発している。</summary>
+        /// <summary>スローでボスの体に小さな爆発が続き、大爆発して光る泡になる。その後しばらく泡を見せている間も、この段階のまま。</summary>
         Slow = 4,
 
         /// <summary>カメラが4人とコアを映す絵へ戻っている。</summary>
@@ -31,15 +31,37 @@ namespace MS2026.Fortress
     }
 
     /// <summary>
-    /// とどめの計算（Unity の物を使わない。テストあり。2026-11-25 見本 E）。
-    /// ゲージ: 握らなくても <see cref="BossDefinition.gaugeMaxSeconds"/> で満タン、いちばん強く握ると <see cref="BossDefinition.gaugeFullGripSeconds"/> で満タン。
-    /// 流れ（集まり始めてからの実時間）: 合体 → 止め → スロー → 4人へ戻る → 見せる → 終わり。
+    /// とどめの計算（Unity の物を使わない。テストあり。2026-11-25 見本 E → 2026-12-13 見本ページの ②B・③A）。
+    /// ゲージ: 握った人だけ溜まり、いちばん強く握ると <see cref="BossDefinition.gaugeFullGripSeconds"/> で満タン（gaugeAutoFill がオンなら、握らなくても <see cref="BossDefinition.gaugeMaxSeconds"/> で満タン）。
+    /// 流れ（集まり始めてからの実時間）: 細いビームが集まる → 光の玉が溜まる（暗くなり、カメラがゆっくり寄る）→ 一瞬すべて止まる →
+    /// ドン（極太のビーム、カメラが一気にボスへ）→ 当たって止め → スローで小さな爆発が続く → 大爆発して光る泡 → 泡を見せる → 4人へ戻る → 見せる → 終わり。
     /// </summary>
     public static class BossFinaleMath
     {
+        /// <summary>4人の細いビームが前の1点に集まり切る時刻。</summary>
+        public const float ConvergeSeconds = 0.4f;
+
+        /// <summary>光の玉が溜まり終わる時刻（ここから一瞬すべて止まる）。</summary>
+        public const float ChargeEnd = 1.6f;
+
+        /// <summary>止まっていたのが終わり、極太のビームを撃つ時刻（ドン）。</summary>
+        public const float BangTime = 1.78f;
+
+        /// <summary>当たってから大爆発するまでの実時間（止め＋スロー）。</summary>
+        public static float BurstAfterHit(BossDefinition def) => Mathf.Max(0f, def.finaleHitStopSeconds) + Mathf.Max(0f, def.finaleSlowSeconds);
+
+        /// <summary>当たってから k 番目（0 から）の小さな爆発の実時間。</summary>
+        public static float ChainAfterHit(BossDefinition def, int k) => Mathf.Max(0f, def.finaleHitStopSeconds) + k * Mathf.Max(0.01f, def.finaleChainInterval);
+
         /// <summary>握りの強さ grip01（0〜1）のときに、1秒で溜まるゲージの量（満タン = 1）。</summary>
-        public static float GaugeRate(float grip01, float maxSeconds, float fullGripSeconds)
+        public static float GaugeRate(float grip01, float maxSeconds, float fullGripSeconds, bool autoFill = true)
         {
+            if (!autoFill)
+            {
+                // 握った人だけ溜まる（強く握るほど速い）。
+                return Mathf.Clamp01(grip01) / Mathf.Max(0.05f, fullGripSeconds);
+            }
+
             var slow = 1f / Mathf.Max(0.1f, maxSeconds);
             var fast = 1f / Mathf.Max(0.05f, Mathf.Min(fullGripSeconds, maxSeconds));
             return Mathf.Lerp(slow, fast, Mathf.Clamp01(grip01));
@@ -65,7 +87,7 @@ namespace MS2026.Fortress
                 return BossFinaleStage.Stop;
             }
 
-            var slowEnd = stopEnd + Mathf.Max(0f, def.finaleSlowSeconds);
+            var slowEnd = stopEnd + Mathf.Max(0f, def.finaleSlowSeconds) + Mathf.Max(0f, def.finaleAfterBurstSeconds);
             if (t < slowEnd)
             {
                 return BossFinaleStage.Slow;
@@ -80,12 +102,17 @@ namespace MS2026.Fortress
             return t < returnEnd + Mathf.Max(0f, def.finaleHoldSeconds) ? BossFinaleStage.Hold : BossFinaleStage.Done;
         }
 
-        /// <summary>集まり始めてから t 秒のゲームの速さ（止めは 0、スローは決めた速さ、その後 0.3 秒でなめらかに 1 へ）。</summary>
+        /// <summary>集まり始めてから t 秒のゲームの速さ（溜め終わりの一瞬と当たった瞬間は 0、スローは決めた速さ、その後 0.3 秒でなめらかに 1 へ）。</summary>
         public static float TimeScaleAt(float t, BossDefinition def)
         {
             var hit = BossDefinition.MergeToHitSeconds;
             var stopEnd = hit + Mathf.Max(0f, def.finaleHitStopSeconds);
             var slowEnd = stopEnd + Mathf.Max(0f, def.finaleSlowSeconds);
+            if (t >= ChargeEnd && t < BangTime)
+            {
+                return 0f;
+            }
+
             if (t < hit)
             {
                 return 1f;
@@ -131,10 +158,26 @@ namespace MS2026.Fortress
             return sinceHit < end ? 0.45f : Mathf.Max(0f, 0.45f * (1f - (sinceHit - end) / 0.5f));
         }
 
-        /// <summary>カメラがボスへ寄り始める時刻（集まり始めてから。当たる 0.6 秒前）。</summary>
-        public static float ZoomInStart => BossDefinition.MergeToHitSeconds - 0.6f;
+        /// <summary>光の玉が溜まっている間の、画面のまわりの暗さ（溜め始めから濃くなり、撃ったら 0.3 秒で消える）。</summary>
+        public static float ChargeDimAt(float t)
+        {
+            if (t < ConvergeSeconds)
+            {
+                return 0f;
+            }
 
-        /// <summary>カメラがボスへ寄る秒数（当たって 0.3 秒後まで）。</summary>
-        public const float ZoomInSeconds = 0.9f;
+            if (t < BangTime)
+            {
+                return 0.45f * Mathf.Clamp01((t - ConvergeSeconds) / 0.6f);
+            }
+
+            return Mathf.Max(0f, 0.45f * (1f - (t - BangTime) / 0.3f));
+        }
+
+        /// <summary>カメラがボスへ一気に寄り始める時刻（集まり始めてから。撃った瞬間）。</summary>
+        public static float ZoomInStart => BangTime;
+
+        /// <summary>カメラがボスへ寄る秒数（当たる少し後まで）。</summary>
+        public const float ZoomInSeconds = 0.15f;
     }
 }

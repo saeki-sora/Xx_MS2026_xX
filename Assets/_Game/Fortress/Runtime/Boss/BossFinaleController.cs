@@ -7,11 +7,12 @@ namespace MS2026.Fortress
 {
     /// <summary>
     /// ボスのとどめ（2026-11-25 ユーザー決定: 見本 E）。部位を全部壊した（BossFinale の段階）ら <see cref="BossWaveRunner"/> が作る。
-    /// 1. 「全員で握れ！」: 4人のゲージを溜める（失敗しない。握らなくても <see cref="BossDefinition.gaugeMaxSeconds"/> で満タン）。
+    /// 1. 「全員で握れ！」: 4人のゲージを溜める（2026-12-13 ゲージは砲台から前の1点へ伸びる光の線 <see cref="BossFinaleBeams.ShowCharge"/>。砲台もそこを向く）（2026-12-13: 握った人だけ溜まる。保険として <see cref="BossDefinition.gaugeGiveUpSeconds"/> たったら満タンにして進む）。
     ///    この間は撃てない（<see cref="LaserTurret.InputLocked"/>）。握りは <see cref="LaserTurret.ReadGrip"/> で読む。残った雑魚は逃げ、弾ははじける。
-    /// 2. 全員満タン → 4本のレーザーが前の1点に集まって光の玉 → 4色を束ねた太い1本がボスへ。伸びている間からカメラがゆっくりボスへ寄る。
-    /// 3. 当たった瞬間: 止め（ヒットストップ）＋白→暗→白の点滅 ＋ 画面の揺れ。スローで閃光 → 爆炎 → 黒煙。
-    /// 4. カメラがなめらかに4人とコアを映す絵へ戻り、少し見せてから終わり（試合のクリアへ）。
+    /// 2. 全員満タン → 4本のレーザーが前の1点に集まって光の玉。玉が4色の粒を吸い込んでふくらむ間、画面が暗くなりカメラがゆっくり寄る →
+    ///    一瞬すべて止まる → ドン！ 極太の1本が一気にボスへ、カメラも一気にボスへ寄る（2026-12-13 見本ページの ② B）。
+    /// 3. 当たった瞬間: 止め（ヒットストップ）＋白→暗→白の点滅。スローの間にボスの体で小さな爆発が続き、ふくらんで大爆発、光る泡になる（③ A。<see cref="BossActor.Explode"/>）。
+    /// 4. 泡を少し見せてから、カメラがなめらかに4人とコアを映す絵へ戻り、少し見せてから終わり（試合のクリアへ）。
     /// ゲージを溜めるのと「終わった」を決めるのは Host（オフラインでは自分）。演出は各PCが自分で出す（同期は後の段階）。
     /// 時間は実時間で数える（止め・スローでゲームの時間を変えるため）。
     /// </summary>
@@ -29,7 +30,10 @@ namespace MS2026.Fortress
         private BossFormationLayout _layout;
         private bool _authority;
         private float _mergeStart = -1f;
+        private float _startTime;
+        private float _gaugeTime;
         private bool _zoomed;
+        private bool _banged;
         private bool _hit;
         private bool _returned;
         private bool _timeScaleOwned;
@@ -49,6 +53,7 @@ namespace MS2026.Fortress
             _actor = actor;
             _layout = layout;
             _authority = authority;
+            _startTime = Time.unscaledTime;
             System.Array.Clear(FortressBoss.Gauges, 0, FortressBoss.Gauges.Length);
             FortressBoss.FinaleStage = BossFinaleStage.Gauges;
             foreach (var turret in FindObjectsByType<LaserTurret>(FindObjectsSortMode.None))
@@ -96,15 +101,27 @@ namespace MS2026.Fortress
             LaserTurret.InputLocked = true;
             if (_mergeStart < 0f)
             {
-                TickGauges(dt);
-                AimTurrets(BossTarget(), dt);
+                // 「ALL BREAK!!」の文字が消えるまで待ってから、号令とゲージを出す（それまでゲージは溜まらない）。
+                var sinceCall = Time.unscaledTime - _startTime - _def.finaleCallDelay;
+                if (sinceCall >= 0f)
+                {
+                    if (_beams == null)
+                    {
+                        _beams = BossFinaleBeams.Create(BeamZ(), _layout.bossRadius);
+                    }
+
+                    TickGauges(dt); // 全員そろうと、ここで合体が始まる（線は届いた所から続く）
+                    _beams.ShowCharge(FortressBoss.Gauges, MuzzlePoints(), MergePoint(), Mathf.Clamp01(sinceCall / 0.25f));
+                }
+
+                AimTurrets(sinceCall >= 0f ? MergePoint() : BossTarget(), dt);
                 return;
             }
 
             var t = Time.unscaledTime - _mergeStart;
             var stage = BossFinaleMath.StageAt(t, _def);
             FortressBoss.FinaleStage = stage;
-            AimTurrets(t < 0.8f ? MergePoint() : BossTarget(), dt);
+            AimTurrets(t < BossFinaleMath.BangTime ? MergePoint() : BossTarget(), dt);
             if (_beams != null)
             {
                 _beams.Show(t, MuzzlePoints(), MergePoint(), BossTarget());
@@ -113,7 +130,19 @@ namespace MS2026.Fortress
             ApplyTimeScale(t);
             var sinceHit = t - BossDefinition.MergeToHitSeconds;
             FortressBoss.FinaleFlash = BossFinaleMath.FlashAt(sinceHit, _def.finaleFlashStrength);
-            FortressBoss.FinaleDim = BossFinaleMath.DimAt(sinceHit, _def);
+            FortressBoss.FinaleDim = Mathf.Max(BossFinaleMath.DimAt(sinceHit, _def), BossFinaleMath.ChargeDimAt(t));
+
+            if (!_banged && t >= BossFinaleMath.BangTime)
+            {
+                // ドン: 極太のビームを撃った瞬間。カメラが一気にボスへ寄り、画面が揺れる。
+                _banged = true;
+                Play(_def.onFinaleBang, MergePoint());
+                var rig = FortressCameraRig.Active;
+                if (rig != null && _def.defeatShake != null && _def.finaleShakeStrength > 0f)
+                {
+                    rig.AddModifier(new SimpleShakeModifier(_def.defeatShake, 0.6f * _def.finaleShakeStrength));
+                }
+            }
 
             if (!_zoomed && t >= BossFinaleMath.ZoomInStart)
             {
@@ -149,8 +178,11 @@ namespace MS2026.Fortress
 
         private void TickGauges(float dt)
         {
+            _gaugeTime += dt;
             if (_authority)
             {
+                // 保険: 長く待ってもそろわなければ（席を離れた人がいる等）、残りを満たして進む。
+                var giveUp = _def.gaugeGiveUpSeconds > 0f && _gaugeTime >= _def.gaugeGiveUpSeconds;
                 var mask = FortressWaves.PlayerMask;
                 foreach (var turret in _turrets)
                 {
@@ -166,7 +198,8 @@ namespace MS2026.Fortress
                         grip = gripping ? Mathf.Clamp01(value) : 0f;
                     }
 
-                    FortressBoss.Gauges[p] = Mathf.Min(1f, FortressBoss.Gauges[p] + BossFinaleMath.GaugeRate(grip, _def.gaugeMaxSeconds, _def.gaugeFullGripSeconds) * dt);
+                    var rate = BossFinaleMath.GaugeRate(grip, _def.gaugeMaxSeconds, _def.gaugeFullGripSeconds, _def.gaugeAutoFill);
+                    FortressBoss.Gauges[p] = giveUp ? 1f : Mathf.Min(1f, FortressBoss.Gauges[p] + rate * dt);
                 }
             }
 
@@ -203,7 +236,13 @@ namespace MS2026.Fortress
             _mergeStart = Time.unscaledTime;
             FortressBoss.FinaleStage = BossFinaleStage.Merge;
             Play(_def.onMerge, MergePoint());
-            _beams = BossFinaleBeams.Create(BeamZ(), _layout.bossRadius);
+            if (_beams == null)
+            {
+                _beams = BossFinaleBeams.Create(BeamZ(), _layout.bossRadius);
+            }
+
+            // 光の玉が溜まる間、カメラは玉とボスの間へゆっくり寄る。
+            SetView(ChargeView(), BossFinaleMath.ChargeEnd);
         }
 
         // ───────── カメラ・時間 ─────────
@@ -227,6 +266,14 @@ namespace MS2026.Fortress
             var target = BossTarget();
             view.center = new Vector2(target.x + _layout.bossRadius * 0.15f, target.y);
             return view.WithVisibleHalfHeight(view.VisibleHalfHeight / Mathf.Max(1f, _def.finaleZoom));
+        }
+
+        private CameraViewSettings ChargeView()
+        {
+            var view = BaseView();
+            var merge = MergePoint();
+            view.center = new Vector2(Mathf.Lerp(merge.x, BossTarget().x, 0.55f), merge.y);
+            return view.WithVisibleHalfHeight(view.VisibleHalfHeight / Mathf.Max(1f, _def.finaleChargeZoom));
         }
 
         private CameraViewSettings PlayersView()

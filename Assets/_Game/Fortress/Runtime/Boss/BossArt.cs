@@ -74,6 +74,28 @@ namespace MS2026.Fortress
             return new Color(1f, 1f, 1f, a * a * (3f - 2f * a));
         }
 
+        /// <summary>シャボンの泡（うすい中身＋白いふち＋左上の光。ボスが最後に光る泡になって消える所に使う。2026-12-13 見本ページの ③ A）。</summary>
+        public static Sprite Bubble => _bubble != null ? _bubble : _bubble = Make(96, BubblePixel, "BossBubble");
+
+        private static Sprite _bubble;
+
+        private static Color BubblePixel(float x, float y)
+        {
+            var r = Mathf.Sqrt(x * x + y * y);
+            if (r > 1f)
+            {
+                return new Color(1f, 1f, 1f, 0f);
+            }
+
+            var fill = 0.22f + 0.25f * r * r;
+            var rim = Mathf.Clamp01(1f - Mathf.Abs(r - 0.88f) / 0.1f);
+            var hx = x + 0.38f;
+            var hy = y - 0.38f;
+            var shine = Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx * 1.6f + hy * hy) / 0.22f);
+            var a = Mathf.Max(fill, Mathf.Max(rim * rim * (3f - 2f * rim), shine)) * Mathf.Clamp01((1f - r) / 0.04f);
+            return new Color(1f, 1f, 1f, a);
+        }
+
         /// <summary>真っ白の四角（HP のバーなどに使う。1×1 単位）。</summary>
         public static Sprite White => _white != null ? _white : _white = MakeWhite();
 

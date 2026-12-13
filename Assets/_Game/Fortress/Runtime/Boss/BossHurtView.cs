@@ -29,6 +29,8 @@ namespace MS2026.Fortress
         private float _rageSeconds;
         private float _rageTime = -1f;
 
+        private Color _hold = new Color(1f, 1f, 1f, 0f);
+
         public static BossHurtView For(BossActor actor)
         {
             if (actor == null)
@@ -70,6 +72,13 @@ namespace MS2026.Fortress
             _rageStrength = Mathf.Clamp01(strength);
             _rageSeconds = Mathf.Max(0.1f, seconds);
             _rageTime = 0f;
+        }
+
+        /// <summary>体を <paramref name="color"/> に光らせたままにする（<paramref name="strength"/> が 0 で止める）。とどめの大爆発の前に白く光らせ続けるのに使う。</summary>
+        public void Hold(Color color, float strength)
+        {
+            _hold = color;
+            _hold.a = Mathf.Clamp01(strength);
         }
 
         /// <summary>残っている目玉を <paramref name="seconds"/> 秒だけ閉じる。</summary>
@@ -151,6 +160,11 @@ namespace MS2026.Fortress
                         color = _blinkColor;
                         color.a = a;
                     }
+                }
+
+                if (_hold.a > color.a)
+                {
+                    color = _hold;
                 }
 
                 body.SetFlash(color);
