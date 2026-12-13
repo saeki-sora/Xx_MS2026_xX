@@ -7,7 +7,11 @@ using UnityEngine.UI;
 
 namespace MS2026.UI.Game
 {
-    /// <summary>全PCがホストの決着位置へ寄り、泡→CLEAR→ノイズ→既存リザルトへ進む。</summary>
+    /// <summary>
+    /// 全PCがホストの決着位置へ寄り、泡→CLEAR→ノイズ→既存リザルトへ進む。
+    /// ボスのとどめで終わったときは寄らず（2026-12-13 ユーザー決定: 撃破のあとにボスのいた所をもう一度映さない）、
+    /// とどめの4人の顔の窓の画面のまま、すぐ泡が上がり始める（窓は、とどめの側で約2秒見せてある）。
+    /// </summary>
     [DefaultExecutionOrder(1100)]
     internal sealed class ClearMatchIntro : MonoBehaviour
     {
@@ -19,7 +23,7 @@ namespace MS2026.UI.Game
         private Vector3 _rigPosition;
         private Quaternion _cameraRotation, _rigRotation;
         private float _beforeSize, _beforeFov, _started, _effectStart;
-        private bool _restored, _done;
+        private bool _restored, _done, _afterBossFinale;
         private Action _onFinished;
         private RectTransform _viewport;
         private CanvasGroup _scene;
@@ -69,9 +73,13 @@ namespace MS2026.UI.Game
             return rect;
         }
 
+        /// <summary>この演出の 0 秒の時刻（実時間）。ボスのとどめの後は、泡が上がり始める所まで進めてある。</summary>
+        internal float StartedAt => _started;
+
         private void Prepare()
         {
-            _started = Time.unscaledTime;
+            _afterBossFinale = FortressBoss.FinaleDone || FortressBoss.FinaleStage == BossFinaleStage.Done;
+            _started = Time.unscaledTime - (_afterBossFinale ? ClearIntroTiming.FillStart : 0f);
             _effectStart = Time.time;
             _rig = FortressCameraRig.Active;
             _camera = _rig != null && _rig.targetCamera != null ? _rig.targetCamera : Camera.main;
@@ -88,6 +96,7 @@ namespace MS2026.UI.Game
                     _before = _rig.CurrentView;
                     _zoom = _before.WithVisibleHalfHeight(Mathf.Min(3.2f, _before.VisibleHalfHeight));
                     _zoom.center = _focus;
+                    if (_afterBossFinale) _zoom = _before;
                 }
             }
             CoreBreakSlowMotion.BeginDecisionSequence();
@@ -236,7 +245,7 @@ namespace MS2026.UI.Game
                 }
                 return;
             }
-            var t = ClearIntroTiming.Zoom(elapsed);
+            var t = _afterBossFinale ? 0f : ClearIntroTiming.Zoom(elapsed);
             if (_rig != null) _rig.ApplyViewImmediate(CameraViewSettings.Lerp(_before, _zoom, t));
             else
             {
@@ -360,7 +369,7 @@ namespace MS2026.UI.Game
             {
                 var ripple = _ripples[i];
                 var age = Time.time - _effectStart - i * 0.07f;
-                ripple.enabled = elapsed < ClearIntroTiming.FillStart && age >= 0f && age < 1.1f && _camera != null;
+                ripple.enabled = !_afterBossFinale && elapsed < ClearIntroTiming.FillStart && age >= 0f && age < 1.1f && _camera != null;
                 if (!ripple.enabled) continue;
                 var phase = age / 1.1f;
                 var screen = _camera.WorldToScreenPoint(_focus);

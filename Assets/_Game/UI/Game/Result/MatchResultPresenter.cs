@@ -308,8 +308,9 @@ namespace MS2026.UI.Game
 
         private void StartIntroCues()
         {
-            _introStartedAt = Time.unscaledTime;
-            _introLast = -0.001f;
+            // クリアの演出は途中から始まることがある（ボスのとどめの後）。音の時刻を演出に合わせる。
+            _introStartedAt = _clearIntro != null ? _clearIntro.StartedAt : Time.unscaledTime;
+            _introLast = Time.unscaledTime - _introStartedAt - 0.001f;
             _wipePlayed = false;
         }
 
