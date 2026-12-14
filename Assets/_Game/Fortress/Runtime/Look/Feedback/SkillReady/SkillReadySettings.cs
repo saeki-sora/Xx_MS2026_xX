@@ -46,8 +46,12 @@ namespace MS2026.Fortress.Feedback
         [Tooltip("文字を砲台からどれだけ上に出すか（画面のピクセル）。")]
         public float textHeight = 120f;
 
+        [Header("溜まっている間の自機の炎と床の波紋（2026-12-13 見本 A＋1・4人とも）")]
+        [Tooltip("スキルが溜まっている間、自機（砲台）が左下の札と同じ虹色の炎をまとい、床にキャラの色の波紋が流れる。")]
+        public SkillAuraSettings aura = new SkillAuraSettings();
+
         [Header("溜まっている間（自分だけ）")]
-        [Tooltip("小さな輪で知らせ続ける間隔（秒）。0 で出さない。")]
+        [Tooltip("小さな輪で知らせ続ける間隔（秒）。0 で出さない。炎と波紋の「今の輪と入れ替える」が ON なら出さない。")]
         [Min(0f)]
         public float pulseInterval = 1.6f;
 

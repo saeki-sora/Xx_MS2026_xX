@@ -12,6 +12,7 @@ namespace MS2026.Fortress.Feedback
     ///   ゲージは玉が着くまで割る前の量のまま止め、着いたら満タンまで伸ばし（<see cref="SkillGaugeShow"/>）、砲台の上に「SKILL READY!」。
     ///   設定で砲台へ飛ばすこともできる（そのときは着くと砲台がぽんとふくらむ: <see cref="TurretPop"/>）。
     ///   本当にスキルが撃てるようになる時は変えない（見た目だけ遅らせる）。
+    /// 溜まっている間は、4人それぞれの砲台が虹色の炎をまとい、床にキャラの色の波紋が流れる（2026-12-13 見本 A＋1: <see cref="SkillReadyAura"/>）。
     /// 設定は Resources/Fortress/Feedback/SkillReady。見るのは <see cref="PlayerSkillGauge"/>（ネット対戦では各PCに届く）。
     /// </summary>
     public sealed class SkillReadyFeedback : MonoBehaviour
@@ -27,6 +28,7 @@ namespace MS2026.Fortress.Feedback
 
         private readonly SkillBallOrb _orb = new SkillBallOrb();
         private readonly TurretPop _pop = new TurretPop();
+        private readonly SkillReadyAura _aura = new SkillReadyAura();
         private int _orbPlayer = -1;
         private bool _pendingCelebrate;
         private float _celebrateAt = -1f;
@@ -55,6 +57,12 @@ namespace MS2026.Fortress.Feedback
             SmashBallModule.AnyBroken -= HandleBallBroken;
             _orb.Stop();
             _pop.Finish();
+            _aura.HideAll();
+        }
+
+        private void OnDestroy()
+        {
+            _aura.DestroyAll();
         }
 
         private void Update()
@@ -62,6 +70,7 @@ namespace MS2026.Fortress.Feedback
             var s = _settings;
             if (s == null || !s.enabled)
             {
+                _aura.HideAll();
                 return;
             }
 
@@ -104,9 +113,12 @@ namespace MS2026.Fortress.Feedback
             }
 
             TickBallOrb(local, s);
+            _aura.Tick(s.aura, local);
 
             // 自分のが溜まっている間は、ときどき小さな輪で知らせ続ける（光の玉が着くまでは出さない）。
-            if (!orbBusy && local >= 0 && local < 4 && _ready[local] && s.pulseInterval > 0f && Time.time >= _nextPulse)
+            // 流れる波紋に入れ替えたとき（2026-12-13 ユーザー決定）は出さない。
+            var pulseReplaced = s.aura != null && s.aura.enabled && s.aura.ripple && s.aura.replacePulse;
+            if (!pulseReplaced && !orbBusy && local >= 0 && local < 4 && _ready[local] && s.pulseInterval > 0f && Time.time >= _nextPulse)
             {
                 _nextPulse = Time.time + s.pulseInterval;
                 var turret = FeedbackTurrets.Find(local);
