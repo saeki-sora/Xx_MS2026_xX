@@ -302,6 +302,15 @@ namespace MS2026.Skills.Blue
             UpdateVisuals(dt);
         }
 
+        /// <summary>まだ効いている渦なら、すぐしぼみ始める（しぼむ間はダメージも引き寄せもしない）。</summary>
+        public void EndNow()
+        {
+            if (_phase == Phase.Expanding || _phase == Phase.Holding)
+            {
+                SetPhase(Phase.Collapsing);
+            }
+        }
+
         private void SetPhase(Phase next)
         {
             _phase = next;

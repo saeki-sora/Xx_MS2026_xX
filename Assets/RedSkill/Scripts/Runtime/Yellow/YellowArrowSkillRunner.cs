@@ -69,6 +69,20 @@ namespace MS2026.Skills.Yellow
         {
         }
 
+        // 飛んでいる矢を消す（ボスの目玉が壊れたとき）。
+        public override void StopLingeringEffects()
+        {
+            foreach (var arrow in _arrows)
+            {
+                if (arrow != null)
+                {
+                    Destroy(arrow);
+                }
+            }
+
+            _arrows.Clear();
+        }
+
         private void OnDestroy()
         {
             foreach (var arrow in _arrows)

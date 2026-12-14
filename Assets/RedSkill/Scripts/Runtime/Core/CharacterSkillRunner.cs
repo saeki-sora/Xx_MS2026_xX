@@ -43,6 +43,14 @@ namespace MS2026.Skills
         public abstract void Cancel();
 
         /// <summary>
+        /// 撃ち終わった後も場に残っている効果（放った矢・広げた渦など）を消す。<see cref="Cancel"/> の後に呼ぶ。
+        /// ボスの目玉が壊れたとき（<see cref="PlayerSkillSlot.Interrupt"/>）に使う。残る効果が無いスキルは何もしない。
+        /// </summary>
+        public virtual void StopLingeringEffects()
+        {
+        }
+
+        /// <summary>
         /// スキルの効果がまだ場に残っているか（撃っている間に加えて、放った矢・広げた渦などが残っている間も true にする）。
         /// この間に倒した敵は「自分のスキルで倒した敵」として扱う（<see cref="CharacterSkill.countOwnSkillKills"/>）。
         /// </summary>

@@ -307,6 +307,25 @@ namespace MS2026.Skills
             HandleRunnerFinished(_runner);
         }
 
+        /// <summary>
+        /// スキルを全部止める: 撃っている最中なら中断し（カットイン待ちなら始めない）、放った矢・広げた渦など場に残った効果も消す。
+        /// 使える状態（溜め）はそのまま残る。ボスの目玉が壊れたとき（2026-12-14 ユーザー決定）に全員のスキル欄で呼ばれる。
+        /// </summary>
+        public void Interrupt()
+        {
+            CancelActive();
+            if (_runner != null)
+            {
+                _runner.StopLingeringEffects();
+            }
+        }
+
+        // ボスの目玉が壊れた瞬間（全PCに届く）。各PCが全員ぶんのスキル欄を自分で止める。
+        private void HandleBossPartBroken(int index, int player)
+        {
+            Interrupt();
+        }
+
         internal void HandleRunnerFinished(CharacterSkillRunner runner)
         {
             if (runner != _runner || State != PlayerSkillState.Active)
@@ -383,11 +402,13 @@ namespace MS2026.Skills
             {
                 Turret.OnStateChanged += HandleTurretStateChanged;
                 SmashBallModule.AnyBroken += HandleSmashBallBroken;
+                FortressBoss.PartBroken += HandleBossPartBroken;
             }
             else
             {
                 Turret.OnStateChanged -= HandleTurretStateChanged;
                 SmashBallModule.AnyBroken -= HandleSmashBallBroken;
+                FortressBoss.PartBroken -= HandleBossPartBroken;
             }
         }
 

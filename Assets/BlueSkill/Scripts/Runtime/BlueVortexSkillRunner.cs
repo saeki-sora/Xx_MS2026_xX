@@ -238,6 +238,20 @@ namespace MS2026.Skills.Blue
             StopEverything();
         }
 
+        // 自分が広げた渦を、すぐしぼませる（ボスの目玉が壊れたとき。しぼむ間はもうダメージを与えない）。
+        public override void StopLingeringEffects()
+        {
+            var owner = Turret != null ? Turret.playerIndex : -1;
+            var areas = BlueVortexArea.Active;
+            for (var i = areas.Count - 1; i >= 0; i--)
+            {
+                if (areas[i] != null && areas[i].OwnerPlayerIndex == owner)
+                {
+                    areas[i].EndNow();
+                }
+            }
+        }
+
         private void OnEnable()
         {
             _visuals?.SetVisible(true);
