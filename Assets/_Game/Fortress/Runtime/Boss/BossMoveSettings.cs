@@ -85,9 +85,13 @@ namespace MS2026.Fortress
         [Min(0f)]
         public float hintAfterSeconds = 2f;
 
-        [Tooltip("鏡が飛び出してから鏡が働き出すまでの秒数（前触れ）。")]
+        [Tooltip("大技が始まってから鏡が働き出すまでの秒数（前触れ。ため → 鏡が飛ぶ → 白く光る、の全部）。")]
         [Min(0.2f)]
-        public float warnSeconds = 1.2f;
+        public float warnSeconds = 1.5f;
+
+        [Tooltip("始まりの「ため」の秒数（2026-12-14 見本ページの A「構えて、ドン」）。ボスが縮んで紫に光り、この秒数たったらドンと鏡が飛び出す。")]
+        [Range(0f, 1.5f)]
+        public float windupSeconds = 0.55f;
 
         [Tooltip("鏡が出ている秒数。")]
         [Min(0.5f)]
@@ -152,9 +156,9 @@ namespace MS2026.Fortress
         [Tooltip("鏡の面で回る渦の色（a = 濃さ）。")]
         public Color swirlColor = new Color(1f, 0.35f, 0.8f, 0.45f);
 
-        [Tooltip("口から飛び出して並ぶまでの秒数（前触れの秒数より長くはならない）。終わりは「引っこむ秒数」で口へ戻る。")]
+        [Tooltip("ドンのあと、口から飛び出して並ぶまでの秒数（ため＋この秒数は前触れの秒数より長くはならない）。終わりは「引っこむ秒数」で口へ戻る。")]
         [Min(0.1f)]
-        public float flySeconds = 0.7f;
+        public float flySeconds = 0.45f;
 
         [Tooltip("はね返りの光が波打つ大きさ（体の半径を 1 とした値。0 = まっすぐ）。")]
         [Range(0f, 0.5f)]
@@ -191,13 +195,13 @@ namespace MS2026.Fortress
         [Min(0f)]
         public float hintAfterSeconds = 1.5f;
 
-        [Tooltip("口を大きく開けてから舌を伸ばすまでの秒数（前触れ）。")]
+        [Tooltip("口を開けて息を吸い込む「ため」の秒数（前触れ。2026-12-14 見本ページの A「構えて、ドン」: ボスが縮んで赤く光り、終わるとドンと舌が飛ぶ）。")]
         [Min(0.2f)]
-        public float warnSeconds = 1f;
+        public float warnSeconds = 0.55f;
 
         [Tooltip("舌がコアまで伸びる秒数。")]
         [Min(0.05f)]
-        public float shootSeconds = 0.35f;
+        public float shootSeconds = 0.22f;
 
         [Tooltip("綱引きの最長の秒数（過ぎたら時間切れ）。")]
         [Min(1f)]

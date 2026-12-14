@@ -443,6 +443,12 @@ namespace MS2026.Fortress
         [Tooltip("口が雑魚を吐いたとき（口の場所）。")]
         public FortressEffect onMouthSpit = new FortressEffect { tintWithPlayerColor = false };
 
+        [Tooltip("大技の「ため」が始まったとき（鏡・綱引きの始まり。ボスの場所）。")]
+        public FortressEffect onMoveCharge = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("「ため」のあとのドン（鏡が飛び出す・舌が飛ぶ瞬間。口の場所）。")]
+        public FortressEffect onMoveBurst = new FortressEffect { tintWithPlayerColor = false };
+
         [Tooltip("鏡が飛び出したとき。")]
         public FortressEffect onMirrorAppear = new FortressEffect { tintWithPlayerColor = false };
 

@@ -114,6 +114,15 @@ namespace MS2026.Fortress
         private int _hintSpeaker;
         private float _tugTrouble;
 
+        // 舌がコアをつかんだ瞬間の「ガシッ」（2026-12-14 始まりの A。コアの少し下に跳ねて出て、すぐ消える）。
+        private const float GrabSeconds = 0.75f;
+        private RectTransform _grab;
+        private Text _grabText;
+        private readonly Image[] _grabSpikes = new Image[4];
+        private float _grabAt = -10f;
+        private BossMovePhase _lastPhase;
+        private CoreCrystalController _core;
+
         private static Sprite _rounded;
         private static Texture2D _stripes;
         private static Texture2D _quarters;
@@ -149,6 +158,48 @@ namespace MS2026.Fortress
             UpdateGauge();
             UpdatePraise();
             UpdateHint();
+            UpdateGrab();
+        }
+
+        private void UpdateGrab()
+        {
+            var phase = FortressBoss.MovePhase;
+            if (phase == BossMovePhase.Tug && _lastPhase != BossMovePhase.Tug)
+            {
+                _grabAt = Time.unscaledTime;
+            }
+
+            _lastPhase = phase;
+            var since = Time.unscaledTime - _grabAt;
+            if (_core == null)
+            {
+                _core = FindFirstObjectByType<CoreCrystalController>();
+            }
+
+            var core = Vector2.zero;
+            var show = since < GrabSeconds && _core != null && BossOverlay.WorldToCanvas(_canvasRect, _core.transform.position, out core);
+            _grab.gameObject.SetActive(show);
+            if (!show)
+            {
+                return;
+            }
+
+            _grab.anchoredPosition = core;
+            var pop = since < 0.12f ? Mathf.Lerp(0.4f, 1.25f, since / 0.12f) : Mathf.Lerp(1.25f, 1f, Mathf.Clamp01((since - 0.12f) / 0.12f));
+            var alpha = Mathf.Clamp01((GrabSeconds - since) / 0.2f);
+            _grabText.rectTransform.localScale = Vector3.one * pop;
+            _grabText.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 8f);
+            _grabText.color = new Color(Pink.r, Pink.g, Pink.b, alpha);
+
+            // 白いとげが一瞬広がって消える
+            var k = Mathf.Clamp01(since / 0.3f);
+            for (var i = 0; i < _grabSpikes.Length; i++)
+            {
+                var spike = _grabSpikes[i];
+                var length = Mathf.Lerp(40f, 190f, EaseOut(k));
+                spike.rectTransform.sizeDelta = new Vector2(length, 18f * (1f - k) + 2f);
+                spike.color = new Color(1f, 1f, 1f, 1f - k);
+            }
         }
 
         // ───────── 知らせ ─────────
@@ -513,6 +564,7 @@ namespace MS2026.Fortress
             BuildBanner();
             BuildGauge();
             BuildHint();
+            BuildGrab();
 
             // ほめる札（下の真ん中より少し右）。
             _praise = BossOverlay.NewRect("Praise", _canvasRect);
@@ -525,6 +577,25 @@ namespace MS2026.Fortress
             _praiseTitle = BossOverlay.NewText("Title", _praise, "", 58, Color.white, new Vector2(0f, 18f));
             _praiseSub = BossOverlay.NewText("Sub", _praise, "", 30, Color.white, new Vector2(0f, -38f));
             _praise.gameObject.SetActive(false);
+        }
+
+        private void BuildGrab()
+        {
+            _grab = BossOverlay.NewRect("Grab", _canvasRect);
+            _grab.anchorMin = _grab.anchorMax = new Vector2(0.5f, 0.5f);
+            _grab.sizeDelta = Vector2.zero;
+            for (var i = 0; i < _grabSpikes.Length; i++)
+            {
+                var spike = BossOverlay.NewImage($"Spike{i}", _grab, BossArt.SoftDisc, Color.white);
+                spike.rectTransform.anchorMin = spike.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                spike.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 45f + 20f);
+                _grabSpikes[i] = spike;
+            }
+
+            _grabText = NewFancyText("Text", _grab, 64, Pink, Color.white, 0.14f);
+            _grabText.text = "ガシッ";
+            _grabText.rectTransform.anchoredPosition = new Vector2(20f, -96f);
+            _grab.gameObject.SetActive(false);
         }
 
         // 困ったときの吹き出し（紺の吹き出しに白いふち。右のしっぽが砲台を指す。上に顔の窓、下に言葉）。

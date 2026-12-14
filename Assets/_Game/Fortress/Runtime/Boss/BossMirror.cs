@@ -12,6 +12,7 @@ namespace MS2026.Fortress
     /// 終わると口に吸い込まれる。当てた所にはその人の色の波紋、はね返りはボスの紫が混ざった波打つ光（シェーダー BossMirror / BossMirrorBeam）。
     /// 動きは「段階と段階の秒数」とボスの場所だけで決まるので、Client も同じ値で同じ所に描ける（通信は段階と秒数だけ）。
     /// はね返りの光と波紋は、各PCが自分のレーザーの当たり方を見て描く。
+    /// 2026-12-14（始まりの A「構えて、ドン」）: ボスの「ため」の間は口の中にあり、ドンで飛び出す。並んだ瞬間に1枚ずつ「キラン」と光る。
     /// </summary>
     [AddComponentMenu("")]
     internal sealed class BossMirror : MonoBehaviour
@@ -46,6 +47,7 @@ namespace MS2026.Fortress
             public BoxCollider2D Collider;
             public Transform Visual;
             public MeshRenderer Renderer;
+            public SpriteRenderer[] Glint;
             public readonly Vector4[] Hits = new Vector4[Players];
             public readonly bool[] HitNow = new bool[Players];
 
@@ -73,6 +75,7 @@ namespace MS2026.Fortress
         private bool _shown;
         private float _clock;
         private float _lineX;
+        private float _landedAt = -1f;
 
         /// <summary>
         /// だれかのレーザーが鏡のすきまを通って奥（ボス）に当たった最後の時刻（実時間）。各PCが自分の画面のレーザーで決める。
@@ -116,19 +119,21 @@ namespace MS2026.Fortress
             _shown = true;
             _clock += Time.deltaTime;
             var s = _settings;
-            var fly = Mathf.Clamp(s.flySeconds, 0.1f, s.warnSeconds);
+            var windup = Mathf.Clamp(s.windupSeconds, 0f, Mathf.Max(0f, s.warnSeconds - 0.1f));
+            var fly = Mathf.Clamp(s.flySeconds, 0.1f, s.warnSeconds - windup);
 
             // travel: 口(0) → 並ぶ場所(1)。flash: 前触れの白い光。
             float clock, travel, flash = 0f;
             switch (phase)
             {
                 case BossMovePhase.MirrorWarn:
+                    // 「ため」の間は口の中（BossMoveWindup）。ドンで飛び出す。
                     clock = phaseTime;
-                    travel = BossFormationMath.EaseOut(phaseTime / fly);
-                    if (phaseTime > fly)
+                    travel = BossFormationMath.EaseOut(Mathf.Max(0f, phaseTime - windup) / fly);
+                    if (phaseTime > windup + fly)
                     {
                         // 並んでから働き出すまでに3回、白く光る。
-                        var x = (phaseTime - fly) / Mathf.Max(0.1f, s.warnSeconds - fly);
+                        var x = (phaseTime - windup - fly) / Mathf.Max(0.1f, s.warnSeconds - windup - fly);
                         flash = 0.55f * Mathf.Max(0f, Mathf.Sin(x * Mathf.PI * 2f * 3f));
                     }
 
@@ -186,6 +191,7 @@ namespace MS2026.Fortress
                 panel.Renderer.SetPropertyBlock(_block);
             }
 
+            UpdateGlints(phase, travel, length);
             UpdateReflections(z, phase == BossMovePhase.Mirror);
         }
 
@@ -332,7 +338,71 @@ namespace MS2026.Fortress
                 panel.Visual = new GameObject("Visual").transform;
                 panel.Visual.SetParent(go.transform, false);
                 panel.Renderer = MakeQuad(panel.Visual.gameObject, _panelMaterial, 6);
+                panel.Glint = new[] { GlintPart(go.transform, BossArt.SoftDisc), GlintPart(go.transform, BossArt.SoftDisc), GlintPart(go.transform, BossArt.Ring) };
                 _panels.Add(panel);
+            }
+        }
+
+        private static SpriteRenderer GlintPart(Transform parent, Sprite sprite)
+        {
+            var go = new GameObject("Glint");
+            go.transform.SetParent(parent, false);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingOrder = 9;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        // 並んだ瞬間の「キラン」: 鏡の上のほうに白い十字の光と輪。1枚ずつ少しずらす。
+        private void UpdateGlints(BossMovePhase phase, float travel, float length)
+        {
+            if (phase == BossMovePhase.MirrorWarn)
+            {
+                if (travel < 0.5f)
+                {
+                    _landedAt = -1f;
+                }
+                else if (travel >= 0.999f && _landedAt < 0f)
+                {
+                    _landedAt = Time.time;
+                }
+            }
+
+            var r = _radius;
+            for (var k = 0; k < _panels.Count; k++)
+            {
+                var glint = _panels[k].Glint;
+                var g = _landedAt >= 0f ? (Time.time - _landedAt - k * 0.06f) / 0.4f : -1f;
+                var on = g >= 0f && g < 1f;
+                foreach (var part in glint)
+                {
+                    part.enabled = on;
+                }
+
+                if (!on)
+                {
+                    continue;
+                }
+
+                var at = new Vector3(0f, length * 0.3f, -0.03f);
+                var ray = r * (0.6f * (1f - g) + 0.12f);
+                var thick = r * 0.05f;
+                var white = new Color(1f, 1f, 1f, 1f - g);
+                for (var i = 0; i < 2; i++)
+                {
+                    var t = glint[i].transform;
+                    t.localPosition = at;
+                    t.localRotation = Quaternion.Euler(0f, 0f, i * 90f + 15f);
+                    t.localScale = new Vector3(ray, thick, 1f);
+                    glint[i].color = white;
+                }
+
+                var ring = glint[2].transform;
+                ring.localPosition = at;
+                ring.localRotation = Quaternion.identity;
+                ring.localScale = Vector3.one * r * (0.1f + 0.45f * BossFormationMath.EaseOut(g));
+                glint[2].color = new Color(0.85f, 0.96f, 1f, 0.8f * (1f - g));
             }
         }
 
@@ -407,12 +477,18 @@ namespace MS2026.Fortress
             }
 
             _shown = false;
+            _landedAt = -1f;
             foreach (var panel in _panels)
             {
                 if (panel != null)
                 {
                     panel.Collider.enabled = false;
                     panel.Renderer.enabled = false;
+                    foreach (var part in panel.Glint)
+                    {
+                        part.enabled = false;
+                    }
+
                     System.Array.Clear(panel.Hits, 0, Players);
                 }
             }

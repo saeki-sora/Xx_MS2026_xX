@@ -66,6 +66,7 @@ namespace MS2026.Fortress
         private float _orbitDegrees;
         private float _mouthCooldown;
         private float _mouthOpen;
+        private BossMoveWindup _windup;
         private int _spitCount;
         private int _colorNext;
         private float _stun;
@@ -211,6 +212,7 @@ namespace MS2026.Fortress
             PlaceEyes();
             _mirror = BossMirror.Create(transform, def, radius, layer, _core);
             _tongue = BossTongue.Create(transform, def, radius, _coreRadius, layer, layout);
+            _windup = BossMoveWindup.Create(this, def, radius);
             if (def.mouth != null && def.mouth.colorGermEvery > 0)
             {
                 _markers = BossColorGermMarkers.Create(transform, def.mouth, z - 0.1f);
@@ -389,6 +391,10 @@ namespace MS2026.Fortress
             if (_mode == Mode.Fighting)
             {
                 TickMoveVisuals();
+            }
+            else
+            {
+                _windup?.Idle();
             }
         }
 
@@ -583,6 +589,7 @@ namespace MS2026.Fortress
             var time = _moves.PhaseTime;
             _mirror?.Tick(phase, time, Position, _z - 0.05f);
             var mouth = MouthWorld();
+            _windup?.Tick(phase, time, mouth, _z - 0.05f);
             var core = _core != null ? (Vector2)_core.transform.position : _layout.core;
             _tongue?.Tick(phase, time, mouth, core, _moves.TugGauge, _z - 0.04f, _alpha);
             FortressBoss.MovePhase = phase;
@@ -609,9 +616,8 @@ namespace MS2026.Fortress
             {
                 case BossMovePhase.MirrorWarn:
                     BossBullet.PopAll();
-                    Play(_def.onMirrorAppear, transform.position);
-                    // 鏡は口から飛び出す（2026-12-11 見本ページの B）。飛んでいる間は口を開ける。
-                    _mouthOpen = Mathf.Max(_mouthOpen, (_def.moves?.mirror?.flySeconds ?? 0.7f) + 0.15f);
+                    // 「鏡が飛び出したとき」の音は、ためのあとのドンで鳴らす（BossMoveWindup）。
+                    // 鏡は口から飛び出す（2026-12-11 見本ページの B）。2026-12-14 からは「ため」のあと、ドンの瞬間に口を開ける（BossMoveWindup）。
                     FortressBoss.RaiseMoveStarted(BossMove.Mirror, _moves.IsFirstTime);
                     // 鏡の間も吐くとき: 鏡が働き出してから少し待ってから吐く（大技の帯と色つき菌の表示が重ならないように）。
                     if (_def.mouth != null && _def.mouth.spitDuringMirror)

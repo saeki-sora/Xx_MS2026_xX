@@ -8,6 +8,7 @@ namespace MS2026.Fortress
     /// ・光る（<see cref="Blink"/>）: 体が一瞬その色に光って消える（爆発のたびに白く）。
     /// ・怒り（<see cref="Rage"/>）: 体が脈打つようにその色に染まる（赤く）。
     /// ・目をつぶる（<see cref="Wince"/>）: 残っている目玉が少しの間、閉じた絵になる。
+    /// ・大技の「ため→ドン」（<see cref="SetWindup"/>。<see cref="BossMoveWindup"/> が毎フレーム入れる）: 体の伸び縮み・横のずれ・色。
     /// 場所は <see cref="BossActor"/> が毎フレーム決め直すので、ずらすのは LateUpdate だけ（通信する位置 <c>_x</c> は変えない）。
     /// </summary>
     [AddComponentMenu("")]
@@ -30,6 +31,10 @@ namespace MS2026.Fortress
         private float _rageTime = -1f;
 
         private Color _hold = new Color(1f, 1f, 1f, 0f);
+
+        private Vector2 _windupScale = Vector2.one;
+        private float _windupOffset;
+        private Color _windupTint = new Color(1f, 1f, 1f, 0f);
 
         public static BossHurtView For(BossActor actor)
         {
@@ -81,6 +86,14 @@ namespace MS2026.Fortress
             _hold.a = Mathf.Clamp01(strength);
         }
 
+        /// <summary>大技の「ため→ドン」の見た目（毎フレーム入れ直す。何もしない時は (1,1)・0・透明）。</summary>
+        public void SetWindup(Vector2 scale, float offset, Color tint)
+        {
+            _windupScale = scale;
+            _windupOffset = offset;
+            _windupTint = tint;
+        }
+
         /// <summary>残っている目玉を <paramref name="seconds"/> 秒だけ閉じる。</summary>
         public void Wince(float seconds)
         {
@@ -119,6 +132,7 @@ namespace MS2026.Fortress
                 }
             }
 
+            offset += _windupOffset;
             if (Mathf.Abs(offset) > 1e-4f)
             {
                 transform.position += new Vector3(offset, 0f, 0f);
@@ -127,7 +141,7 @@ namespace MS2026.Fortress
             var body = _actor != null ? _actor.BodyView : null;
             if (body != null)
             {
-                body.transform.localScale = new Vector3(1f - squash * 0.07f, 1f + squash * 0.07f, 1f);
+                body.transform.localScale = new Vector3((1f - squash * 0.07f) * _windupScale.x, (1f + squash * 0.07f) * _windupScale.y, 1f);
 
                 var color = new Color(0f, 0f, 0f, 0f);
                 if (_rageTime >= 0f)
@@ -165,6 +179,11 @@ namespace MS2026.Fortress
                 if (_hold.a > color.a)
                 {
                     color = _hold;
+                }
+
+                if (_windupTint.a > color.a)
+                {
+                    color = _windupTint;
                 }
 
                 body.SetFlash(color);
