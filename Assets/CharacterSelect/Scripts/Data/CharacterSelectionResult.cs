@@ -10,6 +10,7 @@ namespace MS2026.CharacterSelect
     public static class CharacterSelectionResult
     {
         private static readonly CharacterDefinition[] Chosen = new CharacterDefinition[CharacterSelectBoard.SeatCount];
+        private static readonly int[] ChosenIndex = { -1, -1, -1, -1 };
 
         /// <summary>選択画面を通ってきたか（このシーンだけで遊んでいるときは false）。</summary>
         public static bool HasResult { get; private set; }
@@ -20,11 +21,19 @@ namespace MS2026.CharacterSelect
             return playerIndex >= 0 && playerIndex < Chosen.Length ? Chosen[playerIndex] : null;
         }
 
-        public static void Store(CharacterDefinition[] chosen)
+        /// <summary>その席が選んだキャラの、キャラの並び（キャラ選択の画面の左から。0 = 1番目）での番号。分からなければ -1。</summary>
+        public static int GetIndex(int playerIndex)
+        {
+            return playerIndex >= 0 && playerIndex < ChosenIndex.Length ? ChosenIndex[playerIndex] : -1;
+        }
+
+        /// <param name="indices">各席が選んだキャラの並びでの番号（無ければ -1 のまま）。</param>
+        public static void Store(CharacterDefinition[] chosen, int[] indices = null)
         {
             for (var i = 0; i < Chosen.Length; i++)
             {
                 Chosen[i] = chosen != null && i < chosen.Length ? chosen[i] : null;
+                ChosenIndex[i] = Chosen[i] != null && indices != null && i < indices.Length ? indices[i] : -1;
             }
 
             HasResult = true;
@@ -35,6 +44,7 @@ namespace MS2026.CharacterSelect
             for (var i = 0; i < Chosen.Length; i++)
             {
                 Chosen[i] = null;
+                ChosenIndex[i] = -1;
             }
 
             HasResult = false;

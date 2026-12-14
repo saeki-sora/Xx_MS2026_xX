@@ -4712,6 +4712,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   seatLabel: {fileID: 2073012506}
+  youLabel: {fileID: 0}
   portraitRoot: {fileID: 1155350126}
   portrait: {fileID: 1658051584}
   swap: {fileID: 1155350127}
@@ -6032,46 +6033,46 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 1
+      value: 2276661471661646038
+      type: 1
+    tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
     volumeScale: 1
-    isVoice: 0
+    isVoice: 1
   - vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 1
+      value: 1643357976695642028
+      type: 1
+    tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
     volumeScale: 1
-    isVoice: 0
+    isVoice: 1
   - vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 1
+      value: 18353861705508890751
+      type: 1
+    tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
     volumeScale: 1
-    isVoice: 0
+    isVoice: 1
   - vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 1
+      value: 15335090953165797407
+      type: 1
+    tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
     volumeScale: 1
-    isVoice: 0
+    isVoice: 1
   view: {fileID: 1170388718}
 --- !u!4 &1170388720
 Transform:
@@ -8920,6 +8921,8 @@ MonoBehaviour:
   arrowBobPixels: 8
   followSpeed: 18
   lockedTint: {r: 0.55, g: 0.55, b: 0.6, a: 1}
+  youBadge: {fileID: 0}
+  youBadgeHeight: 40
 --- !u!1 &1752093537
 GameObject:
   m_ObjectHideFlags: 0

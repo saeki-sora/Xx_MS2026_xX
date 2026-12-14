@@ -27,6 +27,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 182193082052956176
+    Type: 1
+    Address: SE_Result_VoiceShizukuWin
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 568406413386233278
     Type: 1
     Address: SE_Other_Sound
@@ -97,6 +111,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 1643357976695642028
+    Type: 1
+    Address: SE_CharacterSelect_VoiceShizukuSelect
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 1654746232501353770
     Type: 1
     Address: SE_Fortress_FbGaugeFill
@@ -139,9 +167,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 1865704491852815125
+    Type: 1
+    Address: SE_Fortress_VoiceMiraSkill
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 1879846079764452099
     Type: 1
     Address: SE_CharacterSelect_S5
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 2276661471661646038
+    Type: 1
+    Address: SE_CharacterSelect_VoiceReizaSelect
     Flags:
       Pause: 0
       Load: 1
@@ -254,6 +310,20 @@ MonoBehaviour:
   - Id: 5267362751407350298
     Type: 1
     Address: SE_Result_S36
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 5586663076517983415
+    Type: 1
+    Address: SE_Result_VoicePachiWin
     Flags:
       Pause: 0
       Load: 1
@@ -531,6 +601,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 11158007253780731517
+    Type: 1
+    Address: SE_Fortress_SkillRedFire
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 11422091020438832573
     Type: 1
     Address: SE_Match_S27
@@ -548,6 +632,34 @@ MonoBehaviour:
   - Id: 11448449481313811191
     Type: 1
     Address: SE_Fortress_FbBallWhoosh
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 12026018941152514517
+    Type: 1
+    Address: SE_Fortress_SkillYellowFire
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 12047573730474915387
+    Type: 1
+    Address: SE_Fortress_VoiceReizaSkill
     Flags:
       Pause: 0
       Load: 1
@@ -590,6 +702,20 @@ MonoBehaviour:
   - Id: 12551932200160516732
     Type: 1
     Address: SE_Fortress_FbBossStep
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 12659876810862478546
+    Type: 1
+    Address: SE_Fortress_VoiceShizukuSkill
     Flags:
       Pause: 0
       Load: 1
@@ -741,6 +867,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 15335090953165797407
+    Type: 1
+    Address: SE_CharacterSelect_VoiceMiraSelect
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 15381593736631937065
     Type: 1
     Address: SE_Roulette_S7
@@ -772,6 +912,20 @@ MonoBehaviour:
   - Id: 15534537489305070377
     Type: 2
     Address: BGM_Fortress_BattleTillDawn
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 15919439217718651632
+    Type: 1
+    Address: SE_Fortress_VoicePachiSkill
     Flags:
       Pause: 0
       Load: 1
@@ -853,9 +1007,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 16823602512720435088
+    Type: 1
+    Address: SE_Result_VoiceMiraWin
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 17024609056135836289
     Type: 1
     Address: SE_Fortress_Overheat
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 17497084508874881145
+    Type: 1
+    Address: SE_Result_VoiceReizaWin
     Flags:
       Pause: 0
       Load: 1
@@ -926,6 +1108,20 @@ MonoBehaviour:
   - Id: 17972745566154370587
     Type: 1
     Address: SE_Fortress_CoreShatter
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 18353861705508890751
+    Type: 1
+    Address: SE_CharacterSelect_VoicePachiSelect
     Flags:
       Pause: 0
       Load: 1

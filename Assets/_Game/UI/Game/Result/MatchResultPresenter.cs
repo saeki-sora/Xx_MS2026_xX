@@ -49,6 +49,12 @@ namespace MS2026.UI.Game
         private bool _wipePlayed;
         private bool _holdWasZero = true;
 
+        /// <summary>
+        /// その席（P1〜P4 = 0〜3）が選んだキャラの、キャラの並びでの番号（分からなければ -1）。キャラ選択の側が入れる
+        /// （このアセンブリはキャラ選択を知らないので、ここで受け取る）。勝ったときの声 <see cref="FortressMatchRules.clearVoices"/> を選ぶのに使う。
+        /// </summary>
+        public static System.Func<int, int> ChosenCharacterIndex;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
@@ -347,7 +353,32 @@ namespace MS2026.UI.Game
             foreach (var cue in _cues)
             {
                 Cue(EffectOf(cue));
+                if (cue == ResultCue.ClearTitle)
+                {
+                    Cue(ClearVoice());
+                }
             }
+        }
+
+        // このPCの人が選んだキャラの、勝ったときの声（無ければ null）。
+        private FortressEffect ClearVoice()
+        {
+            var voices = _rules != null ? _rules.clearVoices : null;
+            var character = ChosenCharacterIndex != null ? ChosenCharacterIndex(LocalPlayer()) : -1;
+            return voices != null && character >= 0 && character < voices.Length ? voices[character] : null;
+        }
+
+        // このPCのプレイヤー番号（ネット対戦でないときは見ている視点、それも無ければ P1）。
+        private static int LocalPlayer()
+        {
+            var bootstrap = MS2026.Fortress.Net.FortressNetworkBootstrap.Instance;
+            if (bootstrap != null && bootstrap.LocalPlayerIndex >= 0)
+            {
+                return bootstrap.LocalPlayerIndex;
+            }
+
+            var rig = MS2026.Fortress.Cameras.FortressCameraRig.Active;
+            return rig != null && MS2026.Fortress.Cameras.ViewerIndex.IsPlayer(rig.CurrentViewer) ? rig.CurrentViewer : 0;
         }
 
         private FortressEffect EffectOf(ResultCue cue)

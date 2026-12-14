@@ -619,7 +619,7 @@ namespace MS2026.CharacterSelect
                 definitions[seat] = GetCharacter(chosen[seat]);
             }
 
-            CharacterSelectionResult.Store(definitions);
+            CharacterSelectionResult.Store(definitions, chosen);
         }
 
         private void Play(FortressEffect effect, int seat, int character)

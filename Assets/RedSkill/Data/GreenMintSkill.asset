@@ -157,8 +157,8 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 3494215513836305781
-        type: 1
+        value: 0
+        type: 0
       tintWithPlayerColor: 1
       colorParam: Color
       audience: 0

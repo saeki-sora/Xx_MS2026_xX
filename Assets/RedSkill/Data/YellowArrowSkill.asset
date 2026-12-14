@@ -19,6 +19,7 @@ MonoBehaviour:
   chargeBySmashBall: 1
   chargeByKills: 1
   killsToCharge: 120
+  countOwnSkillKills: 0
   ignoreChargeWhileActive: 1
   replacesNormalLaser: 1
   hideNormalLaserUntilRelease: 1
@@ -51,13 +52,58 @@ MonoBehaviour:
         type: 0
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onLaunch:
       vfx:
         value: 0
         type: 0
       se:
-        value: 16135865275358210923
+        value: 12026018941152514517
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     launchVolume: 1
+  subGun:
+    enabled: 1
+    whiten: 0.2
+    opacity: 1
+    outlineWidth: 0.035
+    outlineAlpha: 0.8
+    hitFlashSize: 0.55
+    hitFlashSeconds: 0.16
+    interval:
+      weak: 0.55
+      strong: 0.35
+    hops:
+      weak: 2
+      strong: 4
+    damage: 10
+    firstReach: 3
+    minAlong: 0.8
+    skipEnemiesInsideBeam: 1
+    hopReach: 2.2
+    obstacleDamage: 2
+    boltWidth: 0.14
+    jaggedness: 0.32
+    bends: 4
+    showSeconds: 0.28
+    coreWidthScale: 0.35
+    glowWidthScale: 3
+    glowAlpha: 0.35
+    zapEffect:
+      vfx:
+        value: 0
+        type: 0
+      se:
+        value: 0
+        type: 0
+      tintWithPlayerColor: 1
+      colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0

@@ -20,6 +20,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0384c47fa6e88ba42a231eadf371520c
+    m_Address: SE_CharacterSelect_VoiceMiraSelect
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 052a8fe6a8ef19740a3d988e7e0d5bb0
+    m_Address: SE_CharacterSelect_VoiceReizaSelect
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 070f0243510f9fe44ab61f83160cb4d0
     m_Address: VFX_Fortress_Overheat
     m_ReadOnly: 0
@@ -105,6 +115,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 32c08b5ce30775d47a62477517f12aca
+    m_Address: SE_Fortress_SkillRedFire
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 35a55602cc2bf744aadf82fb87297b3c
     m_Address: SE_Fortress_SmashBreak
     m_ReadOnly: 0
@@ -117,6 +132,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 385069082d1e93c43928cdcdda2334f0
     m_Address: VFX_Fortress_LaserImpact
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3b8b5acf8631f27438e73930cedf5a25
+    m_Address: SE_Fortress_VoiceMiraSkill
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -135,6 +155,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5132ee047fa154c4cb46e2099fbcd1e8
+    m_Address: SE_Result_VoiceShizukuWin
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5808e12b85d01cc49951a4693f4ec455
     m_Address: SE_Fortress_FbCoreHurt
     m_ReadOnly: 0
@@ -147,6 +172,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5fe00f379515c81469c7d266d1f8f6b6
     m_Address: SE_Title_S12
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 60b6ddc522b92b646ab6c949e0ebb1ba
+    m_Address: SE_Fortress_VoicePachiSkill
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -210,8 +240,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8390ac14d593eec4780bd2df8d95f0ab
+    m_Address: SE_Result_VoiceMiraWin
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 84ff640fa8ae5834ca16096ca5363074
     m_Address: SE_Fortress_FbSkillCount
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8647e21cc4d43fd41b0d5f00488d48c1
+    m_Address: SE_CharacterSelect_VoicePachiSelect
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -270,6 +310,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b046a6a78e826fd4f8f220ed2509cf88
+    m_Address: SE_Fortress_SkillYellowFire
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b0db120fc2de4c549bca5fda7122732a
     m_Address: VFX_Fortress_ToothpasteEnemyHit
     m_ReadOnly: 0
@@ -277,6 +322,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b538cb797053c6d49ab3827ca52b1f6f
     m_Address: SE_Fortress_FbWaveNice
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb5f23b8d406b0d4bbc6af85ef14be92
+    m_Address: SE_Fortress_VoiceShizukuSkill
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -345,6 +395,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dd57458c2ef81af44952f642d46e63c4
+    m_Address: SE_Result_VoicePachiWin
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e27de484c74ffb54d852996d44e5813b
     m_Address: BGM_Other_Sound
     m_ReadOnly: 0
@@ -385,6 +440,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e862add753abd074fb03c83d01d82581
+    m_Address: SE_CharacterSelect_VoiceShizukuSelect
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eb7fdd92855237d43ba63023a01837fb
     m_Address: SE_Match_S19
     m_ReadOnly: 0
@@ -412,6 +472,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f8da63cbe3c20d448ae56eda8c7f2840
     m_Address: VFX_Fortress_DestructStage
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd7bd8d9425afc348956caed1aa08431
+    m_Address: SE_Fortress_VoiceReizaSkill
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff9a5a6980b3a824c8e8eaaaee2b62be
+    m_Address: SE_Result_VoiceReizaWin
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

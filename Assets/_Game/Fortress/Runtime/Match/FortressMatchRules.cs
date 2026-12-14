@@ -66,6 +66,16 @@ namespace MS2026.Fortress
         [Tooltip("クリアの演出: CLEAR の文字が出はじめた瞬間（5.5 秒）。")]
         public FortressEffect onClearTitle = new FortressEffect { tintWithPlayerColor = false };
 
+        [Tooltip("クリアの演出: CLEAR の文字が出はじめた瞬間に鳴らす、勝ったときのキャラの声（キャラの並びと同じ順。1つ目 = キャラ選択の1番目のキャラ）。" +
+                 "各PCで、そのPCの人が選んだキャラの声だけ鳴る。キャラ選択を通っていないときは鳴らない。")]
+        public FortressEffect[] clearVoices =
+        {
+            new FortressEffect { tintWithPlayerColor = false, isVoice = true },
+            new FortressEffect { tintWithPlayerColor = false, isVoice = true },
+            new FortressEffect { tintWithPlayerColor = false, isVoice = true },
+            new FortressEffect { tintWithPlayerColor = false, isVoice = true },
+        };
+
         [Tooltip("クリアの演出: ノイズでリザルトへ切り替わりはじめた瞬間（9.3 秒）。")]
         public FortressEffect onClearNoise = new FortressEffect { tintWithPlayerColor = false };
 

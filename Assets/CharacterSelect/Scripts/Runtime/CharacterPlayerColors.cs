@@ -18,6 +18,7 @@ namespace MS2026.CharacterSelect
             FortressColors.ChosenColor = Chosen;
             HudPlayerPortrait.ChosenIcon = ChosenIcon;
             HudPlayerPortrait.ChosenStanding = ChosenStanding;
+            MatchResultPresenter.ChosenCharacterIndex = CharacterSelectionResult.GetIndex;
         }
 
         private static HudPlayerPortrait.StandingArt? ChosenStanding(int playerIndex)

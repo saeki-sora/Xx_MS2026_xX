@@ -144253,6 +144253,51 @@ MonoBehaviour:
     audience: 0
     volumeScale: 1
     isVoice: 0
+  clearVoices:
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 17497084508874881145
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 1
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 182193082052956176
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 1
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 5586663076517983415
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 1
+  - vfx:
+      value: 0
+      type: 0
+    se:
+      value: 16823602512720435088
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 1
   onClearNoise:
     vfx:
       value: 0

@@ -87,20 +87,20 @@ MonoBehaviour:
       intervalBetweenSpawns: 0.1765
       timing: 1
       durationSeconds: 6
-    - triggerTime: 9
-      spawnPointId: Spawn_1
-      enemyType: {fileID: 11400000, guid: 6d198346f01843cead1c71f12aff332a, type: 2}
-      count: 4
-      intervalBetweenSpawns: 0.6667
+    - triggerTime: 3.5
+      spawnPointId: Spawn_4
+      enemyType: {fileID: 11400000, guid: 28de25b8f8df4b34bdf0e141a34c62e5, type: 2}
+      count: 1
+      intervalBetweenSpawns: 0.3
       timing: 1
-      durationSeconds: 2
-    - triggerTime: 9
-      spawnPointId: Spawn_5
-      enemyType: {fileID: 11400000, guid: 6d198346f01843cead1c71f12aff332a, type: 2}
-      count: 4
-      intervalBetweenSpawns: 0.6667
+      durationSeconds: 4
+    - triggerTime: 3.5
+      spawnPointId: Spawn_0
+      enemyType: {fileID: 11400000, guid: 28de25b8f8df4b34bdf0e141a34c62e5, type: 2}
+      count: 1
+      intervalBetweenSpawns: 0.3
       timing: 1
-      durationSeconds: 2
+      durationSeconds: 4
     repeatUntilCleared: 1
     repeatGapSeconds: 2
     intervalEvent: {fileID: 11400000, guid: 2526502f71e844809aacc98223d4e078, type: 2}
@@ -180,20 +180,34 @@ MonoBehaviour:
       intervalBetweenSpawns: 0
       timing: 1
       durationSeconds: 0
-    - triggerTime: 8
-      spawnPointId: Spawn_3
-      enemyType: {fileID: 11400000, guid: 6d198346f01843cead1c71f12aff332a, type: 2}
-      count: 4
-      intervalBetweenSpawns: 0.6667
+    - triggerTime: 5
+      spawnPointId: Spawn_2
+      enemyType: {fileID: 11400000, guid: a18afcc80195bc540ba57ee4e79a6d0d, type: 2}
+      count: 1
+      intervalBetweenSpawns: 0.3
       timing: 1
-      durationSeconds: 2
-    - triggerTime: 8
-      spawnPointId: Spawn_7
-      enemyType: {fileID: 11400000, guid: 6d198346f01843cead1c71f12aff332a, type: 2}
-      count: 4
-      intervalBetweenSpawns: 0.6667
+      durationSeconds: 0
+    - triggerTime: 5
+      spawnPointId: Spawn_6
+      enemyType: {fileID: 11400000, guid: a18afcc80195bc540ba57ee4e79a6d0d, type: 2}
+      count: 1
+      intervalBetweenSpawns: 0.3
       timing: 1
-      durationSeconds: 2
+      durationSeconds: 0
+    - triggerTime: 8
+      spawnPointId: Spawn_5
+      enemyType: {fileID: 11400000, guid: d9d1843e41a64dc198084c025739f0a7, type: 2}
+      count: 20
+      intervalBetweenSpawns: 0.3
+      timing: 1
+      durationSeconds: 4
+    - triggerTime: 8
+      spawnPointId: Spawn_1
+      enemyType: {fileID: 11400000, guid: d9d1843e41a64dc198084c025739f0a7, type: 2}
+      count: 20
+      intervalBetweenSpawns: 0.3
+      timing: 1
+      durationSeconds: 4
     repeatUntilCleared: 1
     repeatGapSeconds: 2
     intervalEvent: {fileID: 11400000, guid: 2526502f71e844809aacc98223d4e078, type: 2}
