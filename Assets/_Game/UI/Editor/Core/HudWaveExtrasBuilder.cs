@@ -27,9 +27,6 @@ namespace MS2026.UI.EditorTools
         /// <summary>このビルダーが作る部品の名前（作り直すときに消す）。</summary>
         internal static readonly string[] OwnedNames = { EdgeName, BrushName, CoatingName, NewEnemiesName, YouName, HintName };
 
-        /// <summary>歯についたバイキン（タイトルのバイキンの絵）。</summary>
-        private const string GermPath = "Assets/Title/Sprites/Title_Germ.png";
-
         internal static readonly Color Navy = new Color(0.09f, 0.1f, 0.31f);
         internal static readonly Color Hot = new Color(1f, 0.27f, 0.67f);
         internal static readonly Color Lavender = new Color(0.7f, 0.61f, 1f);
@@ -173,10 +170,130 @@ namespace MS2026.UI.EditorTools
         }
 
         // ───────── 歯みがきタイム ─────────
-        // 画面（1920×1080）: 上に「歯みがきタイム！」の帯と一言、真ん中に歯（バイキンが1匹ずつ消える）、
-        // 左に握り方（手のアニメ）、右に残り時間の輪と「あと○回」、下にきれい度のバー（コアのバーと同じ絵）と「いま HP +○○」。
+        // デザイン画（2026-12-14、UIデザイナーの素材。絵は Assets/_Game/UI/Art/Hud/BrushTime）。画面（1920×1080）:
+        // 上の中央に「歯みがきタイム!!」のロゴ、右上に「あと○秒」の輪、真ん中にコア（歯）と四隅に4人の砲台のアイコン、
+        // 左下に「みんなでにぎってキレイにしよう!!」の丸（中に握り方の手）、下にきれい度のバー（入ったときの体力 ＋ 回復する予定の分）。
+        // にぎにぎするたびに、その人のアイコンからコアへ水のスプラッシュ（連番の絵）が飛ぶ（動きは BrushTimeView）。
+        // 前の作り（歯のバイキン・歯ブラシ・「+1」・あと○回・4人の頑張りのバー・いま HP・結果の帯）はやめた（ユーザー決定。シンクロ！だけ残して見た目を寄せた）。
 
-        private static void BuildBrushTime(Transform screen)
+        /// <summary>「歯みがきタイム」だけを作り直す（ほかの部品は作り直さないので、手で直した分も残る）。</summary>
+        public const string BrushMenuPath = "Tools/UIスタジオ/歯みがきタイムをHUDに入れる";
+
+        internal const string BrushArtFolder = H.ArtFolder + "/BrushTime";
+        private const string BrushFontPath = "Assets/HowToPlay/Art/Fonts/ZenMaruGothic-Bold.ttf";
+        private const int SplashFrameCount = 24;
+
+        /// <summary>席ごとの砲台の絵（P1 赤・P2 青・P3 緑・P4 黄）。キャラの絵が見つからないときに出す。</summary>
+        private static readonly string[] SeatSpritePaths =
+        {
+            "Assets/RedSkill/Art/red_sd.png", "Assets/RedSkill/Art/blue_sd.png", "Assets/RedSkill/Art/green_sd.png", "Assets/RedSkill/Art/yellow_sd.png"
+        };
+
+        /// <summary>砲台のアイコンの場所（左上・右上・左下・右下。デザイン画から測った px）。</summary>
+        private static readonly Vector2[] BrushIconSlots =
+        {
+            new Vector2(-392f, 265f), new Vector2(392f, 265f), new Vector2(-392f, -149f), new Vector2(392f, -149f)
+        };
+
+        /// <summary>ゲームの中の並びが分からないときの、P1〜P4 の場所（BrushIconSlots の番号）。</summary>
+        private static readonly int[] BrushDefaultSlots = { 0, 3, 2, 1 };
+
+        // デザイン画の色（きれい度の数字から取った）。
+        private static readonly Color BrushPink = new Color(1f, 0.05f, 0.53f);
+        private static readonly Color BrushBlue = new Color(0.2f, 0.52f, 0.97f);
+        private static readonly Color BrushViolet = new Color(0.76f, 0.27f, 0.72f);
+        private static readonly Color BrushGlow = new Color(0.66f, 0.42f, 0.95f, 0.8f);
+
+        [MenuItem(BrushMenuPath)]
+        private static void BuildBrushTimeFromMenu()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog("歯みがきタイム", "再生中は作れません。再生を止めてから実行してください。", "OK");
+                return;
+            }
+
+            var hud = UiStudioSetup.Catalog.Find(H.HudScreenId);
+            var path = hud != null ? AssetDatabase.GetAssetPath(hud) : null;
+            if (string.IsNullOrEmpty(path))
+            {
+                EditorUtility.DisplayDialog("歯みがきタイム", $"画面「{H.HudScreenId}」（ゲーム中HUD）がありません。UIスタジオの「画面」ページで「ゲーム中HUD」を作ってから実行してください。", "OK");
+                return;
+            }
+
+            ConfigureBrushArt();
+            UiStudioSetup.RegisterGameValues(UiStudioSetup.ValueCatalog);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var screen = root.transform;
+                var old = screen.Find(BrushName);
+                var index = old != null ? old.GetSiblingIndex() : -1;
+                W.Remove(screen, new[] { BrushName });
+                var brush = BuildBrushTime(screen);
+                if (index >= 0)
+                {
+                    brush.SetSiblingIndex(Mathf.Min(index, screen.childCount - 1));
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[UIスタジオ] 「{path}」に歯みがきタイムを入れました（ほかの部品はそのまま）。");
+            EditorUtility.DisplayDialog("歯みがきタイム",
+                "ゲーム中HUD に歯みがきタイム（デザイン画の版）を入れました。\n\n" +
+                "絵は Assets/_Game/UI/Art/Hud/BrushTime にあります（同じ名前で上書きすると差し替わります）。\n" +
+                "スプラッシュの速さ・届く長さ・アイコンの場所などは、HUD の「BrushTime」に付いている「歯みがきタイムの動き」で変えられます。", "OK");
+        }
+
+        /// <summary>歯みがきタイムの絵を「UIの絵（Sprite）」として読み込む。スプラッシュの連番は 512px に縮めて軽くする。</summary>
+        internal static void ConfigureBrushArt()
+        {
+            var files = new System.Collections.Generic.List<(string path, int max)>
+            {
+                ($"{BrushArtFolder}/BrushTime_Logo.png", 2048), ($"{BrushArtFolder}/BrushTime_TimerFrame.png", 2048),
+                ($"{BrushArtFolder}/BrushTime_TimerGage.png", 2048), ($"{BrushArtFolder}/BrushTime_TimerDot.png", 2048),
+                ($"{BrushArtFolder}/BrushTime_GaugeBase.png", 2048), ($"{BrushArtFolder}/BrushTime_GaugeBar.png", 2048),
+                ($"{BrushArtFolder}/BrushTime_GaugeBarWhite.png", 2048), ($"{BrushArtFolder}/BrushTime_GaugeFrame.png", 2048),
+                ($"{BrushArtFolder}/BrushTime_Sticker.png", 2048)
+            };
+            for (var i = 0; i < SplashFrameCount; i++)
+            {
+                files.Add((SplashPath(i), 512));
+            }
+
+            foreach (var (path, max) in files)
+            {
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
+                {
+                    Debug.LogWarning($"[UIスタジオ] 歯みがきタイムの絵「{path}」がありません。");
+                    continue;
+                }
+
+                if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single &&
+                    !importer.mipmapEnabled && importer.alphaIsTransparency && importer.maxTextureSize == max)
+                {
+                    continue;
+                }
+
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.maxTextureSize = max;
+                importer.SaveAndReimport();
+            }
+        }
+
+        private static string SplashPath(int frame) => $"{BrushArtFolder}/Splash/BrushTime_Splash_{frame:00}.png";
+
+        private static RectTransform BuildBrushTime(Transform screen)
         {
             var root = B.Rect(screen, BrushName);
             root.SetAsLastSibling();
@@ -184,28 +301,77 @@ namespace MS2026.UI.EditorTools
             W.Visible(root, FortressUiKeys.BrushActive, UiVisibleCondition.WhenOn, 0.5f);
             B.AddMotion(root.gameObject, UiMotionTrigger.OnShow, UiPreset.FadeIn, 0.3f);
 
-            var dim = B.Rect(root, "Dim").gameObject.AddComponent<Image>();
-            B.Stretch(dim.rectTransform);
-            dim.color = new Color(Navy.r, Navy.g, Navy.b, 0.55f);
-            dim.raycastTarget = false;
+            // デザイン画は白い地。ゲームの画面を淡い白で覆って、絵と文字が読めるようにする。
+            var cover = B.Rect(root, "Cover").gameObject.AddComponent<Image>();
+            B.Stretch(cover.rectTransform);
+            cover.color = new Color(0.98f, 0.97f, 1f, 0.9f);
+            cover.raycastTarget = false;
 
-            BuildBrushTitle(root);
-            BuildBrushStage(root, out var germs, out var shine, out var popArea, out var brushes);
-            var hand = BuildGripCard(root);
-            BuildTimerCard(root);
-            BuildCleanGauge(root);
-            BuildSyncAndResult(root);
+            var font = AssetDatabase.LoadAssetAtPath<Font>(BrushFontPath);
+            var logo = BrushPicture(root, "Logo", "BrushTime_Logo.png");
+            H.Center(logo.rectTransform, new Vector2(0f, 402f), new Vector2(660f, 154f));
+            B.AddMotion(logo.gameObject, UiMotionTrigger.OnShow, UiPreset.BounceIn, 0.5f);
+
+            // コア（歯）。BrushTimeView が、水が当たるたびにはずませる。
+            var core = B.Rect(root, "Core");
+            H.Center(core, new Vector2(0f, 58f), new Vector2(286f, 300f));
+            B.AddMotion(core.gameObject, UiMotionTrigger.OnShow, UiPreset.PopIn, 0.4f, 0.15f);
+            var tooth = H.Picture(core, "Tooth", "Brush_Tooth.png", Color.white);
+            B.Stretch(tooth.rectTransform);
+            B.AddMotion(tooth.gameObject, UiMotionTrigger.Loop, UiPreset.Float, 2.4f);
+
+            // スプラッシュはコアより上、アイコンより下。
+            var splashes = B.Rect(root, "Splashes");
+            B.Stretch(splashes);
+
+            var icons = new Image[4];
+            for (var p = 0; p < 4; p++)
+            {
+                var icon = B.Rect(root, $"P{p + 1}").gameObject.AddComponent<Image>();
+                icon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SeatSpritePaths[p]);
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                // 再生中は BrushTimeView がゲームの中の並びで置き直す。ここではデザイン画の並び（左上 赤・右下 青・左下 緑・右上 黄）。
+                var slot = BrushIconSlots[BrushDefaultSlots[p]];
+                H.Center(icon.rectTransform, slot, new Vector2(214f, 210f));
+                // 絵の下（台座の側）をコアへ向ける（ゲームの砲台も絵の下が狙う向き）。
+                var toCore = core.anchoredPosition - slot;
+                icon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(toCore.y, toCore.x) * Mathf.Rad2Deg + 90f);
+                B.AddMotion(icon.gameObject, UiMotionTrigger.OnShow, UiPreset.PopIn, 0.35f, 0.2f + 0.06f * p);
+                icons[p] = icon;
+            }
+
+            var hand = BuildBrushSticker(root);
+            var timer = BuildBrushTimer(root, font, out var dot);
+            var healFill = BuildBrushGauge(root, font);
+            BuildBrushSync(root, font);
 
             var view = root.gameObject.AddComponent<BrushTimeView>();
-            view.germs = germs;
+            view.core = core;
+            view.icons = icons;
+            view.slots = (Vector2[])BrushIconSlots.Clone();
+            view.defaultSlots = (int[])BrushDefaultSlots.Clone();
+            view.iconFaceCore = 1f;
+            view.seatSprites = new Sprite[4];
+            for (var p = 0; p < 4; p++)
+            {
+                view.seatSprites[p] = AssetDatabase.LoadAssetAtPath<Sprite>(SeatSpritePaths[p]);
+            }
+
+            view.splashFrames = new Sprite[SplashFrameCount];
+            for (var i = 0; i < SplashFrameCount; i++)
+            {
+                view.splashFrames[i] = AssetDatabase.LoadAssetAtPath<Sprite>(SplashPath(i));
+            }
+
+            view.splashLayer = splashes;
             view.hand = hand;
-            view.brushes = brushes;
-            view.shine = shine;
-            view.bubble = AssetDatabase.LoadAssetAtPath<Sprite>($"{H.ArtFolder}/Brush_Bubble.png");
-            view.popArea = popArea;
-            view.plusColor = Hot;
-            // 歯みがきの間は、下の普段の HUD を隠す（コアのバーは回復が見えるように残す）。
+            view.timerGage = timer;
+            view.timerDot = dot;
+            view.healFill = healFill;
+            // 歯みがきの間は、普段の HUD を隠す。
             view.hideWhileBrushing = FindHiddenWhileBrushing(screen);
+            return root;
         }
 
         /// <summary>歯みがきの間だけ隠す、普段の HUD の部品の名前。</summary>
@@ -239,282 +405,144 @@ namespace MS2026.UI.EditorTools
             }
         }
 
-        private static void BuildBrushTitle(RectTransform root)
+        // 左下: 「みんなでにぎってキレイにしよう!!」の丸。中に握り方の手（開く／閉じる）。
+        private static RawImage BuildBrushSticker(RectTransform root)
         {
-            var title = B.Rect(root, "Title");
-            H.Center(title, new Vector2(0f, 405f), new Vector2(1040f, 184f));
-            B.AddMotion(title.gameObject, UiMotionTrigger.OnShow, UiPreset.BounceIn, 0.5f);
-            var band = H.Picture(title, "Band", "Brush_Title.png", Color.white);
-            B.Stretch(band.rectTransform);
-            var text = W.Glitch(H.Label(title, "Label", "歯みがきタイム！", 92, Color.white, TextAnchor.MiddleCenter), 5f);
-            W.Outline(text, Navy, 5f);
-            B.Stretch(text.rectTransform);
-
-            var sub = B.Rect(root, "Sub");
-            H.Center(sub, new Vector2(0f, 292f), new Vector2(940f, 64f));
-            var subBack = H.Picture(sub, "Back", "Brush_Chip.png", Color.white);
-            subBack.type = Image.Type.Sliced;
-            B.Stretch(subBack.rectTransform);
-            var subText = H.Label(sub, "Label", "にぎにぎ連打で 歯をピカピカに！ みがいた分だけ コアが回復", 32, Navy, TextAnchor.MiddleCenter);
-            B.Stretch(subText.rectTransform);
-        }
-
-        // 歯（コア）・バイキン・光・歯ブラシ・「+1」と泡の場所。
-        private static void BuildBrushStage(RectTransform root, out RectTransform[] germs, out Image shine, out RectTransform popArea, out RectTransform[] brushes)
-        {
-            var stage = B.Rect(root, "Stage");
-            H.Center(stage, new Vector2(0f, 20f), new Vector2(520f, 520f));
-            B.AddMotion(stage.gameObject, UiMotionTrigger.OnShow, UiPreset.PopIn, 0.4f, 0.15f);
-
-            shine = H.Picture(stage, "Shine", "Brush_Burst.png", new Color(1f, 1f, 1f, 0f));
-            H.Center(shine.rectTransform, Vector2.zero, new Vector2(760f, 760f));
-            var disk = H.Picture(stage, "Disk", "Brush_Stage.png", Color.white);
-            B.Stretch(disk.rectTransform);
-
-            var tooth = H.Picture(stage, "Tooth", "Brush_Tooth.png", Color.white);
-            H.Center(tooth.rectTransform, new Vector2(0f, 6f), new Vector2(300f, 314f));
-            B.AddMotion(tooth.gameObject, UiMotionTrigger.Loop, UiPreset.Float, 2.4f);
-
-            // バイキン（タイトルの絵）。きれい度が上がるたびに、上から順に1匹ずつ消える。
-            var germSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GermPath);
-            var places = new[]
-            {
-                new Vector2(-70f, 90f), new Vector2(64f, 104f), new Vector2(-10f, 34f), new Vector2(84f, 18f),
-                new Vector2(-88f, -22f), new Vector2(36f, -50f), new Vector2(-62f, -100f), new Vector2(66f, -108f)
-            };
-            var germRoot = B.Rect(stage, "Germs");
-            B.Stretch(germRoot);
-            germs = new RectTransform[places.Length];
-            for (var i = 0; i < places.Length; i++)
-            {
-                var germ = B.Rect(germRoot, $"Germ{i + 1}").gameObject.AddComponent<Image>();
-                germ.sprite = germSprite;
-                germ.raycastTarget = false;
-                H.Center(germ.rectTransform, places[i], Vector2.one * (78f + 14f * (i % 3)));
-                germs[i] = germ.rectTransform;
-            }
-
-            popArea = B.Rect(stage, "Pops");
-            H.Center(popArea, new Vector2(0f, 10f), new Vector2(420f, 420f));
-
-            // 4人の歯ブラシ（いる人だけ）。左右から歯に毛先を向ける。持ち手の線がその人の色。
-            brushes = new RectTransform[4];
-            var spots = new[] { new Vector2(-205f, 120f), new Vector2(205f, 120f), new Vector2(-205f, -70f), new Vector2(205f, -70f) };
-            for (var p = 0; p < 4; p++)
-            {
-                var holder = B.Rect(stage, $"Brush{p + 1}");
-                H.Center(holder, spots[p], new Vector2(240f, 88f));
-                W.Visible(holder, FortressUiKeys.BrushIn(p), UiVisibleCondition.WhenOn, 0.5f);
-                var body = B.Rect(holder, "Body");
-                B.Stretch(body);
-                if (p % 2 == 1)
-                {
-                    body.localScale = new Vector3(-1f, 1f, 1f); // 右の歯ブラシは毛先を左（歯の方）へ
-                }
-
-                var brush = H.Picture(body, "Brush", "Brush_Brush.png", Color.white);
-                B.Stretch(brush.rectTransform);
-                var stripe = H.Picture(body, "Stripe", "Brush_BrushStripe.png", FortressColors.PlayerColor(p));
-                B.Stretch(stripe.rectTransform);
-                TintByPlayer(stripe, p);
-                brushes[p] = body;
-            }
-        }
-
-        // 左: 握り方（手のアニメ）。
-        private static RawImage BuildGripCard(RectTransform root)
-        {
-            var card = B.Rect(root, "GripCard");
-            H.Center(card, new Vector2(-585f, 20f), new Vector2(330f, 390f));
-            W.Visible(card, FortressUiKeys.BrushResult, UiVisibleCondition.WhenOff, 0.5f);
-            B.AddMotion(card.gameObject, UiMotionTrigger.OnShow, UiPreset.SlideFadeInLeft, 0.4f, 0.1f);
-            var back = H.Picture(card, "Back", "Brush_Card.png", Color.white);
+            var sticker = B.Rect(root, "Sticker");
+            H.Center(sticker, new Vector2(-745f, -318f), new Vector2(383f, 347f));
+            B.AddMotion(sticker.gameObject, UiMotionTrigger.OnShow, UiPreset.SlideFadeInLeft, 0.4f, 0.1f);
+            var back = BrushPicture(sticker, "Back", "BrushTime_Sticker.png");
             B.Stretch(back.rectTransform);
-            var hand = B.Rect(card, "Hand").gameObject.AddComponent<RawImage>();
+            var hand = B.Rect(sticker, "Hand").gameObject.AddComponent<RawImage>();
             hand.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{H.ArtFolder}/Brush_Hand.png");
             hand.uvRect = new Rect(0f, 0f, 0.5f, 1f);
             hand.raycastTarget = false;
-            H.Center(hand.rectTransform, new Vector2(0f, 52f), new Vector2(230f, 230f));
-            var label = W.Glitch(H.Label(card, "Label", "にぎにぎ！", 58, Hot, TextAnchor.MiddleCenter), 3f);
-            W.Outline(label, Color.white, 4f);
-            H.Center(label.rectTransform, new Vector2(0f, -100f), new Vector2(320f, 74f));
-            B.AddMotion(label.gameObject, UiMotionTrigger.Loop, UiPreset.HeartBeat, 0.6f);
-            var how = H.Label(card, "How", "握る → ゆるめる を くり返す", 24, Navy, TextAnchor.MiddleCenter);
-            H.Center(how.rectTransform, new Vector2(0f, -150f), new Vector2(320f, 36f));
+            H.Center(hand.rectTransform, new Vector2(-4f, -4f), new Vector2(196f, 196f)); // 絵の中の丸（中心 187,177 px・半径 130 px）
             return hand;
         }
 
-        // 右: 残り時間の輪と「あと○回」。
-        private static void BuildTimerCard(RectTransform root)
+        // 右上: 「あと ○ 秒」の輪（白い枠の上に、残り時間で減るピンクの輪と、その端の白い丸）。
+        private static Image BuildBrushTimer(RectTransform root, Font font, out RectTransform dot)
         {
-            var card = B.Rect(root, "TimerCard");
-            H.Center(card, new Vector2(585f, 20f), new Vector2(330f, 390f));
-            W.Visible(card, FortressUiKeys.BrushResult, UiVisibleCondition.WhenOff, 0.5f);
-            B.AddMotion(card.gameObject, UiMotionTrigger.OnShow, UiPreset.SlideFadeInRight, 0.4f, 0.1f);
-            var back = H.Picture(card, "Back", "Brush_Card.png", Color.white);
-            B.Stretch(back.rectTransform);
-
-            var ring = B.Rect(card, "Timer");
-            H.Center(ring, new Vector2(0f, 70f), new Vector2(200f, 200f));
-            var ringBack = H.Picture(ring, "Back", "Brush_TimerBack.png", Color.white);
-            B.Stretch(ringBack.rectTransform);
-            var ringFill = H.Picture(ring, "Fill", "Brush_TimerFill.png", Color.white);
-            B.Stretch(ringFill.rectTransform);
-            ringFill.type = Image.Type.Filled;
-            ringFill.fillMethod = Image.FillMethod.Radial360;
-            ringFill.fillOrigin = (int)Image.Origin360.Top;
-            ringFill.fillClockwise = false;
-            var fill = ringFill.gameObject.AddComponent<UiBindFill>();
+            var timer = B.Rect(root, "Timer");
+            H.Center(timer, new Vector2(775f, 333f), new Vector2(250f, 250f));
+            B.AddMotion(timer.gameObject, UiMotionTrigger.OnShow, UiPreset.SlideFadeInRight, 0.4f, 0.1f);
+            var frame = BrushPicture(timer, "Frame", "BrushTime_TimerFrame.png");
+            B.Stretch(frame.rectTransform);
+            var gage = BrushPicture(timer, "Gage", "BrushTime_TimerGage.png");
+            B.Stretch(gage.rectTransform);
+            gage.type = Image.Type.Filled;
+            gage.fillMethod = Image.FillMethod.Radial360;
+            gage.fillOrigin = (int)Image.Origin360.Top;
+            gage.fillClockwise = false;
+            var fill = gage.gameObject.AddComponent<UiBindFill>();
             fill.key = FortressUiKeys.BrushTime01;
-            fill.fill = ringFill;
+            fill.fill = gage;
             fill.smoothSeconds = 0.1f;
-            var number = W.Glitch(H.Label(ring, "Number", "8", 76, Color.white, TextAnchor.MiddleCenter), 3f);
-            H.Center(number.rectTransform, new Vector2(0f, 6f), new Vector2(160f, 100f));
+            var dotImage = BrushPicture(timer, "Dot", "BrushTime_TimerDot.png");
+            H.Center(dotImage.rectTransform, new Vector2(0f, 94f), new Vector2(35f, 36f)); // 輪の太さの真ん中（280px の絵で半径 105px）
+            dot = dotImage.rectTransform;
+
+            var number = BrushText(timer, "Number", "10", font, 92, TextAnchor.MiddleCenter);
+            H.Center(number.rectTransform, new Vector2(0f, 0f), new Vector2(170f, 120f));
+            BrushFx(number, BrushPink, BrushPink, 0f, 0f);
             H.Bind(number, FortressUiKeys.BrushTimeLeft, "{0:0}", 0f);
             B.AddMotion(number.gameObject, UiMotionTrigger.OnValueDown, UiPreset.PunchScale, 0.2f, 0f, FortressUiKeys.BrushTimeLeft);
-            var seconds = H.Label(ring, "Caption", "びょう", 20, H.Cyan, TextAnchor.MiddleCenter);
-            H.Center(seconds.rectTransform, new Vector2(0f, -46f), new Vector2(120f, 30f));
-
-            var left = H.Label(card, "LeftCaption", "100% まで あと", 26, Navy, TextAnchor.MiddleCenter);
-            H.Center(left.rectTransform, new Vector2(0f, -66f), new Vector2(320f, 36f));
-            var count = W.Glitch(H.Label(card, "Left", "12回", 64, Hot, TextAnchor.MiddleCenter), 3f);
-            W.Outline(count, Color.white, 4f);
-            count.supportRichText = true;
-            H.Center(count.rectTransform, new Vector2(0f, -124f), new Vector2(320f, 80f));
-            H.Bind(count, FortressUiKeys.BrushRemaining, "{0:0}<size=34>回</size>", 0f);
-            B.AddMotion(count.gameObject, UiMotionTrigger.OnValueDown, UiPreset.PunchScale, 0.15f, 0f, FortressUiKeys.BrushRemaining);
+            return gage;
         }
 
-        // 下: きれい度のバー（コアのバーと同じ絵）・4人の頑張り・「いま HP +○○」。
-        private static void BuildCleanGauge(RectTransform root)
+        // 下: きれい度のバー。灰色の下地 → ピンク（入ったときの体力＋回復する予定の分まで）→ 色のグラデーション（入ったときの体力まで）→ 枠。
+        // 枠の絵の「00 + 00」は消してあり（BrushTime_GaugeFrame.png）、数字はここで出す。「きれい度」と「%」は絵のまま。
+        private static Graphic BuildBrushGauge(RectTransform root, Font font)
         {
-            // 結果を見せている間は、下のバー・頑張り・「いま HP」は隠す（結果の帯だけを見せる）。
-            var bottom = B.Rect(root, "Bottom");
-            B.Stretch(bottom);
-            W.Visible(bottom, FortressUiKeys.BrushResult, UiVisibleCondition.WhenOff, 0.5f);
-            root = bottom;
-
-            var players = B.Rect(root, "Players");
-            H.Center(players, new Vector2(0f, -258f), new Vector2(920f, 50f));
-            for (var p = 0; p < 4; p++)
-            {
-                var chip = B.Rect(players, $"P{p + 1}");
-                H.Center(chip, new Vector2(-345f + 230f * p, 0f), new Vector2(214f, 50f));
-                W.Visible(chip, FortressUiKeys.BrushIn(p), UiVisibleCondition.WhenOn, 0.5f);
-                var back = H.Picture(chip, "Back", "Brush_Chip.png", Color.white);
-                back.type = Image.Type.Sliced;
-                B.Stretch(back.rectTransform);
-                var tag = H.Label(chip, "Tag", $"{p + 1}P", 26, FortressColors.PlayerColor(p), TextAnchor.MiddleLeft);
-                W.Outline(tag, Navy, 2f);
-                H.Center(tag.rectTransform, new Vector2(-92f, 0f), new Vector2(60f, 40f), new Vector2(0f, 0.5f));
-                TintByPlayer(tag, p);
-                var share = Bar(chip, "Bar", new Vector2(24f, 0f), new Vector2(118f, 14f), FortressColors.PlayerColor(p), FortressUiKeys.BrushShare(p), 0.1f, new Color(Navy.r, Navy.g, Navy.b, 0.18f));
-                TintByPlayer(share, p);
-            }
-
-            // コアのバーと同じ絵（チームの絵）で、きれい度。
             var gauge = B.Rect(root, "Gauge");
-            H.Center(gauge, new Vector2(0f, -332f), new Vector2(812f, 99f)); // Hud_CoreFrame 478×58 の 1.7 倍
-            var fillArea = B.Rect(gauge, "FillArea");
-            HudPx(fillArea, new Vector2(478f, 58f), 1.7f, 10f, 12f, 459f, 35f);
-            var back2 = B.Rect(fillArea, "Back").gameObject.AddComponent<Image>();
-            B.Stretch(back2.rectTransform);
-            back2.color = new Color(Navy.r, Navy.g, Navy.b, 0.85f);
-            back2.raycastTarget = false;
-            var cleanFill = H.Picture(fillArea, "Fill", "Hud_CoreFill.png", Color.white);
-            H.FillHorizontal(cleanFill);
-            var bind = cleanFill.gameObject.AddComponent<UiBindFill>();
-            bind.key = FortressUiKeys.BrushClean01;
-            bind.fill = cleanFill;
-            bind.smoothSeconds = 0.15f;
-            var frame = H.Picture(gauge, "Frame", "Hud_CoreFrame.png", Color.white);
-            B.Stretch(frame.rectTransform);
-            var percent = W.Glitch(H.Label(gauge, "Percent", "62%", 48, Color.white, TextAnchor.MiddleCenter), 2f);
-            W.Outline(percent, Navy, 3f);
-            percent.supportRichText = true;
-            B.Stretch(percent.rectTransform);
-            H.Bind(percent, FortressUiKeys.BrushClean01, "きれい度 {0:0'<size=34>'%'</size>'}", 0f);
+            H.Center(gauge, new Vector2(0f, -372f), new Vector2(811f, 245f));
+            B.AddMotion(gauge.gameObject, UiMotionTrigger.OnShow, UiPreset.PopIn, 0.4f, 0.2f);
 
-            // 「いま HP +120」（大きく）と「100% で +250」（小さく）の2行。
-            var preview = B.Rect(root, "Preview");
-            H.Center(preview, new Vector2(0f, -432f), new Vector2(760f, 96f));
-            var previewBack = H.Picture(preview, "Back", "Brush_Chip.png", Color.white);
-            previewBack.type = Image.Type.Sliced;
-            B.Stretch(previewBack.rectTransform);
-            var now = W.Glitch(H.Label(preview, "Now", "いま HP +120", 40, Hot, TextAnchor.MiddleCenter), 2f);
-            now.resizeTextForBestFit = true;
-            now.resizeTextMinSize = 26;
-            now.resizeTextMaxSize = 40;
-            now.horizontalOverflow = HorizontalWrapMode.Wrap;
-            H.Center(now.rectTransform, new Vector2(0f, 14f), new Vector2(700f, 54f));
-            H.Bind(now, FortressUiKeys.BrushPreviewText, "{0}", 0f);
-            B.AddMotion(now.gameObject, UiMotionTrigger.OnValueUp, UiPreset.PunchScale, 0.15f, 0f, FortressUiKeys.BrushClean01);
-            var full = H.Label(preview, "Full", "100% で +250", 24, Navy, TextAnchor.MiddleCenter);
-            H.Center(full.rectTransform, new Vector2(0f, -26f), new Vector2(700f, 32f));
-            H.Bind(full, FortressUiKeys.BrushFullText, "{0}", 0f);
+            var bar = B.Rect(gauge, "Bar");
+            H.Center(bar, new Vector2(0f, -35f), new Vector2(760f, 121f)); // 枠の中の穴（x 31〜780・y 103〜212 px）の真ん中
+            var back = BrushPicture(bar, "Back", "BrushTime_GaugeBase.png");
+            B.Stretch(back.rectTransform);
+            var heal = BrushPicture(bar, "Heal", "BrushTime_GaugeBarWhite.png");
+            heal.color = BrushPink;
+            H.FillHorizontal(heal);
+            var healBind = heal.gameObject.AddComponent<UiBindFill>();
+            healBind.key = FortressUiKeys.BrushEnd01;
+            healBind.fill = heal;
+            healBind.smoothSeconds = 0.15f;
+            var health = BrushPicture(bar, "Health", "BrushTime_GaugeBar.png");
+            H.FillHorizontal(health);
+            var healthBind = health.gameObject.AddComponent<UiBindFill>();
+            healthBind.key = FortressUiKeys.BrushStart01;
+            healthBind.fill = health;
+            healthBind.smoothSeconds = 0.15f;
+            var frame = BrushPicture(gauge, "Frame", "BrushTime_GaugeFrame.png");
+            B.Stretch(frame.rectTransform);
+
+            // 「00 + 00」: 枠の絵の px（左上が原点）で、左の数字は x=485 に右寄せ、「+」は x=545、右の数字は x=588 から左寄せ。高さは y=38。
+            var start = BrushText(gauge, "Start", "60", font, 96, TextAnchor.MiddleRight);
+            H.Center(start.rectTransform, Vector2.zero, new Vector2(240f, 120f), new Vector2(1f, 0.5f), 485f - 405.5f);
+            start.rectTransform.anchoredPosition = new Vector2(485f - 405.5f, 122.5f - 38f);
+            BrushFx(start, BrushBlue, BrushViolet, 0.45f, 0f);
+            H.Bind(start, FortressUiKeys.BrushStartHp, "{0:00}", 0f);
+
+            var plus = BrushText(gauge, "Plus", "+", font, 72, TextAnchor.MiddleCenter);
+            H.Center(plus.rectTransform, new Vector2(545f - 405.5f, 122.5f - 40f), new Vector2(80f, 100f));
+            BrushFx(plus, BrushPink, BrushPink, 0f, 0f);
+
+            var planned = BrushText(gauge, "Heal", "20", font, 96, TextAnchor.MiddleLeft);
+            H.Center(planned.rectTransform, Vector2.zero, new Vector2(240f, 120f), new Vector2(0f, 0.5f), 588f - 405.5f);
+            planned.rectTransform.anchoredPosition = new Vector2(588f - 405.5f, 122.5f - 38f);
+            BrushFx(planned, BrushPink, BrushPink, 0f, 0f);
+            H.Bind(planned, FortressUiKeys.BrushHealPlan, "{0:00}", 0.2f);
+            B.AddMotion(planned.gameObject, UiMotionTrigger.OnValueUp, UiPreset.PunchScale, 0.15f, 0f, FortressUiKeys.BrushHealPlan);
+            return heal;
         }
 
-        // シンクロ！（全員がそろって握った）と、結果（ピカピカ！ HP +120　コーティング +50）。
-        private static void BuildSyncAndResult(RectTransform root)
+        // シンクロ！（全員がそろって握った）。きれい度の数字と同じ丸い文字・色で、白い縁と淡い紫の光。コアの上にぽんと出る。
+        private static void BuildBrushSync(RectTransform root, Font font)
         {
             var sync = B.Rect(root, "Sync");
-            H.Center(sync, new Vector2(0f, 200f), new Vector2(700f, 110f));
+            H.Center(sync, new Vector2(0f, 58f), new Vector2(1000f, 150f));
+            sync.localRotation = Quaternion.Euler(0f, 0f, 4f);
             W.Visible(sync, FortressUiKeys.BrushSyncShowing, UiVisibleCondition.WhenOn, 0.5f);
             B.AddMotion(sync.gameObject, UiMotionTrigger.OnShow, UiPreset.PopIn, 0.2f);
-            var syncText = W.Glitch(H.Label(sync, "Label", "シンクロ！ ボーナス！", 66, new Color(1f, 0.9f, 0.45f), TextAnchor.MiddleCenter), 4f);
-            W.Outline(syncText, Navy, 5f);
-            B.Stretch(syncText.rectTransform);
-
-            var result = B.Rect(root, "Result");
-            H.Center(result, new Vector2(0f, 20f), new Vector2(1160f, 300f));
-            W.Visible(result, FortressUiKeys.BrushResult, UiVisibleCondition.WhenOn, 0.5f);
-            B.AddMotion(result.gameObject, UiMotionTrigger.OnShow, UiPreset.BounceIn, 0.45f);
-            var burst = H.Picture(result, "Burst", "Brush_Burst.png", new Color(1f, 1f, 1f, 0.55f));
-            H.Center(burst.rectTransform, new Vector2(0f, 10f), new Vector2(700f, 700f));
-            B.AddMotion(burst.gameObject, UiMotionTrigger.Loop, UiPreset.RotateLoop, 10f);
-            var band = H.Picture(result, "Band", "Brush_Title.png", Color.white);
-            H.Center(band.rectTransform, new Vector2(0f, -30f), new Vector2(1160f, 205f));
-            var heading = W.Glitch(H.Label(result, "Title", "ピカピカ！", 96, Color.white, TextAnchor.MiddleCenter), 5f);
-            W.Outline(heading, Navy, 5f);
-            H.Center(heading.rectTransform, new Vector2(0f, 98f), new Vector2(1100f, 120f));
-            H.Bind(heading, FortressUiKeys.BrushResultTitle, "{0}", 0f);
-            var text = W.Glitch(H.Label(result, "Label", "HP +120　コーティング +50", 66, Color.white, TextAnchor.MiddleCenter), 3f);
-            W.Outline(text, Navy, 4f);
-            H.Center(text.rectTransform, new Vector2(0f, -30f), new Vector2(1100f, 110f));
-            H.Bind(text, FortressUiKeys.BrushResultText, "{0}", 0f);
+            var text = BrushText(sync, "Label", "シンクロ！ボーナス！", font, 84, TextAnchor.MiddleCenter);
+            B.Stretch(text.rectTransform);
+            BrushFx(text, BrushBlue, BrushPink, 0.3f, 0.12f);
+            B.AddMotion(text.gameObject, UiMotionTrigger.Loop, UiPreset.HeartBeat, 0.6f);
         }
 
-        // HUD の絵の中の px（左上が原点）で置く。scale は絵を何倍で出しているか。
-        private static void HudPx(RectTransform rect, Vector2 picture, float scale, float x, float y, float w, float h)
+        private static Image BrushPicture(Transform parent, string name, string file)
         {
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(w, h) * scale;
-            rect.anchoredPosition = new Vector2(x + w * 0.5f - picture.x * 0.5f, picture.y * 0.5f - (y + h * 0.5f)) * scale;
+            return H.Picture(parent, name, $"BrushTime/{file}", Color.white);
         }
 
-        private static Image Bar(RectTransform parent, string name, Vector2 position, Vector2 size, Color color, string key, float smooth, Color backColor)
+        private static Text BrushText(Transform parent, string name, string text, Font font, int size, TextAnchor anchor)
         {
-            var bar = B.Rect(parent, name);
-            H.Center(bar, position, size);
-            var back = H.Picture(bar, "Back", "Wave_Bar.png", backColor);
-            back.type = Image.Type.Sliced;
-            B.Stretch(back.rectTransform);
-            var fill = H.Picture(bar, "Fill", "Wave_Bar.png", color);
-            H.FillHorizontal(fill);
-            var bind = fill.gameObject.AddComponent<UiBindFill>();
-            bind.key = key;
-            bind.fill = fill;
-            bind.smoothSeconds = smooth;
-            return fill;
+            var label = B.Text(parent, name, text, size, Color.white, anchor);
+            if (font != null)
+            {
+                label.font = font;
+            }
+
+            label.fontStyle = FontStyle.Normal;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            return label;
         }
 
-        // その人の色を、ゲーム中の値（player.N.color）で塗る。キャラ選択で選んだキャラの色になるように（組み立てたときの席の色のままにしない）。
-        private static void TintByPlayer(Graphic graphic, int player)
+        // 文字の色（左→右のグラデーション）と、白い縁（outline = 0 なら縁も光もなし）。
+        private static void BrushFx(Text text, Color left, Color right, float slant, float outline)
         {
-            var bind = graphic.gameObject.AddComponent<UiBindColor>();
-            bind.key = FortressUiKeys.PlayerColor(player);
-            bind.target = graphic;
+            var fx = text.gameObject.AddComponent<BrushTextFx>();
+            fx.leftColor = left;
+            fx.rightColor = right;
+            fx.slant = slant;
+            fx.outlineColor = outline > 0f ? Color.white : new Color(1f, 1f, 1f, 0f);
+            fx.outlineWidth = outline;
+            fx.glowColor = outline > 0f ? BrushGlow : new Color(1f, 1f, 1f, 0f);
+            fx.glowWidth = outline * 1.7f;
         }
     }
 }

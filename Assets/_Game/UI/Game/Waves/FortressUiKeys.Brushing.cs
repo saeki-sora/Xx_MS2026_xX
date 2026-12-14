@@ -22,6 +22,10 @@ namespace MS2026.UI.Game
         public const string BrushTime01 = "brush.time01";
         public const string BrushPreviewText = "brush.previewText";
         public const string BrushFullText = "brush.fullText";
+        public const string BrushStartHp = "brush.startHp";
+        public const string BrushHealPlan = "brush.healPlan";
+        public const string BrushStart01 = "brush.start01";
+        public const string BrushEnd01 = "brush.end01";
 
         public const string CoreCoating = "core.coating";
         public const string CoreCoating01 = "core.coating01";
@@ -51,6 +55,10 @@ namespace MS2026.UI.Game
                 (BrushTime01, "みがく残り時間（割合）", "1=始まったばかり、0=時間切れ（残り時間の輪）。", UiValueKind.Number, c, Vector2.up, 0.6f),
                 (BrushPreviewText, "今もらえるごほうび", "例: いま HP +120（みがいている間、きれい度で増える）。", UiValueKind.Text, c, Vector2.up, 0),
                 (BrushFullText, "100% のごほうび", "例: 100% で +250", UiValueKind.Text, c, Vector2.up, 0),
+                (BrushStartHp, "入ったときのコアの体力（%）", "歯みがきタイムに入ったときのコアの体力。きれい度の左の数字。", UiValueKind.Number, c, new Vector2(0, 100), 60),
+                (BrushHealPlan, "回復する予定の分（%）", "この回で回復する予定の分。握るほど増える。きれい度の右の数字。", UiValueKind.Number, c, new Vector2(0, 100), 20),
+                (BrushStart01, "入ったときのコアの体力（割合）", "きれい度のバーの、色の付いた部分の長さ。", UiValueKind.Number, c, Vector2.up, 0.6f),
+                (BrushEnd01, "体力＋回復の予定（割合）", "きれい度のバーの、ピンクの部分の右端。", UiValueKind.Number, c, Vector2.up, 0.8f),
                 (CoreCoating, "コアのコーティング", "ダメージを先に受けてくれる盾の量（歯みがきのごほうび。次の1ウェーブだけ）。", UiValueKind.Number, "コア", new Vector2(0, 30), 8),
                 (CoreCoating01, "コアのコーティング（割合）", "コーティング ÷ コアの最大HP。", UiValueKind.Number, "コア", Vector2.up, 0.08f),
                 (CoreHasCoating, "コーティングがある", "コーティングが少しでも残っているときON。", UiValueKind.Bool, "コア", Vector2.up, 1)

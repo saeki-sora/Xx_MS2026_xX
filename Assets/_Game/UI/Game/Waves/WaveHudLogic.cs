@@ -102,6 +102,20 @@ namespace MS2026.UI.Game
             return h > 0 ? $"いま HP +{h}　コーティング +{c}" : $"いま コーティング +{c}";
         }
 
+        /// <summary>
+        /// 歯みがきタイムの「きれい度 ○○ + ○○ %」とバー（2026-12-14、デザイン画）。
+        /// startPercent = 入ったときのコアの体力（%）、healPercent = この回で回復する予定の分（%。足して 100 を越えない）、
+        /// end01 = バーのピンクの部分の右端（入ったときの体力＋回復の予定、0〜1）。
+        /// </summary>
+        public static void BrushGauge(float start01, float heal, float maxHealth, out int startPercent, out int healPercent, out float end01)
+        {
+            var start = Mathf.Clamp01(start01);
+            var heal01 = maxHealth > 0f ? Mathf.Clamp(heal / maxHealth, 0f, 1f - start) : 0f;
+            startPercent = Mathf.RoundToInt(start * 100f);
+            healPercent = Mathf.Clamp(Mathf.RoundToInt((start + heal01) * 100f) - startPercent, 0, 100 - startPercent);
+            end01 = start + heal01;
+        }
+
         /// <summary>100% のときのごほうび（「100% で +250」）。</summary>
         public static string BrushFullText(float full) => full > 0f ? $"100% で +{Mathf.RoundToInt(full)}" : "";
 

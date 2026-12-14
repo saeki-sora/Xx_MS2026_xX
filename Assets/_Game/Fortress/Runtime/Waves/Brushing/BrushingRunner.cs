@@ -39,6 +39,8 @@ namespace MS2026.Fortress
         private const int SPreviewHeal = 13; // 今のきれい度でもらえる回復
         private const int SPreviewCoating = 14; // 今のきれい度でもらえるコーティング
         private const int SFullReward = 15; // 100% のときにもらえる量（回復＋コーティングの合計の上限）
+        private const int SCount = 16; // 16〜19: P1〜P4 がにぎにぎした回数（画面のスプラッシュ用。上限なし）
+        private const int SStartHealth = 20; // 歯みがきタイムに入ったときのコアの体力（最大に対する割合 0〜1）
 
         private const int Players = FortressWaves.PlayerCount;
 
@@ -112,6 +114,24 @@ namespace MS2026.Fortress
         /// <summary>シンクロした回数。</summary>
         public int SyncCount => Mathf.RoundToInt(State[SSyncCount]);
 
+        /// <summary>
+        /// P(player+1) が、この合間ににぎにぎした回数（画面のスプラッシュ用）。ほかの人の分は Host から届く。
+        /// 自分の分は、届くのを待たずにこのPCで数えた回数も見る（握ってすぐ出るように）。
+        /// </summary>
+        public int PulseCount(int player)
+        {
+            if (player < 0 || player >= Players)
+            {
+                return 0;
+            }
+
+            var count = Mathf.RoundToInt(State[SCount + player]);
+            return player == Context.LocalPlayer ? Mathf.Max(count, LocalPulses) : count;
+        }
+
+        /// <summary>歯みがきタイムに入ったときのコアの体力（最大に対する割合 0〜1。Host が入ったときに測る）。</summary>
+        public float StartHealth01 => State[SStartHealth];
+
         /// <summary>このPCのプレイヤーが、この合間ににぎにぎした回数（画面のはずむ動き用）。</summary>
         public int LocalPulses => FortressWaves.LocalBreakInput;
 
@@ -145,6 +165,8 @@ namespace MS2026.Fortress
 
             State[SPlayers] = FortressNet.IsNetworked ? Context.ConnectedPlayerMask : 0;
             State[SEnd] = _settings != null ? _settings.introSeconds + _settings.brushSeconds : 0f;
+            var core = FindFirstObjectByType<CoreCrystalController>();
+            State[SStartHealth] = core != null ? Mathf.Clamp01(core.CurrentHealth / Mathf.Max(1f, core.maxHealth)) : 0f;
             Play(_settings != null ? _settings.onStart : null, -1);
         }
 
@@ -272,6 +294,7 @@ namespace MS2026.Fortress
             for (var p = 0; p < Players; p++)
             {
                 State[SShare + p] = Mathf.Clamp01((float)_seenCounts[p] / _settings.pulsesPerPlayer);
+                State[SCount + p] = _seenCounts[p];
             }
 
             // 100% になったら、その場でみがき終わり（早く結果へ）。

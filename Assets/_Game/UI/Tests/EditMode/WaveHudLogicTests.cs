@@ -53,6 +53,26 @@ namespace MS2026.UI.Tests.EditMode
         }
 
         [Test]
+        public void BrushGaugeShowsStartHealthAndPlannedHeal()
+        {
+            WaveHudLogic.BrushGauge(0.6f, 20f, 100f, out var start, out var heal, out var end);
+            Assert.AreEqual(60, start);
+            Assert.AreEqual(20, heal);
+            Assert.AreEqual(0.8f, end, 1e-4f);
+
+            WaveHudLogic.BrushGauge(0.9f, 50f, 100f, out start, out heal, out end);
+            Assert.AreEqual(10, heal, "100 を越えない");
+            Assert.AreEqual(1f, end, 1e-4f);
+
+            WaveHudLogic.BrushGauge(0.333f, 33.4f, 100f, out start, out heal, out end);
+            Assert.AreEqual(33, start);
+            Assert.AreEqual(34, heal, "足した値の丸めとそろえる（バーの端と数字がずれない）");
+
+            WaveHudLogic.BrushGauge(0.5f, 10f, 0f, out start, out heal, out end);
+            Assert.AreEqual(0, heal, "最大HPが分からないときは 0");
+        }
+
+        [Test]
         public void BrushPreviewShowsWhatYouWouldGetNow()
         {
             Assert.AreEqual("いま HP +120", WaveHudLogic.BrushPreviewText(120.4f, 0f));

@@ -6,86 +6,122 @@ using UnityEngine.UI;
 namespace MS2026.UI.Game
 {
     /// <summary>
-    /// 歯みがきタイムの画面の動き（値のつなぎでは出しにくい物だけ）。UIスタジオの「ウェーブの表示を入れる」が作る「BrushTime」に付く。
-    /// ・歯についたバイキン: きれい度が上がるたびに1匹ずつ、ふくらんで泡になって消える（何割きれいになったかが絵で分かる）
-    /// ・手の絵: 開く／閉じるをくり返す（「にぎにぎ」のやり方を、文字を読まなくても分かるように）
-    /// ・歯ブラシ: その人がにぎにぎするたびに、その人の色の歯ブラシがシャカッと動く
-    /// ・「+1」と泡: 自分がにぎにぎするたびに、歯のまわりに飛び出す
-    /// ・100% で歯のうしろがキラッと光る
+    /// 歯みがきタイムの画面の動き（値のつなぎでは出しにくい物だけ）。UIスタジオの「歯みがきタイムをHUDに入れる」が作る「BrushTime」に付く。
+    /// 2026-12-14 にデザイン画（歯みがきタイムの素材）どおりに作り直した:
+    /// ・真ん中にコア（歯）の絵、四隅に4人の砲台のアイコン（キャラ選択で選んだキャラの SD の絵）
+    ///   どの隅に誰を置くかは、ゲームの中の砲台がコアのどちら側にいるかで決める（分からないときは決まった並び）
+    /// ・にぎにぎするたびに、その人のアイコンからコアへ水のスプラッシュ（連番の絵）が飛び、当たるとコアがはずむ
+    /// ・左下の丸の中: 握り方の手（開く／閉じるをくり返す）
+    /// ・右上の残り時間の輪: 輪の端に白い丸
+    /// ・きれい度のバーのピンクの部分（回復する予定の分）は、みがいている間ゆっくり明滅する
     /// 数字・バー・文字は値のつなぎ（brush.*）で出す。
     /// </summary>
     [AddComponentMenu("UI Studio/歯みがきタイムの動き (BrushTimeView)")]
     public sealed class BrushTimeView : MonoBehaviour
     {
-        private const float PopSeconds = 0.32f;
-        private const float PlusSeconds = 0.7f;
-        private const float BubbleSeconds = 0.7f;
+        /// <summary>砲台のキャラの絵（SkillTurretPortrait が砲台の子に作る物）の名前。</summary>
+        private const string TurretPortraitName = "[SkillPortrait]";
 
-        [Tooltip("歯についたバイキン（きれい度に合わせて1匹ずつ消える）。")]
-        public RectTransform[] germs = new RectTransform[0];
+        private const int Players = 4;
+        private const int SplashesPerPlayer = 3;
 
+        [Header("コアと砲台")]
+        [Tooltip("真ん中のコア（歯）の絵。スプラッシュが当たるとはずむ。")]
+        public RectTransform core;
+
+        [Tooltip("P1〜P4 の砲台のアイコン。")]
+        public Image[] icons = new Image[Players];
+
+        [Tooltip("アイコンを置く4つの場所（左上・右上・左下・右下の順。この物の中央からの px）。")]
+        public Vector2[] slots =
+        {
+            new Vector2(-392f, 265f), new Vector2(392f, 265f), new Vector2(-392f, -149f), new Vector2(392f, -149f)
+        };
+
+        [Tooltip("ゲームの中の並びが分からないときに、P1〜P4 を置く場所（slots の番号）。デザイン画: 左上 赤・右下 青・左下 緑・右上 黄。")]
+        public int[] defaultSlots = { 0, 3, 2, 1 };
+
+        [Tooltip("キャラの絵が見つからないときの、席ごとの絵（P1〜P4）。")]
+        public Sprite[] seatSprites = new Sprite[Players];
+
+        [Tooltip("アイコンをコアの方へ傾ける量（0 = まっすぐ、1 = 絵の下をコアへ向ける。ゲームの砲台も絵の下が狙う向き）。")]
+        [Range(0f, 1f)]
+        public float iconFaceCore = 1f;
+
+        [Header("スプラッシュ")]
+        [Tooltip("スプラッシュの連番の絵（右下の角から左上へ飛ぶ絵）。")]
+        public Sprite[] splashFrames = new Sprite[0];
+
+        [Tooltip("スプラッシュの絵を置く親（アイコンより下、コアより上）。")]
+        public RectTransform splashLayer;
+
+        [Tooltip("1秒に何コマ進めるか。")]
+        [Min(1f)]
+        public float splashFps = 30f;
+
+        [Tooltip("元の絵（1024px）の中で、右下の角から水の頭（ぶつかる所）までの距離（px）。")]
+        [Min(1f)]
+        public float splashHeadPx = 860f;
+
+        [Tooltip("水がアイコンのどこから出るか（アイコンの中心からコアの方へ px）。")]
+        public float splashFromIcon = 70f;
+
+        [Tooltip("水の頭を、コアの中心からどれだけ手前で止めるか（px）。")]
+        public float splashStopBeforeCore = 30f;
+
+        [Tooltip("水がコアに当たるコマ（ここでコアがはずむ）。")]
+        [Min(0)]
+        public int splashHitFrame = 8;
+
+        [Tooltip("当たったときにコアがはずむ大きさ。")]
+        [Range(0f, 0.4f)]
+        public float coreBounce = 0.08f;
+
+        [Header("そのほか")]
         [Tooltip("にぎにぎの手（開いた手｜閉じた手 の2コマが横に並んだ絵）。")]
         public RawImage hand;
-
-        [Tooltip("P1〜P4 の歯ブラシ。")]
-        public RectTransform[] brushes = new RectTransform[4];
-
-        [Tooltip("100% のときに歯のうしろで光る絵。")]
-        public Graphic shine;
-
-        [Tooltip("泡の絵。")]
-        public Sprite bubble;
-
-        [Tooltip("「+1」や泡を出す場所（歯）。")]
-        public RectTransform popArea;
-
-        [Tooltip("「+1」の文字の色。")]
-        public Color plusColor = new Color(1f, 0.27f, 0.67f);
-
-        [Tooltip("歯みがきの間だけ隠す、普段の HUD（自分のパネル・ほかの人・撃破数・WAVE の札など）。終わったら戻す。")]
-        public GameObject[] hideWhileBrushing = new GameObject[0];
 
         [Tooltip("手が1秒に何回にぎにぎするか。")]
         [Min(0.5f)]
         public float handBeatsPerSecond = 3f;
 
-        private readonly float[] _lastShare = new float[4];
-        private readonly float[] _wiggle = new float[4];
-        private readonly Vector2[] _brushHome = new Vector2[4];
-        private readonly List<Floater> _floaters = new List<Floater>();
-        private float[] _germPop = new float[0];
-        private Vector3[] _germScale = new Vector3[0];
-        private int _lastPulses;
+        [Tooltip("残り時間の輪（Filled の絵）。")]
+        public Image timerGage;
+
+        [Tooltip("残り時間の輪の端に付く白い丸。")]
+        public RectTransform timerDot;
+
+        [Tooltip("白い丸を置く半径（px）。")]
+        public float timerDotRadius = 94f;
+
+        [Tooltip("きれい度のバーの、回復する予定の分（ピンク）。みがいている間ゆっくり明滅する。")]
+        public Graphic healFill;
+
+        [Tooltip("歯みがきの間だけ隠す、普段の HUD（自分のパネル・ほかの人・撃破数・WAVE の札など）。終わったら戻す。")]
+        public GameObject[] hideWhileBrushing = new GameObject[0];
+
+        private readonly int[] _seenPulses = new int[Players];
+        private readonly int[] _slotOf = { 0, 3, 2, 1 };
+        private readonly List<Splash> _splashes = new List<Splash>();
         private BrushingRunner _runner;
         private bool _hidden;
-        private Font _font;
+        private float _bounce;
+        private Vector3 _coreScale = Vector3.one;
+        private float _nextLayout;
 
-        private sealed class Floater
+        private sealed class Splash
         {
-            public Graphic graphic;
+            public Image image;
+            public int player = -1;
             public float age = 99f;
-            public float life;
-            public Vector2 from;
-            public Vector2 drift;
-            public bool isText;
+            public bool hit;
         }
 
         private void Awake()
         {
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            for (var p = 0; p < brushes.Length && p < 4; p++)
+            if (core != null)
             {
-                if (brushes[p] != null)
-                {
-                    _brushHome[p] = brushes[p].anchoredPosition;
-                }
-            }
-
-            _germPop = new float[germs.Length];
-            _germScale = new Vector3[germs.Length];
-            for (var i = 0; i < germs.Length; i++)
-            {
-                _germScale[i] = germs[i] != null ? germs[i].localScale : Vector3.one;
+                _coreScale = core.localScale;
             }
         }
 
@@ -95,7 +131,7 @@ namespace MS2026.UI.Game
             if (runner != _runner)
             {
                 _runner = runner;
-                ResetLook();
+                ResetLook(runner);
             }
 
             SetOthersHidden(runner != null);
@@ -105,15 +141,11 @@ namespace MS2026.UI.Game
             }
 
             var dt = Time.unscaledDeltaTime;
-            var clean = runner.Clean01;
-            UpdateGerms(clean, dt);
-
-            if (shine != null)
+            if (Time.unscaledTime >= _nextLayout)
             {
-                var c = shine.color;
-                c.a = clean >= 0.999f ? 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 6f) : 0f;
-                shine.color = c;
-                shine.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 20f);
+                // 席替えの途中などで砲台が動くこともあるので、ときどき並べ直す。
+                _nextLayout = Time.unscaledTime + 0.5f;
+                LayoutIcons();
             }
 
             if (hand != null)
@@ -123,9 +155,11 @@ namespace MS2026.UI.Game
                 hand.uvRect = new Rect(frame * 0.5f, 0f, 0.5f, 1f);
             }
 
-            UpdateBrushes(runner, dt);
-            SpawnForPulses(runner.LocalPulses);
-            UpdateFloaters(dt);
+            UpdateTimerDot();
+            UpdateHealBlink(runner);
+            SpawnForPulses(runner);
+            UpdateSplashes(dt);
+            UpdateCore(dt);
         }
 
         private void OnDisable()
@@ -151,226 +185,302 @@ namespace MS2026.UI.Game
             }
         }
 
-        private void ResetLook()
+        private void ResetLook(BrushingRunner runner)
         {
-            _lastPulses = 0;
-            for (var p = 0; p < 4; p++)
+            _bounce = 0f;
+            _nextLayout = 0f;
+            for (var p = 0; p < Players; p++)
             {
-                _lastShare[p] = 0f;
-                _wiggle[p] = 0f;
+                _seenPulses[p] = runner != null ? runner.PulseCount(p) : 0;
             }
 
-            for (var i = 0; i < germs.Length; i++)
+            foreach (var s in _splashes)
             {
-                _germPop[i] = 0f;
-                if (germs[i] != null)
-                {
-                    germs[i].gameObject.SetActive(true);
-                    germs[i].localScale = _germScale[i];
-                    SetAlpha(germs[i], 1f);
-                }
+                s.age = 99f;
+                s.image.enabled = false;
+            }
+
+            if (core != null)
+            {
+                core.localScale = _coreScale;
             }
         }
 
-        // バイキン i は、きれい度が (i+1)/(数+1) を越えたら、ふくらんで泡になって消える。越える前はゆらゆら。
-        private void UpdateGerms(float clean, float dt)
+        // ───────── アイコン ─────────
+
+        // ゲームの中の砲台が、コアから見てどちら側（左上・右上・左下・右下）にいるかで隅を決め、キャラの絵を入れる。
+        private void LayoutIcons()
         {
-            for (var i = 0; i < germs.Length; i++)
+            var turrets = FindTurrets();
+            ChooseSlots(turrets);
+            for (var p = 0; p < Players && p < icons.Length; p++)
             {
-                var germ = germs[i];
-                if (germ == null)
+                var icon = icons[p];
+                if (icon == null)
                 {
                     continue;
                 }
 
-                var threshold = (i + 1f) / (germs.Length + 1f);
-                if (clean >= threshold && _germPop[i] < PopSeconds)
+                var sprite = PortraitOf(turrets[p]) ?? (seatSprites != null && p < seatSprites.Length ? seatSprites[p] : null);
+                if (sprite != null && icon.sprite != sprite)
                 {
-                    if (_germPop[i] <= 0f)
-                    {
-                        for (var k = 0; k < 4; k++)
-                        {
-                            SpawnBubble(germ.anchoredPosition);
-                        }
-                    }
+                    icon.sprite = sprite;
+                }
 
-                    _germPop[i] += dt;
-                    var t = Mathf.Clamp01(_germPop[i] / PopSeconds);
-                    germ.localScale = _germScale[i] * (t < 0.35f ? Mathf.Lerp(1f, 1.35f, t / 0.35f) : Mathf.Lerp(1.35f, 0f, (t - 0.35f) / 0.65f));
-                    SetAlpha(germ, 1f - t * t);
-                    if (t >= 1f)
-                    {
-                        germ.gameObject.SetActive(false);
-                    }
-                }
-                else if (clean < threshold)
-                {
-                    var wobble = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 5f + i * 1.7f);
-                    germ.localScale = _germScale[i] * wobble;
-                    germ.localRotation = Quaternion.Euler(0f, 0f, 6f * Mathf.Sin(Time.unscaledTime * 3f + i));
-                }
+                var slot = SlotPosition(p);
+                var rect = icon.rectTransform;
+                rect.anchoredPosition = slot;
+                var toCore = CoreCenter() - slot;
+                var face = Mathf.Atan2(toCore.y, toCore.x) * Mathf.Rad2Deg + 90f; // 絵の下（-Y）をコアへ向ける角度
+                rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.DeltaAngle(0f, face) * iconFaceCore);
             }
         }
 
-        // その人の頑張りが増えたら（＝にぎにぎした）、その人の歯ブラシを歯に向かってこする。結果の間は、見出しにかぶらないようにしまう。
-        private void UpdateBrushes(BrushingRunner runner, float dt)
+        private static LaserTurret[] FindTurrets()
         {
-            var showing = runner.Stage != BrushingStage.Result;
-            for (var p = 0; p < brushes.Length && p < 4; p++)
+            var result = new LaserTurret[Players];
+            foreach (var turret in FindObjectsByType<LaserTurret>(FindObjectsSortMode.None))
             {
-                var brush = brushes[p];
-                if (brush == null)
+                if (turret != null && turret.playerIndex >= 0 && turret.playerIndex < Players && result[turret.playerIndex] == null)
                 {
-                    continue;
+                    result[turret.playerIndex] = turret;
                 }
-
-                brush.gameObject.SetActive(showing);
-
-                var share = runner.Share01(p);
-                if (share > _lastShare[p] + 1e-4f)
-                {
-                    _wiggle[p] = 0.24f;
-                }
-
-                _lastShare[p] = share;
-                _wiggle[p] = Mathf.Max(0f, _wiggle[p] - dt);
-                var t = _wiggle[p] / 0.24f;
-                var swing = Mathf.Sin(t * Mathf.PI * 4f) * t;
-                brush.anchoredPosition = _brushHome[p] + new Vector2(swing * 26f, Mathf.Abs(swing) * 8f);
-                brush.localRotation = Quaternion.Euler(0f, 0f, swing * 9f);
             }
+
+            return result;
         }
 
-        // 自分がにぎにぎしたら、「+1」と泡が歯のまわりに飛び出す。
-        private void SpawnForPulses(int pulses)
+        private void ChooseSlots(LaserTurret[] turrets)
         {
-            if (pulses < _lastPulses)
+            for (var p = 0; p < Players; p++)
             {
-                _lastPulses = 0;
+                _slotOf[p] = defaultSlots != null && p < defaultSlots.Length ? defaultSlots[p] : p;
             }
 
-            for (var n = _lastPulses; n < pulses && popArea != null; n++)
-            {
-                var half = popArea.rect.size * 0.42f;
-                var at = new Vector2(Random.Range(-half.x, half.x), Random.Range(-half.y * 0.2f, half.y));
-                Spawn(true, at, new Vector2(Random.Range(-20f, 20f), Random.Range(70f, 110f)), PlusSeconds);
-                SpawnBubble(at);
-                SpawnBubble(at);
-            }
-
-            _lastPulses = pulses;
-        }
-
-        private void SpawnBubble(Vector2 at)
-        {
-            if (bubble != null)
-            {
-                Spawn(false, at + Random.insideUnitCircle * 30f, new Vector2(Random.Range(-40f, 40f), Random.Range(40f, 110f)), BubbleSeconds);
-            }
-        }
-
-        private void Spawn(bool text, Vector2 at, Vector2 drift, float life)
-        {
-            if (popArea == null)
+            var cam = Camera.main;
+            var coreObject = FindFirstObjectByType<CoreCrystalController>();
+            if (cam == null || coreObject == null)
             {
                 return;
             }
 
-            Floater free = null;
-            foreach (var f in _floaters)
+            var center = (Vector2)cam.WorldToScreenPoint(coreObject.transform.position);
+            var chosen = new int[Players];
+            var used = 0;
+            for (var p = 0; p < Players; p++)
             {
-                if (f.isText == text && f.age >= f.life)
-                {
-                    free = f;
-                    break;
-                }
-            }
-
-            if (free == null)
-            {
-                if (_floaters.Count >= 60)
+                if (turrets[p] == null)
                 {
                     return;
                 }
 
-                free = new Floater { isText = text, graphic = text ? (Graphic)CreatePlus() : CreateBubble() };
-                _floaters.Add(free);
+                var d = (Vector2)cam.WorldToScreenPoint(turrets[p].transform.position) - center;
+                var slot = (d.y >= 0f ? 0 : 2) + (d.x >= 0f ? 1 : 0);
+                if ((used & (1 << slot)) != 0)
+                {
+                    return; // 同じ隅に2人いる（ボスの並びなど）ときは決まった並びのまま
+                }
+
+                used |= 1 << slot;
+                chosen[p] = slot;
             }
 
-            free.age = 0f;
-            free.life = life;
-            free.from = at;
-            free.drift = drift;
+            for (var p = 0; p < Players; p++)
+            {
+                _slotOf[p] = chosen[p];
+            }
         }
 
-        private Text CreatePlus()
+        private static Sprite PortraitOf(LaserTurret turret)
         {
-            var go = new GameObject("Plus1", typeof(RectTransform));
-            go.transform.SetParent(popArea, false);
-            var label = go.AddComponent<Text>();
-            label.font = _font;
-            label.text = "+1";
-            label.fontSize = 54;
-            label.fontStyle = FontStyle.BoldAndItalic;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            label.verticalOverflow = VerticalWrapMode.Overflow;
-            label.raycastTarget = false;
-            label.rectTransform.sizeDelta = new Vector2(120f, 70f);
-            var outline = go.AddComponent<Outline>();
-            outline.effectColor = Color.white;
-            outline.effectDistance = new Vector2(3f, -3f);
-            return label;
+            if (turret == null)
+            {
+                return null;
+            }
+
+            foreach (var renderer in turret.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (renderer.name == TurretPortraitName && renderer.sprite != null)
+                {
+                    return renderer.sprite;
+                }
+            }
+
+            return null;
         }
 
-        private Image CreateBubble()
+        private Vector2 SlotPosition(int player)
         {
-            var go = new GameObject("Bubble", typeof(RectTransform));
-            go.transform.SetParent(popArea, false);
+            var slot = _slotOf[player];
+            return slots != null && slot >= 0 && slot < slots.Length ? slots[slot] : Vector2.zero;
+        }
+
+        private Vector2 CoreCenter() => core != null ? core.anchoredPosition : Vector2.zero;
+
+        // ───────── スプラッシュ ─────────
+
+        // にぎにぎした回数が増えた人のアイコンから、スプラッシュを1つ出す（一度にたくさん増えても2つまで）。
+        private void SpawnForPulses(BrushingRunner runner)
+        {
+            for (var p = 0; p < Players; p++)
+            {
+                var count = runner.PulseCount(p);
+                if (count < _seenPulses[p])
+                {
+                    _seenPulses[p] = count;
+                }
+
+                var added = Mathf.Min(2, count - _seenPulses[p]);
+                _seenPulses[p] = count;
+                for (var n = 0; n < added; n++)
+                {
+                    StartSplash(p, n * 0.06f);
+                }
+            }
+        }
+
+        private void StartSplash(int player, float delay)
+        {
+            if (splashFrames == null || splashFrames.Length == 0 || splashLayer == null)
+            {
+                return;
+            }
+
+            // その人のスプラッシュが SplashesPerPlayer 個出ていたら、いちばん古い物を出し直す。
+            Splash free = null;
+            Splash oldest = null;
+            var active = 0;
+            var life = splashFrames.Length / splashFps;
+            foreach (var s in _splashes)
+            {
+                var running = s.age < life;
+                if (s.player == player && running)
+                {
+                    active++;
+                    if (oldest == null || s.age > oldest.age)
+                    {
+                        oldest = s;
+                    }
+                }
+                else if (!running && free == null)
+                {
+                    free = s;
+                }
+            }
+
+            var splash = active >= SplashesPerPlayer ? oldest : free;
+            if (splash == null)
+            {
+                splash = new Splash { image = CreateSplashImage() };
+                _splashes.Add(splash);
+            }
+
+            splash.player = player;
+            splash.age = -delay;
+            splash.hit = false;
+            Aim(splash.image.rectTransform, player);
+        }
+
+        private Image CreateSplashImage()
+        {
+            var go = new GameObject("Splash", typeof(RectTransform));
+            go.transform.SetParent(splashLayer, false);
             var image = go.AddComponent<Image>();
-            image.sprite = bubble;
             image.raycastTarget = false;
-            image.rectTransform.sizeDelta = Vector2.one * 44f;
+            image.enabled = false;
+            var rect = image.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(1f, 0f); // 水の出口（絵の右下の角）
             return image;
         }
 
-        private void UpdateFloaters(float dt)
+        // 絵の右下の角をアイコンの出口に置き、水の頭がコアに届く大きさと向きにする。
+        // 元の絵は左上（135 度）へ飛ぶ。右へ飛ばすときは左右を反転して（45 度）、回す量を少なくする。
+        private void Aim(RectTransform rect, int player)
         {
-            foreach (var f in _floaters)
+            var from = SlotPosition(player);
+            var to = CoreCenter();
+            var dir = to - from;
+            var distance = dir.magnitude;
+            if (distance < 1f)
             {
-                if (f.age >= f.life)
+                return;
+            }
+
+            dir /= distance;
+            var start = from + dir * splashFromIcon;
+            var reach = Mathf.Max(10f, distance - splashFromIcon - splashStopBeforeCore);
+            var size = reach / splashHeadPx * 1024f;
+            var angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            var mirror = dir.x > 0f;
+            rect.anchoredPosition = start;
+            rect.sizeDelta = new Vector2(size, size);
+            rect.localScale = new Vector3(mirror ? -1f : 1f, 1f, 1f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, angle - (mirror ? 45f : 135f));
+        }
+
+        private void UpdateSplashes(float dt)
+        {
+            var frames = splashFrames != null ? splashFrames.Length : 0;
+            foreach (var s in _splashes)
+            {
+                s.age += dt;
+                var frame = Mathf.FloorToInt(s.age * splashFps);
+                if (s.age < 0f || frame >= frames)
                 {
-                    f.graphic.enabled = false;
+                    s.image.enabled = false;
                     continue;
                 }
 
-                f.age += dt;
-                var t = Mathf.Clamp01(f.age / f.life);
-                f.graphic.enabled = true;
-                var rect = f.graphic.rectTransform;
-                rect.anchoredPosition = f.from + f.drift * t;
-                if (f.isText)
+                s.image.enabled = true;
+                s.image.sprite = splashFrames[frame];
+                if (!s.hit && frame >= splashHitFrame)
                 {
-                    rect.localScale = Vector3.one * (t < 0.15f ? Mathf.Lerp(0.4f, 1.25f, t / 0.15f) : Mathf.Lerp(1.25f, 1f, (t - 0.15f) / 0.85f));
-                    f.graphic.color = new Color(plusColor.r, plusColor.g, plusColor.b, t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f);
-                }
-                else
-                {
-                    rect.localScale = Vector3.one * Mathf.Lerp(0.5f, 1.2f, t);
-                    f.graphic.color = new Color(1f, 1f, 1f, 1f - t);
+                    s.hit = true;
+                    _bounce = 1f;
                 }
             }
         }
 
-        private static void SetAlpha(RectTransform rect, float alpha)
+        // 水が当たったら、コアがぷにっとはずむ（縦に縮んで横に広がり、戻る）。
+        private void UpdateCore(float dt)
         {
-            var graphic = rect.GetComponent<Graphic>();
-            if (graphic != null)
+            if (core == null)
             {
-                var c = graphic.color;
-                c.a = alpha;
-                graphic.color = c;
+                return;
             }
+
+            _bounce = Mathf.Max(0f, _bounce - dt / 0.22f);
+            var k = Mathf.Sin(_bounce * Mathf.PI) * coreBounce;
+            core.localScale = new Vector3(_coreScale.x * (1f + k), _coreScale.y * (1f - k * 0.8f), _coreScale.z);
+        }
+
+        // ───────── 残り時間・バー ─────────
+
+        // 白い丸を、残り時間の輪の端（上から反時計回り）に置く。
+        private void UpdateTimerDot()
+        {
+            if (timerGage == null || timerDot == null)
+            {
+                return;
+            }
+
+            var a = timerGage.fillAmount * Mathf.PI * 2f;
+            var sign = timerGage.fillClockwise ? 1f : -1f;
+            timerDot.anchoredPosition = new Vector2(sign * Mathf.Sin(a), Mathf.Cos(a)) * timerDotRadius;
+            timerDot.gameObject.SetActive(timerGage.fillAmount > 0.001f);
+        }
+
+        private void UpdateHealBlink(BrushingRunner runner)
+        {
+            if (healFill == null)
+            {
+                return;
+            }
+
+            var c = healFill.color;
+            c.a = runner.Stage == BrushingStage.Result ? 1f : 0.72f + 0.28f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f));
+            healFill.color = c;
         }
     }
 }

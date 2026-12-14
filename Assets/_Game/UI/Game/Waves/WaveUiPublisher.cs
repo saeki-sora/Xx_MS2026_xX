@@ -10,6 +10,7 @@ namespace MS2026.UI.Game
     {
         private static int _lastSyncCount;
         private static float _syncShownAt = float.NegativeInfinity;
+        private static CoreCrystalController _core;
 
         public static void Publish()
         {
@@ -86,6 +87,7 @@ namespace MS2026.UI.Game
         /// <summary>コアのコーティング（歯みがきのごほうび）。<see cref="FortressUiValues"/> がコアの値と一緒に呼ぶ。</summary>
         public static void PublishCoating(CoreCrystalController core)
         {
+            _core = core;
             var coating = core != null ? core.Coating : 0f;
             UiValues.Set(FortressUiKeys.CoreCoating, coating);
             UiValues.Set(FortressUiKeys.CoreCoating01, core != null ? coating / UnityEngine.Mathf.Max(1f, core.maxHealth) : 0f);
@@ -135,6 +137,14 @@ namespace MS2026.UI.Game
             UiValues.Set(FortressUiKeys.BrushTime01, runner.BrushDuration > 0f ? runner.BrushTimeLeft / runner.BrushDuration : 0f);
             UiValues.Set(FortressUiKeys.BrushPreviewText, WaveHudLogic.BrushPreviewText(runner.PreviewHeal, runner.PreviewCoating));
             UiValues.Set(FortressUiKeys.BrushFullText, WaveHudLogic.BrushFullText(runner.FullReward));
+
+            // きれい度 ○○ + ○○ %: 入ったときの体力と、この回で回復する予定の分（みがいている間は握るほど増え、結果では実際に回復した分）。
+            var heal = stage == BrushingStage.Result ? runner.HealAmount : runner.PreviewHeal;
+            WaveHudLogic.BrushGauge(runner.StartHealth01, heal, _core != null ? _core.maxHealth : 0f, out var startPercent, out var healPercent, out var end01);
+            UiValues.Set(FortressUiKeys.BrushStartHp, startPercent);
+            UiValues.Set(FortressUiKeys.BrushHealPlan, healPercent);
+            UiValues.Set(FortressUiKeys.BrushStart01, UnityEngine.Mathf.Clamp01(runner.StartHealth01));
+            UiValues.Set(FortressUiKeys.BrushEnd01, end01);
         }
     }
 }

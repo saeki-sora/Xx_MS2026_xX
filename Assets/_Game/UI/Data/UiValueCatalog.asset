@@ -1960,3 +1960,39 @@ MonoBehaviour:
     sampleText: 
     sampleColor: {r: 1, g: 1, b: 1, a: 1}
     category: "\u307B\u304B\u306E\u4EBA"
+  - key: brush.startHp
+    label: "\u5165\u3063\u305F\u3068\u304D\u306E\u30B3\u30A2\u306E\u4F53\u529B\uFF08%\uFF09"
+    description: "\u6B6F\u307F\u304C\u304D\u30BF\u30A4\u30E0\u306B\u5165\u3063\u305F\u3068\u304D\u306E\u30B3\u30A2\u306E\u4F53\u529B\u3002\u304D\u308C\u3044\u5EA6\u306E\u5DE6\u306E\u6570\u5B57\u3002"
+    kind: 1
+    range: {x: 0, y: 100}
+    sampleNumber: 60
+    sampleText: 
+    sampleColor: {r: 1, g: 1, b: 1, a: 1}
+    category: "\u6B6F\u307F\u304C\u304D"
+  - key: brush.healPlan
+    label: "\u56DE\u5FA9\u3059\u308B\u4E88\u5B9A\u306E\u5206\uFF08%\uFF09"
+    description: "\u3053\u306E\u56DE\u3067\u56DE\u5FA9\u3059\u308B\u4E88\u5B9A\u306E\u5206\u3002\u63E1\u308B\u307B\u3069\u5897\u3048\u308B\u3002\u304D\u308C\u3044\u5EA6\u306E\u53F3\u306E\u6570\u5B57\u3002"
+    kind: 1
+    range: {x: 0, y: 100}
+    sampleNumber: 20
+    sampleText: 
+    sampleColor: {r: 1, g: 1, b: 1, a: 1}
+    category: "\u6B6F\u307F\u304C\u304D"
+  - key: brush.start01
+    label: "\u5165\u3063\u305F\u3068\u304D\u306E\u30B3\u30A2\u306E\u4F53\u529B\uFF08\u5272\u5408\uFF09"
+    description: "\u304D\u308C\u3044\u5EA6\u306E\u30D0\u30FC\u306E\u3001\u8272\u306E\u4ED8\u3044\u305F\u90E8\u5206\u306E\u9577\u3055\u3002"
+    kind: 1
+    range: {x: 0, y: 1}
+    sampleNumber: 0.6
+    sampleText: 
+    sampleColor: {r: 1, g: 1, b: 1, a: 1}
+    category: "\u6B6F\u307F\u304C\u304D"
+  - key: brush.end01
+    label: "\u4F53\u529B\uFF0B\u56DE\u5FA9\u306E\u4E88\u5B9A\uFF08\u5272\u5408\uFF09"
+    description: "\u304D\u308C\u3044\u5EA6\u306E\u30D0\u30FC\u306E\u3001\u30D4\u30F3\u30AF\u306E\u90E8\u5206\u306E\u53F3\u7AEF\u3002"
+    kind: 1
+    range: {x: 0, y: 1}
+    sampleNumber: 0.8
+    sampleText: 
+    sampleColor: {r: 1, g: 1, b: 1, a: 1}
+    category: "\u6B6F\u307F\u304C\u304D"

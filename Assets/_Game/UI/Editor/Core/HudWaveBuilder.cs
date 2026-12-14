@@ -92,6 +92,7 @@ namespace MS2026.UI.EditorTools
 
             ConfigureArt();
             HudHeaderBuilder.ConfigureArt();
+            HudWaveExtrasBuilder.ConfigureBrushArt();
             UiStudioSetup.RegisterGameValues(UiStudioSetup.ValueCatalog);
 
             var root = PrefabUtility.LoadPrefabContents(path);
