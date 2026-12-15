@@ -67,6 +67,7 @@ namespace MS2026.Fortress
         private float _mouthCooldown;
         private float _mouthOpen;
         private BossMoveWindup _windup;
+        private bool _introLock;
         private int _spitCount;
         private int _colorNext;
         private float _stun;
@@ -267,6 +268,7 @@ namespace MS2026.Fortress
 
         private void OnDestroy()
         {
+            SetIntroLock(false);
             var swarm = SwarmSystem.Current;
             if (swarm != null && _authority)
             {
@@ -395,6 +397,8 @@ namespace MS2026.Fortress
             else
             {
                 _windup?.Idle();
+                FortressBoss.CoreYank = 0f;
+                SetIntroLock(false);
             }
         }
 
@@ -587,6 +591,9 @@ namespace MS2026.Fortress
         {
             var phase = _moves.Phase;
             var time = _moves.PhaseTime;
+            FortressBoss.MoveFirstTime = _moves.IsFirstTime;
+            FortressBoss.MoveIntroHold = _moves.IntroHold;
+            SetIntroLock(_moves.IntroLocked);
             _mirror?.Tick(phase, time, Position, _z - 0.05f);
             var mouth = MouthWorld();
             _windup?.Tick(phase, time, mouth, _z - 0.05f);
@@ -597,6 +604,25 @@ namespace MS2026.Fortress
             FortressBoss.TugGauge = _moves.TugGauge;
             FortressBoss.TugSecondsLeft = _moves.TugSecondsLeft;
             FortressBoss.PartsGuarded = PartsGuarded;
+        }
+
+        // 初めての大技の見せ方の間（ためから帯が消えるまで）は、全員の砲台を止める（全員のPCで同じ計算。2026-12-16）。
+        private void SetIntroLock(bool on)
+        {
+            if (on == _introLock)
+            {
+                return;
+            }
+
+            _introLock = on;
+            if (on)
+            {
+                LaserTurret.InputLocked = true;
+            }
+            else if (FortressBoss.FinaleStage == BossFinaleStage.None && FortressWaves.Phase == WavePhase.BossCombat)
+            {
+                LaserTurret.InputLocked = false;
+            }
         }
 
         private Vector2 MouthWorld()
@@ -622,7 +648,7 @@ namespace MS2026.Fortress
                     // 鏡の間も吐くとき: 鏡が働き出してから少し待ってから吐く（大技の帯と色つき菌の表示が重ならないように）。
                     if (_def.mouth != null && _def.mouth.spitDuringMirror)
                     {
-                        _mouthCooldown = Mathf.Max(_mouthCooldown, _def.mouth.mirrorFirstDelaySeconds);
+                        _mouthCooldown = Mathf.Max(_mouthCooldown, _def.mouth.mirrorFirstDelaySeconds + _moves.IntroHold);
                     }
 
                     break;
@@ -671,6 +697,7 @@ namespace MS2026.Fortress
                     break;
                 case BossMovePhase.TugLose:
                     Shake(_def.reachShake, 0.6f);
+                    _windup?.Chomp(); // ガブッ（体が縮んで、少し後ろへ引く）
                     Play(_def.onTugLose, _core != null ? _core.transform.position : transform.position);
                     if (_authority && _core != null)
                     {

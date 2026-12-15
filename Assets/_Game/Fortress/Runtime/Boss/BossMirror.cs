@@ -130,10 +130,12 @@ namespace MS2026.Fortress
                     // 「ため」の間は口の中（BossMoveWindup）。ドンで飛び出す。
                     clock = phaseTime;
                     travel = BossFormationMath.EaseOut(Mathf.Max(0f, phaseTime - windup) / fly);
-                    if (phaseTime > windup + fly)
+                    // 1回目は、並んでから帯が消えるまで止めて待つ（FortressBoss.MoveIntroHold）。そのあと白く光る。
+                    var hold = FortressBoss.MoveIntroHold;
+                    if (phaseTime > windup + fly + hold)
                     {
                         // 並んでから働き出すまでに3回、白く光る。
-                        var x = (phaseTime - windup - fly) / Mathf.Max(0.1f, s.warnSeconds - windup - fly);
+                        var x = (phaseTime - windup - fly - hold) / Mathf.Max(0.1f, s.warnSeconds - windup - fly);
                         flash = 0.55f * Mathf.Max(0f, Mathf.Sin(x * Mathf.PI * 2f * 3f));
                     }
 

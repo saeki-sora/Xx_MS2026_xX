@@ -28,6 +28,8 @@ namespace MS2026.Fortress.Feedback
         private float _nextSmall;
 
         private Vector3 _baseScale = Vector3.one;
+        private Vector3 _basePosition;
+        private bool _yanking;
         private bool _squashing;
         private float _squashTime = -1f;
         private float _squashAmount;
@@ -78,7 +80,39 @@ namespace MS2026.Fortress.Feedback
             }
 
             ApplySquash(s);
+            ApplyYank();
             ApplyPain(s);
+        }
+
+        // 綱引きに負けた瞬間、舌に引っぱられて歯がボスのほうへずれる（FortressBoss.CoreYank。見た目だけ。2026-12-14）。
+        private void ApplyYank()
+        {
+            if (_model == null)
+            {
+                return;
+            }
+
+            var holder = _model.transform;
+            var x = FortressBoss.CoreYank;
+            if (Mathf.Abs(x) < 1e-4f)
+            {
+                if (_yanking)
+                {
+                    holder.localPosition = _basePosition;
+                    _yanking = false;
+                }
+
+                return;
+            }
+
+            if (!_yanking)
+            {
+                _basePosition = holder.localPosition;
+                _yanking = true;
+            }
+
+            var world = new Vector3(x, 0f, 0f);
+            holder.localPosition = _basePosition + (holder.parent != null ? holder.parent.InverseTransformVector(world) : world);
         }
 
         // ───────── コアを見つける ─────────
@@ -122,6 +156,13 @@ namespace MS2026.Fortress.Feedback
                 {
                     _model.transform.localScale = _baseScale;
                 }
+
+                if (_yanking && _model != null)
+                {
+                    _model.transform.localPosition = _basePosition;
+                }
+
+                _yanking = false;
             }
 
             _core = null;

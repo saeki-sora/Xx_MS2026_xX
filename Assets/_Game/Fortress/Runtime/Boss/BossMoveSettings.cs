@@ -247,6 +247,14 @@ namespace MS2026.Fortress
         [Tooltip("舌をつかんで引っぱられているとき、コアの見た目がずれる量（ゲージが負けの端で、体の半径を 1 とした値）。")]
         [Min(0f)]
         public float corePullVisual = 0.45f;
+
+        [Tooltip("負けた瞬間、舌がコアをグイッと引っぱる秒数（2026-12-14 見本ページの A）。このあと放して、コアが戻り、舌が引っこむ。")]
+        [Range(0.02f, 0.5f)]
+        public float loseYankSeconds = 0.1f;
+
+        [Tooltip("負けた瞬間にコアの見た目が引っぱられる距離（コアの半径を 1 とした値。0 = 引っぱらない）。")]
+        [Min(0f)]
+        public float loseYankDistance = 1.2f;
     }
 
     /// <summary>
@@ -268,6 +276,23 @@ namespace MS2026.Fortress
         [Tooltip("大技のごほうびで目玉を削っても、この割合より下にはしない（とどめはレーザーで刺す）。")]
         [Range(0f, 1f)]
         public float rewardFloor01 = 0.2f;
+
+        [Header("初めての大技の見せ方（2026-12-16 ユーザー決定。鏡・綱引きとも、その試合で初めて出すときだけ）")]
+        [Tooltip("ON: その試合で初めての鏡・綱引きは、ためる間カメラがボスへ寄り、出すと同時に戻る。出し切ってから少し待って帯（警告テープ）を出す。" +
+                 "帯が消えるまでプレイヤーは操作できず、鏡の持続時間・綱引きのゲージと残り時間も進まない。2回目からは今まで通り（困ったときの吹き出し）。")]
+        public bool firstIntro = true;
+
+        [Tooltip("ためる間、カメラがボスへ寄る倍率（1 = 寄らない）。")]
+        [Range(1f, 2f)]
+        public float introZoom = 1.35f;
+
+        [Tooltip("鏡・舌を出し切ってから帯を出すまでの秒数。")]
+        [Min(0f)]
+        public float introBannerDelaySeconds = 0.8f;
+
+        [Tooltip("帯を出している秒数（この間も止めたまま）。")]
+        [Min(0.5f)]
+        public float introBannerSeconds = 2f;
 
         public BossMirrorSettings mirror = new BossMirrorSettings();
 

@@ -26,6 +26,88 @@ namespace MS2026.Fortress
     }
 
     /// <summary>
+    /// 初めての大技の見せ方（2026-12-16 ユーザー決定）の時刻の計算（Unity の物を使わない。テストあり）。
+    /// 段階・段階の秒数・1回目か、だけで決まるので、Host と Client で同じになる（通信は増やさない）。
+    /// ・鏡: 前触れの「ため」→ 鏡が飛んで並ぶ（ここまで <see cref="MirrorOutSeconds"/>）→ 待って帯 → 帯が消えたら残りの前触れ（白く3回光る）→ 鏡が働く。
+    /// ・綱引き: ため → 舌が飛ぶ → コアをつかんだ（綱引きの段階の始まり）→ 待って帯 → 帯が消えたらゲージと残り時間が進み出す。
+    /// </summary>
+    public static class BossMoveIntro
+    {
+        /// <summary>止める秒数（帯を出すまでの待ち＋帯）。1回目でない・見せ方 OFF なら 0。</summary>
+        public static float HoldSeconds(BossMoveSettings s, bool firstTime) =>
+            s != null && firstTime && s.firstIntro ? Mathf.Max(0f, s.introBannerDelaySeconds) + Mathf.Max(0.5f, s.introBannerSeconds) : 0f;
+
+        /// <summary>鏡の前触れの始まりから、鏡が飛んで並び終わるまでの秒数（<see cref="BossMirror"/> と同じ計算）。</summary>
+        public static float MirrorOutSeconds(BossMirrorSettings m)
+        {
+            var windup = Mathf.Clamp(m.windupSeconds, 0f, Mathf.Max(0f, m.warnSeconds - 0.1f));
+            var fly = Mathf.Clamp(m.flySeconds, 0.1f, m.warnSeconds - windup);
+            return windup + fly;
+        }
+
+        /// <summary>プレイヤーが操作できない間か（ためから帯が消えるまで。1回目だけ）。</summary>
+        public static bool Locked(BossMoveSettings s, BossMovePhase phase, float phaseTime, bool firstTime)
+        {
+            var hold = HoldSeconds(s, firstTime);
+            if (hold <= 0f)
+            {
+                return false;
+            }
+
+            switch (phase)
+            {
+                case BossMovePhase.MirrorWarn:
+                    return phaseTime < MirrorOutSeconds(s.mirror) + hold;
+                case BossMovePhase.TugWarn:
+                case BossMovePhase.TugShoot:
+                    return true;
+                case BossMovePhase.Tug:
+                    return phaseTime < hold;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>帯を出してからの秒数（出していない間は −1）。</summary>
+        public static float BannerTime(BossMoveSettings s, BossMovePhase phase, float phaseTime, bool firstTime)
+        {
+            if (HoldSeconds(s, firstTime) <= 0f)
+            {
+                return -1f;
+            }
+
+            float start;
+            switch (phase)
+            {
+                case BossMovePhase.MirrorWarn:
+                    start = MirrorOutSeconds(s.mirror) + Mathf.Max(0f, s.introBannerDelaySeconds);
+                    break;
+                case BossMovePhase.Tug:
+                    start = Mathf.Max(0f, s.introBannerDelaySeconds);
+                    break;
+                default:
+                    return -1f;
+            }
+
+            var u = phaseTime - start;
+            return u >= 0f && u < Mathf.Max(0.5f, s.introBannerSeconds) ? u : -1f;
+        }
+
+        /// <summary>「ため」の間か（カメラを寄せる。1回目だけ）。</summary>
+        public static bool Charging(BossMoveSettings s, BossMovePhase phase, float phaseTime, bool firstTime)
+        {
+            if (HoldSeconds(s, firstTime) <= 0f)
+            {
+                return false;
+            }
+
+            return phase == BossMovePhase.MirrorWarn
+                ? phaseTime < Mathf.Clamp(s.mirror.windupSeconds, 0f, Mathf.Max(0f, s.mirror.warnSeconds - 0.1f))
+                : phase == BossMovePhase.TugWarn;
+        }
+    }
+
+    /// <summary>
     /// 大技の順番の係（Unity の物を使わない。テストあり。2026-11-26 ユーザー決定の流れ）。
     /// ・最初は休みだけ（目玉が弾を撃ち、口が雑魚と色つき菌を吐く）。目玉を1つ壊すたびに大技が増える（鏡 → 綱引き）
     /// ・休みと大技を交互に出す。新しい大技は目玉を壊した少し後に初めて出て、その1回目だけ <see cref="IsFirstTime"/>（「NEW」の帯）
@@ -70,6 +152,12 @@ namespace MS2026.Fortress
 
         /// <summary>今の大技が、その大技の1回目か（「NEW」の帯）。</summary>
         public bool IsFirstTime { get; private set; }
+
+        /// <summary>今の大技で止めている秒数（初めての大技の見せ方。<see cref="BossMoveIntro"/>）。</summary>
+        public float IntroHold => MoveOf(Phase) != BossMove.None ? BossMoveIntro.HoldSeconds(_settings, IsFirstTime) : 0f;
+
+        /// <summary>今、プレイヤーが操作できない間か（初めての大技の見せ方）。</summary>
+        public bool IntroLocked => BossMoveIntro.Locked(_settings, Phase, PhaseTime, IsFirstTime);
 
         /// <summary>綱引きのゲージ（−1 負け 〜 +1 勝ち）。</summary>
         public float TugGauge { get; private set; }
@@ -172,7 +260,8 @@ namespace MS2026.Fortress
 
                     return false;
                 case BossMovePhase.MirrorWarn:
-                    return PhaseTime >= mirror.warnSeconds && Enter(BossMovePhase.Mirror);
+                    // 1回目は帯が消えるまで前触れを延ばす（鏡の持続時間は帯の後から数える）。
+                    return PhaseTime >= mirror.warnSeconds + IntroHold && Enter(BossMovePhase.Mirror);
                 case BossMovePhase.Mirror:
                     return PhaseTime >= mirror.activeSeconds && Enter(BossMovePhase.MirrorEnd);
                 case BossMovePhase.MirrorEnd:
@@ -182,6 +271,12 @@ namespace MS2026.Fortress
                 case BossMovePhase.TugShoot:
                     return PhaseTime >= tug.shootSeconds && Enter(BossMovePhase.Tug);
                 case BossMovePhase.Tug:
+                    // 1回目は帯が消えるまで、勝ち負けも残り時間も進めない。
+                    if (PhaseTime < IntroHold)
+                    {
+                        return false;
+                    }
+
                     if (TugGauge >= 1f)
                     {
                         return Enter(BossMovePhase.TugWin);
@@ -192,7 +287,7 @@ namespace MS2026.Fortress
                         return Enter(BossMovePhase.TugLose);
                     }
 
-                    return PhaseTime >= tug.maxSeconds && Enter(BossMovePhase.TugTimeout);
+                    return PhaseTime >= tug.maxSeconds + IntroHold && Enter(BossMovePhase.TugTimeout);
                 case BossMovePhase.TugWin:
                 case BossMovePhase.TugLose:
                 case BossMovePhase.TugTimeout:
@@ -208,7 +303,7 @@ namespace MS2026.Fortress
         /// </summary>
         public void AddTug(float gripSeconds, float dt)
         {
-            if (Phase != BossMovePhase.Tug)
+            if (Phase != BossMovePhase.Tug || PhaseTime < IntroHold)
             {
                 return;
             }
@@ -218,7 +313,7 @@ namespace MS2026.Fortress
         }
 
         /// <summary>綱引きの残り秒数（綱引きの最中だけ意味がある）。</summary>
-        public float TugSecondsLeft => Phase == BossMovePhase.Tug ? Mathf.Max(0f, _settings.tug.maxSeconds - PhaseTime) : 0f;
+        public float TugSecondsLeft => Phase == BossMovePhase.Tug ? Mathf.Clamp(_settings.tug.maxSeconds - (PhaseTime - IntroHold), 0f, _settings.tug.maxSeconds) : 0f;
 
         /// <summary>Client: 次の様子が届くまで、段階の秒数だけ自分で進める（鏡の動きがカクつかないように）。</summary>
         public void AdvanceLocal(float dt) => PhaseTime += Mathf.Max(0f, dt);

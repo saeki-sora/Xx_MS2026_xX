@@ -73,6 +73,7 @@ namespace MS2026.Fortress
         private RectTransform _newBadge;
         private float _bannerUntil;
         private float _bannerSeconds;
+        private bool _introBannerShown;
 
         private RectTransform _gauge;
         private float _innerWidth;
@@ -120,6 +121,13 @@ namespace MS2026.Fortress
         private Text _grabText;
         private readonly Image[] _grabSpikes = new Image[4];
         private float _grabAt = -10f;
+
+        // 綱引きに負けた瞬間の「−10%」（コアの右上に跳ねて出て、ふわっと上がって消える）。
+        private const float LoseSeconds = 1.4f;
+        private Text _loseText;
+        private float _loseAt = -10f;
+        private bool _losePulsed;
+        private CoreDamageSettings _coreDamage;
         private BossMovePhase _lastPhase;
         private CoreCrystalController _core;
 
@@ -154,6 +162,7 @@ namespace MS2026.Fortress
 
             EnsureCanvas();
             _canvas.gameObject.SetActive(true);
+            UpdateIntroBanner();
             UpdateBanner();
             UpdateGauge();
             UpdatePraise();
@@ -170,14 +179,30 @@ namespace MS2026.Fortress
             }
 
             _lastPhase = phase;
-            var since = Time.unscaledTime - _grabAt;
+            var now = Time.unscaledTime;
+            var since = now - _grabAt;
+            var loseSince = now - _loseAt;
+            var lose = loseSince < LoseSeconds && loseSince < since;
             if (_core == null)
             {
                 _core = FindFirstObjectByType<CoreCrystalController>();
             }
 
+            // 負け: 少し遅れて、画面のふちをもう一度赤く光らせる（ふちの1回目はコアのダメージ演出。D の「2回光る」）。
+            if (lose && !_losePulsed && loseSince >= 0.4f)
+            {
+                _losePulsed = true;
+                if (_coreDamage == null)
+                {
+                    _coreDamage = FeedbackSettingsLoader.Load<CoreDamageSettings>("CoreDamage");
+                }
+
+                var edge = _coreDamage != null ? _coreDamage.edgeColor : new Color(0.9f, 0.12f, 0.08f, 1f);
+                FeedbackOverlay.Instance.EdgePulse(edge, 0.8f, 0.5f);
+            }
+
             var core = Vector2.zero;
-            var show = since < GrabSeconds && _core != null && BossOverlay.WorldToCanvas(_canvasRect, _core.transform.position, out core);
+            var show = (since < GrabSeconds || lose) && _core != null && BossOverlay.WorldToCanvas(_canvasRect, _core.transform.position, out core);
             _grab.gameObject.SetActive(show);
             if (!show)
             {
@@ -185,6 +210,14 @@ namespace MS2026.Fortress
             }
 
             _grab.anchoredPosition = core;
+            _grabText.gameObject.SetActive(!lose);
+            _loseText.gameObject.SetActive(lose);
+            if (lose)
+            {
+                UpdateLose(loseSince);
+                return;
+            }
+
             var pop = since < 0.12f ? Mathf.Lerp(0.4f, 1.25f, since / 0.12f) : Mathf.Lerp(1.25f, 1f, Mathf.Clamp01((since - 0.12f) / 0.12f));
             var alpha = Mathf.Clamp01((GrabSeconds - since) / 0.2f);
             _grabText.rectTransform.localScale = Vector3.one * pop;
@@ -196,6 +229,7 @@ namespace MS2026.Fortress
             for (var i = 0; i < _grabSpikes.Length; i++)
             {
                 var spike = _grabSpikes[i];
+                spike.enabled = true;
                 var length = Mathf.Lerp(40f, 190f, EaseOut(k));
                 spike.rectTransform.sizeDelta = new Vector2(length, 18f * (1f - k) + 2f);
                 spike.color = new Color(1f, 1f, 1f, 1f - k);
@@ -216,13 +250,48 @@ namespace MS2026.Fortress
             var mirror = move == BossMove.Mirror;
             _hintShown = false;
             _tugTrouble = 0f;
+            _introBannerShown = false;
             _hintUntil = Mathf.Min(_hintUntil, Time.unscaledTime);
             if (!(mirror ? def.moves.mirror.bannerAtStart : def.moves.tug.bannerAtStart))
             {
-                _bannerUntil = 0f; // 2026-12-13 ユーザー決定: 始まるときの帯は出さない（困ったときだけ吹き出し）
+                // 2026-12-13 ユーザー決定: 始まるときの帯は出さない（困ったときだけ吹き出し）。
+                // 2026-12-16: その試合で初めての大技だけ、出し切ってから少し待って帯を出す（UpdateIntroBanner）。
+                _bannerUntil = 0f;
                 return;
             }
 
+            ShowBanner(mirror, firstTime, firstTime ? BannerFirstSeconds : BannerSeconds);
+        }
+
+        // 初めての大技の帯（2026-12-16）: 鏡・舌を出し切ってから少し待って出す。時刻は段階の秒数で決める（BossMoveIntro）。
+        private void UpdateIntroBanner()
+        {
+            var def = FortressBoss.Definition;
+            if (def == null || def.moves == null)
+            {
+                return;
+            }
+
+            var u = BossMoveIntro.BannerTime(def.moves, FortressBoss.MovePhase, FortressBoss.MovePhaseTime, FortressBoss.MoveFirstTime);
+            if (u < 0f)
+            {
+                return;
+            }
+
+            var seconds = Mathf.Max(0.5f, def.moves.introBannerSeconds);
+            if (!_introBannerShown)
+            {
+                _introBannerShown = true;
+                ShowBanner(BossMoveScheduler.MoveOf(FortressBoss.MovePhase) == BossMove.Mirror, true, seconds);
+            }
+
+            // 帯の時刻はボスの段階の秒数に合わせ続ける（ヒットストップ・スローや Client の遅れがあっても、止めている間とぴったり同じに消える）。
+            _bannerUntil = Time.unscaledTime + (seconds - u);
+        }
+
+        private void ShowBanner(bool mirror, bool firstTime, float seconds)
+        {
+            var def = FortressBoss.Definition;
             _bannerTitle.text = mirror ? def.moves.mirror.title : def.moves.tug.title;
             _bannerSub.text = mirror ? def.moves.mirror.subText : def.moves.tug.subText;
             _bandBg.color = mirror ? _look.mirrorColor : _look.tugColor;
@@ -230,7 +299,7 @@ namespace MS2026.Fortress
             _iconImage.sprite = icon;
             _icon.gameObject.SetActive(icon != null);
             _newBadge.gameObject.SetActive(firstTime && _look.newBadge != null);
-            _bannerSeconds = firstTime ? BannerFirstSeconds : BannerSeconds;
+            _bannerSeconds = seconds;
             _bannerUntil = Time.unscaledTime + _bannerSeconds;
 
             // 題を真ん中（少し右）に置き、アイコンは題の左、「NEW」はアイコンの左上、下の札は題の下。
@@ -252,9 +321,14 @@ namespace MS2026.Fortress
                     // 2026-12-13 ユーザー決定: 勝ったときの「P2 いちばん握った！／舌をちぎった」の札は出さない（舌がちぎれる演出だけ）。
                     break;
                 case BossTugResult.Lose:
+                    // 2026-12-14 見本ページの A＋D: 赤い札「引きずられた…」はやめた。コアから大きな「−10%」が跳ねて出る（UpdateGrab）。
+                    // 上のバーのかけら・バーの先の数字・ふちの赤い光は、コアのダメージ演出（CoreDamageFeedback・HudCoreDamageFx）がそのまま出す。
                     var def = FortressBoss.Definition;
                     var percent = Mathf.RoundToInt((def != null && def.moves != null ? def.moves.tug.loseCoreDamage01 : 0.1f) * 100f);
-                    ShowPraise("引きずられた…", $"コア −{percent}%", new Color(0.55f, 0.1f, 0.14f, 1f));
+                    EnsureCanvas();
+                    _loseText.text = $"−{percent}%";
+                    _loseAt = Time.unscaledTime;
+                    _losePulsed = false;
                     break;
             }
         }
@@ -354,7 +428,8 @@ namespace MS2026.Fortress
             _tip.anchoredPosition = new Vector2(InnerX(0f) + fx, InnerCenterY());
             _tip.localScale = Vector3.one * (1f + 0.1f * Mathf.Sin(t * 14f));
 
-            _gripText.gameObject.SetActive(phase == BossMovePhase.Tug && !string.IsNullOrEmpty(_look.gripText));
+            // 初めての綱引きの帯の間は握れないので、「にぎって」は帯が消えてから出す。
+            _gripText.gameObject.SetActive(phase == BossMovePhase.Tug && FortressBoss.MovePhaseTime >= FortressBoss.MoveIntroHold && !string.IsNullOrEmpty(_look.gripText));
             var won = phase == BossMovePhase.TugWin;
             _seconds.gameObject.SetActive(!won);
             _secondsUnit.gameObject.SetActive(!won);
@@ -579,6 +654,35 @@ namespace MS2026.Fortress
             _praise.gameObject.SetActive(false);
         }
 
+        // 負け: 舌がコアを放した瞬間（引っぱりの秒数のあと）に白いとげ、コアの右上から大きな「−10%」。
+        private void UpdateLose(float since)
+        {
+            var def = FortressBoss.Definition;
+            var yank = def != null && def.moves != null ? def.moves.tug.loseYankSeconds : 0.1f;
+            var k = Mathf.Clamp01((since - yank) / 0.3f);
+            for (var i = 0; i < _grabSpikes.Length; i++)
+            {
+                var spike = _grabSpikes[i];
+                var on = since >= yank && k < 1f;
+                spike.enabled = on;
+                if (on)
+                {
+                    var length = Mathf.Lerp(60f, 260f, EaseOut(k));
+                    spike.rectTransform.sizeDelta = new Vector2(length, 24f * (1f - k) + 2f);
+                    spike.color = new Color(1f, 1f, 1f, 1f - k);
+                }
+            }
+
+            var t = since - 0.05f;
+            var pop = t < 0.18f ? Mathf.Max(0.01f, EaseBack(Mathf.Clamp01(t / 0.18f))) : 1f;
+            var alpha = t < 0f ? 0f : Mathf.Clamp01((LoseSeconds - since) / 0.3f);
+            var rt = _loseText.rectTransform;
+            rt.anchoredPosition = new Vector2(120f, 120f + 70f * EaseOut(Mathf.Clamp01(t / (LoseSeconds - 0.05f))));
+            rt.localScale = Vector3.one * pop;
+            rt.localRotation = Quaternion.Euler(0f, 0f, 6f);
+            _loseText.color = new Color(1f, 1f, 1f, alpha);
+        }
+
         private void BuildGrab()
         {
             _grab = BossOverlay.NewRect("Grab", _canvasRect);
@@ -595,6 +699,8 @@ namespace MS2026.Fortress
             _grabText = NewFancyText("Text", _grab, 64, Pink, Color.white, 0.14f);
             _grabText.text = "ガシッ";
             _grabText.rectTransform.anchoredPosition = new Vector2(20f, -96f);
+            _loseText = NewFancyText("Lose", _grab, 104, Color.white, new Color(1f, 0.17f, 0.32f, 1f), 0.16f);
+            _loseText.gameObject.SetActive(false);
             _grab.gameObject.SetActive(false);
         }
 

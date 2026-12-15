@@ -8,6 +8,7 @@ namespace MS2026.Fortress.Tests.EditMode
     {
         private static BossMoveSettings Settings() => new BossMoveSettings
         {
+            firstIntro = false, // 初めての大技の見せ方は下のテストで別に見る
             restSeconds = 6f,
             newMoveDelaySeconds = 2f,
             mirror = new BossMirrorSettings { warnSeconds = 1f, activeSeconds = 5f, endSeconds = 1f },
@@ -109,6 +110,84 @@ namespace MS2026.Fortress.Tests.EditMode
             }
 
             Assert.AreEqual(BossMovePhase.TugLose, lose.Phase, "握らなければ 2.5 秒で引きずられる");
+        }
+
+        private static BossMoveSettings IntroSettings()
+        {
+            var s = Settings();
+            s.firstIntro = true;
+            s.introBannerDelaySeconds = 0.8f;
+            s.introBannerSeconds = 2f;
+            s.mirror.windupSeconds = 0.3f;
+            s.mirror.flySeconds = 0.4f;
+            return s;
+        }
+
+        [Test]
+        public void FirstMirrorWaitsForTheBannerBeforeItsTimeStarts()
+        {
+            var settings = IntroSettings();
+            var s = new BossMoveScheduler(settings);
+            s.Begin(3, 1);
+            Run(s, 2.1f);
+            Assert.AreEqual(BossMovePhase.MirrorWarn, s.Phase);
+            Assert.IsTrue(s.IsFirstTime);
+            Assert.AreEqual(2.8f, s.IntroHold, 1e-4f, "帯を出すまで 0.8 秒＋帯 2 秒");
+            Assert.IsTrue(s.IntroLocked, "ためている間から操作できない");
+            Assert.IsTrue(BossMoveIntro.Charging(settings, s.Phase, s.PhaseTime, true), "ためている間はカメラが寄る");
+
+            Assert.AreEqual(-1f, BossMoveIntro.BannerTime(settings, BossMovePhase.MirrorWarn, 1.4f, true), "鏡が並んで 0.8 秒たつまで帯は出ない");
+            Assert.AreEqual(0.1f, BossMoveIntro.BannerTime(settings, BossMovePhase.MirrorWarn, 1.6f, true), 1e-4f);
+            Assert.IsTrue(BossMoveIntro.Locked(settings, BossMovePhase.MirrorWarn, 3.4f, true), "帯が消えるまで操作できない");
+            Assert.IsFalse(BossMoveIntro.Locked(settings, BossMovePhase.MirrorWarn, 3.6f, true), "帯が消えたら操作できる");
+
+            Run(s, 3.5f);
+            Assert.AreEqual(BossMovePhase.MirrorWarn, s.Phase, "帯の間は鏡の時間が始まらない");
+            Run(s, 0.4f);
+            Assert.AreEqual(BossMovePhase.Mirror, s.Phase, "前触れ 1 秒＋止めた 2.8 秒のあとに鏡が働く");
+            Assert.IsFalse(s.IntroLocked);
+            Run(s, 4.4f);
+            Assert.AreEqual(BossMovePhase.Mirror, s.Phase, "鏡の持続時間はそのまま 5 秒");
+            Run(s, 0.6f);
+            Assert.AreEqual(BossMovePhase.MirrorEnd, s.Phase);
+        }
+
+        [Test]
+        public void SecondTimeHasNoIntro()
+        {
+            var settings = IntroSettings();
+            Assert.AreEqual(0f, BossMoveIntro.HoldSeconds(settings, false));
+            Assert.IsFalse(BossMoveIntro.Locked(settings, BossMovePhase.MirrorWarn, 0.1f, false));
+            Assert.IsFalse(BossMoveIntro.Charging(settings, BossMovePhase.TugWarn, 0.1f, false));
+            Assert.AreEqual(-1f, BossMoveIntro.BannerTime(settings, BossMovePhase.Tug, 1f, false));
+            settings.firstIntro = false;
+            Assert.AreEqual(0f, BossMoveIntro.HoldSeconds(settings, true), "見せ方 OFF なら1回目でも止めない");
+        }
+
+        [Test]
+        public void FirstTugFreezesGaugeAndClockDuringTheBanner()
+        {
+            var s = new BossMoveScheduler(IntroSettings());
+            s.Begin(3, 2);
+            Run(s, 2.1f + 1.05f + 0.55f);
+            Assert.AreEqual(BossMovePhase.Tug, s.Phase);
+            Assert.IsTrue(s.IntroLocked);
+            for (var i = 0; i < 50; i++)
+            {
+                s.AddTug(0f, 0.05f);
+                s.Tick(0.05f);
+            }
+
+            Assert.AreEqual(BossMovePhase.Tug, s.Phase);
+            Assert.AreEqual(0f, s.TugGauge, 1e-4f, "帯が消えるまでボスも引かない");
+            Assert.AreEqual(8f, s.TugSecondsLeft, 1e-3f, "残り時間も減らない");
+            for (var i = 0; i < 400 && s.Phase == BossMovePhase.Tug; i++)
+            {
+                s.AddTug(0f, 0.05f);
+                s.Tick(0.05f);
+            }
+
+            Assert.AreEqual(BossMovePhase.TugLose, s.Phase, "帯のあとは今まで通り、握らなければ引きずられる");
         }
 
         [Test]

@@ -31,6 +31,9 @@ namespace MS2026.Fortress
         private bool _charging;
         private bool _chargeMirror;
         private float _burstAt = -10f;
+        private float _chompAt = -10f;
+        private bool _zoomed;
+        private const float ChompSeconds = 0.6f;
         private Color _burstColor = Color.white;
         private Vector2 _burstMouth;
 
@@ -99,6 +102,17 @@ namespace MS2026.Fortress
                 Play(_def.onMoveCharge, _actor.transform.position);
             }
 
+            // 初めての大技（2026-12-16）: ためる間カメラがボスへ寄り、出すと同時に元の画角へ戻る。
+            var zoom = moves != null && BossMoveIntro.Charging(moves, phase, phaseTime, FortressBoss.MoveFirstTime);
+            if (zoom && !_zoomed)
+            {
+                ZoomIn(moves, mirror ? mirrorWindup : tugWindup);
+            }
+            else if (!zoom && _zoomed)
+            {
+                ZoomOut();
+            }
+
             // ためが終わって技が出た瞬間（途中で大技が止まったとき = 段階が休みに戻ったときは、ドンしない）。
             if (!charging && _charging)
             {
@@ -141,6 +155,17 @@ namespace MS2026.Fortress
                     tint = _burstColor;
                     tint.a = 0.35f * (1f - b);
                     auraA = 1f - b;
+                }
+                else
+                {
+                    // ボスが綱引きに勝った（コアを引っぱった）ガブッ: 体が縮んでぷるんと戻り、少し後ろ（右）へ引く。
+                    var c = (now - _chompAt) / ChompSeconds;
+                    if (c >= 0f && c < 1f)
+                    {
+                        var e = Mathf.Exp(-c * 4f) * Mathf.Cos(c * 16f);
+                        scale = new Vector2(1f + 0.08f * e, 1f - 0.08f * e);
+                        offset = r * 0.12f * Mathf.Clamp01(c / 0.15f) * Mathf.Exp(-c * 4f);
+                    }
                 }
             }
 
@@ -200,6 +225,12 @@ namespace MS2026.Fortress
             }
         }
 
+        /// <summary>綱引きに負けた（ボスが勝った）瞬間のガブッ（見た目だけ）。</summary>
+        public void Chomp()
+        {
+            _chompAt = Time.time;
+        }
+
         private void Burst(Vector2 mouth)
         {
             _burstAt = Time.time;
@@ -233,16 +264,51 @@ namespace MS2026.Fortress
             return mirror ? _look.mirrorColor : _look.tugColor;
         }
 
+        private void ZoomIn(BossMoveSettings moves, float windupSeconds)
+        {
+            var rig = FortressCameraRig.Active;
+            if (rig == null)
+            {
+                return;
+            }
+
+            _zoomed = true;
+            var view = BaseView(rig);
+            var p = (Vector2)_actor.transform.position;
+            view.center = new Vector2(p.x - _radius * 0.6f, p.y);
+            rig.SetViewOverride(view.WithVisibleHalfHeight(view.VisibleHalfHeight / Mathf.Max(1f, moves.introZoom)), Mathf.Max(0.1f, windupSeconds * 0.85f));
+        }
+
+        private void ZoomOut()
+        {
+            _zoomed = false;
+            var rig = FortressCameraRig.Active;
+            if (rig != null)
+            {
+                rig.SetViewOverride(BaseView(rig), 0.45f);
+            }
+        }
+
+        // ボス戦の全員同じ引きの画面（並び替えのときに決めた視点）。
+        private static CameraViewSettings BaseView(FortressCameraRig rig) =>
+            FortressBoss.View.distance > 0f || FortressBoss.View.orthographicSize > 0f ? FortressBoss.View : rig.CurrentView;
+
         /// <summary>大技の外（とどめ・倒れた時など）: ため・ドンの見た目を全部消す。</summary>
         public void Idle()
         {
-            if (!_charging && _aura != null && !_aura.enabled && !_ring.enabled && Time.time - _burstAt > BurstSeconds)
+            if (_zoomed)
+            {
+                ZoomOut();
+            }
+
+            if (!_charging && _aura != null && !_aura.enabled && !_ring.enabled && Time.time - _burstAt > BurstSeconds && Time.time - _chompAt > ChompSeconds)
             {
                 return;
             }
 
             _charging = false;
             _burstAt = -10f;
+            _chompAt = -10f;
             _aura.enabled = false;
             _ring.enabled = false;
             _ringInner.enabled = false;

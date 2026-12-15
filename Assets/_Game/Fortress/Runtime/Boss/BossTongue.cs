@@ -115,6 +115,7 @@ namespace MS2026.Fortress
         public void Tick(BossMovePhase phase, float phaseTime, Vector2 mouth, Vector2 core, float tugGauge, float z, float alpha)
         {
             var s = _settings;
+            var yank = 0f;
             switch (phase)
             {
                 case BossMovePhase.TugShoot:
@@ -124,6 +125,25 @@ namespace MS2026.Fortress
                     _length01 = 1f;
                     break;
                 case BossMovePhase.TugLose:
+                {
+                    // 負け（2026-12-14 見本ページの A）: グイッとコアを引っぱって放す → コアが戻り、舌が速く引っこむ。
+                    var yankSeconds = Mathf.Max(0.02f, s.loseYankSeconds);
+                    float k;
+                    if (phaseTime < yankSeconds)
+                    {
+                        _length01 = 1f;
+                        k = BossFormationMath.EaseOut(phaseTime / yankSeconds);
+                    }
+                    else
+                    {
+                        var after = phaseTime - yankSeconds;
+                        _length01 = 1f - Mathf.Clamp01(after / 0.3f);
+                        k = 1f - BossFormationMath.EaseOut(after / 0.35f);
+                    }
+
+                    yank = Mathf.Max(0f, k) * s.loseYankDistance * _coreRadius;
+                    break;
+                }
                 case BossMovePhase.TugTimeout:
                     _length01 = 1f - Mathf.Clamp01(phaseTime / 0.5f);
                     break;
@@ -134,7 +154,8 @@ namespace MS2026.Fortress
 
             // 負けそうなほど、コアをつかんだ先がボスのほうへ引っぱられて見える。
             var pull = phase == BossMovePhase.Tug ? Mathf.Max(0f, -tugGauge) * s.corePullVisual * _radius : 0f;
-            var target = core + new Vector2(_coreRadius * 0.6f + pull, 0f);
+            FortressBoss.CoreYank = yank;
+            var target = core + new Vector2(_coreRadius * 0.6f + pull + yank, 0f);
             _mouth = mouth;
             _tip = Vector2.Lerp(mouth, target, _length01);
 

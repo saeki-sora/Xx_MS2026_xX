@@ -56,6 +56,15 @@ namespace MS2026.Fortress
         /// <summary>「全員で握れ！」の4人のゲージ（0〜1。P1〜P4）。</summary>
         public static readonly float[] Gauges = new float[4];
 
+        /// <summary>今の大技が、その試合で初めてか（「NEW」の帯・初めての見せ方）。</summary>
+        public static bool MoveFirstTime { get; internal set; }
+
+        /// <summary>今の大技を止めている秒数（初めての大技の見せ方。<see cref="BossMoveIntro"/>。0 = 止めない）。</summary>
+        public static float MoveIntroHold { get; internal set; }
+
+        /// <summary>綱引きに負けた瞬間、舌に引っぱられたコアの見た目のずれ（ワールドの x。ボスのほうが正。見た目だけ）。</summary>
+        public static float CoreYank { get; internal set; }
+
         /// <summary>今の画面の光（正 = 白、負 = 暗。とどめの止めの間だけ）。</summary>
         public static float FinaleFlash { get; internal set; }
 
@@ -167,6 +176,9 @@ namespace MS2026.Fortress
             MovePhaseTime = 0f;
             TugGauge = 0f;
             TugSecondsLeft = 0f;
+            CoreYank = 0f;
+            MoveFirstTime = false;
+            MoveIntroHold = 0f;
             PartsGuarded = false;
             Array.Clear(Gauges, 0, Gauges.Length);
         }
