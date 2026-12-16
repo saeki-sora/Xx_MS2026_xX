@@ -65,6 +65,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1c8e31b0635ebeb40b7523b45e87c0d1
+    m_Address: SE_Fortress_BossGaugeFull
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1d1ad91c409886446a9a743933e7a79b
+    m_Address: SE_Fortress_SkillBlueVortexBurst
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 20d144fcd16a16942865a190173d1b39
     m_Address: SE_Fortress_CoreShatter
     m_ReadOnly: 0
@@ -82,6 +92,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2369cb2945af8b940a50b316d1ebc133
     m_Address: SE_Match_S21
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23ca79008f8ae8943aa36b26744a306e
+    m_Address: SE_Fortress_SkillGreenLand
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -145,6 +160,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3fd670c5e348a9b4ebb36087f933bbbe
+    m_Address: SE_Fortress_HeatWarning
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4390abc4cc51664479a6c3f9c72f2170
     m_Address: VFX_Fortress_ToothpasteBeam
     m_ReadOnly: 0
@@ -157,6 +177,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5132ee047fa154c4cb46e2099fbcd1e8
     m_Address: SE_Result_VoiceShizukuWin
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5400aa0e83686bc41b2bc9ebf22c2153
+    m_Address: SE_Fortress_BossFinaleHit
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 558c5a63c2c8f424c9cc8e544a9b5048
+    m_Address: SE_Fortress_HeatRecovered
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -205,6 +235,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 710621abb1314f143bcb0a2ff32fe7ed
+    m_Address: SE_Fortress_BossMirrorAppear
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 72c9307b7d4eb5b40827fa11af6d1831
     m_Address: VFX_Fortress_ToothpasteMuzzleSpark
     m_ReadOnly: 0
@@ -212,6 +247,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7369d2a3f9f05dc4c91839965fca7f90
     m_Address: SE_Fortress_LaserImpact
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74789ac141fa3a14a96035adadfe01f2
+    m_Address: SE_Fortress_SkillGreenPillar
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -230,8 +270,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7fd25950a5551f74d9447b4bf5b499d9
+    m_Address: SE_Fortress_SkillBlueVortexLoop
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7ff839c1c8d384b478087c10c998ebbe
     m_Address: SE_Result_S35
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 80c1f89b41ea1fb4eb99d8dacd3f15b9
+    m_Address: SE_Fortress_BossFinaleStart
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -255,6 +305,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8c14e9df80e62be49a72219ed1bad646
+    m_Address: SE_Fortress_HeatLoop
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8fd95e775fb640b48be92332f2b138f2
     m_Address: BGM_Fortress_BattleTillDawn2
     m_ReadOnly: 0
@@ -270,8 +325,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 990393ae3bfd20948a32430278c2aa3d
+    m_Address: SE_Fortress_BossTongueGrab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 997e18775c2b1954094b636e0230c3e4
     m_Address: SE_Title_S5
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a03e738a2a2002743b39d48f7b614520
+    m_Address: SE_Fortress_BossDefeat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -322,6 +387,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b538cb797053c6d49ab3827ca52b1f6f
     m_Address: SE_Fortress_FbWaveNice
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6af168267aed7d48adbe2618b22ffed
+    m_Address: SE_Fortress_BossFinaleChain
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -390,6 +460,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d96ade77e76a01c44933b2919ce6d8a5
+    m_Address: SE_Fortress_BossTugLose
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dc64863c04f7f0a4bbc648896d675c47
     m_Address: VFX_Fortress_LaserMuzzle
     m_ReadOnly: 0
@@ -402,6 +477,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e27de484c74ffb54d852996d44e5813b
     m_Address: BGM_Other_Sound
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2fc7ba9ffefe184db19b82f0f6b079e
+    m_Address: SE_Fortress_BossMerge
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -460,6 +540,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f1fba27788278a549966e2a2409f39a0
+    m_Address: SE_Fortress_BossMirrorReflect
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f28f4fcc77077a949a89a029d2ae281c
     m_Address: SE_Match_S3233
     m_ReadOnly: 0
@@ -467,6 +552,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f2a71939aae256c4a987bf2c3fa94f58
     m_Address: SE_Match_S14
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f43f979dbca634b409b4355139127a23
+    m_Address: SE_Fortress_BossTugWin
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

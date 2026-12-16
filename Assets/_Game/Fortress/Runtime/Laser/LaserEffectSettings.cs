@@ -55,13 +55,17 @@ namespace MS2026.Fortress
                  "効果音は D-Drive の SE で「ループ」を ON にしたものを選ぶ。エフェクトは使わない。")]
         public FortressEffect heatLoop = new FortressEffect();
 
-        [Min(0.1f), Tooltip("熱の音の高さ（熱 0 のとき。1 が元の高さ）。")]
+        [Range(0f, 0.95f), Tooltip("熱の音が鳴りはじめる熱の量（0〜1。2026-12-16 から 0.6）。ここより下は鳴らさない。" +
+                 "ここからオーバーヒートまでの間で、下の「熱 0 のとき」→「オーバーヒート直前」へ高さと大きさが上がっていく。")]
+        public float heatLoopStartAt = 0f;
+
+        [Min(0.1f), Tooltip("熱の音の高さ（鳴りはじめのとき。1 が元の高さ）。")]
         public float heatLoopPitchCold = 0.8f;
 
         [Min(0.1f), Tooltip("熱の音の高さ（オーバーヒート直前）。")]
         public float heatLoopPitchHot = 1.8f;
 
-        [Range(0f, 1f), Tooltip("熱の音の大きさ（熱 0 のとき）。")]
+        [Range(0f, 1f), Tooltip("熱の音の大きさ（鳴りはじめのとき）。")]
         public float heatLoopVolumeCold = 0.1f;
 
         [Range(0f, 1f), Tooltip("熱の音の大きさ（オーバーヒート直前）。")]

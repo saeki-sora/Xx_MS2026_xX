@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using MS2026.Fortress.Cameras;
+using DDrive.Foundation.Handle;
+using DDrive.Runtime.Audio;
 using MS2026.Fortress.Net;
 using UnityEngine;
 
@@ -930,7 +932,9 @@ namespace MS2026.Fortress
                 Shake(_def.defeatShake, _deathShake);
             }
 
-            Play(_def.onDefeat, center);
+            // 音は Handle を取っておき、カメラが4人へ戻り始める所で消す（BossFinaleController。2026-12-16 ユーザー決定）。
+            FortressEffectPlayer.SpawnVfx(_def.onDefeat, center, Quaternion.identity);
+            DefeatSound = FortressEffectPlayer.PlaySound(_def.onDefeat, center);
             for (var i = 0; i < 12; i++)
             {
                 var offset = Random.insideUnitCircle * r * 0.8f;
@@ -1209,6 +1213,9 @@ namespace MS2026.Fortress
                 rig.AddModifier(new SimpleShakeModifier(settings, strength));
             }
         }
+
+        /// <summary>大爆発の音（とどめの側が、カメラが戻り始める所で消す）。鳴らしていなければ Invalid。</summary>
+        internal Handle<SeMarker> DefeatSound { get; private set; } = Handle<SeMarker>.Invalid;
 
         private static void Play(FortressEffect effect, Vector3 position)
         {

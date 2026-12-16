@@ -362,6 +362,10 @@ namespace MS2026.Fortress
         [Range(0f, 3f)]
         public float finaleAfterBurstSeconds = 1f;
 
+        [Tooltip("大爆発の音（onDefeat）を消していく秒数。カメラが4人の方へ戻り始める瞬間に、ちょうど消えきるように下げる（音の残りは鳴らさない）。0 で最後まで鳴らす。")]
+        [Range(0f, 3f)]
+        public float defeatSoundFadeSeconds = 0.6f;
+
         [Tooltip("爆発の後、4人とコアを映す絵へカメラが戻る秒数。")]
         [Range(0.1f, 3f)]
         public float finaleReturnSeconds = 0.7f;

@@ -167,6 +167,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 1838249321650177379
+    Type: 1
+    Address: SE_Fortress_BossFinaleStart
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 1865704491852815125
     Type: 1
     Address: SE_Fortress_VoiceMiraSkill
@@ -209,9 +223,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 2518350491285496369
+    Type: 1
+    Address: SE_Fortress_BossTugLose
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 2842824340120649094
     Type: 1
     Address: SE_Fortress_DestructStage
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 3169319225222005098
+    Type: 1
+    Address: SE_Fortress_SkillGreenPillar
     Flags:
       Pause: 0
       Load: 1
@@ -240,6 +282,20 @@ MonoBehaviour:
   - Id: 3494215513836305781
     Type: 1
     Address: SE_Match_S25
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 4097064385760985252
+    Type: 1
+    Address: SE_Fortress_HeatWarning
     Flags:
       Pause: 0
       Load: 1
@@ -282,6 +338,20 @@ MonoBehaviour:
   - Id: 4538279430862434720
     Type: 1
     Address: SE_Fortress_FbBossWrongColor
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 4579085661198698652
+    Type: 1
+    Address: SE_Fortress_BossMerge
     Flags:
       Pause: 0
       Load: 1
@@ -433,6 +503,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 6252618469740579672
+    Type: 1
+    Address: SE_Fortress_BossMirrorReflect
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 6346371251426090112
     Type: 1
     Address: SE_Match_S20
@@ -503,6 +587,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 7937554510747143185
+    Type: 1
+    Address: SE_Fortress_BossDefeat
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 8085046432602437559
     Type: 1
     Address: SE_HowToPlay_S1
@@ -545,6 +643,34 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 9041192443044364160
+    Type: 1
+    Address: SE_Fortress_HeatRecovered
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 9532681090708809863
+    Type: 1
+    Address: SE_Fortress_BossFinaleChain
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 9819440828055015967
     Type: 1
     Address: SE_Se
@@ -562,6 +688,20 @@ MonoBehaviour:
   - Id: 10195324224963385858
     Type: 1
     Address: SE_Fortress_DestructBreak
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 10658599930204192638
+    Type: 1
+    Address: SE_Fortress_BossTongueGrab
     Flags:
       Pause: 0
       Load: 1
@@ -632,6 +772,20 @@ MonoBehaviour:
   - Id: 11448449481313811191
     Type: 1
     Address: SE_Fortress_FbBallWhoosh
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 11710834569434909131
+    Type: 1
+    Address: SE_Fortress_SkillBlueVortexBurst
     Flags:
       Pause: 0
       Load: 1
@@ -727,6 +881,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 13085559190879673353
+    Type: 1
+    Address: SE_Fortress_BossTugWin
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 13135536576304555754
     Type: 1
     Address: SE_Fortress_FbBossReach
@@ -811,6 +979,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 13864152842341197971
+    Type: 1
+    Address: SE_Fortress_SkillBlueVortexLoop
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 13916907700143510118
     Type: 1
     Address: SE_Match_S14
@@ -853,9 +1035,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 14252373441785308914
+    Type: 1
+    Address: SE_Fortress_BossGaugeFull
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 14462874383704893570
     Type: 1
     Address: SE_Match_S16
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 14537990602153897778
+    Type: 1
+    Address: SE_Fortress_BossMirrorAppear
     Flags:
       Pause: 0
       Load: 1
@@ -951,6 +1161,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 16131625136684321625
+    Type: 1
+    Address: SE_Fortress_HeatLoop
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 16135865275358210923
     Type: 1
     Address: SE_Fortress_LaserMuzzle
@@ -1021,9 +1245,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 16951207205576684217
+    Type: 1
+    Address: SE_Fortress_SkillGreenLand
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 17024609056135836289
     Type: 1
     Address: SE_Fortress_Overheat
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 17051996119879963867
+    Type: 1
+    Address: SE_Fortress_BossFinaleHit
     Flags:
       Pause: 0
       Load: 1

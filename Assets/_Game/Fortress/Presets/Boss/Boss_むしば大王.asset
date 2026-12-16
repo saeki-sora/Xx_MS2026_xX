@@ -111,8 +111,12 @@ MonoBehaviour:
     spawnSpread: 0.8
   laserDamageMultiplier: 1
   skillDamageMultiplier: 1
+  partBreakGuardSeconds: 3
+  clearEnemiesOnPartBreak: 1
   mouth:
     enabled: 1
+    spitDuringMirror: 1
+    mirrorFirstDelaySeconds: 1
     firstDelaySeconds: 2.2
     intervalMin: 2.8
     intervalMax: 3.4
@@ -130,6 +134,10 @@ MonoBehaviour:
     restSeconds: 6
     newMoveDelaySeconds: 2.4
     rewardFloor01: 0.2
+    firstIntro: 1
+    introZoom: 1.35
+    introBannerDelaySeconds: 0.8
+    introBannerSeconds: 2
     mirror:
       title: "\u93E1\u306E\u3059\u304D\u307E"
       subText: "\u3059\u304D\u307E\u3092 \u306D\u3089\u3048\uFF01"
@@ -138,7 +146,6 @@ MonoBehaviour:
       hintAfterSeconds: 2
       warnSeconds: 1.5
       windupSeconds: 0.55
-      flySeconds: 0.45
       activeSeconds: 6
       endSeconds: 0.8
       panelCount: 3
@@ -151,6 +158,13 @@ MonoBehaviour:
       panelTiltDegrees: 7
       reflectCoreDamage01PerSecond: 0.03
       bossBobScale: 0.35
+      frameWidth: 0.32
+      frameColor: {r: 0.17, g: 0.08, b: 0.32, a: 1}
+      rimColor: {r: 1, g: 0.16, b: 0.58, a: 1}
+      swirlColor: {r: 1, g: 0.35, b: 0.8, a: 0.45}
+      flySeconds: 0.45
+      reflectWave: 0.1
+      reflectBossColorMix: 0.35
     tug:
       title: "\u820C\u3067\u7DB1\u5F15\u304D"
       subText: "\u63E1\u308A\u3064\u3065\u3051\u3066 \u5F15\u3063\u3071\u308A\u8FD4\u305B\uFF01"
@@ -170,10 +184,14 @@ MonoBehaviour:
       heatAtStart01: 0
       aimDegreesPerSecond: 240
       corePullVisual: 0.45
+      loseYankSeconds: 0.1
+      loseYankDistance: 1.2
+  approachCore: 0
   approachSeconds: 75
   pushBackSeconds: 9
   bobAmount01: 0.45
   bobPeriodSeconds: 9
+  showFormationBanner: 0
   formationBanner: FINAL WAVE
   formationSubText: "\u30DC\u30B9\u304C\u6765\u308B\uFF01 \u914D\u7F6E\u304C\u5909\u308F\u308A\u307E\u3059"
   formationSeconds: 3.6
@@ -207,11 +225,15 @@ MonoBehaviour:
   sweepSpeedMultiplier: 1
   warningSeconds: 2.95
   enterSeconds: 2
+  enterSteps: 3
+  landHoldSeconds: 1.6
+  roarDelaySeconds: 0.6
+  roarSeconds: 0.9
   finaleCallDelay: 1.5
   gaugeAutoFill: 0
   gaugeMaxSeconds: 8
-  gaugeFullGripSeconds: 2.5
   gaugeGiveUpSeconds: 18
+  gaugeFullGripSeconds: 2.5
   mergePoint01: 0.3
   finaleZoom: 1.5
   finaleChargeZoom: 1.22
@@ -356,8 +378,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 7937554510747143185
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -375,13 +397,37 @@ MonoBehaviour:
     audience: 0
     volumeScale: 1
     isVoice: 0
-  onMirrorAppear:
+  onMoveCharge:
     vfx:
       value: 0
       type: 0
     se:
       value: 0
       type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMoveBurst:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onMirrorAppear:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 14537990602153897778
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -392,8 +438,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 6252618469740579672
+      type: 1
     tintWithPlayerColor: 1
     colorParam: Color
     audience: 0
@@ -404,8 +450,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 10658599930204192638
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -416,8 +462,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 13085559190879673353
+      type: 1
     tintWithPlayerColor: 1
     colorParam: Color
     audience: 0
@@ -428,8 +474,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 2518350491285496369
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -440,8 +486,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 1838249321650177379
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -452,14 +498,26 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 14252373441785308914
+      type: 1
     tintWithPlayerColor: 1
     colorParam: Color
     audience: 0
     volumeScale: 1
     isVoice: 0
   onMerge:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 4579085661198698652
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onFinaleBang:
     vfx:
       value: 0
       type: 0
@@ -476,8 +534,20 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
+      value: 17051996119879963867
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onFinaleChain:
+    vfx:
       value: 0
       type: 0
+    se:
+      value: 9532681090708809863
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0

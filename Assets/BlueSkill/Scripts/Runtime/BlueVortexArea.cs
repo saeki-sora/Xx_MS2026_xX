@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DDrive.Foundation.Handle;
+using DDrive.Runtime.Audio;
 using DDrive.Runtime.Vfx;
 using MS2026.Fortress;
 using MS2026.Fortress.Billboards;
@@ -73,6 +74,7 @@ namespace MS2026.Skills.Blue
         private ParticleSystem _sparkles;
         private BlueSpiralParticles _spiral;
         private Handle<VfxMarker> _loopVfx = Handle<VfxMarker>.Invalid;
+        private Handle<SeMarker> _loopSe = Handle<SeMarker>.Invalid;
 
         /// <summary>今出ている渦の一覧。</summary>
         public static IReadOnlyList<BlueVortexArea> Active => ActiveList;
@@ -236,6 +238,7 @@ namespace MS2026.Skills.Blue
         {
             ActiveList.Remove(this);
             FortressEffectPlayer.Stop(ref _loopVfx);
+            StopLoopSound();
             _main?.Dispose();
             _counter?.Dispose();
             BlueFx.Destroy(_glowMaterial);
@@ -318,6 +321,7 @@ namespace MS2026.Skills.Blue
             if (next == Phase.Lingering || next == Phase.Done)
             {
                 FortressEffectPlayer.Stop(ref _loopVfx);
+                StopLoopSound();
             }
 
             if (next == Phase.Done)
@@ -436,6 +440,17 @@ namespace MS2026.Skills.Blue
             _bubbleMaterial.SetFloat(BlueFx.IntensityId, _def.look.particleBrightness);
         }
 
+        /// <summary>「渦の間」の音を少しずつ小さくして止める。もう止まっていても安全。</summary>
+        private void StopLoopSound()
+        {
+            if (_loopSe != Handle<SeMarker>.Invalid)
+            {
+                Audio.Stop(_loopSe, 0.4f);
+            }
+
+            _loopSe = Handle<SeMarker>.Invalid;
+        }
+
         /// <summary>落ちた瞬間の破裂。</summary>
         private void Burst()
         {
@@ -447,6 +462,9 @@ namespace MS2026.Skills.Blue
             FortressEffectPlayer.PlayOnce(_def.sounds.onBurst, center, rot, _owner);
             FortressEffectPlayer.Stop(ref _loopVfx);
             _loopVfx = FortressEffectPlayer.StartFollowing(_def.sounds.whileVortex, transform, _owner);
+            // 「渦の間」の音（ループの SE）。StartFollowing はエフェクトだけなので、音はここで鳴らし、渦が消えるときに止める。
+            StopLoopSound();
+            _loopSe = FortressEffectPlayer.PlaySound(_def.sounds.whileVortex, center, _owner);
             BlueFx.Shake(_def.cameraShake.onBurst, _def.cameraShake.burstStrength * _shakeScale, _def.cameraShake.ownerViewOnly, _owner);
 
             _flashAge = 0f;

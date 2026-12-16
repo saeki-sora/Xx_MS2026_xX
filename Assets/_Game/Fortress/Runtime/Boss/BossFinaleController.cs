@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using MS2026.Fortress.Cameras;
+using DDrive.Runtime.Audio;
 using MS2026.Fortress.Net;
 using UnityEngine;
 
@@ -36,6 +37,7 @@ namespace MS2026.Fortress
         private bool _banged;
         private bool _hit;
         private bool _returned;
+        private bool _defeatSoundGone;
         private bool _timeScaleOwned;
         private BossFinaleBeams _beams;
 
@@ -156,6 +158,8 @@ namespace MS2026.Fortress
                 Play(_def.onFinaleHit, BossTarget());
                 _actor?.Explode(_def.finaleShakeStrength);
             }
+
+            FadeDefeatSound(t);
 
             if (!_returned && (stage == BossFinaleStage.Return || stage >= BossFinaleStage.Hold))
             {
@@ -376,6 +380,43 @@ namespace MS2026.Fortress
                 var z = Mathf.LerpAngle(euler.z, want, 1f - Mathf.Exp(-10f * dt));
                 turret.transform.rotation = Quaternion.Euler(euler.x, euler.y, z);
             }
+        }
+
+        /// <summary>
+        /// 大爆発の音を、カメラが4人へ戻り始める瞬間にちょうど消えきるよう、実時間で下げていく（2026-12-16 ユーザー決定。
+        /// とどめの長さは変えず、音の残りは鳴らさない）。D-Drive の止めるときのフェードはスローと別の時計なので、ここで自分で下げる。
+        /// </summary>
+        private void FadeDefeatSound(float t)
+        {
+            if (_defeatSoundGone || _actor == null || _def.defeatSoundFadeSeconds <= 0f)
+            {
+                return;
+            }
+
+            var sound = _actor.DefeatSound;
+            if (sound == DDrive.Foundation.Handle.Handle<SeMarker>.Invalid)
+            {
+                return;
+            }
+
+            var returnAt = BossDefinition.MergeToHitSeconds + Mathf.Max(0f, _def.finaleHitStopSeconds) + Mathf.Max(0f, _def.finaleSlowSeconds) + Mathf.Max(0f, _def.finaleAfterBurstSeconds);
+            var fade = Mathf.Min(_def.defeatSoundFadeSeconds, Mathf.Max(0.05f, _def.finaleAfterBurstSeconds));
+            var k = Mathf.Clamp01((t - (returnAt - fade)) / fade);
+            if (k <= 0f)
+            {
+                return;
+            }
+
+            if (k >= 1f)
+            {
+                _defeatSoundGone = true;
+                Audio.Stop(sound);
+                return;
+            }
+
+            // はじめはゆっくり、最後はすっと消える（cos のカーブ）
+            var effect = _def.onDefeat;
+            FortressAudioMix.SetSeLevel(sound, effect.se, effect.volumeScale, effect.isVoice, 0.5f + 0.5f * Mathf.Cos(k * Mathf.PI), 1f);
         }
 
         private static void Play(FortressEffect effect, Vector2 position)

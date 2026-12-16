@@ -141,16 +141,27 @@ namespace MS2026.Fortress
                 return;
             }
 
+            // 熱が「鳴りはじめ」（heatLoopStartAt）より下のときは鳴らさない（2026-12-16: 6 割からだんだん熱くなる音にした）。
+            var heat01 = _turret.HeatRatio01;
+            var start = Mathf.Clamp(settings.heatLoopStartAt, 0f, 0.95f);
+            if (heat01 < start)
+            {
+                StopHeatLoop();
+                return;
+            }
+
             if (!_heatLoopActive)
             {
                 _heatLoopActive = true;
                 _heatLoopSe = FortressEffectPlayer.PlaySound(effect, transform.position, _turret.playerIndex);
             }
 
-            var heat01 = _turret.HeatRatio01;
-            var curve = heat01 * heat01; // 最後の方で一気に高くなる（やかんのように）
+            // 鳴りはじめ（0）〜オーバーヒート（1）。鳴りはじめは 0.1 ぶんかけて音を入れ、プツッと始まらないようにする。
+            var u = Mathf.InverseLerp(start, 1f, heat01);
+            var curve = start > 0f ? u : u * u; // 鳴りはじめを決めていないときは今まで通り（最後の方で一気に高く）
+            var fadeIn = start > 0f ? Mathf.Clamp01(u / 0.1f) : 1f;
             FortressAudioMix.SetSeLevel(_heatLoopSe, effect.se, effect.volumeScale, effect.isVoice,
-                Mathf.Lerp(settings.heatLoopVolumeCold, settings.heatLoopVolumeHot, curve),
+                Mathf.Lerp(settings.heatLoopVolumeCold, settings.heatLoopVolumeHot, curve) * fadeIn,
                 Mathf.Lerp(settings.heatLoopPitchCold, settings.heatLoopPitchHot, curve));
         }
 
