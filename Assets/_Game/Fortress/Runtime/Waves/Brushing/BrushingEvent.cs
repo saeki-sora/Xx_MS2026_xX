@@ -29,7 +29,7 @@ namespace MS2026.Fortress
         [Header("にぎにぎ")]
         [Tooltip("1人あたり、この回数にぎにぎすると 100%（全員分をまとめて数える。いる人数で必要な回数が変わる）。")]
         [Min(1)]
-        public int pulsesPerPlayer = 18;
+        public int pulsesPerPlayer = 25;
 
         [Tooltip("握りの値が、直前の一番低い所（谷）からこれだけ上がったら「1回」。小さくしすぎると手のふるえまで数える。")]
         [Range(0.02f, 1f)]

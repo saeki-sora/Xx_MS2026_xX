@@ -16,7 +16,7 @@ MonoBehaviour:
   introSeconds: 1.5
   brushSeconds: 8
   resultSeconds: 2
-  pulsesPerPlayer: 18
+  pulsesPerPlayer: 25
   pulseRise: 0.15
   pulseFall: 0.1
   healFraction: 0.25
