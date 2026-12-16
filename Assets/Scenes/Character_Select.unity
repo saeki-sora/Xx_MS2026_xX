@@ -5956,14 +5956,14 @@ MonoBehaviour:
   longPressCancels: 1
   timeLimitSeconds: 50
   finishedHoldSeconds: 1.5
-  key: 15
+  key: 1
   useGripSensor: 1
   ignoreKeyboardGrip: 1
   gripOnThreshold: 0.35
   gripOffThreshold: 0.2
   gripReleaseDip: 0.25
   offlinePlayers: 4
-  offlineKeys: 0f000000210000001200000014000000
+  offlineKeys: 01000000210000001200000014000000
   offlineNextScene: Game
   onMove:
     vfx:

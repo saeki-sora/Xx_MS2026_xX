@@ -489,7 +489,8 @@ namespace MS2026.UI.Game
         private static bool KeyPressed()
         {
             var keyboard = Keyboard.current;
-            return keyboard != null && (keyboard.aKey.isPressed || keyboard.enterKey.isPressed || keyboard.spaceKey.isPressed);
+            // キーボードはスペースにそろえた（2026-12-16）。
+            return keyboard != null && keyboard.spaceKey.isPressed;
         }
 
         private void GoNext()

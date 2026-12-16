@@ -28,7 +28,7 @@ namespace MS2026.Title
         [Tooltip("テスト用の起動（コマンドラインに -fortress- で始まる引数がある）のとき、タイトルとロビーを飛ばしてすぐ読み込むシーン。空なら飛ばさない。")]
         public string directSceneForTestLaunch = "Game";
         [Tooltip("仮のスタート用キー。")]
-        public Key startKey = Key.A;
+        public Key startKey = Key.Space;
 
         [Header("握力センサーでスタート")]
         [Tooltip("ONなら、握力センサーをしきい値以上に握るとスタート（キーと同じ扱い。演出中なら演出を飛ばす）。一度ゆるめるまで次は数えない。\n" +
@@ -431,6 +431,13 @@ namespace MS2026.Title
             var keyPressed = keyboard != null && keyboard[startKey].wasPressedThisFrame;
             // センサーは毎フレーム読む（握りっぱなし・ゆるめたかを見失わないように）。
             var gripPressed = GripPressed();
+            if (keyPressed)
+            {
+                // スペースは握力の代わり（P1）も兼ねるので、キーで数えた押下を、握力の側でもう一度数えない（一度ゆるめるまで）。
+                // そうしないと、演出中に1回押しただけで「演出を飛ばす」と「スタート」が続けて起きる。
+                gripArmed = false;
+            }
+
             return keyPressed || gripPressed;
         }
 

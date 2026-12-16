@@ -49,7 +49,7 @@ namespace MS2026.CharacterSelect
 
         [Header("入力（仮）")]
         [Tooltip("このPCのプレイヤーが使うキー（握力センサーの代わりの仮のキー）。")]
-        public Key key = Key.A;
+        public Key key = Key.Space;
 
         [Tooltip("ONなら握力センサー（握力入力ブリッジ）でも操作できる（キーボードの握力の代わり Q なども効く）。ネット対戦では各PCのセンサーを P1 として読む。")]
         public bool useGripSensor = true;
@@ -75,7 +75,7 @@ namespace MS2026.CharacterSelect
         public int offlinePlayers = CharacterSelectBoard.SeatCount;
 
         [Tooltip("P1〜P4 のキー（1台で4人分を試すため）。握力センサーは P1〜P4 の番号のまま読む。")]
-        public Key[] offlineKeys = { Key.A, Key.S, Key.D, Key.F };
+        public Key[] offlineKeys = { Key.Space, Key.S, Key.D, Key.F };
 
         [Tooltip("全員が決まったら読み込むシーン（空なら何もしない）。ロビーから来たときは使わない（全員でゲームのシーンへ進む）。")]
         public string offlineNextScene = "Game";

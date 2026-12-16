@@ -6,7 +6,9 @@ namespace MS2026.GripInputBridge.Transports
 {
     /// <summary>
     /// 実機センサーの代わりに、キーボードのホールド操作で握力を模擬するトランスポート。
-    /// 設計書 8.1〜8.2 参照（デフォルトキー割当: P1=Q, P2=W, P3=O, P4=P）。
+    /// 設計書 8.1〜8.2 参照（デフォルトキー割当: P1=スペース, P2=W, P3=O, P4=P）。
+    /// P1 はスペース（2026-12-16、キーボードでの操作をスペースにそろえた。ネット対戦では各PCの自分が P1 なので、どのPCでもスペース）。
+    /// P2〜P4 は1台で4人分を試すときだけ使う。
     /// キーを押している間は値が上昇し、離すと一定速度で減衰する
     /// （単純なON=1/OFF=0にしないことで「握り続けると強くなる」感触に近づける）。
     /// </summary>
@@ -14,8 +16,8 @@ namespace MS2026.GripInputBridge.Transports
     {
         public const int PlayerCount = 4;
 
-        /// <summary>設計書 8.2 のデフォルトキー割当。</summary>
-        public static readonly Key[] DefaultKeyBindings = { Key.Q, Key.W, Key.O, Key.P };
+        /// <summary>デフォルトキー割当（設計書 8.2 の Q を、P1 だけスペースに変えた）。</summary>
+        public static readonly Key[] DefaultKeyBindings = { Key.Space, Key.W, Key.O, Key.P };
 
         private const float DefaultRiseSpeedPerSecond = 3.0f;
         private const float DefaultDecaySpeedPerSecond = 1.5f;

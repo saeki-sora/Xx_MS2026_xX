@@ -602,7 +602,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MS2026.Title.Runtime::MS2026.Title.TitleScreenController
   gameSceneName: Lobby
   directSceneForTestLaunch: Game
-  startKey: 15
+  startKey: 1
   startByGrip: 1
   gripStartThreshold: 0.35
   gripReleaseThreshold: 0.2
