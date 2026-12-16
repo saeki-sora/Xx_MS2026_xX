@@ -75,6 +75,9 @@ namespace MS2026.HowToPlay
         [Tooltip("練習の画面の文字のフォント（Zen Maru Gothic Bold・SIL Open Font License。Art/Fonts に OFL.txt）。空なら Unity の標準のフォント。")]
         public Font font;
 
+        [Tooltip("オーバーヒートしたとき自分の砲台の上に出す「OVERHEAT」の文字のフォント（ゲームの HUD と同じ Luckiest Guy。2026-12-16）。空なら上の文字のフォント。")]
+        public Font overheatFont;
+
         [Header("画面の枠と欄（絵で差し替え・2026-11-19。入れた所はコードで描かずに、この絵を出す。空ならコードで描く）")]
         [Tooltip("フィールドの枠（真ん中が透明な絵。「ためしてみてね」の札も絵の中）。フィールドの真ん中に、絵の大きさのまま出す。")]
         public Texture fieldFrame;

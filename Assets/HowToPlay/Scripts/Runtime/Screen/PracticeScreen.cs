@@ -199,6 +199,7 @@ namespace MS2026.HowToPlay
             BuildGuide();
             BuildOverlay();
             BuildFocus(); // 説明のスポットライト（吹き出しまわりのすぐ下、ほかの全部の上に並べ直す）
+            BuildOverheatText(); // オーバーヒートの「OVERHEAT」（いちばん上。説明のスポットライトで暗くならないように）
         }
 
         private SeatInfo MakeSeat(int seat)
@@ -298,6 +299,7 @@ namespace MS2026.HowToPlay
             TickSounds();
             TickBackground(dt);
             TickField(dt);
+            TickOverheatText();
             TickCards();
             TickChecklist();
             TickDialog(dt);

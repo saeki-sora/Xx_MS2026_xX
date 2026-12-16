@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MS2026.HowToPlay.Runtime::MS2026.HowToPlay.PracticeArtLibrary
   roster: {fileID: 11400000, guid: b1fcac3c3c1c5e94eaa06f25480491bf, type: 2}
   font: {fileID: 12800000, guid: 4b5b2613fe2d4dd9a4abfd57907e8acc, type: 3}
+  overheatFont: {fileID: 12800000, guid: c38927e5e1ad42fb8135cb66a21f80c1, type: 3}
   fieldFrame: {fileID: 2800000, guid: 76149bb3ecd045b8bbd80cea73874691, type: 3}
   rosterPanel: {fileID: 2800000, guid: 6861a1f9a31b4a97af07427a3ffb949d, type: 3}
   lessonPanels:

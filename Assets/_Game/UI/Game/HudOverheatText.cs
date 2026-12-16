@@ -120,6 +120,12 @@ namespace MS2026.UI.Game
         [Tooltip("画面の左右・下の端から、これ以上は離す（px）。")]
         public float screenMargin = 24f;
 
+        /// <summary>
+        /// 熱の値（0〜1）を <see cref="heatKey"/> の代わりにここから読む（null なら heatKey）。
+        /// HUD が無い研修の画面で、その画面が自分の砲台の熱を渡すのに使う（2026-12-16）。
+        /// </summary>
+        public System.Func<float> heatSource;
+
         private static readonly List<UIVertex> Source = new List<UIVertex>();
         private static readonly List<UIVertex> Fill = new List<UIVertex>();
         private static readonly List<UIVertex> Result = new List<UIVertex>();
@@ -157,6 +163,8 @@ namespace MS2026.UI.Game
             base.OnDisable();
         }
 
+        private float ReadHeat() => heatSource != null ? heatSource() : UiValues.GetNumber(heatKey, 0f);
+
         private bool IsShown => _bind != null ? _bind.isActiveAndEnabled && _bind.IsVisible : isActiveAndEnabled;
 
         private void Update()
@@ -170,7 +178,7 @@ namespace MS2026.UI.Game
             if (shown && !_wasVisible)
             {
                 _age = 0f;
-                _heatAtShow = UiValues.GetNumber(heatKey, 0f);
+                _heatAtShow = ReadHeat();
             }
 
             _wasVisible = shown;
@@ -183,7 +191,7 @@ namespace MS2026.UI.Game
             _age += Time.unscaledDeltaTime;
             // オーバーヒート中の熱は下がる一方なので、出ている間の一番高い値を「出た瞬間の熱さ」にする
             // （出た瞬間にまだ値が届いていなくても、次の画面で正しくなる）。
-            var heat = UiValues.GetNumber(heatKey, 0f);
+            var heat = ReadHeat();
             _heatAtShow = Mathf.Max(_heatAtShow, heat);
             _cool01 = _heatAtShow > 0.05f
                 ? Mathf.Clamp01(1f - (heat / _heatAtShow))
