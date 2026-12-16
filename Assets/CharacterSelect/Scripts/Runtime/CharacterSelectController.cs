@@ -612,7 +612,9 @@ namespace MS2026.CharacterSelect
 
         private void StoreResult()
         {
-            var chosen = Board.GetChosen();
+            // 選ばれなかった席（1人で遊ぶ・ほかの人が選ばなかった）にも、だれも選んでいないキャラを配る（2026-12-16 ユーザー依頼）。
+            // ステージの砲台が古い見た目にならず、色・HUD の顔もそろう。どのPCでも同じ結果になる（乱数なし）ので通信は増えない。
+            var chosen = LeftoverCharacters.Fill(Board.GetChosen(), CharacterCount, SeatDistance);
             var definitions = new CharacterDefinition[chosen.Length];
             for (var seat = 0; seat < chosen.Length; seat++)
             {
@@ -620,6 +622,20 @@ namespace MS2026.CharacterSelect
             }
 
             CharacterSelectionResult.Store(definitions, chosen);
+        }
+
+        // 席の色とキャラの色の遠さ（空いた席には、なるべくその席の色のキャラ: P3 が空いていて緑が残っていれば緑）。
+        private float SeatDistance(int seat, int character)
+        {
+            var definition = GetCharacter(character);
+            if (definition == null)
+            {
+                return float.MaxValue;
+            }
+
+            var a = FortressColors.SeatColor(seat);
+            var b = definition.themeColor;
+            return ((a.r - b.r) * (a.r - b.r)) + ((a.g - b.g) * (a.g - b.g)) + ((a.b - b.b) * (a.b - b.b));
         }
 
         private void Play(FortressEffect effect, int seat, int character)

@@ -114,8 +114,10 @@ namespace MS2026.Skills
                 return null;
             }
 
-            var hasSelection = CharacterSelectionResult.HasResult;
-            var chosen = hasSelection ? CharacterSelectionResult.Get(_slot.PlayerIndex) : null;
+            var chosen = CharacterSelectionResult.HasResult ? CharacterSelectionResult.Get(_slot.PlayerIndex) : null;
+            // キャラ選択を通っても、この席のキャラが無い（選ばなかった席。ふつうはキャラ選択が残りのキャラを配るので起きない）ときは、
+            // 「キャラ選択なしのときに出す人」で決める（元の古い砲台の見た目にしない。2026-12-16 ユーザー依頼）。
+            var hasSelection = chosen != null;
             return _table.Find(_slot.PlayerIndex, hasSelection, chosen != null ? chosen.id : null);
         }
 
