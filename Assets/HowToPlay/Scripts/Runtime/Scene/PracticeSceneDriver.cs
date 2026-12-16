@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MS2026.Fortress;
 using MS2026.Fortress.Billboards;
+using MS2026.Fortress.Feedback;
 using MS2026.CharacterSelect;
 using MS2026.Fortress.Net;
 using MS2026.Skills;
@@ -125,6 +126,11 @@ namespace MS2026.HowToPlay
             _brokeBall = false;
             _killBase = EnemyKillCounter.ByPlayer(_local);
             PracticeTrainer.World = this;
+
+            // 褒める・知らせる演出（スキル満タンの虹色の炎など）に、ここでの「自分」と「映しているカメラ」を教える
+            // （ここにはカメラのリグが無く、Main Camera はキャラ選択などの別の画面のもの。2026-12-16）。
+            FeedbackOverlay.LocalPlayerOverride = _local;
+            FeedbackOverlay.ViewCameraOverride = viewCamera;
         }
 
         private void Awake()
@@ -173,6 +179,12 @@ namespace MS2026.HowToPlay
             if (ReferenceEquals(PracticeTrainer.World, this))
             {
                 PracticeTrainer.World = null;
+            }
+
+            if (_bound && FeedbackOverlay.ViewCameraOverride == viewCamera)
+            {
+                FeedbackOverlay.ViewCameraOverride = null;
+                FeedbackOverlay.LocalPlayerOverride = -1;
             }
 
             for (var p = 0; p < Players; p++)

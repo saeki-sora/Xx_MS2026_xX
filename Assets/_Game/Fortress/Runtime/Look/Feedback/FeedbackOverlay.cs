@@ -59,11 +59,33 @@ namespace MS2026.Fortress.Feedback
             }
         }
 
+        /// <summary>
+        /// カメラのリグが無い所（研修の練習のシーン）で「このPCの人」の番号を決める（0〜3。-1 = 決めない）。
+        /// 決めた係（研修の係 PracticeSceneDriver）が、いなくなるときに -1 へ戻す（2026-12-16）。
+        /// </summary>
+        public static int LocalPlayerOverride = -1;
+
+        /// <summary>カメラのリグが無い所（研修の練習のシーン）で、今の画面を映しているカメラ（null = 決めない）。決めた係が外す（2026-12-16）。</summary>
+        public static Camera ViewCameraOverride;
+
+        // 「ドメインの再読み込みなしで再生」でも、前の再生で決めたままにならないように。
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOverrides()
+        {
+            LocalPlayerOverride = -1;
+            ViewCameraOverride = null;
+        }
+
         /// <summary>このPCの人のプレイヤー番号（0〜3）。ネット対戦でないときはカメラの持ち主、分からなければ 0。</summary>
         public static int LocalPlayer
         {
             get
             {
+                if (LocalPlayerOverride >= 0 && LocalPlayerOverride < 4)
+                {
+                    return LocalPlayerOverride;
+                }
+
                 var bootstrap = FortressNetworkBootstrap.Instance;
                 if (bootstrap != null && bootstrap.LocalPlayerIndex >= 0)
                 {
@@ -80,6 +102,11 @@ namespace MS2026.Fortress.Feedback
         {
             get
             {
+                if (ViewCameraOverride != null)
+                {
+                    return ViewCameraOverride;
+                }
+
                 var rig = FortressCameraRig.Active;
                 if (rig != null && rig.targetCamera != null)
                 {

@@ -7,7 +7,7 @@ namespace MS2026.Fortress.Feedback
 {
     /// <summary>
     /// 1台の砲台の「虹色の炎」と「床の流れる波紋」を描く（<see cref="SkillReadyAura"/> が持って毎フレーム動かす。2026-12-13 見本 A＋1）。
-    /// ・炎: 砲台の絵（本体と砲身の SpriteRenderer、最大2枚）の透明度から形を作り、そのまわりに虹色の炎を描く板を1枚、砲台の絵の奥に置く。
+    /// ・炎: 砲台の今見えている絵（本体と砲身の SpriteRenderer、最大2枚。キャラの絵に差し替えているときはキャラの絵）の透明度から形を作り、そのまわりに虹色の炎を描く板を1枚、砲台の絵の奥に置く。
     ///   左下の札の炎（MS2026/UI/RainbowFlame）と同じ考え方で、絵が差し替わっても形に沿う。炎はこのPCのカメラの「画面の上」へ伸びる。
     /// ・波紋: 床に寝かせた板を1枚。何本もの輪をシェーダーの中で数えて描く（輪ごとの物は作らない）。
     /// 板は砲台の子に置くので、砲台と一緒に動き、砲台と一緒に消える。シーンには保存しない。各PCが自分で描く（通信しない）。
@@ -52,6 +52,10 @@ namespace MS2026.Fortress.Feedback
         private Vector4 _flameRect;
         private MeshRenderer _ripple;
         private bool _built;
+        private float _nextPick;
+
+        private const float RepickSeconds = 0.25f;
+        private static readonly List<SpriteRenderer> Scratch = new List<SpriteRenderer>();
 
         public TurretSkillAura(LaserTurret turret)
         {
@@ -75,6 +79,7 @@ namespace MS2026.Fortress.Feedback
                 return;
             }
 
+            PickArt();
             DrawFlame(s, flame, flameStrength);
             DrawRipple(s, color, rippleAge, rippleStopAge, rippleAmount, intervalScale);
         }
@@ -188,7 +193,7 @@ namespace MS2026.Fortress.Feedback
             }
 
             var sprite = renderer.sprite;
-            SpriteUvBox(sprite, out var vMin, out var vMax, out var uvMin, out var uvMax);
+            DrawnBox(renderer, out var vMin, out var vMax, out var uvMin, out var uvMax);
             var toSprite = renderer.transform.worldToLocalMatrix * _root.localToWorldMatrix;
             var flipX = renderer.flipX ? -1f : 1f;
             var flipY = renderer.flipY ? -1f : 1f;
@@ -207,7 +212,7 @@ namespace MS2026.Fortress.Feedback
 
         private void Encapsulate(SpriteRenderer renderer, ref Vector2 min, ref Vector2 max)
         {
-            SpriteUvBox(renderer.sprite, out var vMin, out var vMax, out _, out _);
+            DrawnBox(renderer, out var vMin, out var vMax, out _, out _);
             var toRoot = _root.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
             _corners[0] = new Vector3(vMin.x, vMin.y, 0f);
             _corners[1] = new Vector3(vMax.x, vMin.y, 0f);
@@ -252,7 +257,7 @@ namespace MS2026.Fortress.Feedback
         // このPCの画面の「上」を、砲台の中（ローカル）の向きにする。
         private Vector2 ScreenUpLocal()
         {
-            var camera = Camera.main;
+            var camera = FeedbackOverlay.ViewCamera; // 研修の練習のシーンではそのカメラ（リグも Main Camera も別の画面のもの）
             var upWorld = camera != null ? camera.transform.up : Vector3.up;
             var local = _root.InverseTransformDirection(upWorld);
             var up = new Vector2(local.x, local.y);
@@ -352,25 +357,54 @@ namespace MS2026.Fortress.Feedback
                 _quad.RecalculateBounds();
             }
 
-            // 砲台の本体と砲身の絵（実行中に足された絵＝輪・影・重ね絵は除く）。本体＝砲台そのものに付いた絵。
-            var sources = new List<SpriteRenderer>();
-            foreach (var source in _root.GetComponentsInChildren<SpriteRenderer>(true))
-            {
-                if ((source.gameObject.hideFlags & HideFlags.DontSave) != 0 || source.GetComponent<BillboardIgnore>() != null)
-                {
-                    continue;
-                }
-
-                sources.Add(source);
-            }
-
-            _body = sources.Find(r => r.transform == _root) ?? (sources.Count > 0 ? sources[0] : null);
-            _part = sources.Find(r => r != _body);
-
             _flame = MakeRenderer("[SkillFlame]", _flameMaterial, null);
             _ripple = MakeRenderer("[SkillRipple]", _rippleMaterial, _quad);
             _built = true;
             return true;
+        }
+
+        // 炎の形にする絵（本体と、もう1枚）を選ぶ。今見えている絵だけから選ぶ（実行中に足された絵＝輪・影・重ね絵は除く）。本体＝砲台そのものに付いた絵。
+        // 砲台の絵をキャラの絵に差し替えて元の絵を隠しているとき（スキルの SkillTurretPortrait の「[SkillPortrait]」）は、
+        // 見えているキャラの絵に沿わせる（2026-12-16。元の絵を拾ったままだと、隠れていて炎が出なかった）。
+        // 絵は途中でも出たり隠れたりするので、選んだ絵が見えなくなったらすぐ、そうでなくても少しごとに選び直す。
+        private void PickArt()
+        {
+            var now = Time.unscaledTime;
+            if (now < _nextPick && (Usable(_body) || Usable(_part)))
+            {
+                return;
+            }
+
+            _nextPick = now + RepickSeconds;
+            Scratch.Clear();
+            _root.GetComponentsInChildren(true, Scratch);
+            SpriteRenderer body = null;
+            SpriteRenderer first = null;
+            SpriteRenderer second = null;
+            foreach (var source in Scratch)
+            {
+                if ((source.gameObject.hideFlags & HideFlags.DontSave) != 0 || source.GetComponent<BillboardIgnore>() != null || !Usable(source))
+                {
+                    continue;
+                }
+
+                if (source.transform == _root)
+                {
+                    body = source;
+                }
+                else if (first == null)
+                {
+                    first = source;
+                }
+                else if (second == null)
+                {
+                    second = source;
+                }
+            }
+
+            Scratch.Clear();
+            _body = body != null ? body : first;
+            _part = body != null ? first : second;
         }
 
         private MeshRenderer MakeRenderer(string name, Material material, Mesh mesh)
@@ -390,6 +424,31 @@ namespace MS2026.Fortress.Feedback
         private static bool Usable(SpriteRenderer renderer)
         {
             return renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy && renderer.sprite != null && renderer.sprite.texture != null;
+        }
+
+        // 描いている絵の外形（ローカル）と、それに当たる uv の範囲。
+        // ふつう（Simple）は絵の頂点から。伸ばして出す絵（Sliced・Tiled。キャラの絵は Sliced で size に伸ばしている）は、
+        // 絵の基準点を中心に size の大きさで、絵全体（Full Rect）を伸ばしたものとして数える（2026-12-16）。
+        private static void DrawnBox(SpriteRenderer renderer, out Vector2 vMin, out Vector2 vMax, out Vector2 uvMin, out Vector2 uvMax)
+        {
+            var sprite = renderer.sprite;
+            if (renderer.drawMode == SpriteDrawMode.Simple)
+            {
+                SpriteUvBox(sprite, out vMin, out vMax, out uvMin, out uvMax);
+                return;
+            }
+
+            var rect = sprite.rect;
+            var size = renderer.size;
+            var pivot = new Vector2(sprite.pivot.x / Mathf.Max(1f, rect.width), sprite.pivot.y / Mathf.Max(1f, rect.height));
+            vMin = -Vector2.Scale(pivot, size);
+            vMax = vMin + size;
+            var texture = sprite.texture;
+            var area = sprite.packed && sprite.packingMode == SpritePackingMode.Rectangle ? sprite.textureRect : rect;
+            var w = Mathf.Max(1f, texture.width);
+            var h = Mathf.Max(1f, texture.height);
+            uvMin = new Vector2(area.xMin / w, area.yMin / h);
+            uvMax = new Vector2(area.xMax / w, area.yMax / h);
         }
 
         // 絵の頂点の外形（ローカル）と、それに当たる uv の範囲（アトラスの中でも合う）。絵ごとに1回だけ数える。
