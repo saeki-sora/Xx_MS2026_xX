@@ -13487,7 +13487,7 @@ GameObject:
   - component: {fileID: 9806834022195911}
   - component: {fileID: 6808968732911422367}
   - component: {fileID: 2694008472920510879}
-  - component: {fileID: 7927602641774612341}
+  - component: {fileID: 5745046738593076169}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -13502,7 +13502,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5691807310604172994}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: -0.034899496, w: 0.99939084}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -13535,7 +13535,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.25, b: 0.25, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13543,20 +13543,20 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 72
-    m_FontStyle: 1
+    m_Font: {fileID: 12800000, guid: c38927e5e1ad42fb8135cb66a21f80c1, type: 3}
+    m_FontSize: 84
+    m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 72
+    m_MaxSize: 84
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
-    m_HorizontalOverflow: 0
+    m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: OVERHEAT
---- !u!114 &7927602641774612341
+--- !u!114 &5745046738593076169
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -13565,35 +13565,34 @@ MonoBehaviour:
   m_GameObject: {fileID: 5691807310604172994}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d6a5d0fee1e3ae47a7a4df9d8e44900, type: 3}
+  m_Script: {fileID: 11500000, guid: c457c4b7a7118de4fa84503a8099ea9c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MS2026.UI.Runtime::MS2026.UI.UiElementMotion
-  entries:
-  - trigger: 7
-    name: 
-    valueKey: 
-    target: {fileID: 0}
-    motion:
-      source: 0
-      preset:
-        Preset: 41
-        Duration: 0.5
-        Distance: 0
-        EaseOverride:
-          Kind: 0
-          Ease: 0
-          BezierP1: {x: 0, y: 0}
-          BezierP2: {x: 0, y: 0}
-        Se:
-          value: 0
-          type: 0
-      tween:
-        value: 0
-        type: 0
-      delay: 0
-      se:
-        value: 0
-        type: 0
+  m_EditorClassIdentifier: MS2026.UI.Game::MS2026.UI.Game.HudOverheatText
+  top: {r: 1, g: 0.984, b: 0.878, a: 1}
+  upper: {r: 1, g: 0.878, b: 0.4, a: 1}
+  lower: {r: 1, g: 0.541, b: 0.122, a: 1}
+  bottom: {r: 1, g: 0.18, b: 0.18, a: 1}
+  strips: 5
+  heatKey: local.heat
+  cooledBrightness: 0.55
+  cooledSaturation: 0.25
+  fallbackSeconds: 3
+  shake: 0.025
+  shakeTilt: 2.5
+  bob: 0.02
+  shakeSpeed: 26
+  popScale: 1.7
+  popSeconds: 0.25
+  outlineColor: {r: 0.086, g: 0.043, b: 0.18, a: 1}
+  outlineWidth: 0.13
+  directions: 10
+  shadowColor: {r: 0.086, g: 0.043, b: 0.18, a: 0.85}
+  shadowDrop: 0.1
+  steamCount: 6
+  steamColor: {r: 1, g: 1, b: 1, a: 0.55}
+  steamSize: 0.45
+  steamRise: 1.6
+  steamSpeed: 0.9
 --- !u!1 &5694840257186167537
 GameObject:
   m_ObjectHideFlags: 0

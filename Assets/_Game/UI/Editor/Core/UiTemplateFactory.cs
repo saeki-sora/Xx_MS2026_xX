@@ -219,7 +219,7 @@ namespace MS2026.UI.EditorTools
             B.AddMotion(overheat.gameObject, UiMotionTrigger.OnShow, UiPreset.ShakeHard, 0.4f);
             var overheatLabel = B.Text(overheat, "Label", "OVERHEAT", 72, new Color(1f, 0.25f, 0.25f), TextAnchor.MiddleCenter, true);
             B.Stretch(overheatLabel.rectTransform);
-            B.AddMotion(overheatLabel.gameObject, UiMotionTrigger.Loop, UiPreset.Blink, 0.5f);
+            HudOverheatLook.Apply(overheatLabel); // 灼けた文字（2026-12-14、見本ページの B）。前は赤い Arial の点滅。
 
             // コアのHP（上の中央）
             var core = B.Rect(screen.transform, "CoreHp");
