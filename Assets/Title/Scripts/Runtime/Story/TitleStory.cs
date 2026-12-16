@@ -86,12 +86,6 @@ namespace MS2026.Title
         [Tooltip("揺れの強さ 1 のときの最大のずれ（画面の高さに対する割合）。")]
         [Range(0f, 0.1f)] public float shakeScale = 0.025f;
 
-        [Header("飛ばす")]
-        [Tooltip("握力センサーをこの秒数握り続けると飛ばす（展示はキーボード無し。うっかり握っても飛ばないよう「握り続け」）。A・スペース・Enter・Esc キーはすぐ飛ばす。")]
-        [Min(0.1f)] public float holdToSkipSeconds = 1f;
-        [Tooltip("飛ばしたとき、黒へ消える秒数。")]
-        [Min(0f)] public float skipFadeSeconds = 0.35f;
-
         [Header("BGM（D-Drive）")]
         [Tooltip("紙芝居の間に流す BGM。空ならタイトルの BGM のまま。")]
         public AssetId<BgmMarker> bgm;

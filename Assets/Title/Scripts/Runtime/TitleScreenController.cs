@@ -13,7 +13,7 @@ namespace MS2026.Title
     /// <summary>
     /// タイトル画面の進行役。
     /// 暗転から明ける（背景が出る）→ オープニング（歯磨き粉をつまむ → ふくらんで噴き出す → 画面が歯磨き粉で塗り替わる）→ ロゴ・キャラが落ちてくる → 「スタート」の文字
-    /// → 入力待ち → スタート演出 → 紙芝居（<see cref="TitleStoryPlayer"/>。握り続けると飛ばせる。裏でロビーを読み込む）
+    /// → 入力待ち → スタート演出 → 紙芝居（<see cref="TitleStoryPlayer"/>。飛ばせない。裏でロビーを読み込む）
     /// → ロビーのシーンへ（ロビーで部屋を作る・参加する → ゲーム）。
     /// テスト用の起動（-fortress-… の引数つき。Tools/NetTest の bat）では、タイトルとロビーを飛ばしてすぐゲームのシーンへ進む。
     /// 演出の途中で入力すると演出を飛ばす（もう一度入力でスタート）。
@@ -45,7 +45,7 @@ namespace MS2026.Title
         public float gripReleaseThreshold = 0.2f;
 
         [Header("紙芝居（スタートの後、ロビーの前）")]
-        [Tooltip("ONなら、スタートして暗転した後に紙芝居（物語の絵）を流してからロビーへ進む。握り続ける・A キーなどで飛ばせる。")]
+        [Tooltip("ONなら、スタートして暗転した後に紙芝居（物語の絵）を流してからロビーへ進む（飛ばせない。2026-12-16）。")]
         public bool playStory = true;
         [Tooltip("流す紙芝居（絵の順番と動き）。空なら Assets/Title/Resources/TitleStory/TitleStory を使う（それも無ければ同じフォルダの絵を名前の順に流す）。")]
         public TitleStory story;
@@ -492,7 +492,7 @@ namespace MS2026.Title
         private bool TryPlayStory()
         {
             if (!playStory) return false;
-            storyPlayer = TitleStoryPlayer.Play(Story, gripStartThreshold, gripReleaseThreshold);
+            storyPlayer = TitleStoryPlayer.Play(Story);
             if (storyPlayer == null) return false;
 
             state = State.Story;

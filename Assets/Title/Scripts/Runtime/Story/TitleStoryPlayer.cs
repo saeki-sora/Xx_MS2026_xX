@@ -1,14 +1,13 @@
 using System;
 using MS2026.Fortress;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MS2026.Title
 {
     /// <summary>
     /// 紙芝居（<see cref="TitleStory"/>）を画面の一番手前に流す。画面の部品は再生を始めたときにコードで作る（シーンには何も置かない）。
-    /// 握力センサーを握り続ける（または A・スペース・Enter・Esc キー）と飛ばせる。最後まで流れるか飛ばすと、黒く消えてから <see cref="Finished"/>。
+    /// 飛ばすことはできない（2026-12-16 ユーザー決定。前は握り続ける・キーで飛ばせた）。最後まで流れると、黒く消えてから <see cref="Finished"/>。
     /// 時間は Time.timeScale に左右されない。
     /// </summary>
     public sealed class TitleStoryPlayer : MonoBehaviour
@@ -18,8 +17,6 @@ namespace MS2026.Title
 
         private TitleStory story;
         private TitleStory.Page[] pages;
-        private float gripOn;
-        private float gripOff;
 
         private RectTransform canvasRect;
         private PageView viewA;
@@ -28,8 +25,6 @@ namespace MS2026.Title
         private PageView previous;
         private Image flash;
         private Image fade;
-        private CanvasGroup skipGroup;
-        private Image skipRing;
 
         private int index = -1;
         private float pageTime;
@@ -40,10 +35,7 @@ namespace MS2026.Title
         private float exitStartAlpha;
         private bool finished;
 
-        private bool gripArmed;
-        private float skipHold;
-
-        /// <summary>流し終わって（飛ばして）黒くなった。</summary>
+        /// <summary>流し終わって黒くなった。</summary>
         public event Action Finished;
 
         public bool IsDone => finished;
@@ -52,24 +44,21 @@ namespace MS2026.Title
         public int PageIndex => index;
 
         /// <summary>
-        /// 紙芝居を流し始める。<paramref name="gripStartThreshold"/>・<paramref name="gripReleaseThreshold"/> は飛ばすときの握りの強さ（タイトルのスタートと同じ値を渡す）。
-        /// 流せる絵が無ければ null（呼んだ側はそのまま次へ進む）。
+        /// 紙芝居を流し始める。流せる絵が無ければ null（呼んだ側はそのまま次へ進む）。
         /// </summary>
-        public static TitleStoryPlayer Play(TitleStory story, float gripStartThreshold, float gripReleaseThreshold)
+        public static TitleStoryPlayer Play(TitleStory story)
         {
             if (story == null || !story.IsUsable) return null;
             var go = new GameObject("[Title] Story（紙芝居）");
             var player = go.AddComponent<TitleStoryPlayer>();
-            player.Begin(story, gripStartThreshold, gripReleaseThreshold);
+            player.Begin(story);
             return player;
         }
 
-        private void Begin(TitleStory s, float on, float off)
+        private void Begin(TitleStory s)
         {
             story = s;
             pages = s.UsablePages;
-            gripOn = Mathf.Clamp(on, 0.01f, 1f);
-            gripOff = Mathf.Min(off, gripOn);
             fadeInSeconds = s.fadeInSeconds;
             BuildUi();
             if (story.bgm.IsValid) StartCoroutine(FortressAudioMix.PlayBgmWhenReady(story.bgm));
@@ -114,8 +103,6 @@ namespace MS2026.Title
 
             fade = CreateImage("Fade", transform);
             Stretch(fade.rectTransform);
-
-            BuildSkipUi();
         }
 
         private PageView CreatePageView(string name)
@@ -146,62 +133,6 @@ namespace MS2026.Title
             return view;
         }
 
-        private void BuildSkipUi()
-        {
-            var go = new GameObject("Skip", typeof(RectTransform), typeof(CanvasGroup));
-            var root = (RectTransform)go.transform;
-            root.SetParent(transform, false);
-            root.anchorMin = root.anchorMax = new Vector2(1f, 0f);
-            root.pivot = new Vector2(1f, 0f);
-            root.anchoredPosition = new Vector2(-48f, 40f);
-            root.sizeDelta = new Vector2(260f, 84f);
-            skipGroup = go.GetComponent<CanvasGroup>();
-            skipGroup.alpha = 0f;
-
-            var ringSprite = RingSprite();
-            var back = CreateImage("RingBack", root);
-            back.sprite = ringSprite;
-            back.color = new Color(1f, 1f, 1f, 0.25f);
-            PlaceRing(back.rectTransform);
-
-            skipRing = CreateImage("Ring", root);
-            skipRing.sprite = ringSprite;
-            skipRing.type = Image.Type.Filled;
-            skipRing.fillMethod = Image.FillMethod.Radial360;
-            skipRing.fillOrigin = (int)Image.Origin360.Top;
-            skipRing.fillClockwise = true;
-            skipRing.fillAmount = 0f;
-            skipRing.color = new Color(0.55f, 1f, 1f, 1f);
-            PlaceRing(skipRing.rectTransform);
-
-            var textGo = new GameObject("Label", typeof(RectTransform), typeof(Text), typeof(Outline));
-            var tr = (RectTransform)textGo.transform;
-            tr.SetParent(root, false);
-            tr.anchorMin = new Vector2(0f, 0f);
-            tr.anchorMax = new Vector2(1f, 1f);
-            tr.offsetMin = Vector2.zero;
-            tr.offsetMax = new Vector2(-96f, 0f);
-            var text = textGo.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = 34;
-            text.fontStyle = FontStyle.Bold;
-            text.alignment = TextAnchor.MiddleRight;
-            text.color = Color.white;
-            text.raycastTarget = false;
-            text.text = "SKIP >>";
-            var outline = textGo.GetComponent<Outline>();
-            outline.effectColor = new Color(0.35f, 0.1f, 0.45f, 0.9f);
-            outline.effectDistance = new Vector2(2f, -2f);
-        }
-
-        private static void PlaceRing(RectTransform rt)
-        {
-            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
-            rt.pivot = new Vector2(1f, 0.5f);
-            rt.sizeDelta = new Vector2(76f, 76f);
-            rt.anchoredPosition = Vector2.zero;
-        }
-
         private static Image CreateImage(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -220,7 +151,6 @@ namespace MS2026.Title
         }
 
         private static Sprite shadowSprite;
-        private static Sprite ringSprite;
 
         // 左が濃く右へ消える横のグラデーション。
         private static Sprite ShadowSprite()
@@ -235,28 +165,6 @@ namespace MS2026.Title
             }
             tex.Apply();
             return shadowSprite = Sprite.Create(tex, new Rect(0, 0, w, 1), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        // 飛ばすゲージの輪。
-        private static Sprite RingSprite()
-        {
-            if (ringSprite != null) return ringSprite;
-            const int size = 128;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "StorySkipRing" };
-            var c = (size - 1) * 0.5f;
-            const float outer = 62f;
-            const float inner = 48f;
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
-                    var a = Mathf.Clamp01(outer - d) * Mathf.Clamp01(d - inner);
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-                }
-            }
-            tex.Apply();
-            return ringSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
         private static void Hide(PageView view)
@@ -321,8 +229,6 @@ namespace MS2026.Title
             var dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 15f); // 読み込みの引っかかりで絵が飛ばないように
             pageTime += dt;
             totalTime += dt;
-
-            UpdateSkip(dt);
 
             var page = pages[index];
             if (exitTime < 0f && pageTime >= TransitionSeconds(index) + page.seconds)
@@ -455,12 +361,6 @@ namespace MS2026.Title
             }
         }
 
-        /// <summary>今すぐ飛ばす（黒く消えてから終わる）。</summary>
-        public void Skip()
-        {
-            BeginExit(story != null ? story.skipFadeSeconds : 0f);
-        }
-
         private void BeginExit(float seconds)
         {
             if (exitTime >= 0f || finished) return;
@@ -473,42 +373,7 @@ namespace MS2026.Title
         {
             if (finished) return;
             finished = true;
-            skipGroup.alpha = 0f;
             Finished?.Invoke();
-        }
-
-        // ── 飛ばす ─────────────────────────────
-
-        private void UpdateSkip(float dt)
-        {
-            if (exitTime >= 0f)
-            {
-                skipGroup.alpha = Mathf.MoveTowards(skipGroup.alpha, 0f, dt * 4f);
-                return;
-            }
-
-            var keyboard = Keyboard.current;
-            if (keyboard != null && (keyboard.aKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame
-                                     || keyboard.enterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
-            {
-                Skip();
-                return;
-            }
-
-            var provider = MS2026.GripInputBridge.GripInputBridge.Provider;
-            var grip = 0f;
-            for (var player = 0; player < 4; player++) grip = Mathf.Max(grip, provider.GetGripValue(player));
-
-            // スタートで握ったまま始まるので、一度ゆるめるまでは数えない。
-            if (!gripArmed) gripArmed = grip <= gripOff;
-
-            if (gripArmed && grip >= gripOn) skipHold += dt;
-            else skipHold = Mathf.Max(0f, skipHold - dt * 2f);
-
-            var need = Mathf.Max(0.1f, story.holdToSkipSeconds);
-            skipRing.fillAmount = Mathf.Clamp01(skipHold / need);
-            skipGroup.alpha = Mathf.MoveTowards(skipGroup.alpha, skipHold > 0f ? 1f : 0f, dt * (skipHold > 0f ? 8f : 3f));
-            if (skipHold >= need) Skip();
         }
     }
 }

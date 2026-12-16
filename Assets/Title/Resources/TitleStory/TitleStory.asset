@@ -112,5 +112,3 @@ MonoBehaviour:
   fadeInSeconds: 0.7
   fadeOutSeconds: 0.8
   shakeScale: 0.025
-  holdToSkipSeconds: 1
-  skipFadeSeconds: 0.35
