@@ -35,4 +35,4 @@ MonoBehaviour:
   buttonOff: {fileID: 21300000, guid: 971173239280eaa41a07242660a3bf7e, type: 3}
   rowBase: {fileID: 21300000, guid: 4466da2499436e440ae5ae85bd1804b3, type: 3}
   mainBase: {fileID: 21300000, guid: b4eecc18e542f81439776b037a516207, type: 3}
-  skillVideo: {fileID: 0}
+  skillVideo: {fileID: 32900000, guid: bf79dae16bcb0f3498f93dd9f7f84171, type: 3}

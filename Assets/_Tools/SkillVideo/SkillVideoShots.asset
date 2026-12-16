@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ee7afdc49159db43a0e6820924b7224, type: 3}
+  m_Name: SkillVideoShots
+  m_EditorClassIdentifier: MS2026.SkillVideo.Editor::MS2026.SkillVideo.EditorTools.SkillVideoShots
+  width: 1280
+  fps: 30
+  bitsPerSecond: 6000000
+  hideCutIn: 1
+  hideOverlayUi: 1
+  outputFolder: Assets/CharacterSelect/Art/SkillVideos
+  shots:
+  - characterId: alpha
+    seconds: 5.5
+    leadInSeconds: 0.6
+    zoom: 0.85
+    leadDistance: 8
+    towardCore: 0
+    centerOffset: {x: 0, y: 0}
+    aimAtCrowd: 1
+    aimStyle: 0
+    avoidAllies: 1
+    clearHalfAngle: 15
+    gripSeconds: 0.3
+    gripStrength: 1
+    extraGerms: 60
+    extraGermsDistance: 9
+    extraGermsRadius: 3
+    loopBlendSeconds: 0.5
+  - characterId: beta
+    seconds: 6
+    leadInSeconds: 0.6
+    zoom: 0.85
+    leadDistance: 7
+    towardCore: 0
+    centerOffset: {x: 0, y: 0}
+    aimAtCrowd: 1
+    aimStyle: 0
+    avoidAllies: 1
+    clearHalfAngle: 8
+    gripSeconds: 0.5
+    gripStrength: 1
+    extraGerms: 90
+    extraGermsDistance: 11
+    extraGermsRadius: 3
+    loopBlendSeconds: 0.5
+  - characterId: delta
+    seconds: 5
+    leadInSeconds: 0.6
+    zoom: 0.65
+    leadDistance: 4
+    towardCore: 0
+    centerOffset: {x: 0, y: 0}
+    aimAtCrowd: 1
+    aimStyle: 1
+    avoidAllies: 1
+    clearHalfAngle: 3
+    gripSeconds: 0.3
+    gripStrength: 1
+    extraGerms: 50
+    extraGermsDistance: 6
+    extraGermsRadius: 3
+    loopBlendSeconds: 0.5
+  - characterId: gamma
+    seconds: 7
+    leadInSeconds: 0.6
+    zoom: 0.85
+    leadDistance: 0
+    towardCore: 4.5
+    centerOffset: {x: 0, y: 0}
+    aimAtCrowd: 1
+    aimStyle: 0
+    avoidAllies: 1
+    clearHalfAngle: 5
+    gripSeconds: 0.3
+    gripStrength: 1
+    extraGerms: 100
+    extraGermsDistance: 8
+    extraGermsRadius: 4
+    loopBlendSeconds: 0.5
