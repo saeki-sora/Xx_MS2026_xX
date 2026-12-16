@@ -158,8 +158,8 @@ namespace MS2026.Fortress
                 _seenCounts[p] = 0;
                 if (_settings != null)
                 {
-                    _counters[p].pressThreshold = _settings.pressThreshold;
-                    _counters[p].releaseThreshold = Mathf.Min(_settings.releaseThreshold, _settings.pressThreshold - 0.01f);
+                    _counters[p].riseAmount = _settings.pulseRise;
+                    _counters[p].fallAmount = _settings.pulseFall;
                 }
             }
 

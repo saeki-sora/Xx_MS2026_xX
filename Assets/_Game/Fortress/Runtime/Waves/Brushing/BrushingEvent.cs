@@ -31,13 +31,13 @@ namespace MS2026.Fortress
         [Min(1)]
         public int pulsesPerPlayer = 18;
 
-        [Tooltip("握りの値がこれを越えたら「1回」。")]
-        [Range(0.05f, 1f)]
-        public float pressThreshold = 0.55f;
+        [Tooltip("握りの値が、直前の一番低い所（谷）からこれだけ上がったら「1回」。小さくしすぎると手のふるえまで数える。")]
+        [Range(0.02f, 1f)]
+        public float pulseRise = 0.15f;
 
-        [Tooltip("次の1回を数えるには、握りの値がこれより下がる必要がある（値のゆれで数えすぎないように）。")]
-        [Range(0f, 0.95f)]
-        public float releaseThreshold = 0.35f;
+        [Tooltip("1回数えた後、一番高い所（山）からこれだけ下がったら、次の1回を数えられる（決まった高さまで緩めなくてよい）。")]
+        [Range(0.02f, 1f)]
+        public float pulseFall = 0.1f;
 
         [Header("ごほうび（最大HPに対する割合）")]
         [Tooltip("100% きれいにしたときに増える量。まず HP の回復に使い、満タンからあふれた分はコーティングになる。")]

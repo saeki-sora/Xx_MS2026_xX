@@ -4,24 +4,36 @@ namespace MS2026.Fortress
 {
     /// <summary>
     /// 「にぎにぎ」（小刻みに握る）を1回ずつ数える（Unity に頼らない計算。テストあり）。
-    /// 握りの値が「押した」の線を越えたら1回。もう一度数えるには「離した」の線まで下がる必要がある（値のゆれで数えすぎない）。
+    /// 決まった高さではなく「山と谷」で数える（2026-12-16 ユーザー決定）:
+    /// 直前の一番低い所（谷）から <see cref="riseAmount"/> 上がったら1回。次を数えるには、
+    /// その後の一番高い所（山）から <see cref="fallAmount"/> 下がればよい。
+    /// 強く握ったままの小さなにぎにぎも、軽い握りも同じように数えられる（決まった高さまで緩めなくてよい）。
+    /// 小さくしすぎると、手のふるえやセンサーの値のゆれまで数えてしまう。
     /// </summary>
     public sealed class GripPulseCounter
     {
-        public float pressThreshold = 0.55f;
-        public float releaseThreshold = 0.35f;
+        /// <summary>谷からこれだけ上がったら「1回」。</summary>
+        public float riseAmount = 0.15f;
+
+        /// <summary>山からこれだけ下がったら、次の1回を数えられる。</summary>
+        public float fallAmount = 0.1f;
 
         /// <summary>これより短い間隔の「1回」は数えない（センサーの跳ね返り対策）。</summary>
         public float minIntervalSeconds = 0.06f;
 
-        private bool _down;
+        // true = 上がるのを待っている（谷を覚える）。false = 1回数えた後、下がるのを待っている（山を覚える）。
+        private bool _waitingForRise = true;
+        private float _valley;
+        private float _peak;
         private float _lastPulse = float.NegativeInfinity;
 
         public int Count { get; private set; }
 
         public void Reset()
         {
-            _down = false;
+            _waitingForRise = true;
+            _valley = 0f;
+            _peak = 0f;
             _lastPulse = float.NegativeInfinity;
             Count = 0;
         }
@@ -29,22 +41,34 @@ namespace MS2026.Fortress
         /// <summary>今の握りの値（0〜1）と時刻を入れる。新しく1回数えたら true。</summary>
         public bool Feed(float grip, float time)
         {
-            if (_down)
+            if (!_waitingForRise)
             {
-                if (grip <= releaseThreshold)
+                if (grip > _peak)
                 {
-                    _down = false;
+                    _peak = grip;
+                }
+                else if (_peak - grip >= fallAmount)
+                {
+                    _waitingForRise = true;
+                    _valley = grip;
                 }
 
                 return false;
             }
 
-            if (grip < pressThreshold)
+            if (grip < _valley)
+            {
+                _valley = grip;
+                return false;
+            }
+
+            if (grip - _valley < riseAmount)
             {
                 return false;
             }
 
-            _down = true;
+            _waitingForRise = false;
+            _peak = grip;
             if (time - _lastPulse < minIntervalSeconds)
             {
                 return false;

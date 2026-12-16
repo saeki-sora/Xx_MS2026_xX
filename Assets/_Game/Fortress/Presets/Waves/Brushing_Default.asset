@@ -17,8 +17,8 @@ MonoBehaviour:
   brushSeconds: 8
   resultSeconds: 2
   pulsesPerPlayer: 18
-  pressThreshold: 0.55
-  releaseThreshold: 0.35
+  pulseRise: 0.15
+  pulseFall: 0.1
   healFraction: 0.25
   coatingFraction: 0.2
   syncWindowSeconds: 0.3
