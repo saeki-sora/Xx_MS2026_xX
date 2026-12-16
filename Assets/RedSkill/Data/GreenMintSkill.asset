@@ -21,7 +21,7 @@ MonoBehaviour:
   killsToCharge: 120
   countOwnSkillKills: 0
   ignoreChargeWhileActive: 1
-  replacesNormalLaser: 1
+  replacesNormalLaser: 0
   hideNormalLaserUntilRelease: 1
   timing:
     descendStart: 0.35
