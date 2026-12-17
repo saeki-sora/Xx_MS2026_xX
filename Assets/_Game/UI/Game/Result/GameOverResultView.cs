@@ -168,8 +168,39 @@ namespace MS2026.UI.Game
             Label(face, "Player", $"{player + 1}P", 185 - inset, 22, 102, 37, 22, Ink);
             Label(face, "Kills", $"{ResultRules.KillsAt(result.kills, player):N0}", 271 - inset, 83, 120, 49, 32, Ink);
             Label(face, "Combo", $"×{At(result.maxCombos, player):N0}", 495 - inset, 83, 120, 49, 32, Ink);
+            // 王冠があった丸の所に、その人のキャラのアイコン（HUD の丸と同じ SD の絵）を出す（2026-12-17 ユーザー依頼）。
+            var icon = CharacterIcon(player);
+            if (icon != null)
+            {
+                var image = Rect(face, "Character icon", 36, 27, 120, 118).gameObject.AddComponent<Image>();
+                image.sprite = icon;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+            }
+
             if (player == result.Mvp)
-                Art(face, "result_design_king", 62, 48, 66, 67);
+            {
+                // アイコンがあるときは、王冠をアイコンの左上に小さく傾けてのせる。
+                var king = icon != null ? Art(face, "result_design_king", 22, 12, 52, 53) : Art(face, "result_design_king", 62, 48, 66, 67);
+                if (icon != null)
+                    king.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            }
+        }
+
+        // キャラ選択で選んだキャラのアイコン。キャラ選択を通っていない（Game を直接 Play した）ときは、HUD に置いた席ごとの絵。
+        private static Sprite CharacterIcon(int player)
+        {
+            var chosen = HudPlayerPortrait.ChosenIcon?.Invoke(player);
+            if (chosen != null)
+                return chosen;
+            foreach (var portrait in Object.FindObjectsByType<HudPlayerPortrait>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var seats = portrait.seatIcons;
+                if (seats != null && player >= 0 && player < seats.Length && seats[player] != null)
+                    return seats[player];
+            }
+
+            return null;
         }
 
         private void BuildBackground(RectTransform frame)
