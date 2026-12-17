@@ -50,6 +50,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 12eaa5a29d5b7b242aa1bc009dfc7783
+    m_Address: BGM_Story_FancyPop
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 15a0a656845ceab418a052ab9cba3fd5
     m_Address: SE_Match_S25
     m_ReadOnly: 0
@@ -57,6 +62,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 15dc42b10b5aa6d4b9bdad1bbef88d15
     m_Address: SE_Result_S42
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1a8c9bced81cd2d429d0ef22da7c6016
+    m_Address: SE_Opening_DoroLoop
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -97,6 +107,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 23ca79008f8ae8943aa36b26744a306e
     m_Address: SE_Fortress_SkillGreenLand
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 242a41192a72b8347a8661a61b6b3290
+    m_Address: SE_Title_Don
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2505528a17a0b814e9c5e5ec9d8f921f
+    m_Address: SE_Story_SpaceBaseSiren
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -210,6 +230,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 631c85c3122a81345ad8c58bb742780f
+    m_Address: BGM_Story_MaouLoopBgmCyber11
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 63b73ddc75881d24b95383e71bc2b37a
     m_Address: SE_Fortress_FbBossBreak
     m_ReadOnly: 0
@@ -287,6 +312,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 80c93e05748683944acf6053bc9747f7
     m_Address: SE_Fortress_FbBossReach
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8344f01e1a3daac4ab6248d8d67dd622
+    m_Address: BGM_Title_Unleash
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -412,6 +442,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: be99a705a912f6345b8bdab685d52854
     m_Address: SE_Result_S3840
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c01b3467eff540346b44c056bde9dadc
+    m_Address: SE_Opening_Squeeze
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

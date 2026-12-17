@@ -96,8 +96,12 @@ namespace MS2026.Title
         [Tooltip("スタートを押した瞬間（「スタート」の文字の位置）。着地の音などは各配置物の On Land に入れる。")]
         public FortressEffect onStart = new() { tintWithPlayerColor = false };
 
-        [Tooltip("タイトルの BGM（D-Drive の BGM）。タイトルが始まったら鳴らす。空なら鳴らさない（サウンドスタジオ N17）。")]
+        [Tooltip("タイトルの BGM（D-Drive の BGM）。鳴らし始める時は下の「Bgm After Drop」で選ぶ。空なら鳴らさない（サウンドスタジオ N17）。")]
         public AssetId<BgmMarker> bgm;
+
+        [Tooltip("ON なら、BGM はロゴ・キャラなど上から落ちてくる物が全部着地してから鳴らし始める（演出を飛ばしたときはその瞬間）。" +
+                 "OFF ならタイトルが始まったらすぐ。")]
+        public bool bgmAfterDrop = true;
 
         [Tooltip("スタートの前に、握りはじめた瞬間（下の「握りはじめの強さ」を越えた瞬間。1人ずつ）に鳴らす効果音（サウンドスタジオ N1）。" +
                  "センサーが握力を感じていることを、スタートより前に音で伝える。")]
@@ -113,6 +117,8 @@ namespace MS2026.Title
         private float time;
         private bool dropStarted;
         private float introEndTime = float.MaxValue;
+        private float dropEndTime = float.MaxValue;
+        private bool bgmStarted;
         private float startTime;
         private float holdSeconds;
         private bool fadeOutStarted;
@@ -221,7 +227,7 @@ namespace MS2026.Title
                 soundRuntime.SetActive(true);
             }
             AdoptUnlistedElements();
-            if (bgm.IsValid) StartCoroutine(FortressAudioMix.PlayBgmWhenReady(bgm));
+            if (!bgmAfterDrop) StartBgm();
             if (opening != null) opening.Finished += BeginDrop;
             Begin();
         }
@@ -252,6 +258,7 @@ namespace MS2026.Title
             time = 0f;
             dropStarted = false;
             introEndTime = float.MaxValue;
+            dropEndTime = float.MaxValue;
             fadeOutStarted = false;
 
             if (fader != null)
@@ -300,6 +307,8 @@ namespace MS2026.Title
             {
                 CheckGripBegin();
             }
+
+            if (bgmAfterDrop && !bgmStarted && time >= dropEndTime) StartBgm();
 
             switch (state)
             {
@@ -383,6 +392,7 @@ namespace MS2026.Title
             dropStarted = true;
 
             var longest = 0f;
+            var longestDrop = -1f;
             if (afterOpening != null)
             {
                 foreach (var element in afterOpening)
@@ -390,9 +400,20 @@ namespace MS2026.Title
                     if (element == null) continue;
                     element.PlayEnter();
                     longest = Mathf.Max(longest, element.EnterEndTime);
+                    // 動いてくる物（ロゴ・キャラ）だけ。その場でじわっと出る文字などは「落ちる物」に数えない。
+                    if (element.moveFrom != Vector3.zero) longestDrop = Mathf.Max(longestDrop, element.EnterEndTime);
                 }
             }
             introEndTime = time + longest;
+            dropEndTime = time + (longestDrop >= 0f ? longestDrop : longest);
+        }
+
+        // タイトルの BGM を鳴らす（1回だけ。やり直しでは鳴らし直さない）。
+        private void StartBgm()
+        {
+            if (bgmStarted || !bgm.IsValid) return;
+            bgmStarted = true;
+            StartCoroutine(FortressAudioMix.PlayBgmWhenReady(bgm));
         }
 
         private void UpdateStarting()
@@ -418,6 +439,7 @@ namespace MS2026.Title
             foreach (var element in AllElements) element.SkipToIdle();
             if (fader != null) fader.Set(Color.clear);
             state = State.Ready;
+            StartBgm();
         }
 
         private void OnElementLanded(TitleElementMotion element)

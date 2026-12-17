@@ -125,18 +125,25 @@ namespace MS2026.SoundStudio
         }
 
         /// <summary>
-        /// 試聴で鳴らしている BGM の音量を、今の BGM の音量 × BGM 全体の音量に合わせる（バーを動かすと、聞きながら変わる）。
+        /// 鳴っている BGM の音量を、今の BGM の音量 × BGM 全体の音量に合わせる（バーを動かすと、聞きながら変わる）。
+        /// 試聴で鳴らしている曲のほか、Play 中はゲームが鳴らしている曲にも効く（デバッグしながら合わせられる）。
         /// D-Drive の BGM には後から音量を変える口が無いので、その曲を鳴らしている AudioSource を探して入れ直す。エディタだけ。
         /// </summary>
         public void ApplyBgmVolume(BgmData data)
         {
-            if (data == null || _bgmSource != data || !IsStillPlaying())
+            if (data == null)
+            {
+                return;
+            }
+
+            var previewing = _bgmSource == data && IsStillPlaying();
+            if (!previewing && !EditorApplication.isPlaying)
             {
                 return;
             }
 
             var volume = Mathf.Clamp01(data.Volume * FortressAudioMix.BgmMaster);
-            if (_bgmCopy != null)
+            if (previewing && _bgmCopy != null)
             {
                 _bgmCopy.Volume = volume;
             }
@@ -150,10 +157,23 @@ namespace MS2026.SoundStudio
             }
         }
 
-        /// <summary>BGM 全体の音量を動かしたとき。</summary>
+        /// <summary>BGM 全体の音量を動かしたとき（Play 中は、ゲームで鳴っている曲すべてに効かせる）。</summary>
         public void ApplyBgmMaster()
         {
-            ApplyBgmVolume(_bgmSource);
+            if (!EditorApplication.isPlaying)
+            {
+                ApplyBgmVolume(_bgmSource);
+                return;
+            }
+
+            foreach (var data in Resources.FindObjectsOfTypeAll<BgmData>())
+            {
+                // 音量を掛けた複製（FortressAudioMix が作る、保存されない物）は除く。元の曲から計算し直す。
+                if (data != null && EditorUtility.IsPersistent(data))
+                {
+                    ApplyBgmVolume(data);
+                }
+            }
         }
 
         public void Dispose()

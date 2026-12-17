@@ -25,10 +25,14 @@ namespace MS2026.SoundStudio
             E(Title + "TitleOpening", "onPinch", SoundPageId.Title, "オープニング", "チューブをつまむ"),
             E(Title + "TitleOpening", "onEject", SoundPageId.Title, "オープニング", "歯みがき粉が飛び出す"),
             E(Title + "TitleOpening", "onCovered", SoundPageId.Title, "オープニング", "画面が覆われた"),
+            E(Title + "TitleOpening", "pasteLoop", SoundPageId.Title, "オープニング", "歯磨き粉が出てから消えるまで（ループ）"),
             E(Title + "TitleElementMotion", "onLand", SoundPageId.Title, "オープニング", "文字・部品が着地した"),
             P(Title + "TitleScreenController", "onGripBegin", SoundPageId.Title, "スタート", "握りはじめた（スタートの前）"),
             E(Title + "TitleScreenController", "onStart", SoundPageId.Title, "スタート", "スタートを押した"),
             Bgm(Title + "TitleScreenController", "bgm", SoundPageId.Title, "タイトルの BGM"),
+            E(Title + "TitleStory+Page", "onEnter", SoundPageId.Title, "あらすじ", "絵に替わった"),
+            Bgm(Title + "TitleStory", "bgm", SoundPageId.Title, "あらすじの BGM（始め）"),
+            Bgm(Title + "TitleStory+Page", "nextBgm", SoundPageId.Title, "あらすじの BGM（途中で替える曲）"),
 
             // ロビー
             E(Session, "onPlayerJoined", Lobby, "人の出入り", "人が入った"),
@@ -261,11 +265,15 @@ namespace MS2026.SoundStudio
 
         // 「この仕組みを使っているか」のスイッチ（同じ設定の中の bool の欄）。OFF の物の音の欄は「使っていない」として薄く出す。
         // 「型|欄」はその欄だけ、「型」はその型の全部の欄に効く。頭に ! を付けると、スイッチが OFF のときに使う。
+        // 「選ぶ欄=値」と書くと、選ぶ欄（enum）がその値のときだけ使う。
         private static readonly Dictionary<string, string> ActiveSwitches = new Dictionary<string, string>
         {
             { Fort + "EnemyBombSettings", "explodeOnDeath" },
             { Fort + "EnemyShieldSettings", "hasShield" },
             { Skills + "SkillCutInEntry", "enabled" },
+
+            // あらすじで「止めて、少し後に別の曲を流す」にした絵だけで鳴る曲。
+            { Title + "TitleStory+Page|nextBgm", "bgmChange=Switch" },
 
             // 新しいリザルト（ON の試合）だけで鳴る欄。
             { Fort + "FortressMatchRules|onClearFoamStart", "newResultPresentation" },

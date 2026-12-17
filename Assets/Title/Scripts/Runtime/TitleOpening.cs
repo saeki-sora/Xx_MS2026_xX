@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using DDrive.Foundation.Handle;
+using DDrive.Runtime.Audio;
 using MS2026.Fortress;
 using UnityEngine;
 using UnityEngine.UI;
@@ -125,10 +127,16 @@ namespace MS2026.Title
         [Header("エフェクト・効果音（D-Drive）")]
         [Tooltip("つまみ始めた瞬間（歯磨き粉の位置）。")]
         public FortressEffect onPinch = new() { tintWithPlayerColor = false };
+        [Tooltip("ON なら、つまみ始めの音（ぎちぎち）を、噴き出した瞬間に止める（長い音を「噴き出すまで」だけ鳴らす）。")]
+        public bool stopPinchOnEject = true;
         [Tooltip("噴き出した瞬間（キャップの位置）。")]
         public FortressEffect onEject = new() { tintWithPlayerColor = false };
         [Tooltip("幕が画面を覆いきった瞬間（画面の真ん中）。")]
         public FortressEffect onCovered = new() { tintWithPlayerColor = false };
+        [Tooltip("噴き出してから、塗りつぶした歯磨き粉が消えきるまで鳴らし続ける音（どろーっ）。ループする音（SE の Loop を ON）を入れる。")]
+        public FortressEffect pasteLoop = new() { tintWithPlayerColor = false };
+        [Tooltip("止める音（ぎちぎち・どろーっ）を、小さくしていく秒数（0 = すぐ消える）。")]
+        [Min(0f)] public float soundFadeOutSeconds = 0.15f;
 
         /// <summary>ロゴやキャラの登場を始めてよい合図。</summary>
         public event Action Finished;
@@ -140,6 +148,13 @@ namespace MS2026.Title
         private float ejectTime;
         private float sequenceTime;
         private bool finished;
+        // 途中で止める音（鳴っている間だけ有効）。
+        private Handle<SeMarker> pinchSe;
+        private bool hasPinchSe;
+        // つまみ始めに音の準備（D-Drive の読み込み）が終わっていなかったら、終わり次第鳴らす。
+        private bool pinchPending;
+        private Handle<SeMarker> pasteSe;
+        private bool hasPasteSe;
 
         private Vector3 tubeBasePosition;
         private Vector3 tubeBaseScale;
@@ -197,6 +212,7 @@ namespace MS2026.Title
 
         private void OnDestroy()
         {
+            StopSounds();
             foreach (var sprite in createdSprites)
             {
                 if (sprite != null) Destroy(sprite);
@@ -206,6 +222,7 @@ namespace MS2026.Title
         /// <summary>始まる前の状態に戻す（隠れて合図を待つ）。「最初から再生」用。</summary>
         public void ResetToStart()
         {
+            StopSounds();
             stage = Stage.Idle;
             stageTime = 0f;
             finished = false;
@@ -272,6 +289,7 @@ namespace MS2026.Title
         public void Skip()
         {
             if (stage == Stage.Done) return;
+            StopSounds();
             HideTubeAndStream();
             SetCurtain(0f, 1f);
             SetPainted(true);
@@ -292,6 +310,11 @@ namespace MS2026.Title
             if (stage >= Stage.Ejecting) ejectTime += dt;
             if (stage >= Stage.Sequence && stage <= Stage.Covering) sequenceTime += dt;
             UpdateCap(dt);
+            if (pinchPending)
+            {
+                if (stage == Stage.Swelling || stage == Stage.Sequence) TryPlayPinch();
+                else pinchPending = false; // 噴き出したら、もう鳴らさない
+            }
 
             switch (stage)
             {
@@ -378,6 +401,7 @@ namespace MS2026.Title
                     {
                         SetCurtain(0f, 1f);
                         if (!finished) Finish();
+                        StopSound(ref pasteSe, ref hasPasteSe);
                         stage = Stage.Done;
                     }
                     break;
@@ -390,7 +414,7 @@ namespace MS2026.Title
             Next(Stage.Swelling);
             SetPinchersVisible(true);
             if (cameraMotion != null) cameraMotion.ZoomTo(zoomIn, swellDuration, TitleEaseType.InOutSine);
-            TitleEffects.Play(onPinch, TubePosition);
+            PlayPinch();
         }
 
         // 連番の再生を始める（出てくる動きも連番の絵に入っているので、大きさはそのまま）。
@@ -401,7 +425,7 @@ namespace MS2026.Title
             SetTubeTransform(Vector3.zero, 1f, 1f);
             ShowFrame(0);
             if (cameraMotion != null) cameraMotion.ZoomTo(zoomIn, tubeSequence.EjectTime, TitleEaseType.InOutSine);
-            TitleEffects.Play(onPinch, TubePosition);
+            PlayPinch();
         }
 
         private void Eject()
@@ -423,6 +447,45 @@ namespace MS2026.Title
                 cameraMotion.ZoomTo(0f, pullBackDuration, TitleEaseType.OutBack);
             }
             TitleEffects.Play(onEject, mouth);
+            if (stopPinchOnEject) StopSound(ref pinchSe, ref hasPinchSe);
+            StopSound(ref pasteSe, ref hasPasteSe);
+            pasteSe = TitleEffects.Play(pasteLoop, mouth);
+            hasPasteSe = pasteSe != Handle<SeMarker>.Invalid;
+        }
+
+        private void PlayPinch()
+        {
+            StopSound(ref pinchSe, ref hasPinchSe);
+            pinchPending = onPinch != null && !onPinch.IsEmpty;
+            TryPlayPinch();
+        }
+
+        // オープニングはシーンが始まってすぐ（約0.3秒）につまむので、D-Drive の音の読み込みが間に合わないことがある。
+        // 間に合わないと音だけ黙って飛ばされるため、準備ができるまで毎フレーム試す。
+        private void TryPlayPinch()
+        {
+            if (!pinchPending) return;
+            var bootstrap = DDrive.Runtime.Loop.DDriveRuntimeBootstrap.Instance;
+            if (bootstrap == null) { pinchPending = false; return; } // D-Drive の起動役が無いシーンでは鳴らせない
+            if (!bootstrap.IsReady) return;
+            pinchPending = false;
+            pinchSe = TitleEffects.Play(onPinch, TubePosition);
+            hasPinchSe = pinchSe != Handle<SeMarker>.Invalid;
+        }
+
+        // 途中で止める音（ぎちぎち・どろーっ）を止める。
+        private void StopSound(ref Handle<SeMarker> handle, ref bool has)
+        {
+            if (!has) return;
+            has = false;
+            if (Audio.IsBound) Audio.Stop(handle, soundFadeOutSeconds);
+        }
+
+        private void StopSounds()
+        {
+            pinchPending = false;
+            StopSound(ref pinchSe, ref hasPinchSe);
+            StopSound(ref pasteSe, ref hasPasteSe);
         }
 
         // 噴き出した後：歯磨き粉が伸び、チューブはしぼむ（幕が覆うまで続ける）。
