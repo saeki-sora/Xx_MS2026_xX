@@ -74,6 +74,10 @@ namespace MS2026.Fortress
         private readonly RawImage[] _tapeDesign = new RawImage[2];
         private RectTransform _band;
         private Image _bandBg;
+        private Image _bandLight;
+        private RectTransform _plate;
+        private Image _plateBorder;
+        private Image _plateFill;
         private Text _callText;
         private float _callStart = -1f;
         private float _callEnd = -1f;
@@ -163,23 +167,26 @@ namespace MS2026.Fortress
             }
 
             // 出る: テープが左右から走り込み、帯は少し行き過ぎて戻る。CallShrinkAt 秒たったら、文字に合わせた短い札に縮んで上の空いた所へ。
-            // 全員溜まると（合体が始まると）、テープと帯が抜けて消える。「いくぞ!!」は出さない（2026-12-13 ユーザー決定）。
+            // 全員溜まると（合体が始まると）、札が右へ抜けて消える。「いくぞ!!」は出さない（2026-12-13 ユーザー決定）。
+            // 2026-12-17 ユーザー「縮小したときに見切れてるのがキモイ」: 縮むときはテープを右へ抜けさせ、
+            // 切り口のある帯は、白ふちの角の丸い札（両はしが丸い）に入れ替える。切った帯のはしが見えないように。
             var u = now - _callStart;
             var shrink = EaseInOut((u - CallShrinkAt) / 0.35f);
             var compact = _callText.preferredWidth + CallSmallPad;
             var bandWidth = Mathf.Lerp(BandWidth, compact, shrink);
-            var tapeWidth = Mathf.Lerp(TapeWidth, compact + 140f, shrink);
             var leave = _callEnd >= 0f ? EaseIn((now - _callEnd) / 0.3f) : 0f;
+            var tapeOut = EaseIn(Mathf.Clamp01((u - CallShrinkAt) / 0.3f));
             for (var i = 0; i < 2; i++)
             {
                 var dir = i == 0 ? 1f : -1f;
                 var e = EaseOut((u - i * 0.05f) / 0.3f);
-                var x = dir * ((1f - e) * -TapeWidth + leave * TapeWidth);
+                var x = dir * (1f - e) * -TapeWidth + Mathf.Max(tapeOut, leave) * (TapeWidth + 200f);
+                _tapes[i].gameObject.SetActive(tapeOut < 1f && leave < 1f);
                 _tapes[i].anchoredPosition = new Vector2(x, i == 0 ? TapeGap : -TapeGap);
-                _tapes[i].sizeDelta = new Vector2(tapeWidth, TapeHeight);
+                _tapes[i].sizeDelta = new Vector2(TapeWidth, TapeHeight);
                 var tex = _tapeBase[i].texture;
                 var tile = tex != null && tex.height > 0 ? TapeHeight * tex.width / tex.height : 1000f;
-                var repeat = tapeWidth / tile;
+                var repeat = TapeWidth / tile;
                 _tapeBase[i].uvRect = new Rect(0f, 0f, repeat, 1f);
                 _tapeDesign[i].uvRect = new Rect(-dir * now * 360f / tile, 0f, repeat, 1f);
             }
@@ -187,12 +194,22 @@ namespace MS2026.Fortress
             var be = EaseBack((u - 0.06f) / 0.32f);
             _band.sizeDelta = new Vector2(bandWidth, BandHeight);
             _band.anchoredPosition = new Vector2((1f - be) * -BandWidth + leave * (BandWidth + 200f), 0f);
+
+            // 帯 → 角の丸い札: 縮み始めたら入れ替える（札は帯と同じ大きさ・同じ場所）。
+            var plate = Mathf.Clamp01(shrink * 1.6f);
+            var bandColor = _look.finaleCallColor;
+            _bandBg.color = new Color(bandColor.r, bandColor.g, bandColor.b, bandColor.a * (1f - plate));
+            _bandLight.color = new Color(1f, 1f, 1f, 0.9f * (1f - plate));
+            _plate.gameObject.SetActive(plate > 0.001f);
+            _plate.sizeDelta = _band.sizeDelta;
+            _plate.anchoredPosition = _band.anchoredPosition;
+            _plateFill.color = new Color(bandColor.r, bandColor.g, bandColor.b, plate);
+            _plateBorder.color = new Color(1f, 1f, 1f, plate);
             var small = shrink > 0f ? CompactCallPoint(compact * CallSmallScale * 0.5f) : Vector2.zero;
             _call.anchoredPosition = Vector2.Lerp(new Vector2(0f, CallBigY), small, shrink);
             _call.localScale = Vector3.one * Mathf.Lerp(1f, CallSmallScale, shrink);
 
             _callText.text = "全員で にぎれ!!";
-            _bandBg.color = _look.finaleCallColor;
             var te = EaseBack((u - 0.18f) / 0.28f);
             _callText.rectTransform.localScale = Vector3.one * te * (1f + 0.03f * Mathf.Sin(u * 9f)) * (1f - leave);
             _callText.rectTransform.anchoredPosition = new Vector2(_band.anchoredPosition.x, 4f);
@@ -471,6 +488,21 @@ namespace MS2026.Fortress
             light.rectTransform.pivot = new Vector2(0.5f, 1f);
             light.rectTransform.sizeDelta = new Vector2(0f, 7f);
             light.rectTransform.anchoredPosition = Vector2.zero;
+            _bandLight = light;
+
+            // 縮んだときの札（両はしが丸い。白いふち）。帯と入れ替わる。
+            _plate = Centered("Plate", _call, new Vector2(BandWidth, BandHeight));
+            _plateBorder = BossOverlay.NewImage("Border", _plate, BossMoveOverlay.RoundedSprite, Color.white);
+            _plateBorder.type = Image.Type.Sliced;
+            _plateBorder.pixelsPerUnitMultiplier = 31f / (BandHeight * 0.5f + 10f);
+            BossOverlay.Stretch(_plateBorder.rectTransform);
+            _plateBorder.rectTransform.offsetMin = new Vector2(-10f, -10f);
+            _plateBorder.rectTransform.offsetMax = new Vector2(10f, 10f);
+            _plateFill = BossOverlay.NewImage("Fill", _plate, BossMoveOverlay.RoundedSprite, _look.finaleCallColor);
+            _plateFill.type = Image.Type.Sliced;
+            _plateFill.pixelsPerUnitMultiplier = 31f / (BandHeight * 0.5f);
+            BossOverlay.Stretch(_plateFill.rectTransform);
+            _plate.gameObject.SetActive(false);
             _callText = FancyText("Text", _call, 104, Color.white, Ink, 0.14f);
             _call.gameObject.SetActive(false);
         }

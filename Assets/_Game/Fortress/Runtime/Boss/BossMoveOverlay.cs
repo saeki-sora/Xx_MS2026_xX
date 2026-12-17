@@ -369,12 +369,13 @@ namespace MS2026.Fortress
             var u = _bannerSeconds - left;
             var outU = EaseIn((u - (_bannerSeconds - 0.28f)) / 0.28f);
 
-            // テープ2本: 上は左から、下は右から走り込み、最後は走ってきた向きへそのまま抜ける。模様だけ流れる。
+            // テープ2本: 上は左から、下は右から走り込む。模様だけ流れる。
+            // 消えるときは帯といっしょに全部右へ抜ける（2026-12-17 ユーザー: 消えるときは1方向に）。
             for (var i = 0; i < 2; i++)
             {
                 var dir = i == 0 ? 1f : -1f;
                 var e = EaseOut((u - i * 0.05f) / 0.3f);
-                var x = dir * ((1f - e) * -TapeWidth + outU * TapeWidth);
+                var x = dir * (1f - e) * -TapeWidth + outU * (TapeWidth + 200f);
                 _tapes[i].anchoredPosition = new Vector2(x, i == 0 ? TapeGap : -TapeGap);
                 var tex = _tapeBase[i].texture;
                 var tile = tex != null && tex.height > 0 ? TapeHeight * tex.width / tex.height : 1000f;

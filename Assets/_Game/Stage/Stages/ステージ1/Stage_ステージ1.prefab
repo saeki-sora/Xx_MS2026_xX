@@ -2954,6 +2954,7 @@ GameObject:
   - component: {fileID: 1267977825282901589}
   - component: {fileID: 3313365924016438950}
   - component: {fileID: 7509051356783660241}
+  - component: {fileID: 2657346804821925899}
   m_Layer: 0
   m_Name: ufo
   m_TagString: Untagged
@@ -3073,6 +3074,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.NavigationObstacle
   mode: 0
   costMultiplier: 3
+--- !u!114 &2657346804821925899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914945852370839696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 275a019b8d614ba1a5618d9f4bcf5daf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MS2026.Stage.Runtime::MS2026.Stage.StagePropSpin
+  degreesPerSecond: 90
+  randomStart: 1
+  wobbleDegrees: 6
+  wobbleSeconds: 2.5
+  followSlowMotion: 1
   speedMultiplier: 0.6
   isDynamic: 0
 --- !u!1 &1016295277984595729
