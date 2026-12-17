@@ -137,6 +137,9 @@ namespace MS2026.Fortress
         /// <summary>デザイナーの絵の体（無ければ null）。演出の係が体を光らせるのに使う。</summary>
         internal BossBodyView BodyView => _bodyView;
 
+        /// <summary>舌（綱引き。演出の係が、ちぎれた場所を見るのに使う）。</summary>
+        internal BossTongue Tongue => _tongue;
+
         /// <summary>演出の係用: 口を <paramref name="seconds"/> 秒だけ開けておく（見た目だけ。のけぞる・吠える時）。</summary>
         internal void HoldMouthOpen(float seconds)
         {

@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ed865277b08fd744a727ba847747c56, type: 3}
+  m_Name: BossTugWin
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossTugWinSettings
+  enabled: 1
+  stopSeconds: 0.12
+  flashStrength: 0.45
+  focusLines: 28
+  snapZoom:
+    zoomAmount: 0.06
+    focusTowardSource: 0.3
+    attackSeconds: 0.04
+    holdSeconds: 0.1
+    releaseSeconds: 0.35
+  sparksPerColor: 8
+  sparkSpeed: 5.5
+  snapShake: 0.4
+  dropSeconds: 0.45
+  whipSeconds: 0.16
+  whipStopSeconds: 0.06
+  whipFlash: 0.35
+  flinchDistance: 0.45
+  flinchSeconds: 1.2
+  whipShake: 0.55
+  whipZoom:
+    zoomAmount: 0.08
+    focusTowardSource: 0.35
+    attackSeconds: 0.05
+    holdSeconds: 0.08
+    releaseSeconds: 0.4
+  eyeFlashSeconds: 0.45
+  dizzySeconds: 1.7
+  whipSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 14200051935096704740
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0

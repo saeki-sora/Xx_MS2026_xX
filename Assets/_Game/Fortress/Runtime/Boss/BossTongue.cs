@@ -267,9 +267,36 @@ namespace MS2026.Fortress
             }
         }
 
+        /// <summary>
+        /// 勝ちの演出の係が舌のちぎれる所を自分で描くとき true（2026-12-17 見本ページの A 改。BossTugWinFeedback が設定を見て決める）。
+        /// true の間は、下の <see cref="Snap"/> は粒を出さずに舌を隠すだけ。
+        /// </summary>
+        internal static bool SnapDrawnElsewhere;
+
+        /// <summary>最後にちぎれたときの、口（付け根）と舌の先の場所・舌の太さ（演出の係が使う）。</summary>
+        internal Vector2 SnapMouth { get; private set; }
+
+        internal Vector2 SnapTip { get; private set; }
+
+        internal float SnapThickness { get; private set; }
+
+        internal Sprite TongueSprite => _renderer != null ? _renderer.sprite : null;
+
         /// <summary>勝ったとき: 舌がちぎれて飛び散る（全員のPC）。</summary>
         public void Snap(Color color)
         {
+            // この時はまだ綱引き中の場所が残っている（段階が変わった直後で、Tick の前）。
+            SnapMouth = _mouth;
+            SnapTip = _tip;
+            SnapThickness = _def.art != null ? _def.art.tongueThickness * _radius : _radius * 0.35f;
+            if (SnapDrawnElsewhere)
+            {
+                _length01 = 0f;
+                _renderer.enabled = false;
+                _ring.enabled = false;
+                return;
+            }
+
             var z = transform.position.z;
             for (var i = 0; i <= 10; i++)
             {
