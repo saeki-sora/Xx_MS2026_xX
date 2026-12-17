@@ -19,7 +19,7 @@ MonoBehaviour:
     center: {x: 0, y: -3.5}
     rollDegrees: 0
     projection: 1
-    orthographicSize: 14
+    orthographicSize: 13.98923
     fieldOfView: 50
     distance: 30
     tiltDegrees: 0
