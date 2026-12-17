@@ -45,6 +45,7 @@ namespace MS2026.Fortress
         private BossBodyView _bodyView;
         private BossMirror _mirror;
         private BossTongue _tongue;
+        private BossEyeOrbitRing _orbitRing;
         private BossColorGermMarkers _markers;
         private BossMoveScheduler _moves;
         private CoreCrystalController _core;
@@ -216,6 +217,11 @@ namespace MS2026.Fortress
             }
 
             PlaceEyes();
+            if (def.UsesArt)
+            {
+                _orbitRing = BossEyeOrbitRing.Create(transform, art, radius);
+            }
+
             _mirror = BossMirror.Create(transform, def, radius, layer, _core);
             _tongue = BossTongue.Create(transform, def, radius, _coreRadius, layer, layout);
             _windup = BossMoveWindup.Create(this, def, radius);
@@ -1196,6 +1202,7 @@ namespace MS2026.Fortress
                 }
 
                 _bodyView.Tick(MouthOpen, _alpha, wobble);
+                _orbitRing?.Tick(_orbitDegrees, _alpha, _mode != Mode.Hidden && _mode != Mode.Gone);
                 return;
             }
 

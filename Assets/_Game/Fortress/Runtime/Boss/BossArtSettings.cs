@@ -99,6 +99,13 @@ namespace MS2026.Fortress
         [Tooltip("目玉が巡回する速さ（度/秒）。マイナスで時計回り（見本は約7秒で1周の時計回り）。")]
         public float eyeOrbitDegreesPerSecond = -52f;
 
+        [Tooltip("目玉の軌道の魔法陣を出すか（2026-12-17 ユーザー決定の D 改: 輪の円周が目玉の中心を通り、目玉と同じ向き・同じ速さで回る）。")]
+        public bool eyeOrbitRing = true;
+
+        [Tooltip("目玉の軌道の魔法陣の濃さ（0〜1）。")]
+        [Range(0f, 1f)]
+        public float eyeOrbitRingOpacity = 0.75f;
+
         [Header("口と舌")]
         [Tooltip("口の場所（雑魚が出る所・舌の付け根）。")]
         public Vector2 mouth = new Vector2(-0.93f, -0.49f);
