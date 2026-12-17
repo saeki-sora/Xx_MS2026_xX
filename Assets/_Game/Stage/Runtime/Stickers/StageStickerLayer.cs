@@ -34,6 +34,9 @@ namespace MS2026.Stage
         [Tooltip("自動でばらまくときに使う絵柄（絵柄の一覧の番号）。")]
         public List<string> designIds = new List<string>();
 
+        [Tooltip("オンなら自動でばらまかず、手で1枚ずつ貼ったシールだけにする（「ばらまき直す」でも増えない）。")]
+        public bool handOnly;
+
         [Tooltip("シールの量（1 = ふつう）。")]
         [Range(0.2f, 2f)] public float density = 1f;
 

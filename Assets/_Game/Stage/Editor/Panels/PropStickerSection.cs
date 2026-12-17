@@ -8,7 +8,9 @@ using UnityEngine.UIElements;
 namespace MS2026.Stage.EditorTools
 {
     /// <summary>
-    /// 壁・床に貼るシール。最初に見えるのは「量」「使う絵柄」「ばらまき直す」と枚数だけ（残りは閉じた「細かい設定」「1枚ずつ直す」の中）。
+    /// 壁・床に貼るシール。貼り方は2つ。
+    /// ・自動でばらまく: 最初に見えるのは「量」「使う絵柄」「ばらまき直す」と枚数だけ（残りは閉じた「細かい設定」「1枚ずつ直す」の中）。
+    /// ・1枚ずつ貼る（<see cref="StageStickerLayer.handOnly"/>）: 最初に見えるのは「貼る絵柄」「シーンで貼る」と枚数だけ。シーンビューでクリックした所に貼る。
     /// </summary>
     public sealed class PropStickerSection : PropSection
     {
@@ -17,6 +19,7 @@ namespace MS2026.Stage.EditorTools
         private StageStickerLayer _layer;
         private StagePropRole _builtRole;
         private bool _builtHasModel;
+        private bool _builtHandOnly;
         private Label _count;
         private VisualElement _staleNote;
         private VisualElement _holoNote;
@@ -59,6 +62,13 @@ namespace MS2026.Stage.EditorTools
                 return;
             }
 
+            _builtHandOnly = _layer.handOnly;
+            if (_layer.handOnly)
+            {
+                BuildHandOnly(prop, _layer);
+                return;
+            }
+
             BuildMain(prop, _layer);
         }
 
@@ -71,7 +81,9 @@ namespace MS2026.Stage.EditorTools
                 Body.Add(StudioUi.Row(StudioUi.Button("絵柄の一覧を開く", OpenLibrary, "シールの絵柄（PNG）を入れる一覧を開きます。", small: true)));
             }
 
-            Body.Add(StudioUi.Row(StudioUi.Button("シールを貼る", () =>
+            // 床は「1枚ずつ」、壁は「自動でばらまく」を目立たせる
+            var floor = prop.role == StagePropRole.Floor;
+            var auto = StudioUi.Button("自動でばらまいて貼る", () =>
             {
                 var layer = StickerLayerOps.Create(prop);
                 if (layer != null)
@@ -81,16 +93,128 @@ namespace MS2026.Stage.EditorTools
                 }
 
                 Bind(prop);
-            }, "この物の上の面に、シールを自動でばらまいて貼ります。あとから1枚ずつ直せます。", primary: true)));
+            }, "この物の上の面に、シールを自動でばらまいて貼ります。あとから1枚ずつ直せます。", primary: !floor);
+            var hand = StudioUi.Button("1枚ずつ貼る", () =>
+            {
+                var layer = StickerLayerOps.Create(prop);
+                if (layer != null)
+                {
+                    layer.handOnly = true;
+                    StickerLayerOps.Rescatter(prop, layer, keepHandEdited: true);
+                    Selection.activeGameObject = prop.gameObject;
+                    StickerSceneTool.Begin(layer);
+                }
+
+                Bind(prop);
+            }, "自動ではばらまきません。シーンビューでクリックした所に、選んだ絵柄を1枚ずつ貼ります。", primary: floor);
+            Body.Add(floor ? StudioUi.Row(hand, auto) : StudioUi.Row(auto, hand));
         }
 
-        private void BuildMain(StageProp prop, StageStickerLayer layer)
+        private void BuildHandOnly(StageProp prop, StageStickerLayer layer)
+        {
+            AddFloorNote(prop);
+
+            // 1. 貼る絵柄
+            Body.Add(StudioUi.Styled(new Label("貼る絵柄（押して選ぶ）"), "sk-muted"));
+            _chips = StudioUi.Row();
+            _chips.style.flexWrap = Wrap.Wrap;
+            Body.Add(_chips);
+            RebuildChips(prop, layer);
+
+            // 2. シーンで貼る
+            _sceneToggle = new Toggle("シーンで貼る") { value = StickerSceneTool.Active == layer, tooltip = "オンにすると、シーンビューでクリックした所にシールを貼れます（Esc か、ほかの物を選ぶと終わります）。" };
+            _sceneToggle.RegisterValueChangedCallback(e =>
+            {
+                if (e.newValue)
+                {
+                    StickerSceneTool.Begin(layer);
+                }
+                else if (StickerSceneTool.Active == layer)
+                {
+                    StickerSceneTool.End();
+                }
+            });
+            Body.Add(_sceneToggle);
+            Body.Add(StudioUi.Styled(new Label(
+                "クリック: 貼る（シールの上なら選ぶ） ／ ドラッグ: 動かす ／ Q・E: 回す ／ [ ・ ]: 小さく・大きく ／ Delete: 消す ／ Esc: やめる"), "sk-muted"));
+
+            // 3. 枚数
+            _count = StudioUi.Styled(new Label(), "sk-muted");
+            Body.Add(_count);
+
+            // 必要なときだけ出す注意
+            _staleNote = StudioUi.Note("モデルが変わりました。細かい設定 ›『面に合わせ直す』を押してください。", NoteKind.Warn);
+            Body.Add(_staleNote);
+            _holoNote = StudioUi.Note("", NoteKind.Warn);
+            Body.Add(_holoNote);
+
+            Body.Add(BuildHandOnlyDetails(prop, layer));
+            AddPlayButtons(prop, layer);
+            Refresh();
+        }
+
+        private VisualElement BuildHandOnlyDetails(StageProp prop, StageStickerLayer layer)
+        {
+            var foldout = new Foldout { text = "細かい設定", value = false, tooltip = "貼る大きさ・面に合わせ直す・自動でばらまく方にする・シールを外す など。" };
+            var size = new Slider("貼る大きさの倍率", 0.5f, 2f) { value = layer.sizeScale, showInputField = true, tooltip = "これから貼るシールの大きさ（絵柄ごとの大きさのめやす × この値）。貼ったシールは [ ・ ] で変えます。" };
+            size.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(layer, "シールの大きさ");
+                layer.sizeScale = e.newValue;
+                EditorUtility.SetDirty(layer);
+                SceneView.RepaintAll();
+            });
+            foldout.Add(size);
+
+            var row = StudioUi.Row(
+                StudioUi.Button("面に合わせ直す", () => StickerLayerOps.Rescatter(prop, layer, keepHandEdited: true), "モデルを変えた・動かしたときに、貼ったシールを今の面に沿わせ直します。", small: true),
+                StudioUi.Button("自動でばらまく方にする", () =>
+                {
+                    Undo.RecordObject(layer, "自動でばらまく方にする");
+                    layer.handOnly = false;
+                    StickerLayerOps.Rescatter(prop, layer, keepHandEdited: true);
+                    Bind(prop);
+                }, "自動でもばらまくようにします。手で貼ったシールは残ります。", small: true),
+                StudioUi.Button("絵柄の一覧を開く", OpenLibrary, "シールの絵柄（PNG）を足す・見え方を変える一覧を開きます。", small: true),
+                RemoveButton(prop, layer));
+            row.style.flexWrap = Wrap.Wrap;
+            foldout.Add(row);
+            return foldout;
+        }
+
+        private void AddFloorNote(StageProp prop)
         {
             // 床だけ: 敵が上を歩くので注意を1行
             if (prop.role == StagePropRole.Floor)
             {
                 Body.Add(StudioUi.Note($"床のシールは敵の下に見えます。派手な絵柄や多すぎる量は敵を見づらくします（床は {StageStickerLayer.MaxFloorStickers} 枚まで）。", NoteKind.Info));
             }
+        }
+
+        private void AddPlayButtons(StageProp prop, StageStickerLayer layer)
+        {
+            // Play 中だけ押せる
+            _live = StudioUi.Styled(new Label(), "sk-muted");
+            Body.Add(_live);
+            _playButtons = StudioUi.Row(
+                StudioUi.Button("スキルを当ててみる", () => TestHit(prop, layer), $"Play 中に、この物の手前のまん中に、当たり続けるスキル（赤のレーザー）が {TestSeconds} 秒当たった状態を作ります。", small: true),
+                StudioUi.Button("焦げを消す", () => layer.ClearMarks(), "Play 中に、この物のシールの光り・焦げを消します。", small: true));
+            Body.Add(_playButtons);
+        }
+
+        private Button RemoveButton(StageProp prop, StageStickerLayer layer) =>
+            StudioUi.Button("シールを外す", () =>
+            {
+                if (EditorUtility.DisplayDialog("シールを外す", "この物のシールを全部外します（元に戻すで戻せます）。", "外す", "やめる"))
+                {
+                    StickerLayerOps.Remove(layer);
+                    Bind(prop);
+                }
+            }, "この物のシールを全部外します。", small: true);
+
+        private void BuildMain(StageProp prop, StageStickerLayer layer)
+        {
+            AddFloorNote(prop);
 
             // 1. 量
             var density = new Slider("量", 0.2f, 2f) { value = layer.density, showInputField = true, tooltip = "シールの多さ（1 = ふつう）。変えると手で直したシールは残して、ばらまき直します。" };
@@ -129,15 +253,7 @@ namespace MS2026.Stage.EditorTools
 
             Body.Add(BuildDetails(prop, layer));
             Body.Add(BuildHandEdit(layer));
-
-            // Play 中だけ押せる
-            _live = StudioUi.Styled(new Label(), "sk-muted");
-            Body.Add(_live);
-            _playButtons = StudioUi.Row(
-                StudioUi.Button("スキルを当ててみる", () => TestHit(prop, layer), $"Play 中に、この物の手前のまん中に、当たり続けるスキル（赤のレーザー）が {TestSeconds} 秒当たった状態を作ります。", small: true),
-                StudioUi.Button("焦げを消す", () => layer.ClearMarks(), "Play 中に、この物のシールの光り・焦げを消します。", small: true));
-            Body.Add(_playButtons);
-
+            AddPlayButtons(prop, layer);
             Refresh();
         }
 
@@ -164,15 +280,15 @@ namespace MS2026.Stage.EditorTools
 
             var row = StudioUi.Row(
                 StudioUi.Button("手で直した分も消してばらまく", () => StickerLayerOps.Rescatter(prop, layer, keepHandEdited: false), "手で直したシールも消して、全部を自動でばらまき直します。", small: true),
-                StudioUi.Button("絵柄の一覧を開く", OpenLibrary, "シールの絵柄（PNG）を足す・見え方を変える一覧を開きます。", small: true),
-                StudioUi.Button("シールを外す", () =>
+                StudioUi.Button("1枚ずつ貼る方にする", () =>
                 {
-                    if (EditorUtility.DisplayDialog("シールを外す", "この物のシールを全部外します（元に戻すで戻せます）。", "外す", "やめる"))
-                    {
-                        StickerLayerOps.Remove(layer);
-                        Bind(prop);
-                    }
-                }, "この物のシールを全部外します。", small: true));
+                    Undo.RecordObject(layer, "1枚ずつ貼る方にする");
+                    layer.handOnly = true;
+                    StickerLayerOps.Rescatter(prop, layer, keepHandEdited: true);
+                    Bind(prop);
+                }, "自動でばらまいたシールを消して、手で直した・足したシールだけにします。あとはクリックで1枚ずつ貼れます（元に戻すで戻せます）。", small: true),
+                StudioUi.Button("絵柄の一覧を開く", OpenLibrary, "シールの絵柄（PNG）を足す・見え方を変える一覧を開きます。", small: true),
+                RemoveButton(prop, layer));
             row.style.flexWrap = Wrap.Wrap;
             foldout.Add(row);
             return foldout;
@@ -240,7 +356,8 @@ namespace MS2026.Stage.EditorTools
 
             // 役割・モデル・シールの有る無しが変わったら（元に戻す・外す など）作り直す
             var found = StickerLayerOps.CanHaveStickers(Prop) && Prop.modelRoot != null ? StickerLayerOps.Find(Prop) : null;
-            if (Prop.role != _builtRole || (Prop.modelRoot != null) != _builtHasModel || !ReferenceEquals(found, _layer))
+            if (Prop.role != _builtRole || (Prop.modelRoot != null) != _builtHasModel || !ReferenceEquals(found, _layer) ||
+                (found != null && found.handOnly != _builtHandOnly))
             {
                 Bind(Prop);
                 return;
@@ -260,7 +377,9 @@ namespace MS2026.Stage.EditorTools
                 }
             }
 
-            _count.text = hand > 0 ? $"シール {_layer.placements.Count} 枚（手で直した {hand} 枚）" : $"シール {_layer.placements.Count} 枚";
+            _count.text = _layer.handOnly
+                ? $"シール {_layer.placements.Count} 枚（{StickerLayerOps.MaxStickers(Prop)} 枚まで）"
+                : hand > 0 ? $"シール {_layer.placements.Count} 枚（手で直した {hand} 枚）" : $"シール {_layer.placements.Count} 枚";
 
             var playing = Application.isPlaying;
             _staleNote.style.display = !playing && StickerLayerOps.IsStale(Prop, _layer) ? DisplayStyle.Flex : DisplayStyle.None;
@@ -323,6 +442,12 @@ namespace MS2026.Stage.EditorTools
                 return;
             }
 
+            if (layer.handOnly)
+            {
+                RebuildStampChips(layer);
+                return;
+            }
+
             foreach (var design in layer.library.designs)
             {
                 if (design == null)
@@ -344,6 +469,37 @@ namespace MS2026.Stage.EditorTools
 
                     StickerLayerOps.Rescatter(prop, layer, keepHandEdited: true);
                     RebuildChips(prop, layer);
+                });
+                _chips.Add(chip);
+            }
+        }
+
+        // 1枚ずつ貼るとき: 押した絵柄が次に貼る絵柄（1つだけ選ぶ）。
+        private void RebuildStampChips(StageStickerLayer layer)
+        {
+            var current = StickerSceneTool.AddDesign(layer);
+            if (current != null)
+            {
+                StickerSceneTool.AddDesignId = current.id;
+            }
+
+            foreach (var design in layer.library.designs)
+            {
+                if (design == null)
+                {
+                    continue;
+                }
+
+                var id = design.id;
+                var on = current != null && current.id == id;
+                var chip = StudioUi.Chip(ChipText(design), on ? ChipKind.Accent : ChipKind.Plain,
+                    on ? "次にクリックで貼る絵柄です。" : "押すと、次にクリックで貼る絵柄にします。");
+                chip.RegisterCallback<ClickEvent>(_ =>
+                {
+                    StickerSceneTool.AddDesignId = id;
+                    _chips.Clear();
+                    RebuildStampChips(layer);
+                    SceneView.RepaintAll();
                 });
                 _chips.Add(chip);
             }

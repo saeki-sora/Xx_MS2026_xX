@@ -8,6 +8,7 @@ namespace MS2026.Stage.EditorTools
     /// <summary>
     /// シーンビューでシールを1枚ずつ直す（ステージ背景スタジオの「シール」欄 › 「1枚ずつ直す」から始める）。
     /// クリック=選ぶ / Shift+クリック=足す / ドラッグ=動かす / Q・E=回す / [ ]=大きさ / Delete=消す / Esc=やめる。
+    /// 「1枚ずつ貼る」（<see cref="StageStickerLayer.handOnly"/>）のときは、シールの無い所をクリックするだけで貼れて、マウスの下に貼る大きさの丸が出る。
     /// 直したシールは「手で直した」印が付き、重ね順の一番上（list の最後）へ移る。
     /// </summary>
     public static class StickerSceneTool
@@ -138,21 +139,34 @@ namespace MS2026.Stage.EditorTools
                 case EventType.MouseDown when e.button == 0 && !e.alt:
                     if (e.shift)
                     {
+                        Selected = -1;
                         AddAt(layer, e.mousePosition);
                     }
                     else
                     {
                         UpdateScreenPoints(layer);
                         Selected = StickerPick.Nearest(ScreenPoints, e.mousePosition, PickPixels);
-                        if (Selected >= 0)
+                        if (Selected < 0 && layer.handOnly)
                         {
-                            _hotId = id;
-                            GUIUtility.hotControl = id;
-                            _dragging = false;
+                            // 1枚ずつ貼るとき: シールの無い所をクリックしたら、そこに貼る
+                            AddAt(layer, e.mousePosition);
                         }
                     }
 
+                    // 選んだ・貼ったシールは、そのままドラッグで動かせる
+                    if (Selected >= 0)
+                    {
+                        _hotId = id;
+                        GUIUtility.hotControl = id;
+                        _dragging = false;
+                    }
+
                     e.Use();
+                    view.Repaint();
+                    break;
+
+                case EventType.MouseMove when layer.handOnly:
+                    // 貼る位置の丸をマウスに付いてこさせる
                     view.Repaint();
                     break;
 
@@ -272,31 +286,19 @@ namespace MS2026.Stage.EditorTools
             StickerLayerOps.Commit(layer, saveAssets);
         }
 
-        private static void AddAt(StageStickerLayer layer, Vector2 mouse)
+        private static bool AddAt(StageStickerLayer layer, Vector2 mouse)
         {
             var max = StickerLayerOps.MaxStickers(layer);
             if (layer.placements.Count >= max)
             {
                 Debug.LogWarning($"[シール] この物に貼れるのは {max} 枚までです。");
-                return;
+                return false;
             }
 
-            var design = layer.library != null ? layer.library.Find(AddDesignId) : null;
-            if (design == null && layer.library != null)
-            {
-                foreach (var id in layer.designIds)
-                {
-                    design = layer.library.Find(id);
-                    if (design != null)
-                    {
-                        break;
-                    }
-                }
-            }
-
+            var design = AddDesign(layer);
             if (design == null || !MouseOnSurface(layer, mouse, out var point, out var normal))
             {
-                return;
+                return false;
             }
 
             Undo.RecordObject(layer, "シールを足す");
@@ -307,6 +309,41 @@ namespace MS2026.Stage.EditorTools
             layer.placements.Add(placement);
             Selected = layer.placements.Count - 1;
             StickerLayerOps.Commit(layer);
+            return true;
+        }
+
+        /// <summary>次に貼る絵柄（「貼る絵柄」で選んだ物。無ければ使う絵柄の最初、それも無ければ一覧の最初）。</summary>
+        public static StickerDesign AddDesign(StageStickerLayer layer)
+        {
+            if (layer == null || layer.library == null)
+            {
+                return null;
+            }
+
+            var design = layer.library.Find(AddDesignId);
+            if (design != null)
+            {
+                return design;
+            }
+
+            foreach (var id in layer.designIds)
+            {
+                design = layer.library.Find(id);
+                if (design != null)
+                {
+                    return design;
+                }
+            }
+
+            foreach (var d in layer.library.designs)
+            {
+                if (d != null)
+                {
+                    return d;
+                }
+            }
+
+            return null;
         }
 
         // 消したときなど、番号が詰まった分の浮かせる量をそろえ直す（後ろほど上の決まりを保つ）。
@@ -368,6 +405,7 @@ namespace MS2026.Stage.EditorTools
         private static void Draw(StageStickerLayer layer)
         {
             var t = layer.transform;
+            DrawStampPreview(layer);
             for (var i = 0; i < layer.placements.Count; i++)
             {
                 var p = layer.placements[i];
@@ -386,6 +424,37 @@ namespace MS2026.Stage.EditorTools
                     Handles.Label(center + t.TransformDirection(Vector3.up) * (p.size * 0.6f), "Q/E 回す・[ ] 大きさ・Delete 消す", EditorStyles.whiteBoldLabel);
                 }
             }
+        }
+
+        // 1枚ずつ貼るとき: マウスの下に、クリックすると貼られる大きさの丸と絵柄の名前を出す（シールの上なら出さない＝クリックは「選ぶ」）。
+        private static void DrawStampPreview(StageStickerLayer layer)
+        {
+            if (!layer.handOnly || GUIUtility.hotControl != 0)
+            {
+                return;
+            }
+
+            var mouse = Event.current.mousePosition;
+            UpdateScreenPoints(layer);
+            if (StickerPick.Nearest(ScreenPoints, mouse, PickPixels) >= 0 || !MouseOnSurface(layer, mouse, out var point, out var normal))
+            {
+                return;
+            }
+
+            var design = AddDesign(layer);
+            if (design == null)
+            {
+                return;
+            }
+
+            var t = layer.transform;
+            var center = t.TransformPoint(point);
+            var n = t.TransformDirection(normal);
+            var size = Mathf.Max(0.05f, design.sizeMeters) * layer.sizeScale;
+            Handles.color = new Color(1f, 0.55f, 0.85f, 0.95f);
+            Handles.DrawWireDisc(center, n, size * 0.5f, 2f);
+            Handles.Label(center + t.TransformDirection(Vector3.up) * (size * 0.6f),
+                $"クリックで貼る: {(string.IsNullOrEmpty(design.displayName) ? "（名前なし）" : design.displayName)}", EditorStyles.whiteBoldLabel);
         }
     }
 }

@@ -84,7 +84,12 @@ namespace MS2026.Stage.EditorTools
 
             Undo.RecordObject(layer, "シールをばらまく");
             var designs = new List<StickerDesign>();
-            if (layer.library != null)
+            if (layer.handOnly)
+            {
+                // 1枚ずつ貼るとき: 自動のシールは足さず、手で貼ったシールを面に合わせ直すだけ
+                keepHandEdited = true;
+            }
+            else if (layer.library != null)
             {
                 foreach (var id in layer.designIds)
                 {
