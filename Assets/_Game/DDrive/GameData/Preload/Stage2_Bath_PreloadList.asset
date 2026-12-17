@@ -17,6 +17,9 @@ MonoBehaviour:
   - Type: 1
     Id: 182193082052956176
     DisplayName: VoiceShizukuWin
+  - Type: 2
+    Id: 731876269005066823
+    DisplayName: ClearBgm
   - Type: 1
     Id: 830934790130038943
     DisplayName: DestructRegen
@@ -30,8 +33,11 @@ MonoBehaviour:
     Id: 2842824340120649094
     DisplayName: DestructStage
   - Type: 1
-    Id: 5267362751407350298
-    DisplayName: S36
+    Id: 4420811064044092761
+    DisplayName: GameOverBanner
+  - Type: 2
+    Id: 5371885969886075065
+    DisplayName: GameOverBgm
   - Type: 1
     Id: 5586663076517983415
     DisplayName: VoicePachiWin
@@ -41,6 +47,12 @@ MonoBehaviour:
   - Type: 1
     Id: 6129321861339469022
     DisplayName: S42
+  - Type: 1
+    Id: 6153257796376723492
+    DisplayName: GameOverJingle
+  - Type: 1
+    Id: 8545169005916655891
+    DisplayName: ClearTitle
   - Type: 1
     Id: 8644236137358320864
     DisplayName: S12
@@ -62,6 +74,9 @@ MonoBehaviour:
   - Type: 1
     Id: 14462874383704893570
     DisplayName: S16
+  - Type: 1
+    Id: 16088076145215540472
+    DisplayName: ClearFoamFill
   - Type: 3
     Id: 16382477502686203062
     DisplayName: DestructStage

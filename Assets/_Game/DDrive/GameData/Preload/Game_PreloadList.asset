@@ -24,5 +24,8 @@ MonoBehaviour:
     Id: 9819440828055015967
     DisplayName: "\u548C\u592A\u9F13\u3067\u30C9\u30F3"
   - Type: 1
+    Id: 11012734443059868713
+    DisplayName: CorePinchLoop
+  - Type: 1
     Id: 17972745566154370587
     DisplayName: CoreShatter
