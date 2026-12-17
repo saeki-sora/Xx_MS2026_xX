@@ -20,9 +20,9 @@ MonoBehaviour:
   Icon: {fileID: 0}
   Assignee: 
   SpecUrl: 
-  Version: 9
+  Version: 12
   Author: imata_7q9qp4r
-  UpdatedAt: 2026-12-17T11:53:01
+  UpdatedAt: 2026-12-17T17:31:57
   ChangeNote: 
   Flags:
     Pause: 0
@@ -43,7 +43,7 @@ MonoBehaviour:
   LoopStartSec: 0
   LoopEndSec: 0
   Mixer: {fileID: 0}
-  Volume: 0.88
+  Volume: 1
   FadeIn:
     Mode: 1
     Constant: 0

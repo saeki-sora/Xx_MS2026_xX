@@ -41,6 +41,7 @@ namespace MS2026.Fortress
         private float _nextInputSend;
         private int _sentInput = -1;
         private int _lastCountdownTick = -1;
+        private bool _playedCountdownVoice;
         private int _lastWarningSecond = -1;
         private IncreaseBurstDetector _enemiesAppear;
         private bool _hashWarned;
@@ -452,6 +453,7 @@ namespace MS2026.Fortress
             LaserTurret.InputLocked = next == WavePhase.Break || next == WavePhase.SeatChange || next == WavePhase.BossFormation;
             WaveRetreat.SetRetreatLook(next == WavePhase.Retreat);
             _lastCountdownTick = -1;
+            _playedCountdownVoice = false;
             PlayPhaseEffect(next);
             FortressWaves.RaisePhaseChanged(previous, next);
         }
@@ -513,6 +515,14 @@ namespace MS2026.Fortress
                     _lastCountdownTick = tick;
                     PlayAtCore(_plan.onCountdownTick);
                 }
+            }
+
+            // 「3・2・1・スタート」の1本の音。スタートの所が GO! に重なるよう、決めた秒数だけ前から鳴らす（ウェーブごとに1回）。
+            if (!_playedCountdownVoice && FortressWaves.CountsDown && _plan.onCountdownVoice != null && !_plan.onCountdownVoice.IsEmpty &&
+                FortressWaves.PhaseRemaining > 0f && FortressWaves.PhaseRemaining <= _plan.countdownVoiceLeadSeconds)
+            {
+                _playedCountdownVoice = true;
+                PlayAtCore(_plan.onCountdownVoice);
             }
 
             // 敵が出てきはじめた（群衆の数がしばらくぶりにふえた）瞬間。群衆の数は Host でも Client でも同じに増えるので、各PCで鳴らす（N11）。

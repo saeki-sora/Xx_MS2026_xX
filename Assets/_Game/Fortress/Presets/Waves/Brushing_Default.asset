@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 777ef41f9c574a3a8a1e5fe15a964fcb, type: 3}
   m_Name: Brushing_Default
   m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.BrushingEvent
-  displayName: "歯みがきタイム"
+  displayName: "\u6B6F\u307F\u304C\u304D\u30BF\u30A4\u30E0"
   introSeconds: 1.5
   brushSeconds: 8
   resultSeconds: 2
@@ -29,10 +29,13 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 3093201709318855573
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onPulse:
     vfx:
       value: 0
@@ -42,15 +45,21 @@ MonoBehaviour:
       type: 1
     tintWithPlayerColor: 1
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onSync:
     vfx:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 15452847679778372714
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
   onResult:
     vfx:
       value: 0
@@ -60,3 +69,21 @@ MonoBehaviour:
       type: 1
     tintWithPlayerColor: 0
     colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  onFinish:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 13314547401470982378
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  bgm:
+    value: 16184006877922081898
+    type: 2

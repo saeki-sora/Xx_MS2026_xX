@@ -1304,13 +1304,14 @@ MonoBehaviour:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 11012734443059868713
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
       audience: 0
       volumeScale: 1
       isVoice: 0
+    loopPinch: 1
     pinchAt: 0.25
     onHealed:
       vfx:

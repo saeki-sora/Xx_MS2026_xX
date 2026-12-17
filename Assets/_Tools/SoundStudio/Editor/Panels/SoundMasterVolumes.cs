@@ -16,6 +16,7 @@ namespace MS2026.SoundStudio
         private readonly Slider _se;
         private readonly Slider _voice;
         private readonly Slider _bgm;
+        private readonly Slider _duck;
 
         public SoundMasterVolumes(SoundStudioContext context)
         {
@@ -24,17 +25,19 @@ namespace MS2026.SoundStudio
             _se = Master("SE", "効果音（声以外）全体の音量。ゲームの全部の効果音に効く。", (b, v) => b.seVolume = v);
             _voice = Master("声", "声全体の音量（「声」の印の付いた欄に効く）。", (b, v) => b.voiceVolume = v);
             _bgm = Master("BGM", "BGM 全体の音量。試聴している BGM にも、その場で効く。", (b, v) => b.bgmVolume = v);
+            _duck = Master("声の間のBGM", "キャラの声が鳴っている間の BGM の音量（1 = 下げない）。声が終わると元に戻る。Play 中に声が鳴ったときに効く。",
+                (b, v) => b.bgmDuringVoice = v, FortressSoundBalance.DefaultBgmDuringVoice);
             Refresh();
             schedule.Execute(Refresh).Every(500);
         }
 
-        private Slider Master(string label, string tooltip, Action<FortressSoundBalance, float> set)
+        private Slider Master(string label, string tooltip, Action<FortressSoundBalance, float> set, float defaultValue = 1f)
         {
             // 名前・バー・数字を自分で並べる（Slider の名前の欄は幅を広く取り、バーが短くなるため）。
             var row = new VisualElement { tooltip = tooltip };
             row.AddToClassList("ss-master");
             row.Add(new Label(label) { name = "label" });
-            var slider = new Slider(0f, 1f) { value = 1f, showInputField = true, tooltip = tooltip };
+            var slider = new Slider(0f, 1f) { value = defaultValue, showInputField = true, tooltip = tooltip };
             slider.AddToClassList("ss-master-slider");
             row.Add(slider);
             slider.RegisterValueChangedCallback(e =>
@@ -42,7 +45,7 @@ namespace MS2026.SoundStudio
                 var balance = _context.Balance;
                 if (balance == null)
                 {
-                    if (Mathf.Approximately(e.newValue, 1f))
+                    if (Mathf.Approximately(e.newValue, defaultValue))
                     {
                         return;
                     }
@@ -75,6 +78,7 @@ namespace MS2026.SoundStudio
             SetIfIdle(_se, balance != null ? balance.seVolume : 1f);
             SetIfIdle(_voice, balance != null ? balance.voiceVolume : 1f);
             SetIfIdle(_bgm, balance != null ? balance.bgmVolume : 1f);
+            SetIfIdle(_duck, balance != null ? balance.bgmDuringVoice : FortressSoundBalance.DefaultBgmDuringVoice);
         }
 
         // 触っている間は書き戻さない（Undo などで値が変わったときに合わせる）。

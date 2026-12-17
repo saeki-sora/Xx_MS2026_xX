@@ -25,6 +25,9 @@ namespace MS2026.UI.Game
         public const float GripThreshold = 0.35f;
 
         private bool _showing;
+        private bool _hasPendingBgm;
+        private float _pendingBgmAt;
+        private global::DDrive.Foundation.Identity.AssetId<global::DDrive.Runtime.Audio.BgmMarker> _pendingBgm;
         private bool _clear;
         private float _startedAt;
         private int _step;
@@ -129,7 +132,17 @@ namespace MS2026.UI.Game
             if (_rules != null)
             {
                 var bgm = _clear ? _rules.clearBgm : _rules.gameOverBgm;
-                if (bgm.IsValid)
+                _hasPendingBgm = false;
+                var delay = _clear ? _rules.clearBgmDelaySeconds : _rules.gameOverBgmDelaySeconds;
+                if (bgm.IsValid && delay > 0f)
+                {
+                    // 試合の BGM を止めて、決着の音（ゲームオーバーは残念、クリアはクリアの瞬間と泡）を聞かせてから BGM を流す。
+                    if (global::DDrive.Runtime.Audio.Audio.IsBound) global::DDrive.Runtime.Audio.Audio.StopBgm(0.3f);
+                    _pendingBgm = bgm;
+                    _pendingBgmAt = Time.unscaledTime + delay;
+                    _hasPendingBgm = true;
+                }
+                else if (bgm.IsValid)
                 {
                     FortressAudioMix.PlayBgm(bgm);
                 }
@@ -204,8 +217,23 @@ namespace MS2026.UI.Game
             }
         }
 
+        // 決着から少し遅らせて流す BGM（ゲームオーバー）。試合を出たら流さない。
+        private void TickPendingBgm()
+        {
+            if (!_hasPendingBgm) return;
+            if (!FortressMatch.InMatch || !FortressMatch.HasEnded)
+            {
+                _hasPendingBgm = false;
+                return;
+            }
+            if (Time.unscaledTime < _pendingBgmAt) return;
+            _hasPendingBgm = false;
+            FortressAudioMix.PlayBgm(_pendingBgm);
+        }
+
         private void Update()
         {
+            TickPendingBgm();
             if (!_showing)
             {
                 if ((_intro != null || _clearIntro != null) && (!FortressMatch.HasEnded || !FortressMatch.InMatch)) CancelIntro();

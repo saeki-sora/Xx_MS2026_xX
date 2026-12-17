@@ -105,6 +105,9 @@ namespace MS2026.HowToPlay
         [Tooltip("研修の BGM（A8）。研修の画面が出たら切り替え、終わったら試合の BGM（係があれば）に戻す。空なら切り替えない。")]
         public DDrive.Foundation.Identity.AssetId<DDrive.Runtime.Audio.BgmMarker> practiceBgm;
 
+        [Range(0f, 1f), Tooltip("研修の BGM の音量の倍率（1 = そのまま）。試合と同じ曲でも、研修の間だけ小さくできる。終わって試合の BGM に戻ると元の音量。")]
+        public float practiceBgmVolume = 1f;
+
         [Header("読み込み中のヒント（ゲームへの幕の上）")]
         [Tooltip("OFF にするとヒントを出さず、読み込みが終わればすぐ幕を上げる。")]
         public bool tipEnabled = true;
