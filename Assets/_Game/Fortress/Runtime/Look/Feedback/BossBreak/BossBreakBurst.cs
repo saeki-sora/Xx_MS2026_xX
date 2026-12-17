@@ -90,6 +90,18 @@ namespace MS2026.Fortress.Feedback
             }
         }
 
+        /// <summary>決まった向きへ扇に飛ぶ細い火花（<paramref name="spreadDegrees"/> は扇の半分の角度）。</summary>
+        public static void SparksToward(Vector3 position, int count, Color color, float speed, float length, Vector2 direction, float spreadDegrees, float life = 0.35f)
+        {
+            var baseAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            for (var i = 0; i < count; i++)
+            {
+                var a = (baseAngle + Random.Range(-spreadDegrees, spreadDegrees)) * Mathf.Deg2Rad;
+                var v = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * speed * Random.Range(0.55f, 1.25f);
+                Instance.Add(Kind.Spark, position, v, speed * 0.25f, length, color, life * Random.Range(0.7f, 1.3f));
+            }
+        }
+
         /// <summary>はじける光の星（広がって消える。白い芯付き）。</summary>
         public static void Star(Vector3 position, float radius, Color color, float seconds)
         {

@@ -154,6 +154,15 @@ namespace MS2026.Fortress
 
             // 負けそうなほど、コアをつかんだ先がボスのほうへ引っぱられて見える。
             var pull = phase == BossMovePhase.Tug ? Mathf.Max(0f, -tugGauge) * s.corePullVisual * _radius : 0f;
+
+            // 競り合いの演出（2026-12-17 見本ページの A）: 綱引きの間、コア（歯）が小きざみに揺れる。見た目だけ。
+            var struggle = phase == BossMovePhase.Tug ? Mathf.Clamp01(StruggleShake) : 0f;
+            if (struggle > 0f)
+            {
+                var t = Time.time;
+                yank += (Mathf.Sin(t * 53f) * 0.6f + Mathf.Sin(t * 31f) * 0.4f) * _coreRadius * 0.05f * struggle;
+            }
+
             FortressBoss.CoreYank = yank;
             var target = core + new Vector2(_coreRadius * 0.6f + pull + yank, 0f);
             _mouth = mouth;
@@ -171,6 +180,14 @@ namespace MS2026.Fortress
                 thickness *= thin * (1f + 0.03f * Mathf.Sin(Time.time * 14f));
                 var dir = delta.sqrMagnitude > 1e-6f ? delta.normalized : Vector2.left;
                 var center = mouth + dir * (length * 0.5f - _radius * 0.25f);
+                if (struggle > 0f)
+                {
+                    // ピンと張って細かく震える（横にぶれる）。
+                    var side = new Vector2(-dir.y, dir.x);
+                    center += side * Mathf.Sin(Time.time * 47f) * _radius * 0.025f * struggle;
+                }
+
+                Thickness = thickness;
                 transform.position = new Vector3(center.x, center.y, z);
                 transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(-dir.y, -dir.x) * Mathf.Rad2Deg); // 絵の左（舌の先）をコア側へ
                 var size = _renderer.sprite.bounds.size;
@@ -225,6 +242,22 @@ namespace MS2026.Fortress
 
         /// <summary>舌の上の、t（0 が口・1 が先）の場所。</summary>
         public Vector2 PointOnTongue(float t) => Vector2.Lerp(_mouth, _tip, t);
+
+        /// <summary>
+        /// 綱引きの間の「競り合い」の揺れの強さ 0〜1（2026-12-17 見本ページの A。<c>BossTugStruggleFeedback</c> が毎フレーム入れる）。
+        /// 0 なら今までどおり（揺れない）。
+        /// </summary>
+        internal static float StruggleShake;
+
+        /// <summary>今の舌の付け根（口）と先（コア）・太さ（演出の係が使う）。</summary>
+        internal Vector2 Mouth => _mouth;
+
+        internal Vector2 Tip => _tip;
+
+        internal float Thickness { get; private set; }
+
+        /// <summary>舌が出ている（綱引きの間・伸びている途中）か。</summary>
+        internal bool Visible => _renderer != null && _renderer.enabled;
 
         // 綱引きの間だけ、砲台を舌の上の決まった場所へ向ける（扇の幅 0 の往復 = その向きで止まる）。
         private void AimTurrets(bool aim)

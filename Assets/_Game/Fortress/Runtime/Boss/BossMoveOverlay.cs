@@ -90,6 +90,20 @@ namespace MS2026.Fortress
         private RectTransform _face;
         private Image _faceGlow;
 
+        // 綱引きの間の「ゲージを主役に」（2026-12-17 見本ページの C。倍率などは BossTugStruggleFeedback の設定）。
+        private const int KnotSparkCount = 10;
+        private RectTransform _gaugeInner;
+        private readonly Image[] _knotSparks = new Image[KnotSparkCount];
+        private readonly float[] _knotAge = new float[KnotSparkCount];
+        private readonly float[] _knotAngle = new float[KnotSparkCount];
+        private int _knotNext;
+        private float _knotTimer;
+        private readonly RectTransform[] _chevrons = new RectTransform[4];
+        private readonly Image[] _chevronBars = new Image[8];
+        private readonly RectTransform[] _teamDots = new RectTransform[4];
+        private float _prevGauge;
+        private float _gaugeSpeed;
+
         private RectTransform _praise;
         private Image _praiseBg;
         private Text _praiseTitle;
@@ -428,6 +442,7 @@ namespace MS2026.Fortress
             _bossSideImage.color = side;
             _tip.anchoredPosition = new Vector2(InnerX(0f) + fx, InnerCenterY());
             _tip.localScale = Vector3.one * (1f + 0.1f * Mathf.Sin(t * 14f));
+            UpdateGaugeStage(phase, g, fx, t);
 
             // 初めての綱引きの帯の間は握れないので、「にぎって」は帯が消えてから出す。
             _gripText.gameObject.SetActive(phase == BossMovePhase.Tug && FortressBoss.MovePhaseTime >= FortressBoss.MoveIntroHold && !string.IsNullOrEmpty(_look.gripText));
@@ -449,6 +464,97 @@ namespace MS2026.Fortress
             var glow = press * (0.6f + 0.4f * Mathf.Sin(t * 14f));
             _faceGlow.color = new Color(1f, 0.16f, 0.31f, 0.8f * glow);
             _face.localScale = Vector3.one * (1f + 0.05f * press * Mathf.Sin(t * 30f));
+        }
+
+        // C「ゲージを主役に」: 綱引きの間だけゲージを大きくし（上の端の高さはそのまま）、押し合いが動くと揺れる。
+        // 境目から火花、押している向きへ ≫ が流れる。ゲージの下に4人の色の丸。
+        private void UpdateGaugeStage(BossMovePhase phase, float g, float fx, float t)
+        {
+            var dt = Mathf.Max(1e-4f, Time.unscaledDeltaTime);
+            var focus = BossTugStruggleFeedback.Focus01;
+            var scale = BossTugStruggleFeedback.GaugeScale;
+            var height = GaugeWidth * GaugeAspect;
+            var speed = (g - _prevGauge) / dt;
+            _prevGauge = g;
+            _gaugeSpeed = Mathf.Lerp(_gaugeSpeed, speed, 1f - Mathf.Exp(-dt * 10f));
+            var on = BossTugStruggleFeedback.GaugeFx && focus > 0f && phase == BossMovePhase.Tug;
+            var shake = on ? Mathf.Clamp(Mathf.Abs(_gaugeSpeed) * 14f, 0f, 9f) * focus : 0f;
+            _gauge.localScale = Vector3.one * scale;
+            _gauge.anchoredPosition = new Vector2(20f + Mathf.Sin(t * 61f) * shake, GaugeTop - (scale - 1f) * height * 0.5f + Mathf.Cos(t * 53f) * shake * 0.6f);
+            if (on)
+            {
+                _tip.localScale *= 1f + 0.5f * focus;
+            }
+
+            // 境目の火花（4色と紫が交互に、境目から飛び散る）。
+            _knotTimer -= dt;
+            if (on && _knotTimer <= 0f)
+            {
+                _knotTimer = 0.045f / (1f + Mathf.Clamp01(Mathf.Abs(_gaugeSpeed) * 2f));
+                var i = _knotNext;
+                _knotNext = (_knotNext + 1) % KnotSparkCount;
+                _knotAge[i] = 0f;
+                _knotAngle[i] = Random.Range(0f, 360f);
+                _knotSparks[i].color = i % 5 == 4 ? new Color(0.78f, 0.4f, 1f, 1f) : FortressColors.PlayerColor(i % 4);
+            }
+
+            for (var i = 0; i < KnotSparkCount; i++)
+            {
+                _knotAge[i] += dt;
+                var u = _knotAge[i] / 0.35f;
+                var image = _knotSparks[i];
+                var show = on && u < 1f;
+                image.enabled = show;
+                if (!show)
+                {
+                    continue;
+                }
+
+                var a = _knotAngle[i] * Mathf.Deg2Rad;
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var rt = image.rectTransform;
+                rt.anchoredPosition = _tip.anchoredPosition + dir * Mathf.Lerp(_innerHeight * 0.3f, _innerHeight * 1.6f, 1f - (1f - u) * (1f - u));
+                rt.localEulerAngles = new Vector3(0f, 0f, _knotAngle[i]);
+                rt.sizeDelta = new Vector2(30f * (1f - u) + 6f, 8f);
+                var c = image.color;
+                c.a = (1f - u) * focus;
+                image.color = c;
+            }
+
+            // ≫ の流れ: 押している向きへ、境目に向かって（押されているときはボス側から左へ）流れる。
+            var push = Mathf.Clamp01(Mathf.Abs(_gaugeSpeed) * 3f) * (on ? focus : 0f);
+            var right = _gaugeSpeed >= 0f;
+            for (var i = 0; i < _chevrons.Length; i++)
+            {
+                var chevron = _chevrons[i];
+                var k = Mathf.Repeat(t * 1.6f + i / (float)_chevrons.Length, 1f);
+                var x = right ? fx - 150f + 130f * k : fx + 150f - 130f * k;
+                chevron.anchoredPosition = new Vector2(x, 0f);
+                chevron.localEulerAngles = new Vector3(0f, 0f, right ? 0f : 180f);
+                var alpha = push * Mathf.Sin(k * Mathf.PI) * 0.9f;
+                for (var b = 0; b < 2; b++)
+                {
+                    var bar = _chevronBars[i * 2 + b];
+                    bar.color = new Color(1f, 1f, 1f, alpha);
+                    bar.enabled = alpha > 0.01f;
+                }
+            }
+
+            // 4人の色の丸（押しているほど跳ねる）。
+            var showDots = on;
+            for (var i = 0; i < _teamDots.Length; i++)
+            {
+                var dot = _teamDots[i];
+                dot.gameObject.SetActive(showDots);
+                if (!showDots)
+                {
+                    continue;
+                }
+
+                var hop = Mathf.Max(0f, Mathf.Sin(t * 12f - i * 0.9f)) * Mathf.Clamp01(_gaugeSpeed * 3f) * 10f;
+                dot.anchoredPosition = new Vector2(InnerX(0f) + 26f + i * 46f, -height * 0.5f + 18f + hop);
+                dot.localScale = Vector3.one * Mathf.Clamp01(focus * 1.5f);
+            }
         }
 
         // 困ったときの吹き出し: 困っているかを見て1回だけ出し、出ている間は、しっぽをいちばん上の砲台に向けて左上に置く。
@@ -889,6 +995,7 @@ namespace MS2026.Fortress
             inner.anchorMin = InnerMin01;
             inner.anchorMax = InnerMax01;
             inner.offsetMin = inner.offsetMax = Vector2.zero;
+            _gaugeInner = inner;
             var maskImage = inner.gameObject.AddComponent<Image>();
             maskImage.sprite = RoundedSprite;
             maskImage.type = Image.Type.Sliced;
@@ -958,7 +1065,59 @@ namespace MS2026.Fortress
                 }
             }
 
+            BuildGaugeStage();
             _gauge.gameObject.SetActive(false);
+        }
+
+        // C「ゲージを主役に」の部品（境目の火花・≫・4人の色の丸）。
+        private void BuildGaugeStage()
+        {
+            for (var i = 0; i < KnotSparkCount; i++)
+            {
+                var spark = BossOverlay.NewImage("KnotSpark" + i, _gauge, FeedbackTextures.GlowSprite, Color.white);
+                spark.rectTransform.anchorMin = spark.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                spark.enabled = false;
+                _knotSparks[i] = spark;
+                _knotAge[i] = 99f;
+            }
+
+            for (var i = 0; i < _chevrons.Length; i++)
+            {
+                var chevron = BossOverlay.NewRect("Chevron" + i, _gaugeInner);
+                chevron.anchorMin = chevron.anchorMax = new Vector2(0f, 0.5f);
+                chevron.sizeDelta = new Vector2(_innerHeight * 0.5f, _innerHeight * 0.7f);
+                _chevrons[i] = chevron;
+                for (var b = 0; b < 2; b++)
+                {
+                    // 「>」の上の線と下の線（右を指す）。
+                    var bar = BossOverlay.NewImage("Bar" + b, chevron, BossArt.White, Color.clear);
+                    var rt = bar.rectTransform;
+                    rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    var length = _innerHeight * 0.42f;
+                    rt.sizeDelta = new Vector2(length, Mathf.Max(4f, _innerHeight * 0.12f));
+                    rt.anchoredPosition = new Vector2(0f, (b == 0 ? 1f : -1f) * length * 0.35f);
+                    rt.localEulerAngles = new Vector3(0f, 0f, b == 0 ? -45f : 45f);
+                    bar.enabled = false;
+                    _chevronBars[i * 2 + b] = bar;
+                }
+            }
+
+            for (var i = 0; i < _teamDots.Length; i++)
+            {
+                var dot = BossOverlay.NewRect("TeamDot" + i, _gauge);
+                dot.anchorMin = dot.anchorMax = new Vector2(0.5f, 0.5f);
+                dot.sizeDelta = new Vector2(40f, 40f);
+                var border = BossOverlay.NewImage("Border", dot, RoundedSprite, Color.white);
+                border.type = Image.Type.Sliced;
+                BossOverlay.Stretch(border.rectTransform);
+                var fill = BossOverlay.NewImage("Fill", dot, RoundedSprite, FortressColors.PlayerColor(i));
+                fill.type = Image.Type.Sliced;
+                BossOverlay.Stretch(fill.rectTransform);
+                fill.rectTransform.offsetMin = new Vector2(5f, 5f);
+                fill.rectTransform.offsetMax = new Vector2(-5f, -5f);
+                dot.gameObject.SetActive(false);
+                _teamDots[i] = dot;
+            }
         }
 
         private float InnerX(float local) => (InnerMin01.x - 0.5f) * GaugeWidth + local;

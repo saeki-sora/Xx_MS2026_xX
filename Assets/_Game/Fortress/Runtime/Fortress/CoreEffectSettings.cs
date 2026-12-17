@@ -29,6 +29,6 @@ namespace MS2026.Fortress
         public FortressEffect onHealed = new FortressEffect();
 
         [Min(0f), Tooltip("ダメージ演出を出す最短の間隔（秒）。")]
-        public float damageEffectInterval = 0.25f;
+        public float damageEffectInterval = 0.1f;
     }
 }

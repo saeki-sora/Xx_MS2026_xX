@@ -15,11 +15,17 @@ MonoBehaviour:
   sceneName: Character_Select
   entries:
   - Type: 1
+    Id: 1643357976695642028
+    DisplayName: VoiceShizukuSelect
+  - Type: 1
     Id: 1777064168800573115
     DisplayName: S2
   - Type: 1
     Id: 1879846079764452099
     DisplayName: S5
+  - Type: 1
+    Id: 2276661471661646038
+    DisplayName: VoiceReizaSelect
   - Type: 1
     Id: 6171970044876594013
     DisplayName: S4
@@ -29,3 +35,9 @@ MonoBehaviour:
   - Type: 2
     Id: 13381551521230697572
     DisplayName: Chara
+  - Type: 1
+    Id: 15335090953165797407
+    DisplayName: VoiceMiraSelect
+  - Type: 1
+    Id: 18353861705508890751
+    DisplayName: VoicePachiSelect

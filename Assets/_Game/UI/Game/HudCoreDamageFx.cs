@@ -300,10 +300,13 @@ namespace MS2026.UI.Game
         private void ApplyGlows(CoreDamageSettings s)
         {
             var color = s != null ? s.barLostColor : Color.red;
+
+            // ボスの舌に引っぱられて押されている間は、脈に合わせて赤く光る（2026-12-17 綱引きの競り合いの D）。
+            var glow = Mathf.Max(_glow, BossTugStruggleFeedback.CorePinch);
             if (_frameGlow != null)
             {
                 var c = color;
-                c.a = Mathf.Clamp01(_glow * 0.95f);
+                c.a = Mathf.Clamp01(glow * 0.95f);
                 _frameGlow.color = c;
                 _frameGlow.enabled = c.a > 0.005f;
             }
@@ -313,10 +316,10 @@ namespace MS2026.UI.Game
                 var c = color;
                 // 歯のアイコンの後ろは、赤と消えるを交互に（チカチカ）。
                 var blink = Mathf.FloorToInt(Time.unscaledTime * 20f) % 2 == 0 ? 1f : 0.35f;
-                c.a = Mathf.Clamp01(_glow * blink);
+                c.a = Mathf.Clamp01(Mathf.Max(_glow * blink, BossTugStruggleFeedback.CorePinch)); // 綱引きの脈はチカチカさせない
                 _toothGlow.color = c;
                 _toothGlow.enabled = c.a > 0.005f;
-                var scale = 1f + _glow * 0.2f;
+                var scale = 1f + glow * 0.2f;
                 _toothGlow.rectTransform.localScale = new Vector3(scale, scale, 1f);
             }
         }
@@ -330,9 +333,10 @@ namespace MS2026.UI.Game
             }
 
             var offset = Vector3.zero;
-            if (s != null && _shake > 0f)
+            var pinch = BossTugStruggleFeedback.CorePinch;
+            if (s != null && (_shake > 0f || pinch > 0f))
             {
-                var amp = s.barShakePixels * _shakeScale * _shake;
+                var amp = Mathf.Max(s.barShakePixels * _shakeScale * _shake, s.barShakePixels * 0.8f * pinch);
                 offset = new Vector3(Mathf.Sin(Time.unscaledTime * 80f) * amp, Mathf.Cos(Time.unscaledTime * 67f) * amp * 0.3f, 0f);
             }
 

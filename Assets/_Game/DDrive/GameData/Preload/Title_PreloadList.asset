@@ -21,11 +21,20 @@ MonoBehaviour:
     Id: 6198534985779444685
     DisplayName: S12
   - Type: 1
+    Id: 6335021196798101686
+    DisplayName: Squeeze
+  - Type: 1
     Id: 8085046432602437559
     DisplayName: S1
   - Type: 1
+    Id: 8989014477433085449
+    DisplayName: Don
+  - Type: 1
     Id: 9819440828055015967
     DisplayName: "\u548C\u592A\u9F13\u3067\u30C9\u30F3"
+  - Type: 1
+    Id: 12993465960249776837
+    DisplayName: DoroLoop
   - Type: 2
-    Id: 13523012526100748745
-    DisplayName: BGM
+    Id: 16292276482443873924
+    DisplayName: Unleash

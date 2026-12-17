@@ -120,11 +120,11 @@ MonoBehaviour:
     - triggerTime: 0
       spawnPointId: Spawn_2
       enemyType: {fileID: 11400000, guid: e038cf2b6a0274f4cb2081e47cb21c06, type: 2}
-      count: 18
+      count: 19
       intervalBetweenSpawns: 0.3529
       timing: 1
       durationSeconds: 6
-    - triggerTime: 0
+    - triggerTime: 3
       spawnPointId: Spawn_4
       enemyType: {fileID: 11400000, guid: e038cf2b6a0274f4cb2081e47cb21c06, type: 2}
       count: 18
@@ -159,7 +159,7 @@ MonoBehaviour:
       intervalBetweenSpawns: 0.3529
       timing: 1
       durationSeconds: 6
-    - triggerTime: 0
+    - triggerTime: 3
       spawnPointId: Spawn_7
       enemyType: {fileID: 11400000, guid: e038cf2b6a0274f4cb2081e47cb21c06, type: 2}
       count: 18

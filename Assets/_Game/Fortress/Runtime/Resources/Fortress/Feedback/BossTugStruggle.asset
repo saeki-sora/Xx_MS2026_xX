@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dde605cc0b2ecd4c868704045dee704, type: 3}
+  m_Name: BossTugStruggle
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.Feedback.BossTugStruggleSettings
+  enabled: 1
+  hideHud: 1
+  hudFadeSeconds: 0.4
+  clash: 1
+  clashSize: 0.55
+  sparkInterval: 0.06
+  sparkSpeed: 3.2
+  tongueTint: 0.45
+  tongueShake: 0.8
+  letterbox: 92
+  zoomIn: 0.04
+  zoomSeconds: 3
+  lean: 0.045
+  roll: 0.7
+  edgeGlow: 0.6
+  gaugeScale: 1.3
+  gaugeFx: 1
+  heartbeat: 0.75
+  heartbeatPeriod: {x: 0.95, y: 0.5}
+  heartbeatColor: {r: 0.92, g: 0.1, b: 0.12, a: 1}
+  heartbeatFrom: 0.15
+  coreBarPinch: 1
+  comebackFlash: 1
+  bigCountdownFrom: 3
+  heartbeatSound:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 0
+      type: 0
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0

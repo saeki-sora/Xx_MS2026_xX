@@ -1324,7 +1324,7 @@ MonoBehaviour:
       audience: 0
       volumeScale: 1
       isVoice: 0
-    damageEffectInterval: 0.25
+    damageEffectInterval: 0.1
   dangerLook:
     enabled: 1
     startHealth01: 0.6

@@ -15,6 +15,9 @@ MonoBehaviour:
   sceneName: Stage2_Bath
   entries:
   - Type: 1
+    Id: 182193082052956176
+    DisplayName: VoiceShizukuWin
+  - Type: 1
     Id: 830934790130038943
     DisplayName: DestructRegen
   - Type: 3
@@ -29,6 +32,9 @@ MonoBehaviour:
   - Type: 1
     Id: 5267362751407350298
     DisplayName: S36
+  - Type: 1
+    Id: 5586663076517983415
+    DisplayName: VoicePachiWin
   - Type: 1
     Id: 5633459265241541854
     DisplayName: S3840
@@ -59,3 +65,9 @@ MonoBehaviour:
   - Type: 3
     Id: 16382477502686203062
     DisplayName: DestructStage
+  - Type: 1
+    Id: 16823602512720435088
+    DisplayName: VoiceMiraWin
+  - Type: 1
+    Id: 17497084508874881145
+    DisplayName: VoiceReizaWin

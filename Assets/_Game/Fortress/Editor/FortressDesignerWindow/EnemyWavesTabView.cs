@@ -38,6 +38,9 @@ namespace MS2026.Fortress.EditorTools
         private WavePlan _cachedPlan;
         private SerializedObject _serializedPlan;
 
+        /// <summary>前に描いたページ（変わったら、打っている最中の欄を外すため）。</summary>
+        private int _lastDrawnPage = int.MinValue;
+
         public EnemyWavesTabView()
         {
             AddToClassList("fd-tab-content");
@@ -132,6 +135,14 @@ namespace MS2026.Fortress.EditorTools
             EditorGUILayout.Space(4);
             page = DrawPageBar(plan, issues, page);
             Page = page;
+            if (page != _lastDrawnPage)
+            {
+                // ページが変わったら、打っている最中の欄を外す。外さないと、次のページの同じ位置の欄（例: どの WAVE でも同じ所にある「目標」）が
+                // 前のページで打った数字を出したまま入力の続きになり、別のウェーブに書き込まれてしまう。
+                _lastDrawnPage = page;
+                GUI.FocusControl(null);
+            }
+
             EditorGUILayout.Space(4);
 
             if (page < 0 || page >= plan.Count)

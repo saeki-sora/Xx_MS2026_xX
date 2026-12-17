@@ -19,7 +19,7 @@ namespace MS2026.Fortress.Feedback
 
         [Tooltip("小さいダメージの演出を出す最短の間隔（秒）。菌がかじり続けても、うるさくならないように。大きいダメージは間隔に関係なく出る。")]
         [Range(0.05f, 1f)]
-        public float interval = 0.25f;
+        public float interval = 0.1f;
 
         [Header("A 歯が痛がる")]
         [Tooltip("歯がギュッと潰れる強さ（0 = 潰れない）。遠いカメラでも見えるように大げさに。")]

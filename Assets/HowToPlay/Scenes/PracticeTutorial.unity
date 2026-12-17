@@ -1695,7 +1695,7 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
-    damageEffectInterval: 0.25
+    damageEffectInterval: 0.1
   dangerLook:
     enabled: 1
     startHealth01: 0.6

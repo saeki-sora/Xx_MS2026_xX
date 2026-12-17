@@ -1639,7 +1639,7 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
-    damageEffectInterval: 0.25
+    damageEffectInterval: 0.1
   damageMultiplier: 1
 --- !u!212 &526317132
 SpriteRenderer:

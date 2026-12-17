@@ -15,7 +15,7 @@ MonoBehaviour:
   enabled: 1
   replaceOldEffect: 1
   bigDamage01: 0.06
-  interval: 0.25
+  interval: 0.1
   squash: 0.28
   squashBig: 0.4
   squashSeconds: 0.4
