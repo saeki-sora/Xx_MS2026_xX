@@ -3,7 +3,12 @@ guid: 085cf7ac767c1d848a6734b9e778ac2d
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: m_Shower_head_v2
+    second: {fileID: 2100000, guid: 41726e96c10d61549a4bb89424833474, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

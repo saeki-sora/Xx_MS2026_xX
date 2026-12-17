@@ -3,7 +3,12 @@ guid: 862a0f73c9d3c8c4ba77c6a888bfe624
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toothbrush_pink_v3
+    second: {fileID: 2100000, guid: f36d8714ab7450e41b896874657eda94, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

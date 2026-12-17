@@ -3,7 +3,12 @@ guid: daba3a8d83452c74db5bb3e1648069b9
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scrubbing_brush_star1
+    second: {fileID: 2100000, guid: 719e0046e1c91b74aa30d830803d0355, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

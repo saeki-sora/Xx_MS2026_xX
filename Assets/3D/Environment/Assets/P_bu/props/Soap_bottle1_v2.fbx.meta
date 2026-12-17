@@ -3,7 +3,17 @@ guid: d1de557fbdf5a2f428092290968cb9f3
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Soap_bottle7
+    second: {fileID: 2100000, guid: 93dda97075c99004b8a3abbba3ec858c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: standardSurface2
+    second: {fileID: 2100000, guid: ae0a90fc2afb9d14d8e83de1b7a45873, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

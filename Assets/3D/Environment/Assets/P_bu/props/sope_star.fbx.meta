@@ -3,7 +3,12 @@ guid: a72ed2f7fa97a604ba18839e02fff095
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sope_star
+    second: {fileID: 2100000, guid: 79bbbfb185f0b1e468fbfa4116e7d473, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

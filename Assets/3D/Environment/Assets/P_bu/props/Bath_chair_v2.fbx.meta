@@ -3,7 +3,12 @@ guid: bd61c39d0daea3443b65341171639a3e
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bath_chair1
+    second: {fileID: 2100000, guid: ffba8526e36cea94b92850ecd8afadef, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
