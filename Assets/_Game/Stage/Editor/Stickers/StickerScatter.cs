@@ -17,6 +17,9 @@ namespace MS2026.Stage.EditorTools
         /// <summary>この傾きより急な面には貼らない（度）。</summary>
         public float MaxSlopeDegrees;
 
+        /// <summary>貼る枚数の上限（0 なら壁の上限 <see cref="StageStickerLayer.MaxStickers"/>）。</summary>
+        public int MaxCount;
+
         /// <summary>面から浮かせる量（m）。</summary>
         public float SurfaceOffset;
 
@@ -29,6 +32,7 @@ namespace MS2026.Stage.EditorTools
             SizeScale = layer != null ? layer.sizeScale : 1f,
             RotationJitterDegrees = layer != null ? layer.rotationJitterDegrees : 35f,
             Seed = layer != null ? layer.seed : 1,
+            MaxCount = StickerLayerOps.MaxStickers(layer),
             Spacing = 0.62f,
             MaxSlopeDegrees = 60f,
             SurfaceOffset = 0.004f,
@@ -66,7 +70,7 @@ namespace MS2026.Stage.EditorTools
             }
 
             var averageSize = sizeSum / designs.Count * Mathf.Max(0.01f, settings.SizeScale);
-            var target = Mathf.Min(StageStickerLayer.MaxStickers, Mathf.RoundToInt(settings.Density * surface.FacingArea / (averageSize * averageSize)));
+            var target = Mathf.Min(settings.MaxCount > 0 ? settings.MaxCount : StageStickerLayer.MaxStickers, Mathf.RoundToInt(settings.Density * surface.FacingArea / (averageSize * averageSize)));
             var toMake = target - result.Count;
             if (toMake <= 0)
             {

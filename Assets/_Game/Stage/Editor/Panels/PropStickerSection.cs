@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace MS2026.Stage.EditorTools
 {
     /// <summary>
-    /// 壁に貼るシール。最初に見えるのは「量」「使う絵柄」「ばらまき直す」と枚数だけ（残りは閉じた「細かい設定」「1枚ずつ直す」の中）。
+    /// 壁・床に貼るシール。最初に見えるのは「量」「使う絵柄」「ばらまき直す」と枚数だけ（残りは閉じた「細かい設定」「1枚ずつ直す」の中）。
     /// </summary>
     public sealed class PropStickerSection : PropSection
     {
@@ -28,7 +28,7 @@ namespace MS2026.Stage.EditorTools
         private Label _live;
         private IVisualElementScheduledItem _rescatterJob;
 
-        public PropStickerSection() : base("シール", "壁に貼るシール。スキルが当たると光って焦げます。")
+        public PropStickerSection() : base("シール", "壁・床に貼るシール。スキルが当たると光って焦げます。")
         {
         }
 
@@ -42,7 +42,7 @@ namespace MS2026.Stage.EditorTools
 
             if (!StickerLayerOps.CanHaveStickers(prop))
             {
-                Body.Add(StudioUi.Note("シールは壁・壊せる壁にだけ貼れます。", NoteKind.Info));
+                Body.Add(StudioUi.Note("シールは壁・壊せる壁・床にだけ貼れます。", NoteKind.Info));
                 return;
             }
 
@@ -86,6 +86,12 @@ namespace MS2026.Stage.EditorTools
 
         private void BuildMain(StageProp prop, StageStickerLayer layer)
         {
+            // 床だけ: 敵が上を歩くので注意を1行
+            if (prop.role == StagePropRole.Floor)
+            {
+                Body.Add(StudioUi.Note($"床のシールは敵の下に見えます。派手な絵柄や多すぎる量は敵を見づらくします（床は {StageStickerLayer.MaxFloorStickers} 枚まで）。", NoteKind.Info));
+            }
+
             // 1. 量
             var density = new Slider("量", 0.2f, 2f) { value = layer.density, showInputField = true, tooltip = "シールの多さ（1 = ふつう）。変えると手で直したシールは残して、ばらまき直します。" };
             density.RegisterValueChangedCallback(e =>

@@ -192,7 +192,8 @@ namespace MS2026.Stage.EditorTools
                 foreach (var prop in root.GetComponentsInChildren<StageProp>(true))
                 {
                     index++;
-                    if (!StickerLayerOps.CanHaveStickers(prop) || prop.modelRoot == null || prop.visualRoot == null)
+                    // 床は手で貼る物なので、まとめて貼り直すのは壁・壊せる壁だけ
+                    if (!StickerLayerOps.CanHaveStickers(prop) || prop.role == StagePropRole.Floor || prop.modelRoot == null || prop.visualRoot == null)
                     {
                         continue;
                     }

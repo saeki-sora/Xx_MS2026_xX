@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace MS2026.Stage
 {
     /// <summary>
-    /// 障害物（壁・壊せる壁）に貼ったシールの持ち主。障害物の Visual の下の子「Stickers」に付く。
+    /// 障害物（壁・壊せる壁）と床に貼ったシールの持ち主。障害物の Visual の下の子「Stickers」に付く。
     /// ・配置（<see cref="placements"/>）と設定だけをシーン・Prefab に保存する。メッシュはエディタが作ってアセットとして保存し、MeshFilter が指す。
     /// ・Play 中は配置から作り直した自分用のメッシュを使い、スキル（<see cref="SkillSurfaceHits"/>）が当たると光り・焦げを UV1 に書く。
     ///   焦げはメモリにだけ持つ（保存しない。次の試合でシーンを読み直すと新品に戻る）。壊せる壁が再生したら新品に戻す。
@@ -20,8 +20,11 @@ namespace MS2026.Stage
     {
         public const string ChildName = "Stickers";
 
-        /// <summary>1つの障害物に貼れるシールの上限。</summary>
+        /// <summary>1つの障害物（壁・壊せる壁）に貼れるシールの上限。</summary>
         public const int MaxStickers = 120;
+
+        /// <summary>1つの床に貼れるシールの上限（床は広いので多め。重ね順で少しずつ浮かせるので、増やしすぎると上のシールが床から浮く）。</summary>
+        public const int MaxFloorStickers = 200;
 
         private static readonly List<StageStickerLayer> Registry = new List<StageStickerLayer>();
 

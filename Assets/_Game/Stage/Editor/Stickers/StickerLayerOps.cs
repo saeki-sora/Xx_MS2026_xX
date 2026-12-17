@@ -8,9 +8,17 @@ namespace MS2026.Stage.EditorTools
     /// <summary>障害物のシールを貼る・ばらまき直す・外す（ステージ背景スタジオの「シール」欄が使う）。</summary>
     public static class StickerLayerOps
     {
-        /// <summary>シールを貼れる役割か（壁・壊せる壁だけ）。</summary>
+        /// <summary>シールを貼れる役割か（壁・壊せる壁・床）。</summary>
         public static bool CanHaveStickers(StageProp prop) =>
-            prop != null && (prop.role == StagePropRole.Wall || prop.role == StagePropRole.DestructibleWall);
+            prop != null && (prop.role == StagePropRole.Wall || prop.role == StagePropRole.DestructibleWall || prop.role == StagePropRole.Floor);
+
+        /// <summary>この物に貼れるシールの上限（床は多め）。</summary>
+        public static int MaxStickers(StageProp prop) =>
+            prop != null && prop.role == StagePropRole.Floor ? StageStickerLayer.MaxFloorStickers : StageStickerLayer.MaxStickers;
+
+        /// <summary>シールの持ち主が貼られている物の上限。</summary>
+        public static int MaxStickers(StageStickerLayer layer) =>
+            MaxStickers(layer != null ? layer.GetComponentInParent<StageProp>(true) : null);
 
         public static StageStickerLayer Find(StageProp prop)
         {

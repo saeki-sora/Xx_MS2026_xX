@@ -274,9 +274,10 @@ namespace MS2026.Stage.EditorTools
 
         private static void AddAt(StageStickerLayer layer, Vector2 mouse)
         {
-            if (layer.placements.Count >= StageStickerLayer.MaxStickers)
+            var max = StickerLayerOps.MaxStickers(layer);
+            if (layer.placements.Count >= max)
             {
-                Debug.LogWarning($"[シール] 1つの物に貼れるのは {StageStickerLayer.MaxStickers} 枚までです。");
+                Debug.LogWarning($"[シール] この物に貼れるのは {max} 枚までです。");
                 return;
             }
 
