@@ -72,6 +72,7 @@ namespace MS2026.Fortress
         private byte _remoteFlags;
         private float _remoteOrbit;
         private sbyte _remoteTugBest;
+        private readonly byte[] _remoteGauges = new byte[4];
 
         private void OnEnable()
         {
@@ -564,7 +565,7 @@ namespace MS2026.Fortress
                 }
             }
 
-            var size = sizeof(float) * 2 + 1 + sizeof(int) + (sizeof(float) + 1) * count + 1 + sizeof(float) * 3 + 1 + 1;
+            var size = sizeof(float) * 2 + 1 + sizeof(int) + (sizeof(float) + 1) * count + 1 + sizeof(float) * 3 + 1 + 1 + FortressBoss.Gauges.Length;
             using var writer = new FastBufferWriter(size, Allocator.Temp);
             var position = _actor.Position;
             writer.WriteValueSafe(position.x);
@@ -586,6 +587,12 @@ namespace MS2026.Fortress
             writer.WriteValueSafe(flags);
             writer.WriteValueSafe(_actor.OrbitDegrees);
             writer.WriteValueSafe((sbyte)Mathf.Clamp(_actor.TugBest, -1, 3));
+
+            // 「全員で握れ！」の4人のゲージ（Host だけが握りから溜める。2026-12-17: 送っていなかったので、Client ではゲージが動かず合体ビームも出なかった）。
+            for (var i = 0; i < FortressBoss.Gauges.Length; i++)
+            {
+                writer.WriteValueSafe(BossFinaleMath.EncodeGauge(FortressBoss.Gauges[i]));
+            }
 
             manager.CustomMessagingManager.SendNamedMessageToAll(StateMessage, writer, NetworkDelivery.UnreliableSequenced);
         }
@@ -619,6 +626,10 @@ namespace MS2026.Fortress
             reader.ReadValueSafe(out byte flags);
             reader.ReadValueSafe(out float orbit);
             reader.ReadValueSafe(out sbyte tugBest);
+            for (var i = 0; i < _remoteGauges.Length; i++)
+            {
+                reader.ReadValueSafe(out _remoteGauges[i]);
+            }
             _remotePhase = (BossMovePhase)phase;
             _remotePhaseTime = phaseTime;
             _remoteTug = tug;
@@ -649,6 +660,15 @@ namespace MS2026.Fortress
 
             _actor.ApplyRemoteMoves(_remotePhase, _remotePhaseTime, _remoteTug, (_remoteFlags & 1) != 0, (_remoteFlags & 2) != 0,
                 _remoteOrbit, (_remoteFlags & 4) != 0, _remoteTugBest);
+
+            // 「全員で握れ！」の間だけ、Host のゲージを写す（とどめの係が、そろったら合体ビームを始める）。
+            if (FortressBoss.FinaleStage == BossFinaleStage.Gauges)
+            {
+                for (var i = 0; i < _remoteGauges.Length && i < FortressBoss.Gauges.Length; i++)
+                {
+                    FortressBoss.Gauges[i] = Mathf.Max(FortressBoss.Gauges[i], BossFinaleMath.DecodeGauge(_remoteGauges[i]));
+                }
+            }
         }
 
         // ───────── そのほか ─────────

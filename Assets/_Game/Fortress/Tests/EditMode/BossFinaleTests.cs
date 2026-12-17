@@ -30,6 +30,16 @@ namespace MS2026.Fortress.Tests.EditMode
         }
 
         [Test]
+        public void GaugeSurvivesTheTripToClients()
+        {
+            Assert.AreEqual(255, BossFinaleMath.EncodeGauge(1f), "満タンは 255");
+            Assert.AreEqual(1f, BossFinaleMath.DecodeGauge(BossFinaleMath.EncodeGauge(1f)), "届いた側でも満タン（全員そろったが同じに決まる）");
+            Assert.Less(BossFinaleMath.DecodeGauge(BossFinaleMath.EncodeGauge(0.999f)), 1f, "満タン手前は満タンにしない");
+            Assert.AreEqual(0f, BossFinaleMath.DecodeGauge(BossFinaleMath.EncodeGauge(-1f)));
+            Assert.AreEqual(0.5f, BossFinaleMath.DecodeGauge(BossFinaleMath.EncodeGauge(0.5f)), 0.005f);
+        }
+
+        [Test]
         public void GaugeDoesNotFillWithoutGripWhenAutoFillIsOff()
         {
             Assert.AreEqual(0f, BossFinaleMath.GaugeRate(0f, 8f, 2.5f, false), 1e-5f, "握らなければ溜まらない（2026-12-13）");

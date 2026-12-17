@@ -53,6 +53,12 @@ namespace MS2026.Fortress
         /// <summary>当たってから k 番目（0 から）の小さな爆発の実時間。</summary>
         public static float ChainAfterHit(BossDefinition def, int k) => Mathf.Max(0f, def.finaleHitStopSeconds) + k * Mathf.Max(0.01f, def.finaleChainInterval);
 
+        /// <summary>ゲージ（0〜1）を通信用の1バイトにする（2026-12-17: Host のゲージを全員の PC へ配る）。満タンは必ず 255。</summary>
+        public static byte EncodeGauge(float gauge01) => (byte)Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(gauge01) * 255f + 0.0001f), 0, 255);
+
+        /// <summary>通信の1バイトをゲージに戻す。255 は必ず 1（満タン）なので、届いた側でも「全員そろった」が同じに決まる。</summary>
+        public static float DecodeGauge(byte value) => value >= 255 ? 1f : value / 255f;
+
         /// <summary>握りの強さ grip01（0〜1）のときに、1秒で溜まるゲージの量（満タン = 1）。</summary>
         public static float GaugeRate(float grip01, float maxSeconds, float fullGripSeconds, bool autoFill = true)
         {
