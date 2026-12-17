@@ -100,7 +100,7 @@ namespace MS2026.SoundStudio
             else if (slot.Kind == SoundSlotKind.Bgm && _context.Library.Bgm(SoundStudioContext.SoundIdOf(slot)) is BgmData bgm)
             {
                 // BGM の行のバーは「曲そのものの音量」（その曲を使う所すべてに効く）。聞きながら動かすと、その場で変わる。
-                var volume = new Slider(0f, 1f) { value = bgm.Volume, tooltip = "この BGM の音量（0〜1）。この曲を使う所すべてに効く。試聴しながら動かすと、その場で変わる。" };
+                var volume = new Slider(0f, 1f) { value = bgm.Volume, tooltip = "この BGM の音量（0〜1）。この曲を使う所すべてに効く。試聴しながら、または Play 中にゲームで鳴っているときに動かすと、その場で変わる。" };
                 volume.AddToClassList("ss-row-scale");
                 volume.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                 volume.RegisterValueChangedCallback(e =>

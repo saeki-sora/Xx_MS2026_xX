@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BGM・SE 試聴候補</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1a1d24;--sub:#5b6270;--line:#dde2ea;--acc:#e0344b;--ok:#1f7a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}
+header{background:#1a1d24;color:#fff;padding:28px 20px 22px}
+header h1{margin:0 auto;max-width:1100px;font-size:30px;line-height:1.15}
+header p{margin:8px auto 0;max-width:1100px;color:#c9ced8;font-size:14px}
+nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 16px}
+nav a{display:inline-block;margin-right:6px;padding:6px 12px;border-radius:99px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 60px}
+section{padding-top:22px}
+h2{font-size:21px;margin:0 0 4px}
+.why{margin:0 0 12px;color:var(--sub);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.c h3{margin:0;font-size:17px}
+.new{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#f5b400;color:#1a1d24;font-size:12px;vertical-align:2px}
+.src{font-size:13px;color:var(--sub)}
+.src b{color:var(--ink);font-weight:600}
+.note{font-size:14px;margin:0}
+.yt{aspect-ratio:16/9;width:100%;border:0;border-radius:6px;background:#000}
+button,.go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+button{background:var(--acc);color:#fff}
+.go{background:#1a1d24;color:#fff}
+button:focus-visible,.go:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+.how{font-size:13px;color:var(--sub);margin:0}
+.lic{margin-top:28px;font-size:14px;color:var(--sub)}
+.lic b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>BGM・SE 試聴候補</h1>
+  <p>「握れ、灼ける前に」の場面ごとの候補。赤いボタンはこのページの中で再生（公式の試聴動画）。黒いボタンは素材サイトのページへ飛びます（効果音ラボは黄色く光った項目をクリック、OpenTracks は再生ボタンで鳴ります）。黄色い「追加」は2回目に足した候補です。</p>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+{
+const S=[
+ {id:'title',h:'タイトル画面のBGM',why:'元気でポップ。今のバトル曲（サイバー系）ともつながる明るさ。',items:[
+  {n:'Starlight Dreams',s:'OpenTracks / Kei Morimoto',t:'明るく元気な EDM。オープニングにも合うと説明あり。3:27',yt:'feLqNldCV84',p:'https://opentracks.com/bgm/detail/22741'},
+  {n:'Unleash',s:'OpenTracks / SHUNTA',t:'元気・力強い・かわいいポップ。後半はクライマックス感。3:47',yt:'ssQCdUHJCtc',p:'https://opentracks.com/bgm/detail/16055'},
+  {n:'オレンジ・ドリーム（サイバー13）',s:'魔王魂 / 森田交一',t:'「かわいい」＋「サイバー」。公式動画では「チュートリアルっぽい」と紹介。1:19',yt:'8NOL2VE4FCM',p:'https://maou.audio/bgm_cyber13/'},
+  {a:1,n:'SUMMER TRIANGLE',s:'OpenTracks / しゃろう',t:'Future Bass。サイトでもとても人気。明るく騒がしくてかわいい。1:55〜',yt:'SkQihFHiWt0',p:'https://opentracks.com/bgm/detail/12983'},
+  {a:1,n:'ILLUMINATE',s:'OpenTracks / SHUNTA',t:'キラキラかわいいエレクトロポップ。希望いっぱいで前向き。3:15',yt:'TtmmGeXJhXs',p:'https://opentracks.com/bgm/detail/18953'},
+  {a:1,n:'思いっきり遊んじゃおう！',s:'OpenTracks / こばっと',t:'スピード感のあるかわいいエレクトロポップ。ハイテンション。1:50',yt:'wNoEnAC96v0',p:'https://opentracks.com/bgm/detail/15001'},
+  {a:1,n:'Sugary Pop',s:'OpenTracks / SHUNTA',t:'かわいい音を散りばめた、ゆるく聴けるエレクトロポップ。3:06〜',yt:'9W3vqDutL0c',p:'https://opentracks.com/bgm/detail/14007'}
+ ]},
+ {id:'squeeze',h:'タイトル：歯みがき粉が「ぎちぎち」の音',why:'オープニングでチューブがつままれて、約2.7秒かけてパンパンにふくらむ間（onPinch の欄、つまみ始めに1回鳴る）。長めの「ギリギリ…」1本か、短い「ギュッ」を何回か。【長め】は1本で2〜3秒もつ音、【短め】は一瞬の音。',items:[
+  {a:5,n:'弓を引き絞る2',s:'効果音ラボ / 戦闘',t:'【長め】ギリギリギリ…と力をためていく。ふくらむ時間にそのまま合わせやすい。',fx:'battle/',k:'弓を引き絞る2'},
+  {a:5,n:'弓を引き絞る1',s:'効果音ラボ / 戦闘',t:'【長め】上と同じで短め版。',fx:'battle/',k:'弓を引き絞る1'},
+  {a:5,n:'締め付ける1',s:'効果音ラボ / 戦闘',t:'【長め】ギューッ。ぎゅうぎゅうに締まっていく感じ。',fx:'battle/',k:'締め付ける1'},
+  {a:5,n:'ペットボトルを握りつぶす',s:'効果音ラボ / 戦闘',t:'【長め】メキョメキョ。プラスチックがきしむ音で、チューブをつぶす感じに近い。',fx:'battle/',k:'ペットボトルを握りつぶす'},
+  {a:5,n:'帯を締める',s:'効果音ラボ / 生活3',t:'【短め】ギュッ。つまんだ瞬間の1回に。',fx:'various/various3.html',k:'帯を締める'},
+  {a:5,n:'ロープ 軋み',s:'OpenTracks / G-MIYA',t:'【短め】ギシッ・ギュッ・ギリッ。革やロープがきしむ生の音。',pg:'https://opentracks.com/se/detail/840'},
+  {a:5,n:'グローブを握りこむ',s:'OpenTracks / 稿屋 隆',t:'【短め】ぎゅむぅっ！力いっぱい握りしめるアニメ調の音。2種。',pg:'https://opentracks.com/se/detail/154'},
+  {a:5,n:'ペットボトルを握りつぶす音',s:'OpenTracks / Causality Sound',t:'【長め】ゆっくり握りつぶすクシャ・グシャ。',pg:'https://opentracks.com/se/detail/881'},
+  {a:5,n:'スーパーチャージ',s:'OpenTracks / 稿屋 隆',t:'【長め】ギュギュギュギュゥーン！力がたまって「出るぞ…」をゲームっぽく。',pg:'https://opentracks.com/se/detail/319'},
+  {a:5,n:'溜めショット',s:'OpenTracks / 稿屋 隆',t:'【長め】ためる音と撃つ音が別ファイル。ためる方を「ぎちぎち」、撃つ方を「吹き出す」にそろえて使える。',pg:'https://opentracks.com/se/detail/1202'}]},
+ {id:'eject',h:'タイトル：歯みがき粉が吹き出す音',why:'ふくらみ切ったチューブのキャップから、歯みがき粉が勢いよく飛び出す瞬間（onEject の欄）。そのあと伸びて画面を覆う。【ポン】は抜ける一瞬、【ブシュ】は勢いよく噴き出す、【ニュル】はクリームっぽく出てくる音。',items:[
+  {a:5,n:'ポンッ！',s:'OpenTracks / 稿屋 隆',t:'【ポン】ふたが抜けるポップな破裂音。サイトでいちばん使われている音の1つ。2種。',pg:'https://opentracks.com/se/detail/424'},
+  {a:5,n:'コルク栓を抜く1',s:'効果音ラボ / 生活2',t:'【ポン】スポッ。キャップが飛ぶ瞬間に。',fx:'various/various2.html',k:'コルク栓を抜く1'},
+  {a:5,n:'飲み物をブーッと噴き出す',s:'効果音ラボ / 生活3',t:'【ブシュ】ブーッ。液体が勢いよく噴き出すコミカルな音。',fx:'various/various3.html',k:'飲み物をブーッと噴き出す'},
+  {a:5,n:'電車の圧搾空気排出',s:'効果音ラボ / 機械・乗り物',t:'【ブシュ】プシューッ。圧が抜けて一気に出る感じ。',fx:'machine/',k:'電車の圧搾空気排出'},
+  {a:5,n:'ガス噴出',s:'OpenTracks / 稿屋 隆',t:'【ブシュ】プシュー…・プシュッ！・シュゥゥ…の3種。短いものが噴き出しに合う。',pg:'https://opentracks.com/se/detail/139'},
+  {a:5,n:'超かめはめウェイブ',s:'OpenTracks / 稿屋 隆',t:'【ブシュ】ボシュゥゥゥッ！ジェット噴射のような大きな放出。画面いっぱいに覆う派手さに。',pg:'https://opentracks.com/se/detail/354'},
+  {a:5,n:'シェービングクリームの泡を出す音',s:'OpenTracks / Causality Sound',t:'【ニュル】シュワ・ブワー。泡クリームが出てくる生の音で、歯みがき粉らしさがいちばん近い。',pg:'https://opentracks.com/se/detail/745'},
+  {a:5,n:'伸びる',s:'効果音ラボ / 演出・アニメ',t:'【ニュル】何かが飛び出して伸びる音。出たあと伸びていく動きに。',fx:'anime/',k:'伸びる'},
+  {a:5,n:'ニュッ1',s:'効果音ラボ / 演出・アニメ',t:'【ニュル】何かを出す「ニュッ」。軽めにしたいとき。',fx:'anime/',k:'ニュッ1'},
+  {a:5,n:'クラッカーを鳴らす',s:'効果音ラボ / 生活3',t:'【ポン】パーン。お祝いっぽく、オープニングを明るく始めたいとき。',fx:'various/various3.html',k:'クラッカーを鳴らす'}]},
+ {id:'paint',h:'タイトル：歯みがき粉が画面を塗りたくる音',why:'吹き出したあと、上から歯みがき粉がどろーっと垂れてきて、約1.3秒で画面を覆いきる所。今は覆いきった瞬間（onCovered の欄）に1回鳴る作り。【ベチャ】は覆いきった瞬間の1回、【どろー】は垂れている間ずっと鳴る音（垂れ始めで鳴らすには欄を1つ足す）。',items:[
+  {a:6,n:'ねんえき',s:'効果音ラボ / 生活3',t:'【どろー】ネバネバが絡みつく音。どろっとした歯みがき粉の感じにいちばん近い。',fx:'various/various3.html',k:'ねんえき'},
+  {a:6,n:'血がたれる1',s:'効果音ラボ / 戦闘',t:'【ベチャ】ビチャビチャッ。名前は血だが、液体がべちゃっと垂れる音。',fx:'battle/',k:'血がたれる1'},
+  {a:6,n:'お風呂でごしごし1',s:'効果音ラボ / 生活',t:'【どろー】泡立てたスポンジでこする音。泡っぽく塗りたくる感じに。',fx:'various/',k:'お風呂でごしごし1'},
+  {a:6,n:'水をバシャッとかける1',s:'効果音ラボ / 生活',t:'【ベチャ】バシャッ。一気に画面にぶちまける感じ。',fx:'various/',k:'水をバシャッとかける1'},
+  {a:6,n:'シーン切り替え2',s:'効果音ラボ / 演出・アニメ',t:'【ベチャ】ブオッ。場面が切り替わる合図として、ほかの音に重ねても。',fx:'anime/',k:'シーン切り替え2'},
+  {a:6,n:'塗りつぶす音',s:'OpenTracks / Causality Sound',t:'【どろー】ペンやクレヨンで雑に塗りつぶすシャカ・シュッ・グシャ。「塗りたくる」そのもの。',pg:'https://opentracks.com/se/detail/842'},
+  {a:6,n:'歯を磨く音',s:'OpenTracks / Causality Sound',t:'【どろー】シャカシャカ。歯ブラシの音そのもので、ゲームのテーマに合う。',pg:'https://opentracks.com/se/detail/747'},
+  {a:6,n:'グシャグシャグシャ！',s:'OpenTracks / 稿屋 隆',t:'【どろー】ぶじゅるるる…ペッ！ミキサーでぐちゃぐちゃにしたような汚し系の音。',pg:'https://opentracks.com/se/detail/381'},
+  {a:6,n:'泥沼を歩く',s:'OpenTracks / 稿屋 隆',t:'【ベチャ】グチョポ・グチャ。どろどろが広がる感じの短い音が3種。',pg:'https://opentracks.com/se/detail/1154'},
+  {a:6,n:'スライム的な',s:'OpenTracks / 稿屋 隆',t:'【ベチャ】ぷよっ。かわいく、ぷるんとした感じにしたいとき。',pg:'https://opentracks.com/se/detail/1193'}]},
+ {id:'unpaint',h:'タイトル：塗りたくりが消える音',why:'画面を覆った歯みがき粉が、約0.9秒で下へ抜けて（または、ふっと消えて）タイトルが見える所。今はこの瞬間に鳴らす欄がまだ無いので、使うときは「消え始め」の欄を1つ足す。【キュッ】は拭き取る、【シュワ】は泡が消える、【パッ】はぱっと晴れる音。',items:[
+  {a:6,n:'キュッキュッと拭く1',s:'効果音ラボ / 生活2',t:'【キュッ】ぞうきんで拭き取る音。きれいにぬぐい去る感じ。',fx:'various/various2.html',k:'キュッキュッと拭く1'},
+  {a:6,n:'黒板消しで消す',s:'効果音ラボ / 生活3',t:'【キュッ】さっと消す音。「なくなる」がそのまま伝わる。',fx:'various/various3.html',k:'黒板消しで消す'},
+  {a:6,n:'ウホッ！窓を拭くような音の効果音',s:'OpenTracks / Hupple',t:'【キュッ】窓を拭くキュッ。場面転換向けとして作られた音。',pg:'https://opentracks.com/se/detail/1440'},
+  {a:6,n:'グラスに炭酸飲料を注ぐ',s:'効果音ラボ / 生活2',t:'【シュワ】シュワーッと泡が消えていく。歯みがき粉の泡が引く感じに。',fx:'various/various2.html',k:'グラスに炭酸飲料を注ぐ'},
+  {a:6,n:'ソーダ・炭酸飲料を注ぐ音',s:'OpenTracks / Causality Sound',t:'【シュワ】シュワ・ジュワ。上より生っぽい泡の音。',pg:'https://opentracks.com/se/detail/737'},
+  {a:6,n:'サウンドロゴ_5',s:'OpenTracks / Make a field Music',t:'【シュワ】しゅわー。タイトルが見えてくる所に合うきれいな音。2種。',pg:'https://opentracks.com/se/detail/1027'},
+  {a:6,n:'泡がはじける',s:'効果音ラボ / 生活3',t:'【パッ】パン。最後に残った泡がはじけて消える。',fx:'various/various3.html',k:'泡がはじける'},
+  {a:6,n:'ぱっ',s:'OpenTracks / ilodolly',t:'【パッ】泡がはじけるような「ぱっ」。軽く晴れる感じ。',pg:'https://opentracks.com/se/detail/1490'},
+  {a:6,n:'シャキーン3',s:'効果音ラボ / 演出・アニメ',t:'【パッ】爽快なシャキーン。きれいになった！を強く見せたいとき。',fx:'anime/',k:'シャキーン3'},
+  {a:6,n:'ピューンと逃げる',s:'効果音ラボ / 演出・アニメ',t:'【パッ】一瞬で視界から消え去る音。下へ抜けていく動きに。',fx:'anime/',k:'ピューンと逃げる'}]},
+ {id:'titledrop',h:'タイトルのロゴ・キャラの着地SE',why:'ロゴが約0.55秒で着地（白く光って画面が揺れる）→ 左右のキャラが約0.95秒・1.2秒に「むにっ」とつぶれて着地。着地の瞬間（onLand の欄）に鳴らす音。【ロゴ】は重め、【キャラ】は弾む音、【スタッ】は軽く降り立つ音。',items:[
+  {a:3,n:'文字表示の衝撃音1',s:'効果音ラボ / 演出・アニメ',t:'【ロゴ】ザッ！という迫力のある、タイトル向けの音。',fx:'anime/',k:'文字表示の衝撃音1'},
+  {a:3,n:'ショック5',s:'効果音ラボ / 演出・アニメ',t:'【ロゴ】ドーン。画面の揺れと合わせやすい重さ。',fx:'anime/',k:'ショック5'},
+  {a:3,n:'ジャンッ',s:'OpenTracks / 稿屋 隆',t:'【ロゴ】どーんと登場するオーケストラヒット。打つ数違いで3種。サイトでもとても人気。',pg:'https://opentracks.com/se/detail/1080'},
+  {a:3,n:'サプライズジャン',s:'OpenTracks / 稿屋 隆',t:'【ロゴ】素敵なものがドーンと登場する音。3種。',pg:'https://opentracks.com/se/detail/1005'},
+  {a:3,n:'困った時の「どーん！」',s:'OpenTracks / Hupple',t:'【ロゴ】生楽器の軽めの「どーん！」。重すぎないのがよければ。',pg:'https://opentracks.com/se/detail/1326'},
+  {a:3,n:'ジャンプの着地',s:'効果音ラボ / 戦闘',t:'【スタッ】スタッ。身軽に降り立つ感じ。',fx:'battle/',k:'ジャンプの着地'},
+  {a:4,n:'構えを取る',s:'効果音ラボ / 戦闘',t:'【スタッ】シュタッ。降りてポーズを決める感じ。',fx:'battle/',k:'構えを取る'},
+  {a:4,n:'ペタッ',s:'効果音ラボ / 演出・アニメ',t:'【スタッ】ごく軽い「ペタッ」。目立たせたくないとき。',fx:'anime/',k:'ペタッ'},
+  {a:4,n:'靴をトントン',s:'効果音ラボ / 生活3',t:'【スタッ】トントン。2回鳴るので1回分に切って使う。',fx:'various/various3.html',k:'靴をトントン'},
+  {a:4,n:'可愛い足音',s:'OpenTracks / 長月桂樹',t:'【スタッ】きゅむっ。デフォルメキャラ向けのポップな足音。',pg:'https://opentracks.com/se/detail/1305'},
+  {a:4,n:'直観ピチカート',s:'OpenTracks / 稿屋 隆',t:'【スタッ】トテッ！テトンッ！弦をはじく軽い音で3種。',pg:'https://opentracks.com/se/detail/1378'},
+  {a:4,n:'かわいい効果音_2',s:'OpenTracks / Make a field Music',t:'【スタッ】ぷに。シンプルで足音にも使える軽さ。',pg:'https://opentracks.com/se/detail/683'},
+  {a:3,n:'ぷよん',s:'効果音ラボ / 演出・アニメ',t:'【キャラ】弾力のある物体。「むにっ」とつぶれる動きに合う。',fx:'anime/',k:'ぷよん'},
+  {a:3,n:'ボヨン',s:'効果音ラボ / 演出・アニメ',t:'【キャラ】弾き返されるようなボヨン。',fx:'anime/',k:'ボヨン'},
+  {a:3,n:'ボイン',s:'OpenTracks / 稿屋 隆',t:'【キャラ】ぼよん・ぽよん・ぷよんの3種。左右のキャラで変えられる。',pg:'https://opentracks.com/se/detail/321'},
+  {a:3,n:'打撃3',s:'効果音ラボ / 戦闘',t:'【キャラ】ドン。弾ませずに重みを出したいとき。',fx:'battle/',k:'打撃3'},
+  {a:3,n:'スライム的な',s:'OpenTracks / 稿屋 隆',t:'【キャラ】ぷよっ。やわらかい物がつぶれる感じ。単発2種あり。',pg:'https://opentracks.com/se/detail/1193'},
+  {a:3,n:'文字表示の衝撃音3',s:'効果音ラボ / 演出・アニメ',t:'【ロゴ】ズン。低く短い衝撃。キラッと重ねても邪魔しにくい。',fx:'anime/',k:'文字表示の衝撃音3'},
+  {a:3,n:'キラッ2',s:'効果音ラボ / 演出・アニメ',t:'【おまけ】ロゴの着地の白い光に重ねる一瞬のキラッ。',fx:'anime/',k:'キラッ2'}]},
+ {id:'story',h:'あらすじ動画中のBGM',why:'お話を紹介する間に流れる、軽くて前向きな曲。',items:[
+  {n:'ありふれてよく晴れた空の下',s:'OpenTracks / ゆーぎり',t:'作曲者いわく「幕間やあらすじ」向け。明るく楽しい。1:59',yt:'4lFRksjQhyw',p:'https://opentracks.com/bgm/detail/5925'},
+  {n:'Beginning Journey',s:'OpenTracks / MFP',t:'ゲームのオープニング向けの明るく前向きな曲。長さ違いが3本。',yt:'TYIZ5kZ3tIQ',p:'https://opentracks.com/bgm/detail/24130'},
+  {n:'これから始まる（サイバー11）',s:'魔王魂 / 森田交一',t:'公式動画では「潜入的な！」と紹介。少しスパイっぽい。',yt:'O326e4zw0aA',p:'https://maou.audio/bgm_cyber11/'},
+  {n:'ミッションスタート（サイバー15）',s:'魔王魂 / 森田交一',t:'公式動画では「都会を探索？」と紹介。',yt:'z86p5921mTs',p:'https://maou.audio/bgm_cyber15/'},
+  {a:1,n:'はりきっちゃう時のテーマ',s:'OpenTracks / こおろぎ',t:'はりきる気持ちのコミカルなポップロック。テンポ速め。1:50',yt:'04wyv6F85KQ',p:'https://opentracks.com/bgm/detail/465'},
+  {a:1,n:'Funky droll street',s:'OpenTracks / 蒲鉾さちこ',t:'コミカルでポップな、昔のゲーム音楽風。0:41〜',yt:'XjFh-MM8ifE',p:'https://opentracks.com/bgm/detail/18675'},
+  {a:1,n:'Fancy Pop',s:'OpenTracks / 蒲鉾さちこ',t:'ふわふわかわいい、ゆるいポップ（ピアノ＋オルゴール＋フルート）。1:12〜',yt:'BjYOXZXqHq4',p:'https://opentracks.com/bgm/detail/17411'},
+  {a:1,n:'ほんわかぷっぷー',s:'OpenTracks / もっぴーさうんど',t:'のほほんとしたコミカルな木管。動画でよく使われる定番。1:16',yt:'YvX9stltotY',p:'https://opentracks.com/bgm/detail/1854'}
+ ]},
+ {id:'storyalert',h:'あらすじの警報SE（画面が赤くなる所）',why:'あらすじ動画の 7〜10秒あたり。BBカンパニーの受付が赤くなり ⚠ が並んで、キャラが慌てて駆け込んでくる。約3秒、虫の侵入を知らせる「ウーウー」系。',items:[
+  {a:2,n:'宇宙基地サイレン',s:'効果音ラボ / 戦闘2',t:'説明は「侵入者あり！」。虫が入り込んだ場面にそのまま合う。',fx:'battle/battle2.html',k:'宇宙基地サイレン'},
+  {a:2,n:'緊急事態発生',s:'OpenTracks / 稿屋 隆',t:'施設で異常が起きた時のアニメ調アラート。ウィーンウィーン。ニュアンス違いが3本。',pg:'https://opentracks.com/se/detail/1025'},
+  {a:2,n:'警報 サイレン',s:'OpenTracks / G-MIYA',t:'ゲーム・アニメでボスや危険が来る時のブー音。2パターン。',pg:'https://opentracks.com/se/detail/986'},
+  {a:2,n:'サイレン・アラート音',s:'OpenTracks / Causality Sound',t:'ウー・ウーウー。長めと短めの2パターン。',pg:'https://opentracks.com/se/detail/909'},
+  {a:2,n:'ピンチ（ジングル）',s:'OpenTracks / カピバラっ子',t:'危機が迫る場面のジングル。0:26。警報音の後ろで流す案。',yt:'LuQZIW-D2JM',p:'https://opentracks.com/bgm/detail/18562'},
+  {a:2,n:'警報が鳴る',s:'効果音ラボ / 演出・アニメ',t:'危険なシーンの前に。コアのピンチ用と同じ候補。',fx:'anime/',k:'警報が鳴る'},
+  {a:2,n:'ニュースタイトル表示2',s:'効果音ラボ / 演出・アニメ',t:'緊急速報風。「事件です！」の空気を出したいとき。',fx:'anime/',k:'ニュースタイトル表示2'}]},
+ {id:'brush',h:'歯みがきタイム中のBGM',why:'ウェーブの合間にリズムよくにぎにぎする時間。弾むテンポで、ループできるもの。',items:[
+  {n:'Cheerleaders',s:'OpenTracks / Anonyment',t:'明るい応援ソング。「がんばれ！」の空気。ループ版あり。',yt:'ecf-FnQD4cA',p:'https://opentracks.com/bgm/detail/19346'},
+  {n:'黒いとこ踏んじゃいけないゲーム',s:'OpenTracks / こーち',t:'ピコピコしたかわいいアップテンポ。ループ仕様。1:39',yt:'pbEKU68km-w',p:'https://opentracks.com/bgm/detail/16538'},
+  {n:"Poppin' rollin'",s:'OpenTracks / 蒲鉾さちこ',t:'ぷにぷにしたビットチューン風。0:24 と短くループ対応。',yt:'ZkeEOzP1rT4',p:'https://opentracks.com/bgm/detail/21842'},
+  {a:1,n:'お掃除のテーマ',s:'OpenTracks / 小林 樹',t:'楽しくお掃除している気分のポップ。題材にぴったり。1:46',yt:'xY9bQ12OmL0',p:'https://opentracks.com/bgm/detail/13288'},
+  {a:1,n:'お掃除しましょ',s:'OpenTracks / ゆうり(Yuli Audio Craft)',t:'きちんとした感じのピアノ。BPM140 で数えやすい。1:24',yt:'CqEpkVBEufo',p:'https://opentracks.com/bgm/detail/12218'},
+  {a:1,n:'ドキドキあそび広場',s:'OpenTracks / こばっと',t:'元気でハイテンションなエレクトロポップ。0:50',yt:'TwEn0vwJoqo',p:'https://opentracks.com/bgm/detail/15403'},
+  {a:1,n:'おとぼけダンス',s:'OpenTracks / 蒲鉾さちこ',t:'チップチューン風のコミカルな曲。1:19〜',yt:'QKwSINpfqY4',p:'https://opentracks.com/bgm/detail/17154'}
+ ]},
+ {id:'brushse',h:'歯みがきタイム開始のSE',why:'「歯みがきが始まった」が一瞬で分かる音。2つ重ねるのもあり。',items:[
+  {n:'歯磨き（シャカシャカ）',s:'効果音ラボ / 生活2',t:'題材そのものの音。下のジングルと重ねると分かりやすい。',fx:'various/various2.html',k:'歯磨き'},
+  {n:'ジャジャーン',s:'効果音ラボ / 演出・アニメ',t:'紹介・登場の定番。',fx:'anime/',k:'ジャジャーン'},
+  {n:'放送開始チャイム',s:'効果音ラボ / 演出・アニメ',t:'ピンポンパンポン。「お知らせ」感。',fx:'anime/',k:'放送開始チャイム'},
+  {n:'お知らせ',s:'OpenTracks / カピバラっ子',t:'0:05 の短いジングル。',yt:'-qAtI45ZRZ0',p:'https://opentracks.com/bgm/detail/18304'},
+  {a:1,n:'楽しいエレクトロ・ジングル',s:'OpenTracks / こばっと',t:'明るくウキウキするエレクトロ系。0:05',yt:'77ajTp512-0',p:'https://opentracks.com/bgm/detail/14652'},
+  {a:1,n:'てんてこまい - 8bit',s:'OpenTracks / Hupple',t:'ワタワタしている時の 8bit ジングル。0:06',yt:'2Wu6qvfO8Z0',p:'https://opentracks.com/bgm/detail/12334'},
+  {a:1,n:'Broken Toy',s:'OpenTracks / brightwaltz',t:'ジャズ風ピアノのワンフレーズ。0:04',yt:'sdcESMz6obM',p:'https://opentracks.com/bgm/detail/2103'}
+ ]},
+ {id:'brushbgm10',h:'歯みがきタイムのBGM（10秒くらい）',why:'歯みがきタイムに合わせて、10秒前後で終わる短い曲（ジングル）。6〜16秒のもの。長さは名前の下に書いた。ほとんどはループ用ではない（1回流して終わる）。',items:[
+  {a:7,n:'sunny side up',s:'OpenTracks / のる',t:'0:09。明るくかわいいピアノ。ちょうど10秒くらい。',yt:'wi3OJBhXfyg',p:'https://opentracks.com/bgm/detail/19075'},
+  {a:7,n:'Lucky Baby',s:'OpenTracks / Anonyment',t:'0:09。ポップでうきうき、少しコミカル。',yt:'mO3pqpy9GnE',p:'https://opentracks.com/bgm/detail/16205'},
+  {a:7,n:'Electric Wave',s:'OpenTracks / FLASH☆BEAT',t:'0:09。スピード感のあるエレクトロ。急かす感じ。',yt:'fKZtfbdK0mE',p:'https://opentracks.com/bgm/detail/12997'},
+  {a:7,n:'OP/ED用ジングル5',s:'OpenTracks / t12ya',t:'0:09。バンドサウンドで明るくコミカル。',yt:'1SQHKt-Lb6Y',p:'https://opentracks.com/bgm/detail/10940'},
+  {a:7,n:'Refreshing Morning',s:'OpenTracks / FLASH☆BEAT',t:'0:11。爽やかでノリがいい。朝の歯みがき感。',yt:'nIHaovg_XEg',p:'https://opentracks.com/bgm/detail/12852'},
+  {a:7,n:'Fireworks',s:'OpenTracks / FLASH☆BEAT',t:'0:11。激しめで爽快。盛り上げたいとき。',yt:'3FvjG-uBd1k',p:'https://opentracks.com/bgm/detail/12940'},
+  {a:7,n:'Happy Smile Day',s:'OpenTracks / FLASH☆BEAT',t:'0:13。ハッピーで爽やか。',yt:'Ltc_Pa1ReW4',p:'https://opentracks.com/bgm/detail/15047'},
+  {a:7,n:'Dance Dance Cats',s:'OpenTracks / Anonyment',t:'0:15。ゆるくて景気のいいダンスロック。',yt:'cERmIBeBHhA',p:'https://opentracks.com/bgm/detail/1708'},
+  {a:7,n:'Child Play',s:'OpenTracks / Anonyment',t:'0:15。キラキラした音のかわいい曲。',yt:'XLivXJN-eQo',p:'https://opentracks.com/bgm/detail/13114'},
+  {a:7,n:'Basket Cases',s:'OpenTracks / Anonyment',t:'0:15。うきうきルンルン。',yt:'GqZjQOxMlDk',p:'https://opentracks.com/bgm/detail/13133'},
+  {a:7,n:'Cute & Pop ending jingle',s:'OpenTracks / とらさぶ',t:'0:16。チップチューン風で元気。ゲームっぽい。',yt:'6_TZyuBhPfw',p:'https://opentracks.com/bgm/detail/10478'},
+  {a:7,n:'START!!',s:'OpenTracks / Regu',t:'0:16。わくわくする華やかな始まり。いちばん人気。',yt:'yPbs__l4aZM',p:'https://opentracks.com/bgm/detail/2355'}]},
+ {id:'brushwater',h:'歯みがきタイム：水っぽい音',why:'泡・水滴・すすぎなど、歯みがきらしい水の音。にぎにぎのたびに鳴らすなら、短い【水滴】系が向いている。',items:[
+  {a:7,n:'水滴3',s:'効果音ラボ / 生活',t:'ぽちゃん。いちばん素直な水の音。',fx:'various/',k:'水滴3'},
+  {a:7,n:'水滴2',s:'効果音ラボ / 生活',t:'ピチャッ。短くて連打しても邪魔にならない。',fx:'various/',k:'水滴2'},
+  {a:7,n:'水滴1',s:'効果音ラボ / 生活',t:'ピッ。一滴。とても軽い。',fx:'various/',k:'水滴1'},
+  {a:7,n:'ルアー着水',s:'効果音ラボ / 生活3',t:'ポチャン。少し重め。',fx:'various/various3.html',k:'ルアー着水'},
+  {a:7,n:'水ぶくぶく1',s:'効果音ラボ / 生活',t:'フラスコの液体が泡立つ。泡がたつ感じ。',fx:'various/',k:'水ぶくぶく1'},
+  {a:7,n:'水中で息を吐く1',s:'効果音ラボ / 生活',t:'ブクッ。泡が1つ上がる。',fx:'various/',k:'水中で息を吐く1'},
+  {a:7,n:'顔を洗う',s:'効果音ラボ / 生活2',t:'パシャパシャ。洗面所の朝の音。',fx:'various/various2.html',k:'顔を洗う'},
+  {a:7,n:'水をバシャッとかける2',s:'効果音ラボ / 生活',t:'バシャッ。すすぐ・一気に流す。',fx:'various/',k:'水をバシャッとかける2'},
+  {a:7,n:'洗面所の水道',s:'効果音ラボ / 生活2',t:'室内で響く水道の音。歯みがきの場面そのもの。',fx:'various/various2.html',k:'洗面所の水道'},
+  {a:7,n:'プレゼンタイトル表示2',s:'効果音ラボ / 演出・アニメ',t:'水のイメージの演出音。始まりや区切りに。',fx:'anime/',k:'プレゼンタイトル表示2'}]},
+ {id:'brushsparkle',h:'歯みがきタイム：キラキラ音',why:'歯がきれいになった・ピカピカになった所に。短い【キラッ】は何回も鳴らす用、長い【きらきら輝く】は最後の1回用。',items:[
+  {a:7,n:'キラッ1',s:'効果音ラボ / 演出・アニメ',t:'鉄琴で一瞬キラッ。短いので何回鳴らしてもよい。',fx:'anime/',k:'キラッ1'},
+  {a:7,n:'キラッ2',s:'効果音ラボ / 演出・アニメ',t:'一瞬だけ光る。',fx:'anime/',k:'キラッ2'},
+  {a:7,n:'きらきら輝く1',s:'効果音ラボ / 演出・アニメ',t:'美しさの演出。歯がピカピカになった感じ。',fx:'anime/',k:'きらきら輝く1'},
+  {a:7,n:'きらきら輝く4',s:'効果音ラボ / 演出・アニメ',t:'しゃらーん。',fx:'anime/',k:'きらきら輝く4'},
+  {a:7,n:'きらきら輝く5',s:'効果音ラボ / 演出・アニメ',t:'透明感ある輝き。',fx:'anime/',k:'きらきら輝く5'},
+  {a:7,n:'きらきら輝く2',s:'効果音ラボ / 演出・アニメ',t:'ウインドチャイム。長め。',fx:'anime/',k:'きらきら輝く2'},
+  {a:7,n:'可愛く輝く1',s:'効果音ラボ / 演出・アニメ',t:'かわいい魔法の音。',fx:'anime/',k:'可愛く輝く1'},
+  {a:7,n:'決定ボタンを押す37',s:'効果音ラボ / ボタン・システム',t:'キラリーン。短いゲーム風。',fx:'button/',k:'決定ボタンを押す37'},
+  {a:7,n:'決定ボタンを押す41',s:'効果音ラボ / ボタン・システム',t:'高めのきらきら。',fx:'button/',k:'決定ボタンを押す41'},
+  {a:7,n:'回復魔法1',s:'効果音ラボ / 戦闘',t:'小回復。きれいになっていく感じ。',fx:'battle/',k:'回復魔法1'}]},
+ {id:'roulette',h:'ルーレットのカチカチSE',why:'カードが真ん中を通るたびに1回鳴る作りなので、短い「カチッ」1回分が合う。',items:[
+  {n:'クリック',s:'効果音ラボ / 機械',t:'パソコンのマウスのカチッ。',fx:'machine/',k:'クリック'},
+  {n:'電気のスイッチを入れる',s:'効果音ラボ / 生活3',t:'パチッ。少し重め。',fx:'various/various3.html',k:'電気のスイッチを入れる'},
+  {n:'カーソル移動1・5',s:'効果音ラボ / ボタン・システム音',t:'電子音にしたいとき。1はクセが少なく、5はゲームっぽい。',fx:'button/',k:'カーソル移動1'},
+  {a:1,n:'マウスのクリック音',s:'OpenTracks / ひふみセオリー',t:'カチッ。とても人気の定番。',pg:'https://opentracks.com/se/detail/512'},
+  {a:1,n:'マウスのクリック音',s:'OpenTracks / MATSU',t:'カチッ。実際の音を録って加工したもの。',pg:'https://opentracks.com/se/detail/11'},
+  {a:1,n:'マウス クリック',s:'OpenTracks / G-MIYA',t:'シングルとダブルクリックの2種類。',pg:'https://opentracks.com/se/detail/518'}
+ ]},
+ {id:'pinch',h:'コアがピンチSE',why:'HPが25%を切った瞬間に1回だけ鳴る。',items:[
+  {n:'警告音2',s:'効果音ラボ / ボタン・システム音',t:'危機感をあおる。',fx:'button/',k:'警告音2'},
+  {n:'警告音1',s:'効果音ラボ / ボタン・システム音',t:'ピンピンピン。軽め。',fx:'button/',k:'警告音1'},
+  {n:'警報が鳴る',s:'効果音ラボ / 演出・アニメ',t:'大げさに鳴らしたいとき。',fx:'anime/',k:'警報が鳴る'},
+  {a:1,n:'緊急事態発生',s:'OpenTracks / 稿屋 隆',t:'ウィーンウィーン。ニュアンス違いが3本。',pg:'https://opentracks.com/se/detail/1025'},
+  {a:1,n:'警告ブザー音',s:'OpenTracks / NaruIDEA',t:'ブーブーブー。2パターン。',pg:'https://opentracks.com/se/detail/1460'},
+  {a:1,n:'警報・アラート音',s:'OpenTracks / Make a field Music',t:'ゲーム向けの警報。',pg:'https://opentracks.com/se/detail/1480'}
+ ]},
+ {id:'start',h:'試合スタートの「スタート！」SE',why:'声だけでも、ホーンやゴングと重ねても。',items:[
+  {n:'「スタート」元気な女の子',s:'効果音ラボ / 声素材',t:'同じページに「レディー…」「ゴー」もある。',fx:'voice/',k:'「スタート」'},
+  {n:'「スタート」落ち着いた女性',s:'効果音ラボ / 声素材',t:'アナウンス風。',fx:'voice/info-lady1.html',k:'「スタート」'},
+  {n:'エアーホーン',s:'効果音ラボ / 演出・アニメ',t:'プァーッ。レース開始時に。',fx:'anime/',k:'エアーホーン'},
+  {n:'試合開始のゴング',s:'効果音ラボ / 演出・アニメ',t:'カーン。',fx:'anime/',k:'試合開始のゴング'},
+  {a:1,n:'Winning Gate',s:'OpenTracks / Addpico',t:'ゲームスタートなどのオープニング向けエレクトロジングル。0:33',yt:'711IqUtPfU8',p:'https://opentracks.com/bgm/detail/4269'},
+  {a:1,n:'始まりを告げる喇叭',s:'OpenTracks / Kyo_Punch',t:'かっこいいファンファーレ風のジングル。0:08',yt:'dS8gpQ7qQG8',p:'https://opentracks.com/bgm/detail/448'},
+  {a:1,n:'Let’s ACT!',s:'OpenTracks / Addpico',t:'何かが始まりそうなエレクトロジングル。0:15〜',yt:'bU96uNppQCQ',p:'https://opentracks.com/bgm/detail/4118'},
+  {a:1,n:'ゲーム・レース開始',s:'OpenTracks / Causality Sound',t:'ピッ・ピー。スタートの合図音。',pg:'https://opentracks.com/se/detail/1316'},
+  {a:1,n:'3 2 1 GO!!! レースのスタート音',s:'OpenTracks / NaruIDEA',t:'ププププーン。カウントダウンにも。',pg:'https://opentracks.com/se/detail/1455'},
+  {a:1,n:'8bit_Start',s:'OpenTracks / ilodolly',t:'てろろろろん。ゲームスタート風の 8bit。',pg:'https://opentracks.com/se/detail/691'}
+ ]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fxUrl=i=>'https://soundeffect-lab.info/sound/'+i.fx+'#:~:text='+encodeURIComponent(i.k);
+const card=i=>`<div class="c"><h3>${esc(i.n)}${i.a?`<span class="new">${i.a===7?'追加（歯みがきタイム）':i.a===6?'追加（塗る・消える）':i.a===5?'追加（歯みがき粉）':i.a===4?'追加（スタッ）':i.a===3?'追加（着地）':i.a===2?'追加（警報）':'追加'}</span>`:''}</h3><div class="src"><b>${esc(i.s)}</b></div><p class="note">${esc(i.t)}</p>`+
+ (i.yt?`<div data-yt="${esc(i.yt)}"><button type="button">▶ ここで試聴</button></div><p class="how"><a href="${esc(i.p)}" target="_blank" rel="noopener">曲のページ（ダウンロードはこちら）</a></p>`
+      :i.pg?`<a class="go" href="${esc(i.pg)}" target="_blank" rel="noopener">OpenTracksで聴く ↗</a><p class="how">開いたページの再生ボタンで鳴る</p>`
+      :`<a class="go" href="${esc(fxUrl(i))}" target="_blank" rel="noopener">効果音ラボで聴く ↗</a><p class="how">開いたページで黄色く光った「${esc(i.k)}」をクリック</p>`)+`</div>`;
+document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${esc(s.h.replace(/のBGM|のSE|SE$/,''))}</a>`).join('');
+document.getElementById('main').innerHTML=S.map(s=>`<section id="${s.id}"><h2>${esc(s.h)}</h2><p class="why">${esc(s.why)}</p><div class="grid">${s.items.map(card).join('')}</div></section>`).join('')+
+ `<p class="lic"><b>決まり（2026-12-17 確認）</b>　効果音ラボ：クレジット不要・ゲームへの組み込みOK・再配布NG。OpenTracks：原則クレジット不要・2026-12-01 からダウンロードに無料アカウントが必要。魔王魂：クレジット任意・未登録は1日5曲まで。どれも AI 学習には使わないこと。</p>`;
+document.getElementById('main').addEventListener('click',e=>{
+ const b=e.target.closest('[data-yt] button');if(!b)return;
+ const w=b.parentElement;
+ w.innerHTML=`<iframe class="yt" src="https://www.youtube.com/embed/${encodeURIComponent(w.dataset.yt)}?autoplay=1&rel=0" title="試聴" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+});
+}
+</script>
+</body>
+</html>

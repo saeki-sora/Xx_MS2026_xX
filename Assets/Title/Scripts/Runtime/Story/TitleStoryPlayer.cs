@@ -1,4 +1,8 @@
 using System;
+using System.Collections;
+using DDrive.Foundation.Handle;
+using DDrive.Foundation.Identity;
+using DDrive.Runtime.Audio;
 using MS2026.Fortress;
 using UnityEngine;
 using UnityEngine.UI;
@@ -34,6 +38,11 @@ namespace MS2026.Title
         private float exitSeconds;
         private float exitStartAlpha;
         private bool finished;
+        private Coroutine pendingBgm;
+        // 「次の絵で止める」効果音（鳴っている間だけ有効）。
+        private Handle<SeMarker> pageSe;
+        private float pageSeFadeOut;
+        private bool hasPageSe;
 
         /// <summary>流し終わって黒くなった。</summary>
         public event Action Finished;
@@ -220,7 +229,50 @@ namespace MS2026.Title
                 flash.color = page.flashColor;
             }
 
-            TitleEffects.Play(page.onEnter, Vector3.zero);
+            StopPageSe();
+            var se = TitleEffects.Play(page.onEnter, Vector3.zero);
+            if (page.stopSeOnLeave)
+            {
+                pageSe = se;
+                hasPageSe = se != Handle<SeMarker>.Invalid;
+                pageSeFadeOut = page.seFadeOutSeconds;
+            }
+            ApplyBgm(page);
+        }
+
+        // この絵に替わり始めた瞬間の BGM（止める・止めて少し後に別の曲）。
+        // 前の絵の「この絵の間だけ」の効果音を止める。
+        private void StopPageSe()
+        {
+            if (!hasPageSe) return;
+            hasPageSe = false;
+            if (Audio.IsBound) Audio.Stop(pageSe, pageSeFadeOut);
+        }
+
+        private void OnDestroy() => StopPageSe();
+
+        private void ApplyBgm(TitleStory.Page page)
+        {
+            if (page.bgmChange == TitleStoryBgmChange.Keep) return;
+
+            if (pendingBgm != null)
+            {
+                StopCoroutine(pendingBgm);
+                pendingBgm = null;
+            }
+            if (Audio.IsBound) Audio.StopBgm(page.bgmFadeOutSeconds);
+
+            if (page.bgmChange == TitleStoryBgmChange.Switch && page.nextBgm.IsValid)
+            {
+                pendingBgm = StartCoroutine(PlayBgmAfter(page.nextBgm, page.nextBgmDelaySeconds));
+            }
+        }
+
+        private IEnumerator PlayBgmAfter(AssetId<BgmMarker> id, float seconds)
+        {
+            if (seconds > 0f) yield return new WaitForSecondsRealtime(seconds);
+            pendingBgm = null;
+            yield return FortressAudioMix.PlayBgmWhenReady(id);
         }
 
         private void Update()
@@ -364,6 +416,7 @@ namespace MS2026.Title
         private void BeginExit(float seconds)
         {
             if (exitTime >= 0f || finished) return;
+            StopPageSe();
             exitTime = totalTime;
             exitSeconds = seconds;
             exitStartAlpha = fade.enabled ? fade.color.a : 0f;

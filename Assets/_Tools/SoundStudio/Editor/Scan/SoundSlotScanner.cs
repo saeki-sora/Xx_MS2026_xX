@@ -129,6 +129,14 @@ namespace MS2026.SoundStudio
                 return true;
             }
 
+            // 「欄=値」は、選ぶ欄（enum）がその値のときだけ使う。
+            var equals = rule.IndexOf('=');
+            if (equals > 0)
+            {
+                var choice = f.Container.GetType().GetField(rule.Substring(0, equals), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                return choice == null || choice.GetValue(f.Container)?.ToString() == rule.Substring(equals + 1);
+            }
+
             var name = rule.TrimStart('!');
             var field = f.Container.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             return field == null || field.FieldType != typeof(bool) || SoundCatalog.IsActiveBy(rule, (bool)field.GetValue(f.Container));

@@ -101,7 +101,11 @@ namespace MS2026.SoundStudio
                 }
 
                 card.Add(StudioUi.Styled(new Label(SoundLibrary.NameOf(bgm)), "ss-detail-sound"));
-                card.Add(DataSlider("音量", "この BGM の音量（0〜1）。", bgm, bgm.Volume, v => bgm.Volume = v));
+                card.Add(DataSlider("音量", "この BGM の音量（0〜1）。鳴っている間に動かすと、その場で変わる（Play 中はゲームの BGM にも効く）。", bgm, bgm.Volume, v =>
+                {
+                    bgm.Volume = v;
+                    _context.Preview.ApplyBgmVolume(bgm);
+                }));
                 return;
             }
 

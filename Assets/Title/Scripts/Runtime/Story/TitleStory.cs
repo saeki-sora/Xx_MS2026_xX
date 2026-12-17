@@ -17,6 +17,14 @@ namespace MS2026.Title
         [InspectorName("ドーン（大きく飛び込んで光る）")] Punch,
     }
 
+    /// <summary>紙芝居で、ある絵に替わり始めた瞬間の BGM の扱い。</summary>
+    public enum TitleStoryBgmChange
+    {
+        [InspectorName("そのまま")] Keep,
+        [InspectorName("止める")] Stop,
+        [InspectorName("止めて、少し後に別の曲を流す")] Switch,
+    }
+
     /// <summary>
     /// タイトルでスタートした後、ロビー（キャラ選択）へ進む前に流す紙芝居（物語の絵の順番と動き）。
     /// 置き場所は Assets/Title/Resources/TitleStory/TitleStory.asset。無ければ同じフォルダの絵を名前の順に、決まった動きで流す。
@@ -73,6 +81,20 @@ namespace MS2026.Title
             [Header("効果音（D-Drive）")]
             [Tooltip("この絵に替わり始めた瞬間に鳴らす（VFX は画面の真ん中）。")]
             public FortressEffect onEnter = new() { tintWithPlayerColor = false };
+            [Tooltip("ON なら、次の絵に替わり始めたら（最後の絵なら暗くなり始めたら）この効果音を止める。サイレンなど、この絵の間だけ鳴らしたい長い音に使う。")]
+            public bool stopSeOnLeave;
+            [Tooltip("効果音を止めるとき、小さくしていく秒数（0 = すぐ消える）。")]
+            [Min(0f)] public float seFadeOutSeconds = 0.3f;
+
+            [Header("BGM（D-Drive）")]
+            [Tooltip("この絵に替わり始めた瞬間に、流れている BGM をどうするか。")]
+            public TitleStoryBgmChange bgmChange = TitleStoryBgmChange.Keep;
+            [Tooltip("BGM を止めるとき、小さくしていく秒数（0 = すぐ消える）。")]
+            [Min(0f)] public float bgmFadeOutSeconds = 0.2f;
+            [Tooltip("「止めて、少し後に別の曲を流す」で流す曲。")]
+            public AssetId<BgmMarker> nextBgm;
+            [Tooltip("この絵に替わり始めてから、別の曲を流し始めるまでの秒数。")]
+            [Min(0f)] public float nextBgmDelaySeconds = 2.5f;
         }
 
         [Tooltip("流す順の絵と動き。")]
@@ -87,7 +109,7 @@ namespace MS2026.Title
         [Range(0f, 0.1f)] public float shakeScale = 0.025f;
 
         [Header("BGM（D-Drive）")]
-        [Tooltip("紙芝居の間に流す BGM。空ならタイトルの BGM のまま。")]
+        [Tooltip("紙芝居の始めから流す BGM。空ならタイトルの BGM のまま。途中で止める・替えるのは各場面の「BGM」で決める。")]
         public AssetId<BgmMarker> bgm;
 
         /// <summary>流せる絵が1枚以上あるか。</summary>
