@@ -110,7 +110,15 @@ namespace MS2026.Fortress
         [Tooltip("クリアしたときの結果画面の BGM。試合が終わった瞬間に切り替える。")]
         public AssetId<BgmMarker> clearBgm;
 
+        [Min(0f), Tooltip("クリアの BGM を、決着から何秒後に流すか（0 = すぐ）。" +
+                 "0 より大きいときは、決着の瞬間に試合の BGM を止めて、その間はクリアの演出の音（クリアの瞬間・泡など）だけを聞かせる。")]
+        public float clearBgmDelaySeconds;
+
         [Tooltip("ゲームオーバーのときの結果画面の BGM。試合が終わった瞬間に切り替える。")]
         public AssetId<BgmMarker> gameOverBgm;
+
+        [Min(0f), Tooltip("ゲームオーバーの BGM を、決着から何秒後に流すか（0 = すぐ）。" +
+                 "0 より大きいときは、決着の瞬間に試合の BGM を止めて、その間は「ゲームオーバーになった瞬間」の音だけを聞かせる。")]
+        public float gameOverBgmDelaySeconds;
     }
 }

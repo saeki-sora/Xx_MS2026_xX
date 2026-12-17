@@ -23,6 +23,13 @@ namespace MS2026.Fortress
         [Range(0f, 1f)]
         public float bgmVolume = 1f;
 
+        [Tooltip("声（キャラのボイス）が鳴っている間の BGM の音量（1 = 下げない、0.4 = 4割まで下げる）。声が終わると元に戻る。")]
+        [Range(0f, 1f)]
+        public float bgmDuringVoice = DefaultBgmDuringVoice;
+
+        /// <summary>音のバランスの設定ファイルが無いときの「声の間の BGM」。</summary>
+        public const float DefaultBgmDuringVoice = 0.4f;
+
         /// <summary>今使っている音のバランス。無ければ null（全部 1）。</summary>
         public static FortressSoundBalance Current { get; set; }
 

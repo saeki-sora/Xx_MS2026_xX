@@ -290,8 +290,8 @@ MonoBehaviour:
     volumeScale: 1
     isVoice: 0
   bossBgm:
-    value: 0
-    type: 0
+    value: 2532150271259385850
+    type: 2
   onEnter:
     vfx:
       value: 0
@@ -364,6 +364,19 @@ MonoBehaviour:
     audience: 0
     volumeScale: 1
     isVoice: 0
+  onEyeHit:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 10181573375436786856
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  eyeHitInterval: 0.35
   onReachCore:
     vfx:
       value: 0

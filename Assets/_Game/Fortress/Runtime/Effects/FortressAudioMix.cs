@@ -20,6 +20,16 @@ namespace MS2026.Fortress
         private static readonly Dictionary<ulong, (BgmData source, float volume, BgmData clone)> BgmClones =
             new Dictionary<ulong, (BgmData, float, BgmData)>();
 
+        // 場面ごとの倍率（volumeScale）を掛けた複製。ふつうの複製とは分けておく。
+        private static readonly Dictionary<ulong, (BgmData source, float volume, BgmData clone)> ScenedBgmClones =
+            new Dictionary<ulong, (BgmData, float, BgmData)>();
+
+        /// <summary>
+        /// 最後に <see cref="PlayBgm"/> で鳴らした BGM（止めても覚えたまま）。
+        /// 歯みがきタイムのように「少しの間だけ別の曲にして、終わったら元の曲に戻す」ときに使う。
+        /// </summary>
+        public static AssetId<BgmMarker> LastBgm { get; private set; }
+
         /// <summary>SE 全体（声なら声全体）の音量。音のバランスが無ければ 1。</summary>
         public static float Master(bool isVoice)
         {
@@ -116,10 +126,18 @@ namespace MS2026.Fortress
         /// <summary>
         /// BGM を鳴らす（<c>Audio.PlayBgm</c> の代わり）。BGM 全体の音量が 1 なら今までと同じ。
         /// 1 より小さいときは、音量を掛けた複製のデータを鳴らす（曲ごとに1つ作って使い回す）。
+        /// <paramref name="volumeScale"/> はこの場面だけの音量の倍率（チュートリアルだけ小さく、など）。1 より小さいときは別の複製を使う
+        /// （同じ曲をふつうの音量で鳴らし直したときに、同じデータとして扱われて小さいまま残らないように）。
         /// </summary>
-        public static void PlayBgm(AssetId<BgmMarker> id, float fadeIn = -1f)
+        public static void PlayBgm(AssetId<BgmMarker> id, float fadeIn = -1f, float volumeScale = 1f)
         {
-            var master = BgmMaster;
+            if (id.IsValid)
+            {
+                LastBgm = id;
+            }
+
+            var scaled = volumeScale < 0.999f;
+            var master = BgmMaster * Mathf.Clamp01(volumeScale);
             var bootstrap = DDriveRuntimeBootstrap.Instance;
             if (master >= 1f || bootstrap == null || bootstrap.Registry == null || bootstrap.Bgm == null)
             {
@@ -133,7 +151,7 @@ namespace MS2026.Fortress
                 return;
             }
 
-            bootstrap.Bgm.PlayBgmData(ScaledClone(id.Value, data, master), fadeIn);
+            bootstrap.Bgm.PlayBgmData(ScaledClone(scaled ? ScenedBgmClones : BgmClones, id.Value, data, master), fadeIn);
         }
 
         /// <summary>
@@ -161,10 +179,10 @@ namespace MS2026.Fortress
             PlayBgm(id);
         }
 
-        private static BgmData ScaledClone(ulong id, BgmData source, float master)
+        private static BgmData ScaledClone(Dictionary<ulong, (BgmData source, float volume, BgmData clone)> clones, ulong id, BgmData source, float master)
         {
             var volume = Mathf.Clamp01(source.Volume * master);
-            if (BgmClones.TryGetValue(id, out var cached) && cached.clone != null && cached.source == source)
+            if (clones.TryGetValue(id, out var cached) && cached.clone != null && cached.source == source)
             {
                 cached.clone.Volume = volume;
                 return cached.clone;
@@ -174,7 +192,7 @@ namespace MS2026.Fortress
             var clone = Object.Instantiate(source);
             clone.hideFlags = HideFlags.HideAndDontSave;
             clone.Volume = volume;
-            BgmClones[id] = (source, volume, clone);
+            clones[id] = (source, volume, clone);
             return clone;
         }
     }

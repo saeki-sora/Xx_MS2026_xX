@@ -438,6 +438,13 @@ namespace MS2026.Fortress
         [Tooltip("部位を壊したとき（壊した人の色）。")]
         public FortressEffect onPartBreak = new FortressEffect();
 
+        [Tooltip("レーザーが目玉に当たったとき（目玉の場所）。レーザーは当たりっぱなしになるので、下の「間隔」より短い間隔では鳴らさない。")]
+        public FortressEffect onEyeHit = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("「目玉に当たった」を鳴らす最短の間隔（秒）。当て続けている間は、この間隔でくり返し鳴る。")]
+        [Min(0.05f)]
+        public float eyeHitInterval = 0.35f;
+
         [Tooltip("ボスがコアに届いたとき。")]
         public FortressEffect onReachCore = new FortressEffect { tintWithPlayerColor = false };
 

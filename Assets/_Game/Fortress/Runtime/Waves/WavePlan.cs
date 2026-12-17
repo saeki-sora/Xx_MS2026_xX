@@ -154,6 +154,13 @@ namespace MS2026.Fortress
         [Tooltip("3・2・1 の1つごと。")]
         public FortressEffect onCountdownTick = new FortressEffect { tintWithPlayerColor = false };
 
+        [Tooltip("「3・2・1・スタート」を1本にした音（ウェーブが始まる前に1回）。下の秒数だけ前から鳴らして、スタートの所を GO! に重ねる。")]
+        public FortressEffect onCountdownVoice = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("上の音の、頭から「スタート」までの秒数。ウェーブが始まる（GO!）この秒数前に鳴らしはじめる。")]
+        [Min(0f)]
+        public float countdownVoiceLeadSeconds = 2.6f;
+
         [Tooltip("ウェーブが始まったとき（GO!）。")]
         public FortressEffect onWaveStart = new FortressEffect { tintWithPlayerColor = false };
 

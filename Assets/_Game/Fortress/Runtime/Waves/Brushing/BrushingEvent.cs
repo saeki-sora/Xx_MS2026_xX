@@ -1,3 +1,5 @@
+using DDrive.Foundation.Identity;
+using DDrive.Runtime.Audio;
 using UnityEngine;
 
 namespace MS2026.Fortress
@@ -73,6 +75,16 @@ namespace MS2026.Fortress
 
         [Tooltip("結果が出たとき。")]
         public FortressEffect onResult = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("歯みがきタイムが終わる少し前（下の秒数だけ前。結果を見せている間）。")]
+        public FortressEffect onFinish = new FortressEffect { tintWithPlayerColor = false };
+
+        [Tooltip("上の音を、歯みがきタイムが終わる（試合に戻る）何秒前に鳴らすか。")]
+        [Min(0f)]
+        public float finishLeadSeconds = 1.5f;
+
+        [Tooltip("歯みがきタイムの間だけ流す BGM（空なら試合の BGM のまま）。始まったときに切り替え、終わったら元の曲に戻す。")]
+        public AssetId<BgmMarker> bgm;
 
         public override float DurationSeconds => introSeconds + brushSeconds + resultSeconds;
 

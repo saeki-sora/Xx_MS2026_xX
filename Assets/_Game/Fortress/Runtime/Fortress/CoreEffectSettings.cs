@@ -21,6 +21,10 @@ namespace MS2026.Fortress
                  "回復して少し上へ戻るまで、2回は出ない。")]
         public FortressEffect onPinch = new FortressEffect();
 
+        [Tooltip("ON: ピンチの間、上の音をくり返す（SE の Loop を ON にしておく）。HP が戻る・壊れる・試合が終わると止める。" +
+                 "OFF: ピンチになった瞬間に1回だけ。")]
+        public bool loopPinch = true;
+
         [Range(0f, 1f), Tooltip("「コアがピンチ」を出すHPの割合（0〜1）。")]
         public float pinchAt = 0.25f;
 

@@ -1,4 +1,6 @@
 using System;
+using DDrive.Foundation.Handle;
+using DDrive.Runtime.Audio;
 using UnityEngine;
 
 namespace MS2026.Fortress
@@ -100,6 +102,7 @@ namespace MS2026.Fortress
             if (refill)
             {
                 _pinch.Reset();
+                StopPinchLoop();
                 _ignoreHealUntil = Time.time + 1.5f;
             }
 
@@ -130,6 +133,11 @@ namespace MS2026.Fortress
 
         private float _nextDamageEffectTime;
         private ThresholdTrigger _pinch;
+        private bool _pinchSounding;
+        private Handle<SeMarker> _pinchSe = Handle<SeMarker>.Invalid;
+
+        // ピンチの音を止めるのは、HP が「ピンチ」の割合よりこれだけ上に戻ったとき。
+        private const float PinchLoopStopGap = 0.03f;
         private float _lastHealth = -1f;
         private float _lastHealTime = -100f;
         private float _ignoreHealUntil;
@@ -253,7 +261,11 @@ namespace MS2026.Fortress
             }
 
             // 壊れた瞬間は「壊れた」演出だけを出す。
-            if (current > 0f && _pinch.Update(1f - current / max, 1f - effects.pinchAt, 0.1f))
+            if (effects.loopPinch)
+            {
+                UpdatePinchLoop(current, max);
+            }
+            else if (current > 0f && _pinch.Update(1f - current / max, 1f - effects.pinchAt, 0.1f))
             {
                 Play(effects.onPinch);
             }
@@ -271,6 +283,51 @@ namespace MS2026.Fortress
             }
 
             _lastHealTime = Time.time;
+        }
+
+        // ピンチの間だけ音をくり返す（HP が少し戻るまでは止めない。境目でパタパタしないように）。
+        private void UpdatePinchLoop(float current, float max)
+        {
+            var ratio = current / max;
+            var want = current > 0f && ratio < effects.pinchAt + (_pinchSounding ? PinchLoopStopGap : 0f);
+            if (want == _pinchSounding)
+            {
+                return;
+            }
+
+            if (!want)
+            {
+                StopPinchLoop();
+                return;
+            }
+
+            _pinchSounding = true;
+            FortressEffectPlayer.SpawnVfx(effects.onPinch, transform.position, Quaternion.identity);
+            _pinchSe = FortressEffectPlayer.PlaySound(effects.onPinch, transform.position);
+        }
+
+        private void StopPinchLoop()
+        {
+            _pinchSounding = false;
+            if (_pinchSe != Handle<SeMarker>.Invalid)
+            {
+                if (Audio.IsBound) Audio.Stop(_pinchSe, 0.3f);
+                _pinchSe = Handle<SeMarker>.Invalid;
+            }
+        }
+
+        private void Update()
+        {
+            // 試合が終わったら（クリア・時間切れなど、コアが残ったままでも）止める。
+            if (_pinchSounding && FortressMatch.InMatch && FortressMatch.HasEnded)
+            {
+                StopPinchLoop();
+            }
+        }
+
+        private void OnDisable()
+        {
+            StopPinchLoop();
         }
 
         private void Play(FortressEffect effect)

@@ -47,15 +47,21 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onTick:
       vfx:
         value: 0
         type: 0
       se:
-        value: 0
-        type: 0
+        value: 14621043290890216284
+        type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0
     onStop:
       vfx:
         value: 0
@@ -65,3 +71,6 @@ MonoBehaviour:
         type: 1
       tintWithPlayerColor: 1
       colorParam: Color
+      audience: 0
+      volumeScale: 1
+      isVoice: 0

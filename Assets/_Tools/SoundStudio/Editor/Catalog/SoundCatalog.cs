@@ -85,6 +85,7 @@ namespace MS2026.SoundStudio
             E(Fort + "WavePlan", "onOpening", SoundPageId.Match, "試合の進行", "最初のあいさつ"),
             E(Fort + "WavePlan", "onAnnounce", SoundPageId.Match, "試合の進行", "次のウェーブのお知らせ"),
             E(Fort + "WavePlan", "onCountdownTick", SoundPageId.Match, "試合の進行", "ウェーブ前のカウントダウン"),
+            E(Fort + "WavePlan", "onCountdownVoice", SoundPageId.Match, "試合の進行", "3・2・1・スタート（1本の音・GO! に合わせる）"),
             E(Fort + "WavePlan", "onWaveStart", SoundPageId.Match, "試合の進行", "ウェーブ開始"),
             E(Fort + "WavePlan", "onTimeWarning", SoundPageId.Match, "試合の進行", "残り時間が少ない（10秒前から1秒ごと）"),
             E(Fort + "WavePlan", "onWaveClear", SoundPageId.Match, "試合の進行", "ウェーブクリア"),
@@ -177,6 +178,8 @@ namespace MS2026.SoundStudio
             P(Fort + "BrushingEvent", "onPulse", SoundPageId.Match, "席替え・歯みがき", "握って磨いた"),
             E(Fort + "BrushingEvent", "onSync", SoundPageId.Match, "席替え・歯みがき", "みんなのリズムがそろった"),
             E(Fort + "BrushingEvent", "onResult", SoundPageId.Match, "席替え・歯みがき", "歯みがきの結果"),
+            E(Fort + "BrushingEvent", "onFinish", SoundPageId.Match, "席替え・歯みがき", "歯みがきタイムが終わる少し前"),
+            Bgm(Fort + "BrushingEvent", "bgm", SoundPageId.Match, "歯みがきタイムの BGM"),
 
             // ボス
             E(Fort + "BossDefinition", "onWarning", Boss, "登場", "ボスが来る（警告）"),
@@ -192,6 +195,7 @@ namespace MS2026.SoundStudio
             E(Fort + "BossDefinition", "onTongueGrab", Boss, "大技", "舌がコアをつかんだ"),
             P(Fort + "BossDefinition", "onTugWin", Boss, "大技", "綱引きに勝った（舌がちぎれた）"),
             E(Fort + "BossDefinition", "onTugLose", Boss, "大技", "綱引きに負けた"),
+            E(Fort + "BossDefinition", "onEyeHit", Boss, "やっつける", "レーザーが目玉に当たった"),
             P(Fort + "BossDefinition", "onPartBreak", Boss, "やっつける", "ボスの部位をこわした"),
             E(Fort + "BossDefinition", "onReachCore", Boss, "やっつける", "ボスがコアに届いた"),
             E(Fort + "BossDefinition", "onDefeat", Boss, "やっつける", "ボスをやっつけた"),

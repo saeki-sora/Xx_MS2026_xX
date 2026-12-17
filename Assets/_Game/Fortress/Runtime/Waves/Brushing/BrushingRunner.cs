@@ -1,3 +1,5 @@
+using DDrive.Foundation.Identity;
+using DDrive.Runtime.Audio;
 using MS2026.Fortress.Net;
 using UnityEngine;
 
@@ -55,6 +57,9 @@ namespace MS2026.Fortress
         private bool _rewarded;
         private int _playedSyncCount;
         private bool _playedResult;
+        private bool _playedFinish;
+        private AssetId<BgmMarker> _bgmBefore;
+        private bool _playingBgm;
 
         /// <summary>今の段階（Host が決めて届く。届くまではこのPCの時計で）。</summary>
         public BrushingStage Stage
@@ -149,6 +154,7 @@ namespace MS2026.Fortress
             _bonus = 0;
             _rewarded = false;
             _playedResult = false;
+            _playedFinish = false;
             _playedSyncCount = 0;
             _lastSync = float.NegativeInfinity;
             for (var p = 0; p < Players; p++)
@@ -168,6 +174,7 @@ namespace MS2026.Fortress
             var core = FindFirstObjectByType<CoreCrystalController>();
             State[SStartHealth] = core != null ? Mathf.Clamp01(core.CurrentHealth / Mathf.Max(1f, core.maxHealth)) : 0f;
             Play(_settings != null ? _settings.onStart : null, -1);
+            BeginBgm();
         }
 
         protected override void OnTick(float dt)
@@ -194,6 +201,43 @@ namespace MS2026.Fortress
         protected override void OnEnd()
         {
             FortressWaves.SetLocalBreakInput(0);
+            EndBgm();
+            // 早く終わって、まだ鳴らしていなかったときだけ、ここで鳴らす。
+            if (!_playedFinish)
+            {
+                _playedFinish = true;
+                Play(_settings != null ? _settings.onFinish : null, -1);
+            }
+        }
+
+        // 歯みがきタイムの BGM（各PCで自分で切り替える）。終わったら、始まる前に鳴っていた曲へ戻す。
+        private void BeginBgm()
+        {
+            _bgmBefore = default;
+            _playingBgm = false;
+            if (_settings == null || !_settings.bgm.IsValid)
+            {
+                return;
+            }
+
+            _bgmBefore = FortressAudioMix.LastBgm;
+            FortressAudioMix.PlayBgm(_settings.bgm);
+            _playingBgm = true;
+        }
+
+        private void EndBgm()
+        {
+            if (!_playingBgm)
+            {
+                return;
+            }
+
+            _playingBgm = false;
+            // 途中で別の曲（ボス戦など）に替わっていたら、そのままにする。
+            if (_bgmBefore.IsValid && _settings != null && FortressAudioMix.LastBgm.Equals(_settings.bgm))
+            {
+                FortressAudioMix.PlayBgm(_bgmBefore);
+            }
         }
 
         // 自分のセンサー（オフラインでは4つとも）の「にぎにぎ」を数える。
@@ -364,6 +408,14 @@ namespace MS2026.Fortress
             {
                 _playedResult = true;
                 Play(_settings.onResult, -1);
+            }
+
+            // 終わる少し前のキラキラ（終わる時刻は「みがき終わり ＋ 結果を見せる秒数」）。
+            if (!_playedFinish && Elapsed >= _settings.introSeconds &&
+                Elapsed >= BrushEnd + _settings.resultSeconds - _settings.finishLeadSeconds)
+            {
+                _playedFinish = true;
+                Play(_settings.onFinish, -1);
             }
         }
 

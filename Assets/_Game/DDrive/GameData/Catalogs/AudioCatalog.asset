@@ -55,6 +55,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 731876269005066823
+    Type: 2
+    Address: BGM_Fortress_ClearBgm
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 830934790130038943
     Type: 1
     Address: SE_Fortress_DestructRegen
@@ -237,9 +251,37 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 2532150271259385850
+    Type: 2
+    Address: BGM_Fortress_BossBattle
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 2842824340120649094
     Type: 1
     Address: SE_Fortress_DestructStage
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 3093201709318855573
+    Type: 1
+    Address: SE_Match_BrushingSplash
     Flags:
       Pause: 0
       Load: 1
@@ -335,6 +377,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 4420811064044092761
+    Type: 1
+    Address: SE_Result_GameOverBanner
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 4535798351110189896
     Type: 1
     Address: SE_Fortress_FbSkillCount
@@ -405,6 +461,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 5371885969886075065
+    Type: 2
+    Address: BGM_Fortress_GameOverBgm
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 5586663076517983415
     Type: 1
     Address: SE_Result_VoicePachiWin
@@ -447,6 +517,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 5863497203079176070
+    Type: 1
+    Address: SE_Match_Countdown321Start
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 5989447485289642262
     Type: 1
     Address: SE_Story_SpaceBaseSiren
@@ -478,6 +562,20 @@ MonoBehaviour:
   - Id: 6129321861339469022
     Type: 1
     Address: SE_Result_S42
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 6153257796376723492
+    Type: 1
+    Address: SE_Result_GameOverJingle
     Flags:
       Pause: 0
       Load: 1
@@ -671,6 +769,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 8545169005916655891
+    Type: 1
+    Address: SE_Result_ClearTitle
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 8644236137358320864
     Type: 1
     Address: SE_StageIntro_S12
@@ -741,6 +853,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 10181573375436786856
+    Type: 1
+    Address: SE_Fortress_BossEyeHit
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 10195324224963385858
     Type: 1
     Address: SE_Fortress_DestructBreak
@@ -786,6 +912,20 @@ MonoBehaviour:
   - Id: 10936024835898881054
     Type: 1
     Address: SE_Match_S3233
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 11012734443059868713
+    Type: 1
+    Address: SE_Match_CorePinchLoop
     Flags:
       Pause: 0
       Load: 1
@@ -993,6 +1133,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 13314547401470982378
+    Type: 1
+    Address: SE_Match_BrushingFinishSparkle
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 13381551521230697572
     Type: 2
     Address: BGM_Other_Chara
@@ -1052,6 +1206,20 @@ MonoBehaviour:
   - Id: 13607420374063632142
     Type: 1
     Address: SE_HowToPlay_S10
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 13677356850584087251
+    Type: 1
+    Address: SE_Match_CorePinch
     Flags:
       Pause: 0
       Load: 1
@@ -1161,6 +1329,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 14621043290890216284
+    Type: 1
+    Address: SE_Roulette_RouletteTick
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 15335090953165797407
     Type: 1
     Address: SE_CharacterSelect_VoiceMiraSelect
@@ -1178,6 +1360,20 @@ MonoBehaviour:
   - Id: 15381593736631937065
     Type: 1
     Address: SE_Roulette_S7
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 15452847679778372714
+    Type: 1
+    Address: SE_Match_BrushingSparkle
     Flags:
       Pause: 0
       Load: 1
@@ -1245,6 +1441,20 @@ MonoBehaviour:
       Persistent: 0
       Domain: 0
       Net: 0
+  - Id: 16088076145215540472
+    Type: 1
+    Address: SE_Result_ClearFoamFill
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
   - Id: 16131625136684321625
     Type: 1
     Address: SE_Fortress_HeatLoop
@@ -1262,6 +1472,20 @@ MonoBehaviour:
   - Id: 16135865275358210923
     Type: 1
     Address: SE_Fortress_LaserMuzzle
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 16184006877922081898
+    Type: 2
+    Address: BGM_Fortress_BrushingTime
     Flags:
       Pause: 0
       Load: 1
@@ -1458,6 +1682,34 @@ MonoBehaviour:
   - Id: 17972745566154370587
     Type: 1
     Address: SE_Fortress_CoreShatter
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 18137292739593260186
+    Type: 2
+    Address: BGM_Fortress_ResultBgm
+    Flags:
+      Pause: 0
+      Load: 1
+      Pool:
+        Kind: 0
+        InitialCount: 0
+        MaxCount: 0
+      Priority: 0
+      Persistent: 0
+      Domain: 0
+      Net: 0
+  - Id: 18213431973075854764
+    Type: 1
+    Address: SE_Match_Countdown21Start
     Flags:
       Pause: 0
       Load: 1

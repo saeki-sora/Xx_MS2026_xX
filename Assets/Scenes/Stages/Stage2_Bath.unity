@@ -18443,7 +18443,7 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 5267362751407350298
+      value: 6153257796376723492
       type: 1
     tintWithPlayerColor: 0
     colorParam: Color
@@ -18503,8 +18503,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 16088076145215540472
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -18527,8 +18527,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
+      value: 8545169005916655891
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -18620,164 +18620,8 @@ MonoBehaviour:
       value: 0
       type: 0
     se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onGaugeDrain:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onCoreSlide:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onRankReveal:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onTopRankReveal:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onNextReady:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onHoldStart:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onClearFoamStart:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onClearCovered:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onClearTitle:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onClearNoise:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onGameOverWipe:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onGameOverReveal:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
-    tintWithPlayerColor: 0
-    colorParam: Color
-    audience: 0
-    volumeScale: 1
-    isVoice: 0
-  onResultBanner:
-    vfx:
-      value: 0
-      type: 0
-    se:
-      value: 0
-      type: 0
+      value: 4420811064044092761
+      type: 1
     tintWithPlayerColor: 0
     colorParam: Color
     audience: 0
@@ -18856,11 +18700,13 @@ MonoBehaviour:
     volumeScale: 1
     isVoice: 0
   clearBgm:
-    value: 0
-    type: 0
+    value: 731876269005066823
+    type: 2
+  clearBgmDelaySeconds: 14.3
   gameOverBgm:
-    value: 0
-    type: 0
+    value: 5371885969886075065
+    type: 2
+  gameOverBgmDelaySeconds: 4.2
 --- !u!4 &994876916
 Transform:
   m_ObjectHideFlags: 0

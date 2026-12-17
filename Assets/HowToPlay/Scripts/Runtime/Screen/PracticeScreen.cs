@@ -180,7 +180,7 @@ namespace MS2026.HowToPlay
             PracticeLocalEnemies.Killed += OnPracticeKilled;
             if (settings.practiceBgm.IsValid)
             {
-                FortressAudioMix.PlayBgm(settings.practiceBgm);
+                FortressAudioMix.PlayBgm(settings.practiceBgm, -1f, settings.practiceBgmVolume);
                 _bgmSwitched = true;
             }
 

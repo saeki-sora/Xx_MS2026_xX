@@ -73,6 +73,11 @@ namespace MS2026.Fortress
             // 渡すと D-Drive が「位置の指定は無視されます」という警告を出し続ける。
             var handle = Audio.PlaySe(effect.se);
             FortressAudioMix.ApplySeVolume(handle, effect.se, effect.volumeScale, effect.isVoice);
+            if (effect.isVoice)
+            {
+                // 声が鳴っている間は BGM を少し下げる。
+                FortressVoiceDucker.Register(handle);
+            }
 #if UNITY_EDITOR
             // 連打の間引きで鳴らなかったときは知らせない（サウンドスタジオが「実際に鳴った回数」を数えるため）。
             if (handle != Handle<SeMarker>.Invalid)

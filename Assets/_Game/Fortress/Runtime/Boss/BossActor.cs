@@ -78,6 +78,7 @@ namespace MS2026.Fortress
         private bool _authority;
         private bool _reachDamageDone;
         private float _partGuardUntil;
+        private float _nextEyeHitSound;
         private int _enterStepsDone;
         private bool _roared;
         private EnemyTypeDefinition _minionType;
@@ -1020,10 +1021,23 @@ namespace MS2026.Fortress
 
             part.Health -= amount;
             part.FlashHit();
+            PlayEyeHit(part, player);
             if (part.Health <= 0f)
             {
                 BreakPart(part, player);
             }
+        }
+
+        // レーザーが目玉に当たった音（各PCで。Host はダメージを入れたとき、Client は HP が減ったのを見て）。
+        private void PlayEyeHit(BossPart part, int player)
+        {
+            if (_def == null || part == null || !part.IsEye || _def.onEyeHit == null || _def.onEyeHit.IsEmpty || Time.time < _nextEyeHitSound)
+            {
+                return;
+            }
+
+            _nextEyeHitSound = Time.time + _def.eyeHitInterval;
+            FortressEffectPlayer.PlayOnce(_def.onEyeHit, part.transform.position, Quaternion.identity, player);
         }
 
         private int CountBroken()
@@ -1083,6 +1097,7 @@ namespace MS2026.Fortress
             if (health < part.Health - 0.001f)
             {
                 part.FlashHit();
+                PlayEyeHit(part, -1);
             }
 
             part.Health = health;

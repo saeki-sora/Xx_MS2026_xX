@@ -696,6 +696,19 @@ MonoBehaviour:
     audience: 0
     volumeScale: 1
     isVoice: 0
+  onCountdownVoice:
+    vfx:
+      value: 0
+      type: 0
+    se:
+      value: 18213431973075854764
+      type: 1
+    tintWithPlayerColor: 0
+    colorParam: Color
+    audience: 0
+    volumeScale: 1
+    isVoice: 0
+  countdownVoiceLeadSeconds: 1.72
   onWaveStart:
     vfx:
       value: 0
