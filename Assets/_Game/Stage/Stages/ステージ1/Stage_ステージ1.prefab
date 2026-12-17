@@ -7594,6 +7594,7 @@ GameObject:
   - component: {fileID: 6162691456972242071}
   - component: {fileID: 5725450121132577589}
   - component: {fileID: 1047973885557177712}
+  - component: {fileID: 2979120090216996835}
   m_Layer: 0
   m_Name: sope_star1
   m_TagString: Untagged
@@ -7699,6 +7700,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5973b00d9affef94c8a7a5f3b75a82c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MS2026.Stage.Runtime::MS2026.Stage.StagePropOcclusion
+--- !u!114 &2979120090216996835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3737903374557502421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c6076be21fe4fe48b3e3e780acf9862, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MS2026.Fortress.Runtime::MS2026.Fortress.BossEscapeDecoration
+  extraMargin: 0
 --- !u!1 &3935619422903894645
 GameObject:
   m_ObjectHideFlags: 0

@@ -321,6 +321,29 @@ namespace MS2026.Fortress
                     AddSlide(root, to, delay, seconds);
                 }
             }
+
+            // 「ボス戦で逃がす飾り」を付けた飾りも、同じように画面の端へ逃がす（障害物として動かした物は除く）。
+            foreach (var decoration in FindObjectsByType<BossEscapeDecoration>(FindObjectsSortMode.None))
+            {
+                if (decoration == null || !decoration.isActiveAndEnabled)
+                {
+                    continue;
+                }
+
+                var root = decoration.transform;
+                if (obstacles.Exists(o => o.root == root || root.IsChildOf(o.root)))
+                {
+                    continue;
+                }
+
+                var from = (Vector2)(OriginalOf(root) ?? root.position);
+                var to = BossFormationMath.EscapePosition(from, layout.area, decoration.VisualRadius(),
+                    (def.formation != null ? def.formation.escapeMargin : 0f) + decoration.extraMargin);
+                if (((Vector2)root.position - to).sqrMagnitude > 1e-6f)
+                {
+                    AddSlide(root, to, delay, seconds);
+                }
+            }
         }
 
         // ボス戦で動かす前の場所（動かしていなければ null）。
