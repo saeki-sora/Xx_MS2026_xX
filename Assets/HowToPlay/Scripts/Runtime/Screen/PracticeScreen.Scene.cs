@@ -25,10 +25,11 @@ namespace MS2026.HowToPlay
         {
             _sceneMode = true;
             _sceneName = sceneName;
-            if (SceneManager.GetSceneByName(sceneName).isLoaded)
+
+            // 前の練習の残り（中止された直後など）。外してから読み直す。同じ名前のシーンが2つ以上あっても全部外す（2026-12-17）。
+            foreach (var leftover in LoadedPracticeScenes())
             {
-                // 前の練習の残り（中止された直後など）。外してから読み直す。
-                SceneManager.UnloadSceneAsync(sceneName);
+                SceneManager.UnloadSceneAsync(leftover);
             }
 
             _sceneLoad = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
@@ -46,6 +47,11 @@ namespace MS2026.HowToPlay
             }
 
             var driver = PracticeSceneDriver.Current;
+            if (!_sceneUnloadRequested)
+            {
+                RemoveExtraPracticeScenes(driver);
+            }
+
             if (driver != null && driver != _boundDriver && !_sceneUnloadRequested)
             {
                 _boundDriver = driver;
@@ -64,6 +70,56 @@ namespace MS2026.HowToPlay
                 var a = Mathf.MoveTowards(_holeCover.color.a, visible ? 0f : 1f, Time.unscaledDeltaTime * 4f);
                 _holeCover.color = new Color(_holeCover.color.r, _holeCover.color.g, _holeCover.color.b, a);
                 _holeText.enabled = a > 0.5f && !_sceneUnloadRequested;
+            }
+        }
+
+        // 読み込み終わっている、練習のシーン（同じ名前の物すべて。外している途中の物は入らない）。
+        private System.Collections.Generic.List<Scene> LoadedPracticeScenes()
+        {
+            var list = new System.Collections.Generic.List<Scene>();
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded && scene.name == _sceneName)
+                {
+                    list.Add(scene);
+                }
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 念のため: 練習のシーンが2つ以上読み込まれていたら、今の係（<see cref="PracticeSceneDriver.Current"/>）のいる1つだけ残して外す（2026-12-17）。
+        /// 2つあると、どちらの係も自分の砲台をこのPCの握力で動かし、自分の砲台が2台重なって2本撃つ。
+        /// スキルの「使える・使っている」と「使った回数」を別々のシーンで見てしまい、スキルの研修も終わらなかった。
+        /// （原因だった「途中から入った人に通信で研修のシーンが届く」は GameSession が止めている。これはそれでも重なったときの守り）
+        /// </summary>
+        private void RemoveExtraPracticeScenes(PracticeSceneDriver keep)
+        {
+            var count = 0;
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded && scene.name == _sceneName)
+                {
+                    count++;
+                }
+            }
+
+            if (count < 2 || keep == null || !keep.gameObject.scene.isLoaded)
+            {
+                return;
+            }
+
+            var keepHandle = keep.gameObject.scene.handle;
+            foreach (var scene in LoadedPracticeScenes())
+            {
+                if (scene.handle != keepHandle)
+                {
+                    Debug.LogWarning($"[HowToPlay] 練習のシーン「{_sceneName}」が2つ読み込まれていたので、1つ外します。");
+                    SceneManager.UnloadSceneAsync(scene);
+                }
             }
         }
 

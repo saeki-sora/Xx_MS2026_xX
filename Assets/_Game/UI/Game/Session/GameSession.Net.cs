@@ -52,6 +52,7 @@ namespace MS2026.UI.Game
             _roomId = UnityEngine.Random.Range(1, int.MaxValue);
             // 参加した人は「すでに読み込んでいるロビーのシーン」をそのまま使い、ゲームのシーンだけを重ねて読み込む。
             manager.SceneManager.SetClientSynchronizationMode(LoadSceneMode.Additive);
+            ExcludePracticeSceneFromSync(manager);
             SubscribeNetwork(manager);
             Roster.Clear();
             Roster.Join(SelectedSeat, manager.LocalClientId, DisplayName, true);
@@ -142,6 +143,7 @@ namespace MS2026.UI.Game
             PlayerPrefs.SetString(PrefAddress, address);
             RoomAddress = address;
             Roster.Clear();
+            ExcludePracticeSceneFromSync(NetworkManager.Singleton);
             SubscribeNetwork(NetworkManager.Singleton);
             _connectDeadline = Time.unscaledTime + connectTimeoutSeconds;
             SetState(SessionState.Connecting);
@@ -186,6 +188,50 @@ namespace MS2026.UI.Game
             }
 
             NetworkManager.Singleton.DisconnectClient(Roster.seats[seat].clientId, "ホストに部屋から外されました。");
+        }
+
+        /// <summary>
+        /// 研修のシーンを、通信のシーンの同期（途中から入った人に、ホストの読み込んでいるシーンを配る）から外す（2026-12-17）。
+        /// 研修のシーンは各PCが自分で読み込む（PracticeScreen）。NGO はホストが読み込んでいるシーンを全部配るので、外さないと
+        /// 研修中の部屋に入った人のPCに研修のシーンが届き、自分で読み込む分と2つになることがあった
+        /// （NGO が読み込んでいる途中に「研修中」が届くと、まだ読み込み終わっていない NGO の分を外せずに、もう1つ読み込む）。
+        /// 2つあると自分の砲台が2台重なって2本撃ち、スキルの研修も終わらなかった。
+        /// ホスト側（配らない）と参加側（受け取らない）の両方で断る。
+        /// </summary>
+        private static void ExcludePracticeSceneFromSync(NetworkManager manager)
+        {
+            var sceneManager = manager != null ? manager.SceneManager : null;
+            var screen = HowToPlay != null ? HowToPlay.screen : null;
+            var practiceScene = screen != null ? screen.tutorialSceneName : null;
+            if (sceneManager == null || string.IsNullOrEmpty(practiceScene))
+            {
+                return;
+            }
+
+            var previous = sceneManager.VerifySceneBeforeLoading;
+            if (previous != null && previous.Target is PracticeSceneSyncFilter)
+            {
+                return; // もう入っている
+            }
+
+            sceneManager.VerifySceneBeforeLoading = new PracticeSceneSyncFilter(practiceScene, previous).Verify;
+        }
+
+        private sealed class PracticeSceneSyncFilter
+        {
+            private readonly string _sceneName;
+            private readonly NetworkSceneManager.VerifySceneBeforeLoadingDelegateHandler _previous;
+
+            public PracticeSceneSyncFilter(string sceneName, NetworkSceneManager.VerifySceneBeforeLoadingDelegateHandler previous)
+            {
+                _sceneName = sceneName;
+                _previous = previous;
+            }
+
+            public bool Verify(int sceneIndex, string sceneName, LoadSceneMode mode)
+            {
+                return !string.Equals(sceneName, _sceneName, System.StringComparison.Ordinal) && (_previous == null || _previous(sceneIndex, sceneName, mode));
+            }
         }
 
         private bool CanBeginConnection()

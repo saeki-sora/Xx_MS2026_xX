@@ -187,9 +187,12 @@ namespace MS2026.Stages
 
             // 参加したとき、ホストの読み込んでいるシーンが届く。ステージは自分でもう読み込んでいるので、もう一度は読み込まない
             // （Game は NGO 自身が「今のシーン」として読み込まずに使う）。ステージのシーンに NetworkObject は置かない約束なので、断っても困らない。
+            // 前から入っている決まり（研修のシーンは受け取らない など。GameSession が入れる）は残して、つなげて使う（2026-12-17）。
             var catalog = StageCatalog.Load();
+            var previous = manager.SceneManager.VerifySceneBeforeLoading;
             manager.SceneManager.VerifySceneBeforeLoading = (sceneIndex, sceneName, mode) =>
-                catalog == null || !catalog.IsStageScene(sceneName) || !SceneManager.GetSceneByName(sceneName).isLoaded;
+                (previous == null || previous(sceneIndex, sceneName, mode)) &&
+                (catalog == null || !catalog.IsStageScene(sceneName) || !SceneManager.GetSceneByName(sceneName).isLoaded);
         }
     }
 }
