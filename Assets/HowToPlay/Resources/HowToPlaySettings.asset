@@ -424,7 +424,7 @@ MonoBehaviour:
   practiceBgm:
     value: 3399067870436138849
     type: 2
-  practiceBgmVolume: 0.7
+  practiceBgmVolume: 0.5
   tipEnabled: 1
   tipMinSeconds: 4
   tipBadge: HINT

@@ -147,12 +147,13 @@ namespace MS2026.SoundStudio
             var matchBgm = FindDataId("BgmData", MatchBgm);
             report.Add(matchBgm == 0
                 ? "× チュートリアル: " + MatchBgm + " のデータが見つかりません。"
-                : EditAsset(HowToPlaySettingsPath, "チュートリアルの BGM（試合と同じ曲を 0.7 倍で）", so =>
+                : EditAsset(HowToPlaySettingsPath, "チュートリアルの BGM（試合と同じ曲を 0.5 倍で）", so =>
                 {
                     var ok = SetBgm(so, "practiceBgm", matchBgm);
                     var volume = so.FindProperty("practiceBgmVolume");
                     if (volume == null) return false;
-                    volume.floatValue = 0.7f;
+                    // 2026-12-19 試合の BGM（CyberRun.wav）の波形そのものを 1.4 倍にしたので、チュートリアルは 0.7 / 1.4 = 0.5 で前と同じ大きさ。
+                    volume.floatValue = 0.5f;
                     return ok;
                 }));
 
