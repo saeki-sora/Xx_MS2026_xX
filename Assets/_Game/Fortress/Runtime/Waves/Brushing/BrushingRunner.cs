@@ -55,6 +55,7 @@ namespace MS2026.Fortress
         private int _bonus;
         private float _lastSync = float.NegativeInfinity;
         private bool _rewarded;
+        private CoreCrystalController _previewCore;
         private int _playedSyncCount;
         private bool _playedResult;
         private bool _playedFinish;
@@ -363,7 +364,14 @@ namespace MS2026.Fortress
                 return;
             }
 
-            var core = FindFirstObjectByType<CoreCrystalController>();
+            // 毎フレーム呼ばれるので、コアは一度見つけたら覚えておく（2026-12-18。シーン全体を毎フレーム探していた）。
+            // コアが消えたら（次の試合でシーンが読み直されたら）、Unity の null 判定で探し直す。
+            if (_previewCore == null)
+            {
+                _previewCore = FindFirstObjectByType<CoreCrystalController>();
+            }
+
+            var core = _previewCore;
             if (core == null)
             {
                 return;
