@@ -35,17 +35,17 @@ namespace MS2026.Skills.Green
         private readonly List<Sprite> _sprites = new List<Sprite>();
         private readonly List<Vector2> _path = new List<Vector2>(64);
 
+        // 守護霊の絵は、初めて使うときに描く（2026-12-18）。1回で約2秒かかり、砲台にスキルを付ける瞬間（研修・試合のシーンの読み込み）に
+        // 画面が止まっていた。デザイナーの連番アニメ・差し替えの絵を使うときは使われないので、描かずに済む。
+        private readonly GreenGuardianPalette _spiritPalette;
+        private readonly float _spiritFillOpacity;
+        private Sprite[] _spiritPoses;
+        private Sprite[] _spiritHalos;
+
         public GreenMintArt(GreenGuardianPalette palette, float spiritFillOpacity)
         {
-            SpiritPoses = new Sprite[PoseHands.Length];
-            SpiritHalos = new Sprite[PoseHands.Length];
-            for (var i = 0; i < PoseHands.Length; i++)
-            {
-                PaintSpirit(palette, spiritFillOpacity, PoseHands[i], out var body, out var halo);
-                var pivot = new Vector2(0.5f, 1f - SpiritOriginFromTop / SpiritHeightPx);
-                SpiritPoses[i] = MakeSprite(body, pivot, SpiritPixelsPerHeight);
-                SpiritHalos[i] = MakeSprite(halo, pivot, SpiritPixelsPerHeight / HaloDownsample);
-            }
+            _spiritPalette = palette;
+            _spiritFillOpacity = spiritFillOpacity;
 
             Leaf = MakeSprite(PaintLeaf(palette), new Vector2(LeafPivotX, 0.5f), LeafWidthPx);
             Tube = MakeSprite(PaintTube(palette), new Vector2(TubePivotX, 0.5f), TubePixelsPerMeter);
@@ -59,11 +59,46 @@ namespace MS2026.Skills.Green
             Vignette = PaintVignette(128);
         }
 
-        /// <summary>守護霊の仮の絵（降りる・広げる・抱える）。高さ 1 の守護霊が 1 単位、中心（Pivot）がコアに重なる点。</summary>
-        public Sprite[] SpiritPoses { get; }
+        /// <summary>守護霊の仮の絵（降りる・広げる・抱える）。高さ 1 の守護霊が 1 単位、中心（Pivot）がコアに重なる点。初めて読んだときに描く。</summary>
+        public Sprite[] SpiritPoses
+        {
+            get
+            {
+                EnsureSpirit();
+                return _spiritPoses;
+            }
+        }
 
-        /// <summary>守護霊のまわりの光（ポーズごと。体の絵と同じ大きさ・中心）。</summary>
-        public Sprite[] SpiritHalos { get; }
+        /// <summary>守護霊のまわりの光（ポーズごと。体の絵と同じ大きさ・中心）。初めて読んだときに描く。</summary>
+        public Sprite[] SpiritHalos
+        {
+            get
+            {
+                EnsureSpirit();
+                return _spiritHalos;
+            }
+        }
+
+        private void EnsureSpirit()
+        {
+            if (_spiritPoses != null)
+            {
+                return;
+            }
+
+            var poses = new Sprite[PoseHands.Length];
+            var halos = new Sprite[PoseHands.Length];
+            for (var i = 0; i < PoseHands.Length; i++)
+            {
+                PaintSpirit(_spiritPalette, _spiritFillOpacity, PoseHands[i], out var body, out var halo);
+                var pivot = new Vector2(0.5f, 1f - SpiritOriginFromTop / SpiritHeightPx);
+                poses[i] = MakeSprite(body, pivot, SpiritPixelsPerHeight);
+                halos[i] = MakeSprite(halo, pivot, SpiritPixelsPerHeight / HaloDownsample);
+            }
+
+            _spiritPoses = poses;
+            _spiritHalos = halos;
+        }
 
         /// <summary>葉っぱ（先が右）。横幅 1 単位。</summary>
         public Sprite Leaf { get; }
