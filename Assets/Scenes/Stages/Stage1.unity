@@ -425,6 +425,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -102.416
       objectReference: {fileID: 0}
+    - target: {fileID: 3088822774744074945, guid: a48402b497d10f24794cf107d5552469, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ef7f21c8e1cc4400a6b084c00f6200bb, type: 2}
     - target: {fileID: 3147635219472177923, guid: a48402b497d10f24794cf107d5552469, type: 3}
       propertyPath: role
       value: 2
@@ -6255,7 +6259,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 342b11efb3e24144b80498dbc7ad2e3e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: b60036cd63bc2d1468969f8030e69082, type: 2}
+      objectReference: {fileID: 2100000, guid: 007b990521fb6844aab807b45098a1b7, type: 2}
     - target: {fileID: 919132149155446097, guid: 342b11efb3e24144b80498dbc7ad2e3e, type: 3}
       propertyPath: m_Name
       value: mini_chara_balloon
@@ -11956,7 +11960,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 342b11efb3e24144b80498dbc7ad2e3e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: b60036cd63bc2d1468969f8030e69082, type: 2}
+      objectReference: {fileID: 2100000, guid: 007b990521fb6844aab807b45098a1b7, type: 2}
     - target: {fileID: 919132149155446097, guid: 342b11efb3e24144b80498dbc7ad2e3e, type: 3}
       propertyPath: m_Name
       value: mini_chara_balloon
@@ -13024,7 +13028,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0655d3de2f6f6cd4c9b35a80d8778081, type: 2}
+  - {fileID: 2100000, guid: ab968809d4b13d64785d6464192dab3f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14058,7 +14062,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0655d3de2f6f6cd4c9b35a80d8778081, type: 2}
+  - {fileID: 2100000, guid: ab968809d4b13d64785d6464192dab3f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15839,7 +15843,7 @@ PrefabInstance:
     - target: {fileID: -545677850449578849, guid: 148c4953e1c612b4e9760fade46b69e5, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: b5f12c8f207a0b24a8ad9cf98e3db7ce, type: 2}
+      objectReference: {fileID: 2100000, guid: ef7f21c8e1cc4400a6b084c00f6200bb, type: 2}
     - target: {fileID: -368341167844556166, guid: 148c4953e1c612b4e9760fade46b69e5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 2.516385
@@ -20709,7 +20713,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 342b11efb3e24144b80498dbc7ad2e3e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: b60036cd63bc2d1468969f8030e69082, type: 2}
+      objectReference: {fileID: 2100000, guid: 007b990521fb6844aab807b45098a1b7, type: 2}
     - target: {fileID: 919132149155446097, guid: 342b11efb3e24144b80498dbc7ad2e3e, type: 3}
       propertyPath: m_Name
       value: mini_chara_balloon
