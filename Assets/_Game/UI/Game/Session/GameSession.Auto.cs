@@ -102,6 +102,7 @@ namespace MS2026.UI.Game
                     if (!IsOnline && (NetworkManager.Singleton == null || !NetworkManager.Singleton.ShutdownInProgress))
                     {
                         // 知らせ無しに通信が止まっていた（ホストの開始に失敗した など）。
+                        NoteProblem("通信が止まっていました");
                         AutoRecover("通信が止まっていました");
                     }
                     else if (IsHost)

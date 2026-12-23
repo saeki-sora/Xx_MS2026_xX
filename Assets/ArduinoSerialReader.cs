@@ -1,4 +1,5 @@
 using MS2026.GripInputBridge.Data;
+using MS2026.GripInputBridge.Diagnostics;
 using MS2026.GripInputBridge.Relay;
 using MS2026.GripInputBridge.Transports;
 using UnityEngine;
@@ -16,7 +17,7 @@ using UnityEngine.InputSystem;
 /// (シーンごとにポートを開け直すと、Arduino Uno は開くたびに約2秒再起動して値が途切れるため)。
 /// 使っているポートから <see cref="deviceLostSeconds"/> 秒値が届かない・ポートが使えなくなったら(USBが抜けた等)、キーボードに切り替えてさがし直す。
 /// USBを挿し直せば自動で実機に戻る。
-/// <see cref="rawValuesToggleKey"/>（F8）で、コントローラーから届いた生の値（届いた1行そのまま・数値）を画面に出せる（<see cref="GripRawValueOverlay"/>）。
+/// <see cref="rawValuesToggleKey"/>（F8）で、コントローラー・LAN・対戦の部屋の様子と、問題の原因・直し方を画面に出せる（<see cref="GripRawValueOverlay"/>）。
 ///
 /// 展示（1台の Arduino に4人分のセンサー・4台のPC）: 起動オプション <c>-grip-sensor N</c>（N = そのPCの前の人のセンサー番号 1〜4）を付けると、
 /// Arduino をつないだPCが4人分の値を LAN へ放送し、どのPCも自分の番号の値を「このPCの前の人（P1）」の握力として使う（<see cref="GripRelaySession"/>）。
@@ -116,12 +117,12 @@ public sealed class ArduinoSerialReader : MonoBehaviour
     [Range(1, 4)]
     public int logPlayerCount = 2;
 
-    [Header("画面に生の値を出す（デバッグ）")]
-    [Tooltip("ONなら、始めから画面の左上に、コントローラーから届いた生の値（届いた1行そのまま・数値・届く頻度）を出す。" +
+    [Header("診断画面（デバッグ）")]
+    [Tooltip("ONなら、始めから診断画面（コントローラー・LAN・対戦の部屋の様子と、問題の原因・直し方）を出す。" +
              "ビルドしたゲームでは、起動オプション -debug-ui を付けたときだけ始めから出す（会場で見せないため）。起動オプション -gripdebug なら、ここがOFFでも始めから出す。")]
     public bool showRawValues;
 
-    [Tooltip("生の値の表示を出す/消すキー（エディタでもビルドでも効く）。F1〜F7 はカメラのデバッグに使っているので避ける。")]
+    [Tooltip("診断画面を出す/消すキー（エディタでもビルドでも効く）。F1〜F7 はカメラのデバッグに使っているので避ける。")]
     public Key rawValuesToggleKey = Key.F8;
 
     /// <summary>ビルドでも始めから生の値を出す起動オプション。</summary>
@@ -269,10 +270,55 @@ public sealed class ArduinoSerialReader : MonoBehaviour
         _relay = null;
     }
 
+    // ───────── 診断画面（F8）用 ─────────
+
+    private const float SensorWatchInterval = 0.1f;
+    private float _nextSensorWatch;
+
+    /// <summary>センサーの値の張り付き・固まりを見分ける係。F8 を閉じている間も見ているので、開いたらすぐ分かる。</summary>
+    public GripSensorWatch SensorWatch { get; } = new GripSensorWatch();
+
+    /// <summary>
+    /// センサー(0-3)の今の値（このPCの Arduino、無ければ LAN の放送。キーボードは含まない）。届いていなければ false。
+    /// </summary>
+    public bool TryGetSensor(int sensorIndex, out float received, out float raw)
+    {
+        if (TryGetDeviceSensor(sensorIndex, out received, out raw))
+        {
+            return true;
+        }
+
+        if (!IsDeviceActive && _relay != null && _relay.TryGetRelayedSensor(sensorIndex, out raw, out received))
+        {
+            return true;
+        }
+
+        received = 0f;
+        raw = 0f;
+        return false;
+    }
+
+    private void TickSensorWatch()
+    {
+        var now = Time.unscaledTime;
+        if (now < _nextSensorWatch)
+        {
+            return;
+        }
+
+        _nextSensorWatch = now + SensorWatchInterval;
+        for (var i = 0; i < MS2026.GripInputBridge.GripInputBridgeConstants.PlayerCount; i++)
+        {
+            var connected = TryGetSensor(i, out var received, out var raw);
+            SensorWatch.Push(i, connected, received, raw, now);
+        }
+    }
+
     private void Update()
     {
         _relay?.Tick();
         TickRawValueOverlay();
+        TickSensorWatch();
         TickDeviceHealth();
         TickPortSearch();
 
@@ -321,6 +367,42 @@ public sealed class ArduinoSerialReader : MonoBehaviour
     /// <summary>前のポートさがしで見つからなかったとき、次に何を確かめればよいかの一言（無ければ null。生の値の表示用）。</summary>
     public string PortHint => _transport != null || _config == null ? null : GripPortReport.Hint(_lastPortReports, _config.baudRate);
 
+    /// <summary>最後にさがし終えたときの各ポートの様子（使うポートが決まったら・まだ一度も終わっていなければ null）。</summary>
+    public System.Collections.Generic.IReadOnlyList<GripPortReport> LastPortReports => _transport != null ? null : _lastPortReports;
+
+    /// <summary>実機通信が入ったビルドか。</summary>
+    public bool IsSerialEnabled => true;
+
+    /// <summary>ポートをさがしているところか。</summary>
+    public bool IsSearchingPort => _search != null;
+
+    /// <summary>次にさがし直すまでの秒数（予定が無ければ負）。</summary>
+    public float RetryInSeconds => _transport == null && _search == null && _retryAt >= 0f ? Mathf.Max(0f, _retryAt - Time.unscaledTime) : -1f;
+
+    /// <summary>ポートをさがした回数。</summary>
+    public int PortSearchCount { get; private set; }
+
+    /// <summary>使っていたポートが途中で切れたとき、その名前（つながり直したら null）と時刻（Time.unscaledTime）。</summary>
+    public string LostPortName { get; private set; }
+    public float LostAt { get; private set; }
+
+    /// <summary>使っていたポートが途中で切れた回数。</summary>
+    public int LostCount { get; private set; }
+
+    private bool TryGetDeviceSensor(int sensorIndex, out float received, out float raw)
+    {
+        received = 0f;
+        raw = 0f;
+        if (_transport == null || !_transport.IsConnected(sensorIndex))
+        {
+            return false;
+        }
+
+        received = _transport.GetReceivedValue(sensorIndex);
+        raw = _transport.GetRawValue(sensorIndex);
+        return true;
+    }
+
     // 使えなくなったポートを閉じてから、さがし直すまでの秒数（閉じ終わる前に同じポートを開こうとして失敗しないように）。
     private const float ReopenDelaySeconds = 1f;
 
@@ -364,6 +446,7 @@ public sealed class ArduinoSerialReader : MonoBehaviour
         var ports = GripPortCandidates.Build(_config.serialPortName, available, autoFindPort);
         _search = new SerialGripPortSearch(_config, ports, Mathf.RoundToInt(portSearchSeconds * 1000f), false, available);
         _retryAt = -1f;
+        PortSearchCount++;
         if (firstTime)
         {
             Debug.Log($"[ArduinoSerialReader] 握力デバイスのポートをさがしています（{_search.DescribePorts()}）。");
@@ -395,7 +478,8 @@ public sealed class ArduinoSerialReader : MonoBehaviour
         _search = null;
         if (found != null)
         {
-            _lastPortReports = null;
+            // 値が届かないまま選んだポートは、また切ってさがし直すことがある。その間も原因を出せるよう、様子を残しておく。
+            _lastPortReports = hasData ? null : reports;
             Install(found, hasData);
             return;
         }
@@ -420,6 +504,11 @@ public sealed class ArduinoSerialReader : MonoBehaviour
     {
         _transport = transport;
         _installedAt = Time.unscaledTime;
+        if (hasData)
+        {
+            LostPortName = null;
+        }
+
         _warnedNotFound = false;
         if (_relay != null)
         {
@@ -467,6 +556,9 @@ public sealed class ArduinoSerialReader : MonoBehaviour
         if (_transport.HasReceivedData || _transport.IsPortLost)
         {
             _warnedSilentPort = false;
+            LostPortName = _transport.PortName;
+            LostAt = Time.unscaledTime;
+            LostCount++;
             Debug.LogWarning($"[ArduinoSerialReader] {_transport.PortName} から値が届かなくなりました（USBが抜けた・デバイスが止まった など）。" +
                              "キーボードに切り替えて、ポートをさがし直します（USBを挿し直せば自動で戻ります）。");
         }
@@ -598,6 +690,29 @@ public sealed class ArduinoSerialReader : MonoBehaviour
 #else
     /// <summary>実機通信が無効なので、常にfalse。</summary>
     public bool IsDeviceActive => false;
+
+    public bool IsSerialEnabled => false;
+
+    public bool IsSearchingPort => false;
+
+    public float RetryInSeconds => -1f;
+
+    public int PortSearchCount => 0;
+
+    public string LostPortName => null;
+
+    public float LostAt => 0f;
+
+    public int LostCount => 0;
+
+    public System.Collections.Generic.IReadOnlyList<GripPortReport> LastPortReports => null;
+
+    private static bool TryGetDeviceSensor(int sensorIndex, out float received, out float raw)
+    {
+        received = 0f;
+        raw = 0f;
+        return false;
+    }
 
     private void TickPortSearch()
     {

@@ -34,6 +34,10 @@ namespace MS2026.GripInputBridge.Relay
 
         public long PacketsSent;
 
+        /// <summary>この番号に届いた物の数（ほかのソフトの通信も含む）と、そのうちこのゲームの放送ではなかった数。</summary>
+        public long PacketsReceived;
+        public long ForeignPackets;
+
         /// <summary>受け取りの様子。</summary>
         public GripRelayReceiverSnapshot Receiver;
     }
@@ -146,9 +150,14 @@ namespace MS2026.GripInputBridge.Relay
                 ForceSend = _options.ForceSend,
                 IsSending = _sender.IsSending,
                 PacketsSent = _sender.PacketsSent,
+                PacketsReceived = _receiver.PacketsReceived,
+                ForeignPackets = _receiver.ForeignPackets,
                 Receiver = _state.GetSnapshot()
             };
         }
+
+        /// <summary>LAN の放送で届いている、センサー(0-3)の今の値（ゴミを作らない）。届いていなければ false。</summary>
+        public bool TryGetRelayedSensor(int sensorIndex, out float raw, out float received) => _state.TryGetSensor(sensorIndex, out raw, out received);
 
         /// <summary>放送する4人分の値を用意する（放送のスレッドから呼ばれる）。</summary>
         bool IGripRelaySampleSource.TryFill(GripRelayPacket packet)

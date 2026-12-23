@@ -308,7 +308,8 @@ namespace MS2026.UI.Game
             }
         }
 
-        private static string PhaseLabel(LobbyPhase phase) => phase switch
+        /// <summary>部屋の段階の短い説明。</summary>
+        public static string PhaseLabel(LobbyPhase phase) => phase switch
         {
             LobbyPhase.Countdown => "まもなく開始",
             LobbyPhase.Loading => "読み込み中",

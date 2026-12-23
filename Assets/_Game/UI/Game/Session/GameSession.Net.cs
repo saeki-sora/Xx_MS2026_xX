@@ -15,6 +15,18 @@ namespace MS2026.UI.Game
         private int _broadcastVersion = -1;
         private bool _expectingDisconnect;
 
+        /// <summary>最後に、つながらなかった・途中で切れた理由（無ければ null）。診断画面（F8）用。自分から出たときは入らない。</summary>
+        public string LastProblem { get; private set; }
+
+        /// <summary><see cref="LastProblem"/> が起きた時刻（Time.unscaledTime）。</summary>
+        public float LastProblemAt { get; private set; }
+
+        private void NoteProblem(string problem)
+        {
+            LastProblem = problem;
+            LastProblemAt = Time.unscaledTime;
+        }
+
         public bool IsOnline => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
 
         public bool IsHost => IsOnline && NetworkManager.Singleton.IsServer;
@@ -408,6 +420,11 @@ namespace MS2026.UI.Game
             var body = wasConnecting
                 ? $"{reason}\nホストのアドレス・ファイアウォールの許可・同じLANにいるかを確かめてください。".Trim()
                 : string.IsNullOrEmpty(reason) ? "ホストが部屋を閉じたか、通信が途切れました。" : reason;
+            if (!IsShowingResult)
+            {
+                NoteProblem(string.IsNullOrEmpty(reason) ? title : $"{title}（{reason}）");
+            }
+
             ReturnAfterProblem(title, body, wasConnecting);
         }
 
@@ -530,6 +547,7 @@ namespace MS2026.UI.Game
                 _expectingDisconnect = true;
                 StopNetworking();
                 _expectingDisconnect = false;
+                NoteProblem($"{RoomAddress} から {connectTimeoutSeconds:0}秒待っても返事がありませんでした");
                 if (IsAutoConnect)
                 {
                     AutoRecover($"{connectTimeoutSeconds:0}秒待ってもつながりませんでした");
